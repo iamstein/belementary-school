@@ -24,7 +24,7 @@ The five games:
 
 ## Status
 
-- **2026-12-05, evening.** The home page is a grid of picture tiles, Learn
+- **2026-12-05, evening.** The home page is a grid of picture tiles, Practice
   and Play, with Uke Songs as a sixth tile; the navbar links each quiz
   directly and keeps Play as a menu. The domain is verified with GitHub.
   Bells gained an Octaves setting (C2 to C5, C3 to C6 or C4 to C7) and a

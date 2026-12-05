@@ -6,7 +6,7 @@ toc: false
 
 Free, with no ads, no account and nothing to install.
 
-## Learn
+## Practice
 
 ::: {.home-tiles}
 [[👂]{.tile-pic} [Pitch Quiz]{.tile-name} [Name the note you hear]{.tile-note}](games/pitch-quiz.qmd){.tile-red}
