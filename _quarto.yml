@@ -4,6 +4,7 @@ project:
   render:
     - "*.qmd"
     - "games/*.qmd"
+    - "sound/*.qmd"
 
 website:
   title: "Belementary School"
@@ -28,6 +29,10 @@ website:
             text: Piano
           - href: "https://ukeskywalker.com/libraries/kids.html"
             text: Uke Songs
+      - text: How Sound Works
+        menu:
+          - href: sound/string-modes.qmd
+            text: A String's Modes
     right:
       - icon: github
         href: "https://github.com/iamstein/belementary-school"

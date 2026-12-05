@@ -33,6 +33,14 @@ watch the publish run. Andy can revert.
 - Nothing may copy Prodigies (Preschool Prodigies), and their name never
   appears in the site or an app listing.
 
+## How Sound Works pages
+
+`sound/` holds pages on the physics behind the games, for older children and
+parents, where reading is fine. Each opens with a back link to the home page,
+then its toy, then the explanation. They have no game-button row, since they
+are not games. Adding one means a tile under How Sound Works on `index.qmd`
+and an entry in that navbar menu.
+
 ## Privacy
 
 The repository is public. Andy's family members are referred to by

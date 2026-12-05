@@ -24,6 +24,9 @@ The five games:
 
 ## Status
 
+- **2026-12-05, night.** The first How Sound Works page, A String's Modes:
+  eight mode rows to switch on and hear, a string showing their sum, and a
+  tap to pluck it. A How Sound Works section on the home page and navbar.
 - **2026-12-05, evening.** The home page is a grid of picture tiles, Practice
   and Play, with Uke Songs as a sixth tile; the navbar links each quiz
   directly and keeps Play as a menu. The domain is verified with GitHub.
@@ -167,8 +170,9 @@ sound rather than words. Agreed as worth doing on 2026-12-05.
 Pages where reading is fine: the physics behind the games. Agreed as worth
 doing on 2026-12-05.
 
-- **A string's modes.** A string vibrating in one, two, three and four loops;
-  tap to hear each, switch several on and watch them add into one wave.
+- ~~**A string's modes.**~~ Built 2026-12-05 as `sound/string-modes.qmd`:
+  eight mode rows to switch on and hear, the string showing their sum, and a
+  tap on the string to pluck it.
 - **Build a sound.** Sliders for each harmonic, like organ drawbars; the wave
   goes from a sine to square and sawtooth while it plays. Needs no
   recordings, so the easiest first page.

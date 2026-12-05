@@ -1,0 +1,135 @@
+---
+title: "A String's Modes"
+toc: false
+resources:
+  - string-modes.js
+---
+
+[← Belementary School](../index.qmd)
+
+```{=html}
+<div id="sm-game" class="sm-game">
+  <p class="sm-hint">Tap the string to pluck it. Tap a mode to turn it on or off.</p>
+  <div class="sm-string"><canvas aria-label="The string, with every mode that is on added together" role="img"></canvas></div>
+  <div class="sm-modes" role="group" aria-label="Modes"></div>
+  <div class="sm-controls">
+    <button type="button" data-sound aria-pressed="true">🔊 Sound on</button>
+    <button type="button" data-clear>All off</button>
+  </div>
+</div>
+
+<style>
+.sm-game {
+  max-width: 46rem;
+  margin: 1rem auto 1.5rem;
+  padding: 0.7rem 0.7rem 0.9rem;
+  background: linear-gradient(#fdf3e3, #fbe9cf);
+  border-radius: 1rem;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+.sm-hint { margin: 0 0 0.4rem; text-align: center; font-size: 0.9rem; color: #6b4a2b; }
+.sm-string canvas {
+  display: block;
+  width: 100%;
+  height: 11rem;
+  background: #fffaf1;
+  border-radius: 0.7rem;
+  cursor: pointer;
+}
+.sm-modes { display: grid; gap: 0.35rem; margin-top: 0.6rem; }
+.sm-mode {
+  --sm: #e0352b;
+  display: grid;
+  grid-template-columns: 2.2rem 1fr 3.2rem;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.15rem 0.6rem 0.15rem 0.3rem;
+  border: 2px solid #d9c6aa;
+  border-radius: 0.7rem;
+  background: #fffaf1;
+  font: inherit;
+  color: #2a2a2a;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.sm-mode[aria-pressed="true"] { border-color: var(--sm); box-shadow: inset 0 0 0 1px var(--sm); }
+.sm-num {
+  display: grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 50%;
+  border: 2px solid var(--sm);
+  font-weight: 700;
+  color: var(--sm);
+  background: #fff;
+}
+.sm-mode[aria-pressed="true"] .sm-num { background: var(--sm); color: #fff; }
+.sm-mode canvas { display: block; width: 100%; height: 2.6rem; }
+.sm-note { font-weight: 700; text-align: right; color: #6b4a2b; }
+.sm-controls { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; margin-top: 0.7rem; }
+.sm-controls button {
+  font: inherit;
+  min-height: 2.6rem;
+  padding: 0 1rem;
+  border: 2px solid #b9844f;
+  border-radius: 0.6rem;
+  background: #fff;
+  color: #6b4a2b;
+  font-weight: 600;
+  cursor: pointer;
+}
+</style>
+<script src="string-modes.js"></script>
+```
+
+## What the Modes Are
+
+A string held still at both ends can only vibrate in shapes that fit a whole
+number of loops between the ends. These shapes are the string's **modes**.
+Mode 1 is one loop, mode 2 is two loops, and so on, and each mode has its own
+row above.
+
+Mode *n* vibrates *n* times as fast as mode 1, so it sounds *n* times as high.
+Here mode 1 is C4, middle C, at 262 vibrations a second:
+
+$$f_n = n \, f_1$$
+
+Twice as high is an octave up, so mode 2 is C5 and mode 4 is C6. Modes 4, 5
+and 6 together are C, E and G, a C major chord. Mode 7 sits near B♭ but is
+about a third of a semitone flat (31 cents), which is why it sounds a little
+off against the others.
+
+The picture is in slow motion. A real string at C4 goes back and forth 262
+times a second, far too fast to see.
+
+## What a Pluck Does
+
+A pluck starts every mode at once, each at its own size, and the string's
+shape is all of them added together. A finger pulls the string into a
+triangle, and the triangle is the sum of the modes, with mode *n* starting at
+a size proportional to $\sin(n \pi p) / n^2$ for a pluck a share *p* of the way
+along. Writing a shape as a sum of waves like this is called a **Fourier
+series**:
+
+$$y(x, t) = \sum_n a_n \sin\!\left(\frac{n \pi x}{L}\right) \cos(2 \pi f_n t)$$
+
+Here *x* is the distance along a string of length *L*, *t* is the time, and
+$a_n$ is how big mode *n* is.
+
+The mix of modes is what makes a sound bright or mellow. Try these:
+
+- **Pluck in the exact middle.** The even modes all have a still point in the
+  middle, so a pluck there cannot start them, and their rows stay grey. The
+  sound is softer and hollower.
+- **Pluck near one end.** Every mode starts, the high ones larger than before,
+  and the sound is brighter, as on a guitar played near the bridge.
+
+The high modes die away sooner than the low ones, so a plucked note starts
+bright and ends mellow.
+
+The string here is ideal. A real string is a little stiff, so its higher modes
+run slightly sharp of $n \, f_1$, most of all on a piano's thick bass strings.
