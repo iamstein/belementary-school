@@ -14,20 +14,20 @@ website:
     left:
       - href: index.qmd
         text: Home
-      - text: Learn
-        menu:
-          - href: games/pitch-quiz.qmd
-            text: Pitch Quiz
-          - href: games/note-quiz.qmd
-            text: Note Quiz
-          - href: games/rhythm-quiz.qmd
-            text: Rhythm Quiz
+      - href: games/pitch-quiz.qmd
+        text: Pitch Quiz
+      - href: games/note-quiz.qmd
+        text: Note Quiz
+      - href: games/rhythm-quiz.qmd
+        text: Rhythm Quiz
       - text: Play
         menu:
           - href: games/bells.qmd
             text: Bells
           - href: games/piano.qmd
             text: Piano
+          - href: "https://ukeskywalker.com/libraries/kids.html"
+            text: Uke Songs
     right:
       - icon: github
         href: "https://github.com/iamstein/belementary-school"
