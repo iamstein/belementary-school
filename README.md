@@ -15,6 +15,7 @@ planned.
 - `games/sounds/`: the recorded instruments, with their credits in its
   README.
 - `_quarto.yml`, `styles.css`: the site.
+- `ROADMAP.md`: decisions, status and next steps, kept current.
 
 ## Working on It
 

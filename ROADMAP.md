@@ -1,0 +1,149 @@
+# Belementary School: Roadmap
+
+The living record of what has been decided, where the project stands, and what
+comes next. Update it in the same commit as any change that moves a step
+along, settles a decision or adds an idea. Newest status first; dates are when
+something was settled.
+
+## The Project
+
+Free music games for elementary-school children, with no ads, no account and
+no data collected. They teach pitch, note reading and rhythm, and give two
+instruments to play and record. The site is the product today; an iPhone app
+in the App Store is the goal, worked on from time to time.
+
+The five games:
+
+| Game | What it does |
+|---|---|
+| Pitch Quiz | A bell rings, the child names it; 8 levels, perfect-pitch practice |
+| Note Quiz | A whole note on treble or bass staff, the child names it, against a clock |
+| Rhythm Quiz | Hear It, Tap It, Echo, Fill the Bar, or a mix |
+| Bells | 37 bells, C3 to C6, grandparents to babies; record, save, send |
+| Piano | Recorded grand piano, 1 to 3 octaves, pedal; record, save, send |
+
+## Status
+
+- **2026-12-05.** The games moved here from `music-with-kids/` in
+  TrinityMetrics, history included, and publish at
+  <https://iamstein.github.io/belementary-school/>. belementaryschool.com is
+  registered at GoDaddy but not yet pointed at the site. The TrinityMetrics
+  copy is still live and frozen: new work happens here only.
+
+## Next Steps
+
+In order. Each is small enough for one sitting.
+
+1. **Point the domain at the site.** In GoDaddy DNS for belementaryschool.com:
+   four `A` records for `@` to `185.199.108.153`, `185.199.109.153`,
+   `185.199.110.153`, `185.199.111.153`; a `CNAME` for `www` to
+   `iamstein.github.io`; remove any parked-page `A` record. Then set the
+   custom domain in the repository's Pages settings, verify the domain in
+   GitHub account settings, and turn on HTTPS.
+2. **Retire the TrinityMetrics copy.** Point its Kids menu entry Music and its
+   home-page link at belementaryschool.com, and replace each old page under
+   `music-with-kids/` with a redirect to its new address so shared links keep
+   working. Remove the music card from wherever else it is listed there.
+3. **Finish the name checks.** Search "Belementary" at
+   <https://tmsearch.uspto.gov> and in the App Store on a phone. Consider also
+   registering bellementary.com, the likely misspelling.
+4. **Make it a home-screen app.** A web app manifest, icons, and a service
+   worker that stores the pages, scripts and the 3.4 MB of sounds, so the games
+   install from Safari's Share menu and work offline. Free, and the App Store
+   version needs the same offline bundle.
+5. **Try it as a real iPhone app for free.** Wrap the site with Capacitor and
+   install from Xcode with a free Apple ID; the app lasts 7 days per install.
+   Enough to see whether it feels like an app before paying.
+6. **Join the Apple Developer Program** ($99 a year), if step 5 is worth it.
+7. **Automate builds.** A GitHub Actions workflow on a macOS runner builds the
+   app and uploads it to TestFlight on each push that changes the games, with
+   the App Store Connect API key as a repository secret. Releases are then
+   submitted from the App Store Connect app on a phone.
+8. **Write the store listing.** Name *Belementary School*, a subtitle such as
+   *Music for Kids: Pitch & Rhythm*, screenshots, age rating, and a privacy
+   policy and support page on belementaryschool.com.
+
+## Open Decisions
+
+- **Seller name.** An individual developer account shows Andy's legal name as
+  the seller. Only an organization account, which needs a free D-U-N-S number,
+  avoids that.
+- **Kids category or not.** The Kids category forbids tracking (already true)
+  and needs a parental gate before any link out of the app. Dropping the
+  outside links (the Uke Skywalker songbook, GitHub) from the app avoids the
+  gate; listing under Education or Music avoids the rule altogether.
+- **Math.** Math with Kids stays on TrinityMetrics for now. It could move here
+  later if the app grows past music.
+
+## Decisions Made
+
+- **Name: Belementary School** (2026-12-05). "Elementary Music" is already an
+  App Store app; "TrinityMusic" reads as religious and collides with Trinity
+  College London's music exams. No app, school or web result used
+  "Belementary"; belementary.com was registered by someone else in 2016.
+- **Own repository and domain** (2026-12-05), not a folder of TrinityMetrics:
+  GitHub Pages serves one custom domain per repository, and the app wrapper
+  will live here too.
+- **No privacy-check hook in this repository** (2026-12-05), at Andy's
+  request. The rule against naming family members stays in `CLAUDE.md`.
+- **Distance from Prodigies** (2026-12-05). Pitch Quiz was modelled on their
+  What Note Is It game, so its bells moved from sky and grass onto the wooden
+  shelf Bells uses. Their name appears nowhere in the site or a listing.
+- **A star or nothing** (2026-12-05). A right answer after a miss earns no
+  star, in every game, as less confusing than half stars.
+
+## Where It Stands Against Other Apps
+
+Checked 2026-12-05, from App Store listings and rating trackers, without
+installing anything. Nothing found is free, ad-free, well rated and covers
+pitch, notation, rhythm and playing for school-age children:
+
+| App | Price | Gap |
+|---|---|---|
+| Musical Me! (Khan Academy) | Free, no ads | Preschool level; 4.2 from 11 ratings |
+| Prodigies Music Games | 8 games free, rest by subscription | Paywall |
+| Easy Music (Edoki) | $3.99, no ads | About 3.8 stars |
+| Tenuto | About $5, no ads | Drills for teens and up; 4.7 from about 600 ratings |
+| Duolingo Music | Free with ads | Ads unless subscribed |
+
+Belementary School's place is the gap between Musical Me! and Tenuto:
+school-age depth, instruments to play and record, and no ads, account or
+data.
+
+## Not Yet Checked on a Real Device
+
+- **Sound on Andy's iPhone.** Pitch Quiz once played nothing on his phone; the
+  fix (playback audio session, silent WAV, waiting for the audio to resume)
+  is in every game but has not been confirmed on the phone itself.
+- **Tapping in Rhythm Quiz.** Timing was tested with simulated key presses
+  only. If taps that feel on the beat are marked wrong, widen the Easy
+  tolerance in `tolerance()` in `games/rhythm-quiz.js`.
+- **Bells on a phone.** The bells come out about 38 pixels wide; enlarge them
+  if they prove fiddly.
+
+## Ideas for Later
+
+- Download a recorded song as a sound file, not only as a link.
+- A bell for each instrument in Pitch Quiz's settings, so the sound choice is
+  visible as well as audible.
+- More games: intervals, a simple melody echo ("sing it back" on the bells),
+  key signatures for older children.
+- Narrated instructions, so children who cannot read yet can play.
+- A progress view across games, kept on the device.
+
+## Technical Notes
+
+- **Sounds.** `games/sounds/` holds one recording every three semitones from
+  A1 to C7 per instrument (Salamander Grand Piano; FluidR3 celesta, guitar,
+  trumpet, flute; all CC BY 3.0). Each file's measured tuning error, in cents,
+  sits in `TUNING` in `pitch-quiz.js` and `music-toys.js`; notes in between
+  are played by speeding or slowing the nearest recording.
+- **iPhone audio.** Each game's `getAudio()` sets the playback audio session,
+  plays a silent WAV through an audio element and starts a one-sample buffer,
+  so sound plays with the silent switch on.
+- **Song links.** Bells and Piano encode a song in the link after `#song=`:
+  the name, then each note as three base-36 numbers (time since the last note
+  in hundredths of a second, MIDI note, length). Nothing is stored on a
+  server.
+- **Caching.** GitHub Pages lets browsers keep scripts and styles for up to 10
+  minutes, so a change may need Shift-Reload to show.

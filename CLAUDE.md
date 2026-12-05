@@ -5,6 +5,12 @@ children, published to GitHub Pages at belementaryschool.com by
 `.github/workflows/publish.yml` on every push to `main`. The games came from
 `music-with-kids/` in Andy's TrinityMetrics repository, history included.
 
+## The roadmap
+
+`ROADMAP.md` is the living record of decisions, status and next steps. Read it
+at the start of a session on this project, and update it in the same commit as
+any change that finishes a step, settles a decision or adds an idea.
+
 ## Committing
 
 Commit and push as soon as a change is made and checked, without asking, then
