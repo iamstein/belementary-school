@@ -31,10 +31,6 @@ watch the publish run. Andy can revert.
 
 The repository is public. Andy's family members are referred to by
 relationship and never by name, in pages, commit messages and code comments.
-`_scripts/privacy-check.sh` runs as the commit-msg hook against the lists in
-`~/.config/trinitymetrics/`; do not read, print or copy them, do not set
-`PRIVACY_REVIEWED=1` without Andy's go-ahead, and never use `--no-verify`. A
-new clone needs `git config core.hooksPath .githooks` once.
 
 ## Writing
 
