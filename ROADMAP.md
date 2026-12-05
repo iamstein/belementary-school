@@ -24,6 +24,9 @@ The five games:
 
 ## Status
 
+- **2026-12-05, evening.** The home page is a grid of picture tiles, Learn
+  and Play, with Uke Songs as a sixth tile; the navbar links each quiz
+  directly and keeps Play as a menu. The domain is verified with GitHub.
 - **2026-12-05, later.** Live at <https://belementaryschool.com>, with HTTPS;
   `www` and the old github.io address forward to it. TrinityMetrics links
   here from its Kids menu, home page and Other Games, and each of its old
@@ -42,9 +45,10 @@ In order. Each is small enough for one sitting.
 
 1. ~~**Point the domain at the site.**~~ Done 2026-12-05: four `A` records
    for `@` to GitHub Pages and `www` to `iamstein.github.io` at GoDaddy, the
-   custom domain set in Pages, HTTPS enforced. Still optional: verify the
-   domain at <https://github.com/settings/pages> with a `TXT` record, which
-   stops another repository claiming it.
+   custom domain set in Pages, HTTPS enforced. The domain is verified at
+   <https://github.com/settings/pages> through a `TXT` record at GoDaddy
+   named `_github-pages-challenge-iamstein`, which stops another repository
+   claiming it; leave that record in place.
 2. ~~**Retire the TrinityMetrics copy.**~~ Done 2026-12-05.
 3. **Finish the name checks.** Search "Belementary" at
    <https://tmsearch.uspto.gov> and in the App Store on a phone. Consider also
