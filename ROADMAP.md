@@ -160,7 +160,7 @@ sound rather than words. Agreed as worth doing on 2026-12-05.
   next bell; the child taps the bell that glows. Twinkle Twinkle, Hot Cross
   Buns, Mary Had a Little Lamb, all in the public domain. Later, the light
   goes and the child finds the note by ear. On hold (2026-12-05): Andy's child
-  is learning to read music, and a lit bell would let her play without
+  is learning to read music, and a lit bell would allow playing without
   reading the notes. A version that shows the song on a staff and lights the
   note being played, not the bell, would help the reading instead.
 - **High or low.** Two bells ring; tap the higher. The faces hint at first
