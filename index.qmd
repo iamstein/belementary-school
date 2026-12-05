@@ -4,37 +4,24 @@ subtitle: "Music games for elementary-school children"
 toc: false
 ---
 
-Free games for learning to hear, read and play music. There are no ads and no
-account, and nothing to install: every game plays in a browser on a phone, a
-tablet or a computer.
+Free, with no ads, no account and nothing to install.
 
 ## Learn
 
-- [Pitch Quiz](games/pitch-quiz.qmd). A bell rings one note and the child picks
-  its name from a shelf of coloured bells, for practice towards perfect pitch.
-  Eight levels run from C, G and high C to all twelve over five octaves, or the
-  notes and octaves can be picked one by one. A star for each note named on the
-  first try.
-- [Note Quiz](games/note-quiz.qmd). A whole note on the treble or bass staff,
-  and the child presses its letter, against a 1-, 5- or 10-minute clock, or
-  with no clock. Keeps the best score on the device.
-- [Rhythm Quiz](games/rhythm-quiz.qmd). Four rhythm games over a steady click:
-  hear a rhythm and pick its notation, read a rhythm and tap it, hear one and
-  tap it back, or pick the note that fills a gap in a bar. Four levels run from
-  quarter and half notes to sixteenths.
+::: {.home-tiles}
+[[👂]{.tile-pic} [Pitch Quiz]{.tile-name} [Name the note you hear]{.tile-note}](games/pitch-quiz.qmd){.tile-red}
+
+[[🎼]{.tile-pic} [Note Quiz]{.tile-name} [Read notes on the staff]{.tile-note}](games/note-quiz.qmd){.tile-orange}
+
+[[🥁]{.tile-pic} [Rhythm Quiz]{.tile-name} [Hear, read and tap rhythms]{.tile-note}](games/rhythm-quiz.qmd){.tile-yellow}
+:::
 
 ## Play
 
-- [Bells](games/bells.qmd). Thirty-seven singing bells, from grandmas and
-  grandpas on the low octave to babies on the high one. Record a tune, save it,
-  and send it as a link.
-- [Piano](games/piano.qmd). A recorded grand piano, one to three octaves wide,
-  with a sustain pedal and the same recorder.
+::: {.home-tiles}
+[[🔔]{.tile-pic} [Bells]{.tile-name} [Play, record and send a tune]{.tile-note}](games/bells.qmd){.tile-green}
 
-## Songs
+[[🎹]{.tile-pic} [Piano]{.tile-name} [A grand piano with a pedal]{.tile-note}](games/piano.qmd){.tile-blue}
 
-- [Uke Skywalker: Kid Songs](https://ukeskywalker.com/libraries/kids.html). A
-  free ukulele songbook's list of songs to play with children, with chords and
-  melody for each. It starts with 18 songs that have dance moves or motions,
-  such as The Itsy Bitsy Spider and Head Shoulders Knees And Toes, then lists
-  about a hundred kid-friendly songs in all.
+[[🎸]{.tile-pic} [Uke Songs]{.tile-name} [Kid songs from Uke Skywalker]{.tile-note}](https://ukeskywalker.com/libraries/kids.html){.tile-purple}
+:::
