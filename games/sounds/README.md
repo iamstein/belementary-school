@@ -1,7 +1,8 @@
 # Pitch Quiz recordings
 
 One recording every three semitones from A1 to C7, named by note with `s` for
-sharp, such as `Ds4.mp3`. `pitch-quiz.js` carries the measured tuning of each
+sharp, such as `Ds4.mp3`. The bells go on to C8 for the Bells game, which
+alone reaches that high; Pitch Quiz stops at C7. `pitch-quiz.js` carries the measured tuning of each
 file and corrects for it.
 
 - `piano/`: Salamander Grand Piano V3 by Alexander Holm, CC BY 3.0

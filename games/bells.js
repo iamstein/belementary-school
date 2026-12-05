@@ -86,8 +86,8 @@
   var keys = root.querySelector('.bl-shelves');
   var sharps = true;   // whether the sharp bells are out
   /* Octaves moved up or down from the starting C3 to C6: one down reaches
-     C2, one up C7, the ends of the recordings. */
-  var shift = 0, LOWEST_SHIFT = -1, HIGHEST_SHIFT = 1;
+     C2, two up C8, the top of a piano. */
+  var shift = 0, LOWEST_SHIFT = -1, HIGHEST_SHIFT = 2;
 
   function draw() {
     keys.innerHTML = SHELVES.map(function (s) {

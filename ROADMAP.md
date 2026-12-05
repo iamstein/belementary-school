@@ -19,7 +19,7 @@ The five games:
 | Pitch Quiz | A bell rings, the child names it; 8 levels, perfect-pitch practice |
 | Note Quiz | A whole note on treble or bass staff, the child names it, against a clock |
 | Rhythm Quiz | Hear It, Tap It, Echo, Fill the Bar, or a mix |
-| Bells | 3 shelves of C to C, C3 to C6 (or an octave down or up), grandparents to babies; record, save, send |
+| Bells | 3 shelves of C to C, C3 to C6 (from C2 to C5 up to C5 to C8), grandparents to babies; record, save, send |
 | Piano | Recorded grand piano, 1 to 3 octaves, pedal; record, save, send |
 
 ## Status
@@ -27,7 +27,7 @@ The five games:
 - **2026-12-05, evening.** The home page is a grid of picture tiles, Practice
   and Play, with Uke Songs as a sixth tile; the navbar links each quiz
   directly and keeps Play as a menu. The domain is verified with GitHub.
-  Bells gained an Octaves setting (C2 to C5, C3 to C6 or C4 to C7) and a
+  Bells gained an Octaves setting (C2 to C5 up to C5 to C8) and a
   high C on every shelf, so each holds eight white bells.
 - **2026-12-05, later.** Live at <https://belementaryschool.com>, with HTTPS;
   `www` and the old github.io address forward to it. TrinityMetrics links
@@ -142,8 +142,8 @@ data.
 ## Technical Notes
 
 - **Sounds.** `games/sounds/` holds one recording every three semitones from
-  A1 to C7 per instrument (Salamander Grand Piano; FluidR3 celesta, guitar,
-  trumpet, flute; all CC BY 3.0). Each file's measured tuning error, in cents,
+  A1 to C7 per instrument, the bells on to C8 (Salamander Grand Piano;
+  FluidR3 celesta, guitar, trumpet, flute; all CC BY 3.0). Each file's measured tuning error, in cents,
   sits in `TUNING` in `pitch-quiz.js` and `music-toys.js`; notes in between
   are played by speeding or slowing the nearest recording.
 - **iPhone audio.** Each game's `getAudio()` sets the playback audio session,

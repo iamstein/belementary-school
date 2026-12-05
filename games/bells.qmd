@@ -128,8 +128,9 @@ resources:
 ```
 
 - **Octaves** moves every shelf down or up an octave together, from C3 to C6
-  at the start to C2 to C5 or C4 to C7. The same bells sing on each shelf;
-  only their notes change, and the computer keys follow.
+  at the start, down to C2 to C5 or up to C5 to C8, the top of a piano. The
+  same bells sing on each shelf; only their notes change, and the computer
+  keys follow.
 - **Sharps** shows or hides the five sharps on each shelf, the bells in the
   row above that a piano plays on its black keys. With them hidden, each shelf
   holds just C, D, E, F, G, A, B and C, which is all a lot of first songs

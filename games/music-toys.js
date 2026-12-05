@@ -43,13 +43,14 @@
   /* ---------- Sound ---------- */
 
   /* The recordings Pitch Quiz uses, one every three semitones from A1 to C7,
-     each with its measured tuning in cents, as in pitch-quiz.js. A note
-     between two recordings plays the nearest one a little faster or
-     slower. */
-  var LOWEST = 33, HIGHEST = 96, STEP = 3;
+     each with its measured tuning in cents, as in pitch-quiz.js. The bells
+     go on to C8. A note between two recordings plays the nearest one a
+     little faster or slower. */
+  var LOWEST = 33, STEP = 3;
+  var HIGHEST = { bells: 108, piano: 96 };
   var SHARP_NAMES = ['C', 'Cs', 'D', 'Ds', 'E', 'F', 'Fs', 'G', 'Gs', 'A', 'As', 'B'];
   var TUNING = {
-    bells: [10, 8, 5, 7, 8, 5, 2, 0, -1, -14, -11, 4, 2, 1, 1, 0, 0, 10, 11, 3, 3, 7],
+    bells: [10, 8, 5, 7, 8, 5, 2, 0, -1, -14, -11, 4, 2, 1, 1, 0, 0, 10, 11, 3, 3, 7, 6, 6, 6, 6],
     piano: [6, 4, 3, 0, 5, -3, 4, 1, 6, 5, 8, 3, 7, 10, 13, 5, 9, 9, 12, 15, 13, 24]
   };
   var LEVEL = { bells: 1.6, piano: 0.75 };
@@ -103,9 +104,9 @@
     return audio;
   }
 
-  function nearest(midi) {
+  function nearest(inst, midi) {
     var g = LOWEST + STEP * Math.round((midi - LOWEST) / STEP);
-    return Math.max(LOWEST, Math.min(HIGHEST, g));
+    return Math.max(LOWEST, Math.min(HIGHEST[inst], g));
   }
 
   function buffer(a, inst, g) {
@@ -123,7 +124,7 @@
   }
 
   function preload(a, inst) {
-    for (var g = LOWEST; g <= HIGHEST; g += STEP) { buffer(a, inst, g); }
+    for (var g = LOWEST; g <= HIGHEST[inst]; g += STEP) { buffer(a, inst, g); }
   }
 
   /* Starts a note and returns a voice that stop() can fade out. */
@@ -131,7 +132,7 @@
     var a = getAudio();
     if (!a) { return null; }
     var voice = { stopped: false, gain: null, src: null };
-    var g = nearest(midi);
+    var g = nearest(inst, midi);
     buffer(a, inst, g).then(function (buf) {
       if (voice.stopped) { return; }
       var ctx = a.ctx;
