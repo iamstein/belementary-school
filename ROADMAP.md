@@ -89,6 +89,8 @@ In order. Each is small enough for one sitting.
 
 ## Decisions Made
 
+- **Built for one child first** (2026-12-05). What gets made next is what
+  Andy's own child will play. Ideas aimed at other audiences wait.
 - **No physics explainers** (2026-12-05). Chrome Music Lab and PhET already
   cover string modes, building a sound from harmonics, spectra and Fourier
   series, free and without ads, so the home page links to them. Considered
