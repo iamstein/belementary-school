@@ -24,6 +24,12 @@ The five games:
 
 ## Status
 
+- **2026-12-05, later.** Live at <https://belementaryschool.com>, with HTTPS;
+  `www` and the old github.io address forward to it. TrinityMetrics links
+  here from its Kids menu, home page and Other Games, and each of its old
+  music pages forwards to the same game, keeping a shared song's `#song=`
+  part. The game files are gone from TrinityMetrics. Steps 1 and 2 below are
+  done.
 - **2026-12-05.** The games moved here from `music-with-kids/` in
   TrinityMetrics, history included, and publish at
   <https://iamstein.github.io/belementary-school/>. belementaryschool.com is
@@ -34,16 +40,12 @@ The five games:
 
 In order. Each is small enough for one sitting.
 
-1. **Point the domain at the site.** In GoDaddy DNS for belementaryschool.com:
-   four `A` records for `@` to `185.199.108.153`, `185.199.109.153`,
-   `185.199.110.153`, `185.199.111.153`; a `CNAME` for `www` to
-   `iamstein.github.io`; remove any parked-page `A` record. Then set the
-   custom domain in the repository's Pages settings, verify the domain in
-   GitHub account settings, and turn on HTTPS.
-2. **Retire the TrinityMetrics copy.** Point its Kids menu entry Music and its
-   home-page link at belementaryschool.com, and replace each old page under
-   `music-with-kids/` with a redirect to its new address so shared links keep
-   working. Remove the music card from wherever else it is listed there.
+1. ~~**Point the domain at the site.**~~ Done 2026-12-05: four `A` records
+   for `@` to GitHub Pages and `www` to `iamstein.github.io` at GoDaddy, the
+   custom domain set in Pages, HTTPS enforced. Still optional: verify the
+   domain at <https://github.com/settings/pages> with a `TXT` record, which
+   stops another repository claiming it.
+2. ~~**Retire the TrinityMetrics copy.**~~ Done 2026-12-05.
 3. **Finish the name checks.** Search "Belementary" at
    <https://tmsearch.uspto.gov> and in the App Store on a phone. Consider also
    registering bellementary.com, the likely misspelling.
