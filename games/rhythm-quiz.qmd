@@ -6,7 +6,7 @@ resources:
 ---
 
 ::: {.game-buttons}
-[← Music with Kids](../index.qmd)
+[← Belementary School](../index.qmd)
 
 [👂 Pitch Quiz](pitch-quiz.qmd) [🎼 Note Quiz](note-quiz.qmd) [🥁 Rhythm Quiz]{.is-current} [🔔 Bells](bells.qmd) [🎹 Piano](piano.qmd)
 :::

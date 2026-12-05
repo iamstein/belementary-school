@@ -1,35 +1,39 @@
 ---
-title: "Music with Kids"
+title: "Belementary School"
+subtitle: "Music games for elementary-school children"
 toc: false
 ---
 
-Games and songs for learning music at home with a child. The games play in a
-browser on a phone, a tablet or a computer.
+Free games for learning to hear, read and play music. There are no ads and no
+account, and nothing to install: every game plays in a browser on a phone, a
+tablet or a computer.
 
-## Computer Games
+## Learn
 
-- [Pitch Quiz](computer-games/pitch-quiz.qmd). A bell rings one note and the
-  child picks its name from a row of coloured bells, for practice towards
-  perfect pitch. Eight levels run from C, G and high C to all twelve over five
-  octaves, or the notes and octaves can be picked one by one. Scores stars the
-  same way as the games in [Math with Kids](../math-with-kids/index.qmd).
-- [Note Quiz](computer-games/note-quiz.qmd). A whole note on the treble or bass
-  staff, and the child presses its letter, against a 1-, 5- or 10-minute
-  clock, or with no clock. Scores stars the same way, and keeps the best score
-  on the device.
-- [Rhythm Quiz](computer-games/rhythm-quiz.qmd). Four rhythm games over a
-  steady click: hear a rhythm and pick its notation, read a rhythm and tap it,
-  hear one and tap it back, or pick the note that fills a gap in a bar. Four
-  levels run from quarter and half notes to sixteenths.
-- [Bells](computer-games/bells.qmd). Thirty-seven singing bells to play, from
-  grandmas and grandpas on the low octave to babies on the high one. Record a
-  tune, save it, and send it as a link.
-- [Piano](computer-games/piano.qmd). A recorded grand piano, one to three
-  octaves wide, with a sustain pedal and the same recorder.
+- [Pitch Quiz](games/pitch-quiz.qmd). A bell rings one note and the child picks
+  its name from a shelf of coloured bells, for practice towards perfect pitch.
+  Eight levels run from C, G and high C to all twelve over five octaves, or the
+  notes and octaves can be picked one by one. A star for each note named on the
+  first try.
+- [Note Quiz](games/note-quiz.qmd). A whole note on the treble or bass staff,
+  and the child presses its letter, against a 1-, 5- or 10-minute clock, or
+  with no clock. Keeps the best score on the device.
+- [Rhythm Quiz](games/rhythm-quiz.qmd). Four rhythm games over a steady click:
+  hear a rhythm and pick its notation, read a rhythm and tap it, hear one and
+  tap it back, or pick the note that fills a gap in a bar. Four levels run from
+  quarter and half notes to sixteenths.
+
+## Play
+
+- [Bells](games/bells.qmd). Thirty-seven singing bells, from grandmas and
+  grandpas on the low octave to babies on the high one. Record a tune, save it,
+  and send it as a link.
+- [Piano](games/piano.qmd). A recorded grand piano, one to three octaves wide,
+  with a sustain pedal and the same recorder.
 
 ## Songs
 
-- [Uke Skywalker: Kid Songs](https://ukeskywalker.com/libraries/kids.html). My
+- [Uke Skywalker: Kid Songs](https://ukeskywalker.com/libraries/kids.html). A
   free ukulele songbook's list of songs to play with children, with chords and
   melody for each. It starts with 18 songs that have dance moves or motions,
   such as The Itsy Bitsy Spider and Head Shoulders Knees And Toes, then lists
