@@ -139,6 +139,51 @@ data.
 - Narrated instructions, so children who cannot read yet can play.
 - A progress view across games, kept on the device.
 
+### Learn, for children who cannot read yet
+
+A Learn section on the home page, teaching through pictures, colour and
+sound rather than words. Agreed as worth doing on 2026-12-05.
+
+- **Follow the light.** Bells plays a song one note at a time and lights the
+  next bell; the child taps the bell that glows. Twinkle Twinkle, Hot Cross
+  Buns, Mary Had a Little Lamb, all in the public domain. Later, the light
+  goes and the child finds the note by ear. The first one to build: it reuses
+  Bells and needs no reading.
+- **High or low.** Two bells ring; tap the higher. The faces hint at first
+  (babies high, grandpas low), then go, and the notes move closer together.
+- **Same or different.** Two short tunes; tap match or no match, then which
+  note changed.
+- **Rhythm with food words.** 🍎 "ap-ple" is two quick notes, 🍐 "pear" one
+  long one, 🫐 "blue-ber-ry" three. Tap along with the spoken word, then the
+  pictures fade into notation, leading into Rhythm Quiz.
+- **Coloured notes on the staff.** Noteheads in the bell colours, so a red
+  note is C, fading level by level until the note's place is enough. Leads
+  into Note Quiz.
+- **Loud and soft, fast and slow.** An elephant plays loud and slow, a mouse
+  quiet and fast; tap the one you hear. For the youngest.
+
+### How Sound Works, for older children and parents
+
+Pages where reading is fine: the physics behind the games. Agreed as worth
+doing on 2026-12-05.
+
+- **A string's modes.** A string vibrating in one, two, three and four loops;
+  tap to hear each, switch several on and watch them add into one wave.
+- **Build a sound.** Sliders for each harmonic, like organ drawbars; the wave
+  goes from a sine to square and sawtooth while it plays. Needs no
+  recordings, so the easiest first page.
+- **Take a real sound apart.** A live spectrum of the piano and bell
+  recordings: the piano's peaks evenly spaced, the bell's not. With the
+  microphone, a child sings and sees their own harmonics.
+- **The bell's minor third.** A church bell's hum, prime, tierce (a minor
+  third), quint and nominal, each drawn as a ringing pattern and played
+  alone; switching off the tierce changes the bell's mood. Needs its own bell
+  model, since the site's bells are a celesta.
+- **Why some notes sound good together.** The harmonics of two notes lined
+  up: an octave or fifth shares many, a semitone nearly meets and beats.
+- **Drums and plates.** A drumhead's modes and the sand patterns on a
+  vibrating plate, whose uneven tones are why a drum has no clear pitch.
+
 ## Technical Notes
 
 - **Sounds.** `games/sounds/` holds one recording every three semitones from
