@@ -95,6 +95,8 @@ resources:
   cursor: pointer;
 }
 .bl-row-opt button[aria-pressed="true"] { background: #1e9ad6; color: #fff; }
+.bl-row-opt button:disabled { opacity: 0.35; cursor: default; }
+.bl-range { min-width: 6.5rem; text-align: center; font-weight: 700; color: #145f97; }
 .bl-opt-label { font-weight: 600; min-width: 5rem; }
 @media (prefers-reduced-motion: reduce) { .bl-bell.is-ringing { animation: none; } }
 </style>
@@ -104,6 +106,12 @@ resources:
 
 ```{=html}
 <div id="bl-options" class="bl-options">
+  <div class="bl-row-opt" role="group" aria-label="Octaves">
+    <span class="bl-opt-label">Octaves</span>
+    <button type="button" data-move="-1" aria-label="Lower">◀</button>
+    <span class="bl-range">C3 to C6</span>
+    <button type="button" data-move="1" aria-label="Higher">▶</button>
+  </div>
   <div class="bl-row-opt" role="group" aria-label="Sharps">
     <span class="bl-opt-label">Sharps</span>
     <button type="button" data-sharps="show" aria-pressed="true">Show</button>
@@ -119,9 +127,13 @@ resources:
 <script src="bells.js"></script>
 ```
 
+- **Octaves** moves every shelf down or up an octave together, from C3 to C6
+  at the start to C2 to C5 or C4 to C7. The same bells sing on each shelf;
+  only their notes change, and the computer keys follow.
 - **Sharps** shows or hides the five sharps on each shelf, the bells in the
   row above that a piano plays on its black keys. With them hidden, each shelf
-  holds just C, D, E, F, G, A and B, which is all a lot of first songs need.
+  holds just C, D, E, F, G, A, B and C, which is all a lot of first songs
+  need.
 - **Names** shows or hides the letter on each bell. With the names hidden, the
   colours are still there to go by, and the ear has to do the rest.
 
@@ -131,13 +143,15 @@ Tap a bell to ring it. There is no score. Bells is for playing, finding tunes
 and hearing how notes sound together. On a computer, a mouse held down rings
 each bell it slides onto.
 
-Three shelves hold three octaves, 37 bells from C3 to C6:
+Three shelves hold three octaves, from C3 to C6 at the start. Each shelf
+runs from C to the C above, eight white bells, so the top C of one shelf
+sings the same note as the bottom C of the next:
 
 | Shelf | Notes | Who sings |
 |---|---|---|
 | Top | C5 to C6 | Babies |
-| Middle | C4 to B4, from middle C | Grown-ups |
-| Bottom | C3 to B3 | Grandmas and grandpas |
+| Middle | C4 to C5, from middle C | Grown-ups |
+| Bottom | C3 to C4 | Grandmas and grandpas |
 
 Each shelf is laid out like a piano: the white-key notes along the bottom and
 each sharp above, between its two neighbours. A bell has the same colour on

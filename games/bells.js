@@ -1,4 +1,5 @@
-/* Bells: 37 singing bells to play, from C3 to C6, on three shelves. The
+/* Bells: singing bells to play, from C3 to C6, on three shelves of eight
+   white bells each, C to the C above. The
    grandmas and grandpas sing the low octave, the grown-ups the middle one,
    and the babies the high one. Sound, the computer keyboard and the
    recorder come from music-toys.js. */
@@ -13,7 +14,7 @@
   var START_COLUMN = [1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 15];
 
   var SHELVES = [
-    { octave: 5, group: 'baby', name: 'Babies', top: true },
+    { octave: 5, group: 'baby', name: 'Babies' },
     { octave: 4, group: 'adult', name: 'Grown-ups' },
     { octave: 3, group: 'grand', name: 'Grandmas and grandpas' }
   ];
@@ -84,34 +85,43 @@
   if (!root) { return; }
   var keys = root.querySelector('.bl-shelves');
   var sharps = true;   // whether the sharp bells are out
+  /* Octaves moved up or down from the starting C3 to C6: one down reaches
+     C2, one up C7, the ends of the recordings. */
+  var shift = 0, LOWEST_SHIFT = -1, HIGHEST_SHIFT = 1;
 
   function draw() {
     keys.innerHTML = SHELVES.map(function (s) {
-      var count = s.top ? 13 : 12;
       var html = '<div class="bl-shelf is-' + s.group + '"><div class="bl-label">' + s.name + '</div>' +
         '<div class="bl-row">';
-      for (var pc = 0; pc < count; pc++) {
-        var midi = 12 * (s.octave + 1) + pc;
+      var octave = s.octave + shift;
+      for (var pc = 0; pc <= 12; pc++) {
+        var midi = 12 * (octave + 1) + pc;
         var name = NAMES[pc % 12];
         var sharp = name.length > 1;
         if (sharp && !sharps) { continue; }
         html += '<button type="button" class="bl-bell' + (sharp ? ' is-sharp' : '') + '" data-midi="' + midi +
           '" style="grid-column: ' + START_COLUMN[pc] + ' / span 2; grid-row: ' + (sharp ? 1 : 2) +
-          '" aria-label="' + name.replace('♯', ' sharp') + ' ' + (pc === 12 ? s.octave + 1 : s.octave) + '">' +
+          '" aria-label="' + name.replace('♯', ' sharp') + ' ' + (pc === 12 ? octave + 1 : octave) + '">' +
           bellSvg(COLORS[pc % 12], name, s.group, pc) + '</button>';
       }
       return html + '</div></div>';
     }).join('');
+    if (opts) {
+      opts.querySelector('.bl-range').textContent = 'C' + (3 + shift) + ' to C' + (6 + shift);
+      opts.querySelector('[data-move="-1"]').disabled = shift <= LOWEST_SHIFT;
+      opts.querySelector('[data-move="1"]').disabled = shift >= HIGHEST_SHIFT;
+    }
   }
 
+  /* The C at the top of one shelf is the C at the bottom of the next, so
+     both bells swing for it. */
   function show(midi, down) {
-    var b = keys.querySelector('[data-midi="' + midi + '"]');
-    if (!b) { return; }
-    if (down) {
+    if (!down) { return; }
+    keys.querySelectorAll('[data-midi="' + midi + '"]').forEach(function (b) {
       b.classList.remove('is-ringing');
       void b.offsetWidth; // start the swing again
       b.classList.add('is-ringing');
-    }
+    });
   }
 
   draw();
@@ -121,8 +131,13 @@
      places. */
   if (opts) {
     opts.addEventListener('click', function (e) {
-      var b = e.target.closest('[data-names], [data-sharps]');
+      var b = e.target.closest('[data-names], [data-sharps], [data-move]');
       if (!b) { return; }
+      if (b.dataset.move) {
+        shift = Math.max(LOWEST_SHIFT, Math.min(HIGHEST_SHIFT, shift + Number(b.dataset.move)));
+        draw();
+        return;
+      }
       if (b.dataset.names) {
         root.classList.toggle('hide-names', b.dataset.names === 'hide');
       } else {
@@ -143,7 +158,7 @@
     recorder: root.querySelector('.bl-recorder'),
     show: show,
     hold: false,
-    lowest: function () { return 48; },
+    lowest: function () { return 48 + 12 * shift; },
     received: function (name) {
       var p = root.querySelector('.bl-received');
       if (p) { p.textContent = 'Someone sent you a song: ' + name + '. Press Play to hear it.'; p.hidden = false; }
