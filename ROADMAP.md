@@ -24,9 +24,10 @@ The five games:
 
 ## Status
 
-- **2026-12-05, night.** The first How Sound Works page, A String's Modes:
-  eight mode rows to switch on and hear, a string showing their sum, and a
-  tap to pluck it. A How Sound Works section on the home page and navbar.
+- **2026-12-05, night.** A String's Modes was built, then hidden: it stays
+  at `sound/string-modes.html` but is linked from nowhere. The home page has
+  a More to Explore section instead, linking Chrome Music Lab and two PhET
+  simulations.
 - **2026-12-05, evening.** The home page is a grid of picture tiles, Practice
   and Play, with Uke Songs as a sixth tile; the navbar links each quiz
   directly and keeps Play as a menu. The domain is verified with GitHub.
@@ -88,6 +89,12 @@ In order. Each is small enough for one sitting.
 
 ## Decisions Made
 
+- **No physics explainers** (2026-12-05). Chrome Music Lab and PhET already
+  cover string modes, building a sound from harmonics, spectra and Fourier
+  series, free and without ads, so the home page links to them. Considered
+  and dropped: string modes (built as `sound/string-modes.qmd`, kept hidden),
+  build a sound, take a real sound apart, the bell's minor third, why notes
+  sound good together, drums and plates.
 - **Name: Belementary School** (2026-12-05). "Elementary Music" is already an
   App Store app; "TrinityMusic" reads as religious and collides with Trinity
   College London's music exams. No app, school or web result used
@@ -164,29 +171,6 @@ sound rather than words. Agreed as worth doing on 2026-12-05.
   into Note Quiz.
 - **Loud and soft, fast and slow.** An elephant plays loud and slow, a mouse
   quiet and fast; tap the one you hear. For the youngest.
-
-### How Sound Works, for older children and parents
-
-Pages where reading is fine: the physics behind the games. Agreed as worth
-doing on 2026-12-05.
-
-- ~~**A string's modes.**~~ Built 2026-12-05 as `sound/string-modes.qmd`:
-  eight mode rows to switch on and hear, the string showing their sum, and a
-  tap on the string to pluck it.
-- **Build a sound.** Sliders for each harmonic, like organ drawbars; the wave
-  goes from a sine to square and sawtooth while it plays. Needs no
-  recordings, so the easiest first page.
-- **Take a real sound apart.** A live spectrum of the piano and bell
-  recordings: the piano's peaks evenly spaced, the bell's not. With the
-  microphone, a child sings and sees their own harmonics.
-- **The bell's minor third.** A church bell's hum, prime, tierce (a minor
-  third), quint and nominal, each drawn as a ringing pattern and played
-  alone; switching off the tierce changes the bell's mood. Needs its own bell
-  model, since the site's bells are a celesta.
-- **Why some notes sound good together.** The harmonics of two notes lined
-  up: an octave or fifth shares many, a semitone nearly meets and beats.
-- **Drums and plates.** A drumhead's modes and the sand patterns on a
-  vibrating plate, whose uneven tones are why a drum has no clear pitch.
 
 ## Technical Notes
 

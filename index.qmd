@@ -26,8 +26,12 @@ Free, with no ads, no account and nothing to install.
 [[🎸]{.tile-pic} [Uke Songs]{.tile-name} [Kid songs from Uke Skywalker]{.tile-note}](https://ukeskywalker.com/libraries/kids.html){.tile-purple}
 :::
 
-## How Sound Works
+## More to Explore
 
 ::: {.home-tiles}
-[[〰️]{.tile-pic} [String Modes]{.tile-name} [See and hear how a string vibrates]{.tile-note}](sound/string-modes.qmd){.tile-red}
+[[🎶]{.tile-pic} [Chrome Music Lab]{.tile-name} [Music toys from Google]{.tile-note}](https://musiclab.chromeexperiments.com/){.tile-red}
+
+[[🌊]{.tile-pic} [Wave on a String]{.tile-name} [A string to shake, from PhET]{.tile-note}](https://phet.colorado.edu/en/simulations/wave-on-a-string){.tile-orange}
+
+[[〰️]{.tile-pic} [Making Waves]{.tile-name} [Build a wave from sines, from PhET]{.tile-note}](https://phet.colorado.edu/en/simulations/fourier-making-waves){.tile-yellow}
 :::

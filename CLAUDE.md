@@ -33,13 +33,12 @@ watch the publish run. Andy can revert.
 - Nothing may copy Prodigies (Preschool Prodigies), and their name never
   appears in the site or an app listing.
 
-## How Sound Works pages
+## Hidden pages
 
-`sound/` holds pages on the physics behind the games, for older children and
-parents, where reading is fine. Each opens with a back link to the home page,
-then its toy, then the explanation. They have no game-button row, since they
-are not games. Adding one means a tile under How Sound Works on `index.qmd`
-and an entry in that navbar menu.
+`sound/string-modes.qmd` renders at its address but is linked from nowhere
+and kept out of the site search. Physics explainers were dropped on
+2026-12-05 because Chrome Music Lab and PhET already do them well, free and
+without ads; the home page links to those instead.
 
 ## Privacy
 

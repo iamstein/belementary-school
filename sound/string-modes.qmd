@@ -1,6 +1,7 @@
 ---
 title: "A String's Modes"
 toc: false
+search: false
 resources:
   - string-modes.js
 ---
