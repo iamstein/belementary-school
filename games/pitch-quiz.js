@@ -498,7 +498,7 @@
   var START_LEVEL = 4; // the white keys, C to high C, around middle C
   var settings = { notes: LEVELS[START_LEVEL - 1].notes.slice(),
                    octaves: LEVELS[START_LEVEL - 1].octaves.slice(),
-                   tonic: false };  // a Play C button, for relative pitch
+                   tonic: 'off' };  // 'c' or 'scale' adds buttons for relative pitch
   var state;
   var PRAISE = ['Yes!', 'Nice!', 'You got it!', 'Great!', 'Right!', 'Super!'];
 
@@ -510,6 +510,7 @@
     listen: root.querySelector('.pq-listen'),
     skip: root.querySelector('.pq-skip'),
     tonic: root.querySelector('.pq-tonic'),
+    scale: root.querySelector('.pq-scale'),
     tonicButtons: opts.querySelector('.pq-tonic-buttons'),
     bells: root.querySelector('.pq-bells'),
     status: root.querySelector('.pq-status'),
@@ -562,9 +563,10 @@
         (ins.id === instrument) + '">' + ins.name + '</button>';
     }).join('');
     el.tonicButtons.querySelectorAll('[data-tonic]').forEach(function (b) {
-      b.setAttribute('aria-pressed', String((b.dataset.tonic === 'on') === settings.tonic));
+      b.setAttribute('aria-pressed', String(b.dataset.tonic === settings.tonic));
     });
-    el.tonic.hidden = !settings.tonic;
+    el.tonic.hidden = settings.tonic === 'off';
+    el.scale.hidden = settings.tonic !== 'scale';
     var level = levelOf(settings.notes, settings.octaves);
     html = '';
     LEVELS.forEach(function (l, i) {
@@ -585,6 +587,7 @@
   function sorted(list) { return list.slice().sort(function (a, b) { return a - b; }); }
 
   function newGame() {
+    hush();
     state = {
       game: makeGame(settings.notes, settings.octaves, NOTES_PER_GAME),
       choices: sorted(settings.notes),
@@ -657,6 +660,7 @@
     el.listen.disabled = !playing;
     el.skip.disabled = !playing || state.revealed;
     el.tonic.disabled = !playing;
+    el.scale.disabled = !playing;
     el.count.textContent = state.done ? '' : 'Note ' + (state.at + 1) + ' of ' + state.game.length;
     var triesHtml = '';
     for (var i = 0; i < SHOW_ANSWER_AFTER; i++) {
@@ -713,6 +717,7 @@
 
   function listen() {
     if (state.done) { return; }
+    hush();
     ring(current().midi);
     swing(el.mystery);
     if (!state.heard) {
@@ -724,14 +729,41 @@
   /* Play C rings the C at the foot of the mystery note's octave, the 1 to
      count up from, as often as it is pressed. It costs no star. */
   function tonic() {
-    if (state.done || !settings.tonic) { return; }
-    ring(midiOf(0, current().octave));
-    var c = root.querySelector('.pq-bell[data-pc="0"]');
-    if (c) { swing(c); }
+    if (state.done || settings.tonic === 'off') { return; }
+    hush();
+    ringStep(0, current().octave);
+  }
+
+  function ringStep(pc, octave) {
+    ring(midiOf(pc, octave));
+    var b = root.querySelector('.pq-bell[data-pc="' + pc + '"]');
+    if (b) { swing(b); }
+  }
+
+  /* Play scale rings C up to high C from the same C, one bell at a time.
+     Anything else pressed cuts it short, so it never rings over the
+     mystery note. */
+  var SCALE = [0, 2, 4, 5, 7, 9, 11, 12];
+  var SCALE_STEP_MS = 380;
+  var scaleTimers = [];
+
+  function hush() {
+    scaleTimers.forEach(clearTimeout);
+    scaleTimers = [];
+  }
+
+  function scale() {
+    if (state.done || settings.tonic !== 'scale') { return; }
+    hush();
+    var octave = current().octave;
+    SCALE.forEach(function (pc, i) {
+      scaleTimers.push(setTimeout(function () { ringStep(pc, octave); }, i * SCALE_STEP_MS));
+    });
   }
 
   function guess(pc) {
     if (state.done || state.revealed) { return; }
+    hush();
     if (!state.heard) { listen(); return; }
     var note = current();
     var bell = root.querySelector('.pq-bell[data-pc="' + pc + '"]');
@@ -759,6 +791,7 @@
 
   function skip() {
     if (state.done || state.revealed) { return; }
+    hush();
     state.marks.push(starsFor(state.wrong, true));
     say('That one was ' + wordOf(current().pc) + '.');
     ring(current().midi);
@@ -821,7 +854,8 @@
     else if (b === el.listen) { listen(); }
     else if (b === el.skip) { skip(); }
     else if (b === el.tonic) { tonic(); }
-    else if (b.dataset.tonic) { settings.tonic = b.dataset.tonic === 'on'; drawSettings(); }
+    else if (b === el.scale) { scale(); }
+    else if (b.dataset.tonic) { settings.tonic = b.dataset.tonic; if (settings.tonic !== 'scale') { hush(); } drawSettings(); }
     else if (b === el.again) { newGame(); }
     else if (b.dataset.level) { setLevel(Number(b.dataset.level)); }
     else if (b.dataset.instrument) {
@@ -854,6 +888,8 @@
       if (pc !== undefined) { guess(pc); }
     } else if (e.code === 'KeyC' && !e.ctrlKey && !e.metaKey && !e.altKey) {
       tonic();
+    } else if (e.code === 'KeyS' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      scale();
     } else if (e.key === ' ' || e.key === 'Enter') {
       if (e.target.closest && e.target.closest('button')) { return; }
       listen();
