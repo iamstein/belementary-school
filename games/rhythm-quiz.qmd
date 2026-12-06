@@ -243,7 +243,10 @@ games, or **Mix** for a different one each rhythm:
   child picks the matching bar from three.
 - **Tap It.** The bar is shown. **Start** plays four clicks, and the child
   taps the rhythm in the next bar, on the big Tap button or any key, while a
-  blue line moves across the notes. **Hear it** plays it first.
+  blue line moves across the notes. **Hear it** plays it first. After the
+  first Start the game runs by itself: a rhythm tapped right moves on to the
+  next, which counts itself in, and a miss counts the same rhythm in again.
+  A bar with no taps at all waits for Start.
 - **Echo.** Call and response, with no notes shown. **Start** plays four
   clicks, then the rhythm, and the child taps it straight back in the bar after.
   The notes show once the bar is over.

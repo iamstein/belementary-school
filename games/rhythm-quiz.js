@@ -646,7 +646,15 @@
 
   function rng() { return Math.random(); }
 
-  function later(ms, fn) { timers.push(setTimeout(fn, ms)); }
+  /* A timer that stopAll() can cancel. It leaves the list when it fires,
+     so the list holds only what is still to come. */
+  function later(ms, fn) {
+    var id = setTimeout(function () {
+      timers = timers.filter(function (x) { return x !== id; });
+      fn();
+    }, ms);
+    timers.push(id);
+  }
 
   function stopAll() {
     timers.forEach(clearTimeout);
@@ -685,8 +693,10 @@
     state.played = false;
     say('');
     draw();
-    // A Hear It rhythm plays by itself once the sound has been switched on.
+    // A Hear It rhythm plays by itself once the sound has been switched on,
+    // and a Tap It rhythm counts itself in.
     if (kind === 'hear' && audio && state.at > 0) { later(500, listen); }
+    if (kind === 'tap' && audio && state.at > 0) { later(700, startTapping); }
   }
 
   function current() { return state.q; }
@@ -819,6 +829,8 @@
       say(state.tries === 0 ? TAP_PRAISE[Math.floor(rng() * TAP_PRAISE.length)]
                             : 'You got it! No star for that one.');
       state.phase = 'answered';
+      // Tap It moves on by itself after a moment to see the green notes.
+      if (q.kind === 'tap') { later(1800, advance); }
     } else {
       state.tries += 1;
       var missed = r.hits.filter(function (h) { return h < 0; }).length;
@@ -832,8 +844,15 @@
         }
         parts = [parts.join(' and ') + '.'];
       }
-      say(parts.join(' ') + ' Red marks show where. Try again!');
       state.phase = 'ready';
+      if (q.kind === 'tap' && state.taps.length) {
+        // Tap It counts the same rhythm in again by itself. With no taps
+        // at all it waits for Start, in case no one is there.
+        say(parts.join(' ') + ' Red marks show where. Again in a moment…');
+        later(2600, startTapping);
+      } else {
+        say(parts.join(' ') + ' Red marks show where. Try again!');
+      }
     }
     draw();
   }
@@ -1067,6 +1086,18 @@
   }
 
   /* ----- Input ----- */
+
+  /* Leaving the page stops whatever was playing or waiting to start, so
+     Tap It does not keep counting in on its own. */
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden || !state || state.done || !timers.length) { return; }
+    stopAll();
+    el.pad.classList.remove('is-live');
+    lightBeat(-1);
+    if (state.phase === 'tapping') { state.phase = 'ready'; }
+    say('Paused. Press the button to go on.');
+    draw();
+  });
 
   function primary() {
     var q = current();

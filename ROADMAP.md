@@ -25,6 +25,10 @@ The six games:
 
 ## Status
 
+- **2026-12-06, later after midnight.** Tap It runs by itself after the
+  first Start: a right rhythm moves on and the next counts itself in, a
+  miss counts the same rhythm in again, and a bar with no taps waits for
+  Start. Leaving the page pauses it.
 - **2026-12-06, after midnight.** Rhythm Quiz plays its notes and taps on a
   recorded drum, with a wood block or the old held tone in a new Sound
   setting. Hear It's three choices now always differ in where notes start,
