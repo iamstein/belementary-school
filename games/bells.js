@@ -1,5 +1,5 @@
-/* Bells: singing bells to play, from C3 to C6, on three shelves of eight
-   white bells each, C to the C above. The
+/* Bells: singing bells to play, from C4 to C7 at the start, on three
+   shelves of eight white bells each, C to the C above. The
    grandmas and grandpas sing the low octave, the grown-ups the middle one,
    and the babies the high one. Sound, the computer keyboard and the
    recorder come from music-toys.js. */
@@ -89,9 +89,10 @@
   if (!root) { return; }
   var keys = root.querySelector('.bl-shelves');
   var sharps = true;   // whether the sharp bells are out
-  /* Octaves moved up or down from the starting C3 to C6: one down reaches
-     C2, two up C8, the top of a piano. */
-  var shift = 0, LOWEST_SHIFT = -1, HIGHEST_SHIFT = 2;
+  /* Octaves moved up or down from C3 to C6. The shelves start one up, at
+     C4 to C7, nearer the sound of real bells; the lowest reaches C2 and the
+     highest C8, the top of a piano. */
+  var shift = 1, LOWEST_SHIFT = -1, HIGHEST_SHIFT = 2;
 
   function draw() {
     keys.innerHTML = SHELVES.map(function (s) {

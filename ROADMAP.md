@@ -20,11 +20,13 @@ The six games:
 | Note Quiz | A whole note on treble or bass staff, the child names it, against a clock |
 | Rhythm Quiz | Hear It, Tap It, Echo, Fill the Bar, or a mix |
 | Read and Play | A song on the staff, one note lit; the child taps its bell |
-| Bells | 3 shelves of C to C, C3 to C6 (from C2 to C5 up to C5 to C8), grandparents to babies; record, save, send |
+| Bells | 3 shelves of C to C, C4 to C7 (from C2 to C5 up to C5 to C8), grandparents to babies; record, save, send |
 | Piano | Recorded grand piano, 1 to 3 octaves, pedal; record, save, send |
 
 ## Status
 
+- **2026-12-06, evening.** Bells starts at C4 to C7, an octave higher than
+  before, nearer the sound of real bells.
 - **2026-12-06, after that.** Scripts and stylesheets are fingerprinted at
   publish, after a phone mixed a new page with an old script.
 - **2026-12-06, last.** Sound could stop on a phone after leaving the
