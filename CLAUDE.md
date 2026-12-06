@@ -38,7 +38,8 @@ watch the publish run. Andy can revert.
 `sound/string-modes.qmd` renders at its address but is linked from nowhere
 and kept out of the site search. Physics explainers were dropped on
 2026-12-05 because Chrome Music Lab and PhET already do them well, free and
-without ads; the home page links to those instead.
+without ads; `explore.qmd`, linked from the navbar and footer, points
+to those instead.
 
 ## Privacy
 

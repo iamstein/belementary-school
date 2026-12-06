@@ -1,0 +1,14 @@
+---
+title: "More to Explore"
+toc: false
+---
+
+Other free music sites, with no ads, kept here to try.
+
+::: {.home-tiles}
+[[🎶]{.tile-pic} [Chrome Music Lab]{.tile-name} [Music toys from Google]{.tile-note}](https://musiclab.chromeexperiments.com/){.tile-red}
+
+[[🌊]{.tile-pic} [Wave on a String]{.tile-name} [A string to shake, from PhET]{.tile-note}](https://phet.colorado.edu/en/simulations/wave-on-a-string){.tile-orange}
+
+[[〰️]{.tile-pic} [Making Waves]{.tile-name} [Build a wave from sines, from PhET]{.tile-note}](https://phet.colorado.edu/en/simulations/fourier-making-waves){.tile-yellow}
+:::

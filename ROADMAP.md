@@ -27,6 +27,10 @@ The seven games, and one tool:
 
 ## Status
 
+- **2026-12-06, More to Explore moved off the home page.** Chrome Music
+  Lab and the two PhET simulations now sit on their own page,
+  `explore.qmd`, linked as More in the navbar and in the footer beside
+  About. Andy is not yet sure any of them is worth a place on the home page.
 - **2026-12-06, the picture on the home page.** The bells-at-school picture
   sits beside the title on a wide screen, 18rem across, moving the tiles
   down by about 90 pixels. On a phone it sits at the foot of the page
@@ -241,7 +245,7 @@ In order. Each is small enough for one sitting.
   further work for now. Andy may return to it; see Ideas for Later.
 - **No physics explainers** (2026-12-05). Chrome Music Lab and PhET already
   cover string modes, building a sound from harmonics, spectra and Fourier
-  series, free and without ads, so the home page links to them. Considered
+  series, free and without ads, so the site links to them. Considered
   and dropped: string modes (built as `sound/string-modes.qmd`, kept hidden),
   build a sound, take a real sound apart, the bell's minor third, why notes
   sound good together, drums and plates.
