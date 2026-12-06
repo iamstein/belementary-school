@@ -27,6 +27,8 @@ The seven games, and one tool:
 
 ## Status
 
+- **2026-12-06, Uke Skywalker by name.** The Play tile and navbar entry
+  are called Uke Skywalker and link to its home page, not its kids' songs.
 - **2026-12-06, More to Explore moved off the home page.** Chrome Music
   Lab and the two PhET simulations now sit on their own page,
   `explore.qmd`, linked as More in the navbar and in the footer beside

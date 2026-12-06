@@ -42,8 +42,8 @@ website:
             text: Bells
           - href: games/piano.qmd
             text: Piano
-          - href: "https://ukeskywalker.com/libraries/kids.html"
-            text: Uke Songs
+          - href: "https://ukeskywalker.com"
+            text: Uke Skywalker
       - text: Tools
         menu:
           - href: tools/tuner.qmd

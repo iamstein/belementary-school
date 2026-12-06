@@ -38,7 +38,7 @@ screen. On a phone the picture moves to the foot of the page instead. -->
 
 [[🎹]{.tile-pic} [Piano]{.tile-name} [A grand piano with a pedal]{.tile-note}](games/piano.qmd){.tile-purple}
 
-[[🎸]{.tile-pic} [Uke Songs]{.tile-name} [Kid songs from Uke Skywalker]{.tile-note}](https://ukeskywalker.com/libraries/kids.html){.tile-violet}
+[[🎸]{.tile-pic} [Uke Skywalker]{.tile-name} [Songs to play on ukulele]{.tile-note}](https://ukeskywalker.com){.tile-violet}
 :::
 
 ## Tools
