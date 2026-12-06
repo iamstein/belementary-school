@@ -16,43 +16,125 @@
      quarters, for each time signature. */
   var METERS = {
     '2/4': { bar: 2, group: 1 }, '3/4': { bar: 3, group: 1 },
-    '4/4': { bar: 4, group: 1 }, '6/8': { bar: 3, group: 1.5 }
+    '4/4': { bar: 4, group: 1 }, '6/8': { bar: 3, group: 1.5 }, '3/8': { bar: 1.5, group: 1.5 }
   };
+
+  /* Key signatures: how many sharps (positive) or flats (negative), and the
+     letters they fall on, in the order they are written. */
+  var KEYS = { C: 0, Am: 0, G: 1, Em: 1, D: 2, Bm: 2, A: 3, 'F#m': 3, F: -1, Dm: -1, Bb: -2, Gm: -2, Eb: -3, Cm: -3 };
+  var SHARP_ORDER = [3, 0, 4, 1, 5, 2, 6];   // F C G D A E B
+  var FLAT_ORDER = [6, 2, 5, 1, 4, 0, 3];    // B E A D G C F
+  /* Where each sign of a key signature sits on the treble staff, as an
+     offset from E4. */
+  var SHARP_PLACE = [8, 5, 9, 6, 3, 7, 4];
+  var FLAT_PLACE = [4, 7, 3, 6, 2, 5, 1];
+
+  function keyOf(song) { return KEYS[song.key || 'C'] || 0; }
+
+  /* The sharp (1) or flat (-1) the key signature puts on a letter, or 0. */
+  function keyAlter(count, letter) {
+    if (count > 0) { return SHARP_ORDER.slice(0, count).indexOf(letter) >= 0 ? 1 : 0; }
+    if (count < 0) { return FLAT_ORDER.slice(0, -count).indexOf(letter) >= 0 ? -1 : 0; }
+    return 0;
+  }
 
   function step(letter, octave) { return 7 * octave + letter; }
 
   /* Turns a song into notes, each with its letter (0 for C to 6 for B),
-     octave, MIDI number, kind (s, e, q, h or w), whether it is dotted, its
-     length in quarters, and the bar and beat it starts on. A pickup makes
-     bar 0 a short one. */
+     alteration (1 sharp, -1 flat), octave, MIDI number, kind (s, e, q, h or
+     w), whether it is dotted, its length in quarters, and the bar and beat
+     it starts on. A rest is R and a length, and has rest: true. A pickup
+     makes bar 0 a short one.
+
+     Notes are written as they sound, F#4 or Bb4, whatever the key. `acc`
+     then says which sign to draw before a note: none where the key
+     signature or an earlier note in the same bar already says it, and a
+     natural where one of those has to be cancelled. */
   function parse(song) {
     var meter = METERS[song.meter || '4/4'];
     var at = song.pickup ? meter.bar - song.pickup : 0;
-    return song.notes.trim().split(/\s+/).map(function (tok) {
-      var m = tok.match(/^([A-G])(\d)([sehqw])(\.?)$/);
-      if (!m) { throw new Error(song.id + ': bad note ' + tok); }
-      var letter = LETTERS.indexOf(m[1]), octave = Number(m[2]);
-      var len = BEATS[m[3]] * (m[4] ? 1.5 : 1);
-      var n = { letter: letter, octave: octave, kind: m[3], dot: !!m[4], len: len,
-        midi: 12 * (octave + 1) + SEMITONE[letter],
+    var notes = song.notes.trim().split(/\s+/).map(function (tok) {
+      var r = tok.match(/^R([sehqw])(\.?)$/);
+      var m = tok.match(/^([A-G])([#b]?)(\d)([sehqw])(\.?)$/);
+      if (!r && !m) { throw new Error(song.id + ': bad note ' + tok); }
+      var kind = r ? r[1] : m[4], dot = !!(r ? r[2] : m[5]);
+      var n = { kind: kind, dot: dot, len: BEATS[kind] * (dot ? 1.5 : 1),
         bar: Math.floor(at / meter.bar + 1e-9), beat: at % meter.bar };
-      at += len;
+      if (r) {
+        n.rest = true;
+      } else {
+        n.letter = LETTERS.indexOf(m[1]);
+        n.alter = m[2] === '#' ? 1 : (m[2] === 'b' ? -1 : 0);
+        n.octave = Number(m[3]);
+        n.midi = 12 * (n.octave + 1) + SEMITONE[n.letter] + n.alter;
+      }
+      at += n.len;
       return n;
     });
+    var key = keyOf(song), bar = -1, inBar = {};
+    notes.forEach(function (n) {
+      if (n.bar !== bar) { bar = n.bar; inBar = {}; }
+      if (n.rest) { return; }
+      var where = step(n.letter, n.octave);
+      var now = where in inBar ? inBar[where] : keyAlter(key, n.letter);
+      n.acc = n.alter === now ? null : (n.alter === 1 ? '#' : (n.alter === -1 ? 'b' : 'n'));
+      inBar[where] = n.alter;
+    });
+    return notes;
   }
+
+  function nameOf(n) { return LETTERS[n.letter] + (n.alter === 1 ? '♯' : (n.alter === -1 ? '♭' : '')); }
 
   /* ---------- Drawing the staff ---------- */
 
   /* SVG units are pixels: staff lines 10 apart, the bottom line (E4) at
      y = 76. A note's offset counts lines and spaces up from E4. */
-  var GAP = 10, BOTTOM = 76, CLEF = 44, METER_W = 22;
+  var GAP = 10, BOTTOM = 76, CLEF = 44, METER_W = 26;
   var WIDTH = { s: 22, e: 26, q: 32, h: 40, w: 48 };
   var STEM = 32;
   var INK = '#111', DONE = '#b3b3b3', LIT = '#1e7fc4';
 
   function offsetOf(n) { return step(n.letter, n.octave) - step(2, 4); }
   function yOf(offset) { return BOTTOM - offset * GAP / 2; }
-  function widthOf(n) { return WIDTH[n.kind] + (n.dot ? 6 : 0); }
+  function widthOf(n) { return WIDTH[n.kind] + (n.dot ? 6 : 0) + (n.acc ? 10 : 0); }
+  function keyWidth(song) { return Math.abs(keyOf(song)) * 9 + (keyOf(song) ? 4 : 0); }
+
+  /* A sharp, flat or natural sign centred on (x, y), drawn as lines so it
+     looks the same in every browser. */
+  function signSvg(sign, x, y, color) {
+    var st = ' stroke="' + color + '" stroke-linecap="round" fill="none"';
+    if (sign === '#') {
+      return '<path d="M ' + (x - 2) + ' ' + (y - 9) + ' V ' + (y + 10) + ' M ' + (x + 2) + ' ' + (y - 10) + ' V ' + (y + 9) + '"' + st + ' stroke-width="1.2"/>' +
+        '<path d="M ' + (x - 4.5) + ' ' + (y - 1.5) + ' L ' + (x + 4.5) + ' ' + (y - 4.5) + ' M ' + (x - 4.5) + ' ' + (y + 4.5) +
+        ' L ' + (x + 4.5) + ' ' + (y + 1.5) + '"' + st + ' stroke-width="2.6"/>';
+    }
+    if (sign === 'b') {
+      return '<path d="M ' + (x - 3) + ' ' + (y - 14) + ' V ' + (y + 5) + ' C ' + (x + 6) + ' ' + y + ' ' + (x + 5) + ' ' + (y - 6) +
+        ' ' + (x - 3) + ' ' + (y - 1) + '"' + st + ' stroke-width="1.6"/>';
+    }
+    return '<path d="M ' + (x - 3) + ' ' + (y - 10) + ' V ' + (y + 3.5) + ' M ' + (x + 3) + ' ' + (y - 3.5) + ' V ' + (y + 10) + '"' + st + ' stroke-width="1.2"/>' +
+      '<path d="M ' + (x - 3) + ' ' + (y - 1) + ' L ' + (x + 3) + ' ' + (y - 3) + ' M ' + (x - 3) + ' ' + (y + 4) + ' L ' + (x + 3) + ' ' + (y + 2) +
+      '"' + st + ' stroke-width="2.4"/>';
+  }
+
+  /* A rest of each length, drawn as shapes around the middle line. */
+  function restSvg(n, x, color) {
+    var mid = yOf(4);
+    if (n.kind === 'w') { return '<rect x="' + (x - 6) + '" y="' + yOf(6) + '" width="12" height="5" fill="' + color + '"/>'; }
+    if (n.kind === 'h') { return '<rect x="' + (x - 6) + '" y="' + (mid - 5) + '" width="12" height="5" fill="' + color + '"/>'; }
+    if (n.kind === 'q') {
+      return '<path d="M ' + (x - 2) + ' ' + (mid - 13) + ' L ' + (x + 3) + ' ' + (mid - 5) + ' L ' + (x - 2) + ' ' + (mid + 1) +
+        ' L ' + (x + 3) + ' ' + (mid + 7) + ' C ' + (x - 4) + ' ' + (mid + 4) + ' ' + (x - 3) + ' ' + (mid + 10) + ' ' + x + ' ' + (mid + 13) +
+        '" stroke="' + color + '" stroke-width="2.4" fill="none" stroke-linejoin="round" stroke-linecap="round"/>';
+    }
+    var hooks = n.kind === 's' ? 2 : 1, out = '';
+    for (var i = 0; i < hooks; i++) {
+      var hy = yOf(5) + i * GAP;
+      out += '<circle cx="' + (x - 3) + '" cy="' + hy + '" r="2.4" fill="' + color + '"/>' +
+        '<path d="M ' + (x - 3) + ' ' + (hy + 1.5) + ' Q ' + (x + 1) + ' ' + (hy + 3) + ' ' + (x + 4) + ' ' + (hy - 2) + '" stroke="' + color + '" stroke-width="1.5" fill="none"/>';
+    }
+    return out + '<path d="M ' + (x + 4) + ' ' + (yOf(5) - 2) + ' L ' + (x - 1) + ' ' + (yOf(1) - (hooks - 1) * GAP) + '" stroke="' + color + '" stroke-width="1.5"/>';
+  }
 
   function ovalPath(cx, cy, rx, ry, deg) {
     var t = deg * Math.PI / 180;
@@ -65,7 +147,8 @@
   /* Splits the bars into lines that fit `width` pixels, at most four bars
      to a line, then stretches each line's bars to fill it. The first line
      also carries the time signature. */
-  function layout(notes, width) {
+  function layout(song, notes, width) {
+    var keyW = keyWidth(song);
     var bars = [];
     notes.forEach(function (n, i) {
       if (!bars[n.bar]) { bars[n.bar] = { first: i, last: i, natural: 16 }; }
@@ -73,7 +156,8 @@
       bars[n.bar].natural += widthOf(n);
     });
     var lines = [], line = null;
-    function room(index) { return width - CLEF - 6 - (index === 0 ? METER_W : 0); }
+    function head(index) { return CLEF + keyW + (index === 0 ? METER_W : 0); }
+    function room(index) { return width - head(index) - 6; }
     bars.forEach(function (b, k) {
       if (!line || line.bars.length === 4 || line.used + b.natural > room(lines.length - 1)) {
         line = { bars: [], used: 0 };
@@ -83,7 +167,7 @@
       line.used += b.natural;
     });
     lines.forEach(function (l, li) {
-      var start = CLEF + (li === 0 ? METER_W : 0);
+      var start = head(li);
       var stretch = (width - start - 6) / l.used;
       var x = start;
       l.places = l.bars.map(function (k) {
@@ -105,7 +189,7 @@
     var groups = {}, cur = null, key = null;
     for (var i = first; i <= last; i++) {
       var n = notes[i];
-      var beamable = n.kind === 'e' || n.kind === 's';
+      var beamable = !n.rest && (n.kind === 'e' || n.kind === 's');
       var k = n.bar + ':' + Math.floor(n.beat / meter.group + 1e-9);
       if (beamable && cur && key === k) {
         cur.push(i);
@@ -122,7 +206,7 @@
      done, and the note at `current` is lit. */
   function lineSvg(song, notes, line, width, current, names, isLast) {
     var meter = METERS[song.meter || '4/4'];
-    var lowest = Math.min.apply(null, notes.map(offsetOf));
+    var lowest = Math.min.apply(null, notes.filter(function (n) { return !n.rest; }).map(offsetOf));
     var namesY = BOTTOM + 30 + Math.max(0, -2 - lowest) * GAP / 2;
     var height = namesY + (names ? 8 : -10);
     var h = '<svg viewBox="0 0 ' + width + ' ' + height + '" width="' + width + '" height="' + height +
@@ -132,10 +216,14 @@
       h += '<line x1="4" x2="' + (width - 2) + '" y1="' + y + '" y2="' + y + '" stroke="#222" stroke-width="1.2"/>';
     }
     h += '<text class="rp-clef" x="6" y="' + yOf(-1.5) + '" font-size="96">𝄞</text>';
+    var key = keyOf(song);
+    for (var ks = 0; ks < Math.abs(key); ks++) {
+      h += signSvg(key > 0 ? '#' : 'b', CLEF + 4 + 9 * ks, yOf(key > 0 ? SHARP_PLACE[ks] : FLAT_PLACE[ks]), '#222');
+    }
     if (line === line.all[0]) {
-      var parts = (song.meter || '4/4').split('/');
-      h += '<text class="rp-meter" x="' + (CLEF + 8) + '" y="' + (yOf(4) - 1) + '" text-anchor="middle">' + parts[0] + '</text>' +
-        '<text class="rp-meter" x="' + (CLEF + 8) + '" y="' + (yOf(0) - 1) + '" text-anchor="middle">' + parts[1] + '</text>';
+      var parts = (song.meter || '4/4').split('/'), mx = CLEF + keyWidth(song) + 11;
+      h += '<text class="rp-meter" x="' + mx + '" y="' + (yOf(4) - 1) + '" text-anchor="middle">' + parts[0] + '</text>' +
+        '<text class="rp-meter" x="' + mx + '" y="' + (yOf(0) - 1) + '" text-anchor="middle">' + parts[1] + '</text>';
     }
 
     var xs = {};
@@ -143,7 +231,7 @@
       var x = p.x + 12 * p.scale;
       for (var j = line.first; j <= line.last; j++) {
         if (notes[j].bar !== p.bar) { continue; }
-        xs[j] = x + 9;
+        xs[j] = x + 9 + (notes[j].acc ? 10 * p.scale : 0);
         x += widthOf(notes[j]) * p.scale;
       }
       var bx = p.x + p.w;
@@ -161,7 +249,13 @@
 
     for (var k = line.first; k <= line.last; k++) {
       var n = notes[k];
+      if (n.rest) {
+        h += restSvg(n, xs[k], k < current ? DONE : INK);
+        if (n.dot) { h += '<circle cx="' + (xs[k] + 9) + '" cy="' + (yOf(5)) + '" r="1.8" fill="' + (k < current ? DONE : INK) + '"/>'; }
+        continue;
+      }
       var cx = xs[k], off = offsetOf(n), cy = yOf(off), color = colorOf(k);
+      if (n.acc) { h += signSvg(n.acc, cx - 15, cy, color); }
       if (k === current) {
         h += '<circle cx="' + cx + '" cy="' + cy + '" r="15" fill="#bfe4f7"/>';
       }
@@ -249,8 +343,9 @@
 
     if (names) {
       for (var q = line.first; q <= line.last; q++) {
+        if (notes[q].rest) { continue; }
         h += '<text x="' + xs[q] + '" y="' + namesY + '" text-anchor="middle" font-size="14" font-weight="700" fill="' +
-          (q === current ? LIT : (q < current ? DONE : '#555')) + '">' + LETTERS[notes[q].letter] + '</text>';
+          (q === current ? LIT : (q < current ? DONE : '#555')) + '">' + nameOf(notes[q]) + '</text>';
       }
     }
     return h + '</svg>';
@@ -300,7 +395,9 @@
 
   function newGame() {
     stopPlayback();
-    state = { notes: parse(song()), at: 0, stars: 0, missed: false, done: false, playing: -1 };
+    var notes = parse(song());
+    state = { notes: notes, at: nextNote(notes, 0), stars: 0, missed: false, done: false, playing: -1,
+      total: notes.filter(function (n) { return !n.rest; }).length };
     el.title.textContent = song().name;
     el.done.hidden = true;
     say('Find this note on the bells.');
@@ -311,11 +408,17 @@
 
   function say(text) { el.status.textContent = text; }
 
+  /* The first note at or after index i, skipping rests. */
+  function nextNote(notes, i) {
+    while (i < notes.length && notes[i].rest) { i++; }
+    return i;
+  }
+
   function drawStars() { el.stars.textContent = '★ ' + state.stars; }
 
   function drawStaff() {
     var width = Math.max(260, Math.floor(el.staff.getBoundingClientRect().width));
-    var lines = layout(state.notes, width);
+    var lines = layout(song(), state.notes, width);
     lines.forEach(function (l) { l.all = lines; });
     var current = state.playing >= 0 ? state.playing : (state.done ? -1 : state.at);
     var find = current >= 0 ? current : state.notes.length - 1;
@@ -326,24 +429,43 @@
   }
 
   /* The shelf holds every white note from the song's lowest to its
-     highest, and at least eight bells, adding higher ones first. Each
-     octave has its own family, as in Bells: grandparents in the third,
-     grown-ups in the fourth, babies in the fifth. */
+     highest, and at least eight bells, adding higher ones first. A song
+     with any sharp or flat also gets every sharp bell in that range, in a
+     row above, as in Bells; they are named as flats when the song is
+     written with flats. Each octave has its own family: grandparents in
+     the third, grown-ups in the fourth, babies in the fifth. */
+  var FLAT_NAMES = { 1: 'D♭', 3: 'E♭', 6: 'G♭', 8: 'A♭', 10: 'B♭' };
+
   function drawBells() {
-    var steps = state.notes.map(function (n) { return step(n.letter, n.octave); });
+    var played = state.notes.filter(function (n) { return !n.rest; });
+    var steps = played.map(function (n) { return step(n.letter, n.octave); });
     var lo = Math.min.apply(null, steps), hi = Math.max.apply(null, steps);
     while (hi - lo < 7) { if (hi < step(0, 6)) { hi++; } else { lo--; } }
-    var html = '', count = hi - lo + 1;
+    var sharps = played.some(function (n) { return n.alter !== 0; });
+    var flats = keyOf(song()) < 0 || played.some(function (n) { return n.alter === -1; });
+    var html = '', col = 1;
+    function bell(midi, octave, n, black) {
+      var pc = ((midi % 12) + 12) % 12;
+      var label = black && flats ? FLAT_NAMES[pc] : window.BellArt.names[pc];
+      var group = octave <= 3 ? 'grand' : (octave >= 5 ? 'baby' : 'adult');
+      return '<button type="button" class="rp-bell' + (black ? ' is-sharp' : '') + '" data-midi="' + midi +
+        '" style="grid-column: ' + (black ? col + 1 : col) + ' / span 2; grid-row: ' + (black ? 1 : 2) +
+        '" aria-label="' + label.replace('♯', ' sharp').replace('♭', ' flat') + ' ' + octave + '">' +
+        window.BellArt.svg(window.BellArt.colors[pc], label, group, n) + '</button>';
+    }
     for (var s = lo; s <= hi; s++) {
       var letter = s % 7, octave = Math.floor(s / 7);
       var midi = 12 * (octave + 1) + SEMITONE[letter];
-      var group = octave <= 3 ? 'grand' : (octave >= 5 ? 'baby' : 'adult');
-      html += '<button type="button" class="rp-bell" data-midi="' + midi + '" aria-label="' +
-        LETTERS[letter] + ' ' + octave + '">' +
-        window.BellArt.svg(window.BellArt.colors[SEMITONE[letter]], LETTERS[letter], group, s - lo) + '</button>';
+      html += bell(midi, octave, s - lo, false);
+      // A sharp bell between this white bell and the next, where a piano
+      // has a black key.
+      if (sharps && s < hi && letter !== 2 && letter !== 6) {
+        html += bell(midi + 1, octave, s - lo, true);
+      }
+      col += 2;
     }
     el.bells.innerHTML = html;
-    el.bells.style.gridTemplateColumns = 'repeat(' + count + ', minmax(0, 4.5rem))';
+    el.bells.style.gridTemplateColumns = 'repeat(' + (col - 1) + ', minmax(0, 2.25rem))';
     root.classList.toggle('hide-bell-names', !settings.bellNames);
   }
 
@@ -374,11 +496,11 @@
     }
     if (!state.missed) { state.stars += 1; }
     state.missed = false;
-    state.at += 1;
+    state.at = nextNote(state.notes, state.at + 1);
     drawStars();
     if (state.at === state.notes.length) {
       state.done = true;
-      say('You played ' + song().name + '! ★ ' + state.stars + ' of ' + state.notes.length);
+      say('You played ' + song().name + '! ★ ' + state.stars + ' of ' + state.total);
       el.done.hidden = false;
     } else {
       say(PRAISE[state.at % PRAISE.length]);
@@ -395,6 +517,7 @@
     el.hear.setAttribute('aria-pressed', 'true');
     var beat = 0.55, t = 0;
     state.notes.forEach(function (n, i) {
+      if (n.rest) { t += n.len * beat; return; }
       timers.push(setTimeout(function () {
         state.playing = i;
         ring(n.midi);

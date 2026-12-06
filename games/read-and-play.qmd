@@ -71,7 +71,7 @@ resources:
   display: grid;
   grid-template-columns: repeat(8, minmax(0, 4.5rem));
   justify-content: center;
-  gap: 0.2rem;
+  column-gap: 0.15rem;
   padding: 0.2rem 0.3rem 0.6rem;
   background: linear-gradient(transparent calc(100% - 0.7rem), #b9844f calc(100% - 0.7rem),
     #b9844f calc(100% - 0.25rem), #8c5f33 calc(100% - 0.25rem));
@@ -86,6 +86,8 @@ resources:
   transform-origin: 50% 8%;
   -webkit-tap-highlight-color: transparent;
 }
+.rp-bell.is-sharp { width: 86%; justify-self: center; align-self: end; }
+.rp-bells { row-gap: 0.1rem; }
 .rp-bell svg { display: block; width: 100%; height: auto; pointer-events: none; }
 .rp-game.hide-bell-names .bl-name { display: none; }
 .rp-bell.is-ringing { animation: rp-swing 0.7s ease-out; }
@@ -209,6 +211,20 @@ plays. **Play again** starts over.
 The shelf holds a bell for every note from the song's lowest to its highest,
 and at least eight. A song that goes below middle C brings out the
 grandparents' bells, as in [Bells](bells.qmd).
+
+## Harder Songs
+
+The songs at the end of the list have sharps and flats: Twinkle Twinkle and
+Ode to Joy in D, Happy Birthday in F, Bach's Minuet in G (by Christian
+Petzold) and the opening of Für Elise. Their shelves have a row of sharp
+bells above, where a piano has its black keys, named as flats in a song
+written with flats.
+
+The staff shows these songs as printed music does. A key signature after the
+clef says which notes are sharp or flat all through the song, so those notes
+carry no sign of their own. A sign before a note lasts to the end of its bar,
+and a natural sign (♮) cancels a sharp or flat. The names under the notes
+always give the full name, such as F♯.
 
 The song shows one line at a time, and the next line appears when the light
 reaches it.

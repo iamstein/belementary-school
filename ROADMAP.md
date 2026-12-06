@@ -25,6 +25,10 @@ The six games:
 
 ## Status
 
+- **2026-12-05, latest.** Read and Play reads sharps and flats: key
+  signatures, accidentals with naturals, rests, 3/8, and a row of sharp
+  bells for songs that need them. Five harder songs: Twinkle and Ode to Joy
+  in D, Happy Birthday in F, Minuet in G and the opening of Für Elise.
 - **2026-12-05, later still.** Read and Play has fourteen songs: four as
   buttons, the rest under More songs with a search box. Hear it turns into
   Stop while it plays. The staff now handles 3/4 and 6/8, pickups,
@@ -164,7 +168,7 @@ data.
   quality uneven); the ABC transcriptions of The Everyday Song Book (1927,
   public domain in the US); Ruth Crawford Seeger's American Folk Songs for
   Children on IMSLP; and transcribing well-known songs by hand in batches.
-  Any of them needs songs turned into C major and checked by ear.
+  Any of them needs songs checked by ear; sharps and flats are fine now.
 - Download a recorded song as a sound file, not only as a link.
 - A bell for each instrument in Pitch Quiz's settings, so the sound choice is
   visible as well as audible.
