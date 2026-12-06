@@ -25,6 +25,8 @@ The six games:
 
 ## Status
 
+- **2026-12-06, later again.** The game pages open with one link back to
+  the home page; the row of buttons for the other games is gone.
 - **2026-12-06, still later.** Fill the Bar plays nothing unless asked:
   Hear it plays the bar with the gap silent, and a right answer moves on
   without playing the filled bar.

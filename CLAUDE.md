@@ -18,17 +18,17 @@ watch the publish run. Andy can revert.
 
 ## Game pages
 
-- Every game page opens with the `.game-buttons` switcher: a back link to the
-  home page, then one rainbow button per game, a picture and a name each, the
-  current game as a `{.is-current}` span. Adding a game means adding its
-  button on every game page, a line on `index.qmd` and an entry in the navbar
-  in `_quarto.yml`.
+- Every game page opens with a `.back-link` block holding one link back to
+  the home page, and no buttons for the other games (removed 2026-12-06 at
+  Andy's request). Adding a game means a tile on `index.qmd` and an entry in
+  the navbar in `_quarto.yml`.
 - Then the game itself, with no paragraph above it; then `## Settings`, with
   the controls in their own `#xx-options` block; then the instructions.
 - A right answer on the first try earns a star, and a right answer after a
   miss earns none.
-- Sound must work on an iPhone with the silent switch on: see `getAudio()` in
-  any game script.
+- Sound must work on an iPhone with the silent switch on, and after leaving
+  the browser and coming back: every game gets its sound engine from
+  `games/phone-audio.js`.
 - Never link to a game or app that shows ads.
 - Nothing may copy Prodigies (Preschool Prodigies), and their name never
   appears in the site or an app listing.
