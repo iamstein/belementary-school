@@ -9,7 +9,7 @@ school.
 
 ## No Ads, No Account, No Data Collected
 
-- No ads, and no links to games that show them.
+- No ads.
 - No account or sign-in.
 - No data collected. Settings and saved songs stay in this browser on this
   device, and a song you send travels inside the link itself. The pages load
