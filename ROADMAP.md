@@ -25,6 +25,9 @@ The six games:
 
 ## Status
 
+- **2026-12-06, the bell names in Pitch Quiz.** The letters on the row of
+  bells moved from the knob to under each bell, as big as the scale
+  numbers above. The mystery bell still shows ? or its note on the knob.
 - **2026-12-06, for relative pitch.** Pitch Quiz has a Hear C setting,
   off by default, that adds a Play C button beside Listen. It rings the C
   at the foot of the mystery note's octave, as often as wanted, at no cost

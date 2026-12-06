@@ -523,8 +523,10 @@
     range: opts.querySelector('.pq-range')
   };
 
-  /* A bell drawn in SVG: a knob on top that carries the note's name, a body
-     in the note's colour, and a face. */
+  /* A bell drawn in SVG: a knob on top, a body in the note's colour, and a
+     face. The mystery bell's knob carries ? or the note's name; the bells
+     in the row leave it blank and show the name underneath, where it can
+     be as big as the number above. */
   function bellSvg(color, label, face) {
     var eyes = face
       ? '<circle cx="40" cy="58" r="3.5" fill="#3b2314"/><circle cx="60" cy="58" r="3.5" fill="#3b2314"/>' +
@@ -536,8 +538,8 @@
       '<path d="M22 94 Q26 100 34 101" stroke="rgba(255,255,255,0.55)" stroke-width="3" fill="none" stroke-linecap="round"/>' +
       eyes +
       '<circle cx="50" cy="16" r="13" fill="#fff" stroke="' + color + '" stroke-width="3"/>' +
-      '<text x="50" y="21.5" text-anchor="middle" font-size="' + (label.length > 1 ? 13 : 16) +
-      '" font-weight="700" fill="#3b2314">' + label + '</text>' +
+      (label ? '<text x="50" y="21.5" text-anchor="middle" font-size="' + (label.length > 1 ? 13 : 16) +
+      '" font-weight="700" fill="#3b2314">' + label + '</text>' : '') +
       '</svg>';
   }
 
@@ -624,7 +626,8 @@
       html += '<button type="button" class="pq-bell" data-pc="' + pc + '" aria-label="' +
         wordOf(pc) + (n.alt ? ' or ' + n.alt : '') + '">' +
         '<span class="pq-key">' + stepLabel(pc) + '</span>' +
-        bellSvg(n.color, n.name, true) + '</button>';
+        bellSvg(n.color, '', true) +
+        '<span class="pq-key pq-letter">' + n.name + '</span></button>';
     });
     el.bells.innerHTML = html;
     var piano = state.choices.some(function (pc) { return NOTES[pc].alt; });
