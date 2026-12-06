@@ -246,7 +246,8 @@ games, or **Mix** for a different one each rhythm:
   next, which counts itself in, and a miss counts the same rhythm in again.
   A bar with no taps at all waits for Start.
 - **Echo.** Call and response, with no notes shown. **Start** plays four
-  clicks, then the rhythm, and the child taps it straight back in the bar after.
+  clicks, then the rhythm, then four more clicks to count the child in, and
+  the child taps it back in the bar after.
   The notes show once the bar is over.
 - **Fill the Bar.** A bar has one note missing, and the child picks the note
   that fills the gap, by counting the beats left over. **Hear it** plays the

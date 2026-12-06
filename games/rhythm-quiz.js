@@ -2,7 +2,7 @@
 
    Hear It      a rhythm plays, and the child picks its notation from three.
    Tap It       a rhythm is shown, and the child taps it after a count-in.
-   Echo         a rhythm plays, and the child taps it back in the next bar.
+   Echo         a rhythm plays, and the child taps it back after a count-in.
    Fill the Bar a bar has a gap, and the child picks the note that fills it.
 
    A game is ten rhythms, with one star for each one right on the first try.
@@ -632,7 +632,7 @@
   var PROMPTS = {
     hear: 'Listen, then pick the rhythm you heard.',
     tap: 'Press Start, wait for the four clicks, then tap the rhythm.',
-    echo: 'Press Start and listen. Then tap the same rhythm right back.',
+    echo: 'Press Start and listen. After four more clicks, tap the same rhythm back.',
     fill: 'One note is missing. Which note fills the gap?'
   };
   var PRAISE = ['Yes!', 'Right!', 'You got it!', 'Great!', 'Nice one!', 'That’s it!'];
@@ -772,7 +772,8 @@
   }
 
   /* Tap It and Echo. Tap It: a bar of clicks, then the child's bar. Echo:
-     a bar of clicks, the game's bar, then the child's bar. */
+     a bar of clicks, the game's bar, a second bar of clicks to count the
+     child in, then the child's bar. */
   function startTapping() {
     var q = current();
     if (state.done || !q) { return; }
@@ -780,7 +781,7 @@
       stopAll();
       var len = settings.beats * spb();
       var start = a.ctx.currentTime + 0.15;
-      var bars = q.kind === 'echo' ? 3 : 2;
+      var bars = q.kind === 'echo' ? 4 : 2;
       var yours = start + (bars - 1) * len;
       state.phase = 'tapping';
       state.taps = [];
@@ -794,6 +795,8 @@
           if (q.kind === 'tap') { playhead(a, yours); }
         } else if (q.kind === 'echo' && b === 1) {
           say('Listen…');
+        } else if (q.kind === 'echo' && b === 2) {
+          say('Get ready to tap…');
         } else {
           say(q.kind === 'echo' ? 'Get ready to listen…' : 'Get ready…');
         }
