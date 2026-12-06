@@ -1,6 +1,8 @@
 project:
   type: website
   output-dir: _site
+  resources:
+    - images/share.png
   render:
     - "*.qmd"
     - "games/*.qmd"
@@ -11,6 +13,14 @@ website:
   title: "Belementary School"
   site-url: "https://belementaryschool.com"
   favicon: favicon.svg
+  description: "Free music games for children and their families: pitch, note reading and rhythm, with bells and a piano to play. No ads, no account."
+  image: images/share.png
+  image-alt: "Singing bells in a classroom, grandmas, grandpas, grown-ups and babies, learning their notes from a grandma bell at the chalkboard"
+  open-graph:
+    image-width: 1200
+    image-height: 630
+  twitter-card:
+    card-style: summary_large_image
   page-navigation: false
   navbar:
     left:

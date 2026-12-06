@@ -27,6 +27,13 @@ The seven games, and one tool:
 
 ## Status
 
+- **2026-12-06, a picture for shared links.** A link to the site shared on
+  Facebook, LinkedIn or in a message now shows `images/share.png`: the
+  singing bells in a classroom, grandmas, grandpas, grown-ups and babies at
+  desks, each wearing a note name, while a grandma bell points at C on a
+  staff on the chalkboard. `_scripts/make-share-image.py` draws it and has
+  Chrome save it as a 1200 by 630 PNG; it needs a Mac for the fonts.
+  `_quarto.yml` gives every page the picture and a one-line description.
 - **2026-12-06, a steadier, quicker tuner.** Andy found the needle slow to
   move, D3 unreliable and Auto unsure. The tuner now reads 30 times a
   second instead of 15, with no loudness cutoff, so a fading string or a
