@@ -7,7 +7,6 @@
   'use strict';
 
   var NOTES_PER_GAME = 10;
-  var TRIES = 3;          // wrong tries on one note before it is shown
   var NAMES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
   var FLATS = ['', 'D♭', '', 'E♭', '', '', 'G♭', '', 'A♭', '', 'B♭', ''];
   var WHITE = [0, 2, 4, 5, 7, 9, 11];
@@ -87,7 +86,9 @@
 
   /* letter is 'white', 'all' or one pitch class, 0 for C to 11 for B;
      number is an octave from 2 to 6, or 'any' for 3 to 5. */
-  var settings = { steps: 'half', letter: 'white', number: '4', span: 12,
+  /* tries is how many wrong guesses on one note before it is shown, from
+     1 to 5, or 0 for no limit. */
+  var settings = { steps: 'half', letter: 'white', number: '4', span: 12, tries: 3,
                    tonic: 'off' };  // the Play C and Play scale buttons: 'off', 'c' or 'scale'
   var state;
   var PRAISE = ['Yes!', 'Nice!', 'You found it!', 'Great ears!', 'Right!', 'Super!'];
@@ -188,6 +189,7 @@
     });
     opts.querySelector('.ps-letter').value = settings.letter;
     opts.querySelector('.ps-number').value = settings.number;
+    opts.querySelector('.ps-tries-pick').value = String(settings.tries);
     opts.querySelectorAll('[data-span]').forEach(function (b) {
       b.setAttribute('aria-pressed', String(Number(b.dataset.span) === settings.span));
     });
@@ -239,7 +241,7 @@
     el.stars.setAttribute('aria-label', got + ' of ' + n + ' stars');
     el.count.textContent = state.done ? '' : 'Note ' + (state.at + 1) + ' of ' + n;
     var tries = '';
-    for (var t = 0; t < TRIES && !state.done; t++) {
+    for (var t = 0; t < settings.tries && !state.done; t++) {
       tries += '<span class="ps-try' + (t < state.wrong ? ' is-used' : '') + '"></span>';
     }
     el.tries.innerHTML = tries;
@@ -284,7 +286,7 @@
     }
     state.wrong += 1;
     state.guesses.push(Number(el.slider.value));
-    if (state.wrong >= TRIES) {
+    if (settings.tries && state.wrong >= settings.tries) {
       showNote('Here is ' + nameOf(state.round.target) + ', marked in gold. Listen, then press Next note.');
       return;
     }
@@ -361,6 +363,7 @@
   opts.addEventListener('change', function (e) {
     if (e.target.classList.contains('ps-letter')) { settings.letter = e.target.value; }
     else if (e.target.classList.contains('ps-number')) { settings.number = e.target.value; }
+    else if (e.target.classList.contains('ps-tries-pick')) { settings.tries = Number(e.target.value); }
     else { return; }
     newGame();
   });

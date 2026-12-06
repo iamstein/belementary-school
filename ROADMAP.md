@@ -26,6 +26,8 @@ The seven games:
 
 ## Status
 
+- **2026-12-06, tries.** Pitch Slider has a Tries list: 1 to 5 wrong
+  guesses before a note is shown, or Unlimited; it starts on 3.
 - **2026-12-06, one note to practise.** Pitch Slider's Notes and Octaves
   buttons became one Note row with two lists: a letter (any white key, any
   of the twelve, or one note) and an octave number (2 to 6, or any of 3 to

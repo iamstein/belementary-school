@@ -258,6 +258,17 @@ resources:
     <button type="button" data-span="12">One octave</button>
     <button type="button" data-span="24">Two octaves</button>
   </div>
+  <div class="ps-row" role="group" aria-label="Tries">
+    <span class="ps-label">Tries</span>
+    <select class="ps-tries-pick" aria-label="Tries at each note">
+      <option value="1">1</option>
+      <option value="2">2</option>
+      <option value="3">3</option>
+      <option value="4">4</option>
+      <option value="5">5</option>
+      <option value="0">Unlimited</option>
+    </select>
+  </div>
   <div class="ps-row" role="group" aria-label="Hear C">
     <span class="ps-label">Hear C</span>
     <button type="button" data-tonic="off">Off</button>
@@ -286,6 +297,9 @@ resources:
   of each name on it, so the octave number does not matter. **Two
   octaves** can hold the same note twice, an octave apart, and only the
   one asked for is right.
+- **Tries** sets how many wrong guesses a note allows before the game
+  shows it: 1 to 5, or Unlimited, where only Show me gives the answer. The
+  game starts on 3.
 - **Hear C** is for someone new to music, who finds a note by counting up
   from C. **C** puts a **Play C** button beside Go, which plays the C at
   the bottom of the asked note's octave: for A4, that is C4. **C and
@@ -310,14 +324,14 @@ piano in every round, so where a note sat last time says nothing about where
 it is now. Only listening finds it. This is practice for perfect pitch:
 knowing a note by its sound alone.
 
-A game is 10 notes, with three tries at each:
+A game is 10 notes, with three tries at each unless Tries is changed:
 
 - A right answer on the first try earns a star.
 - A wrong answer says whether the guess was too high or too low, and leaves
   a grey mark on the slider where it was. "A little" means within one half
   step. A guess on the right note in the wrong octave says so.
 - A right answer after a wrong one earns no star.
-- After three wrong tries, or on **Show me**, the slider moves to the note,
+- After the last wrong try, or on **Show me**, the slider moves to the note,
   plays it, and marks it in gold, with no star.
 
 **Next note** moves on. On a computer, the arrow keys move the slider one
