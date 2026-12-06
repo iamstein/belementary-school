@@ -26,6 +26,8 @@ The seven games:
 
 ## Status
 
+- **2026-12-06, C4 first.** Pitch Slider starts on C4, middle C, every
+  round; the Note lists change it.
 - **2026-12-06, tries.** Pitch Slider has a Tries list: 1 to 5 wrong
   guesses before a note is shown, or Unlimited; it starts on 3.
 - **2026-12-06, one note to practise.** Pitch Slider's Notes and Octaves

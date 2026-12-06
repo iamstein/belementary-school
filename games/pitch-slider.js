@@ -88,7 +88,7 @@
      number is an octave from 2 to 6, or 'any' for 3 to 5. */
   /* tries is how many wrong guesses on one note before it is shown, from
      1 to 5, or 0 for no limit. */
-  var settings = { steps: 'half', letter: 'white', number: '4', span: 12, tries: 3,
+  var settings = { steps: 'half', letter: '0', number: '4', span: 12, tries: 3,
                    tonic: 'off' };  // the Play C and Play scale buttons: 'off', 'c' or 'scale'
   var state;
   var PRAISE = ['Yes!', 'Nice!', 'You found it!', 'Great ears!', 'Right!', 'Super!'];
