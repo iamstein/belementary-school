@@ -419,7 +419,7 @@
   };
 
   var STORE = 'read-and-play';
-  var settings = { song: SONGS[0].id, key: -1, names: true, bellNames: true };
+  var settings = { song: SONGS[0].id, key: -1, up: true, sharps: false, names: true, bellNames: true };
   try {
     var saved = JSON.parse(localStorage.getItem(STORE));
     if (saved) { Object.keys(settings).forEach(function (k) { if (k in saved) { settings[k] = saved[k]; } }); }
@@ -514,16 +514,18 @@
     var midis = played.map(function (n) { return n.midi; });
     var lo = white(Math.min.apply(null, midis), -1), hi = white(Math.max.apply(null, midis), 1);
     while (hi - lo < 7) { if (hi < step(0, 6)) { hi++; } else { lo--; } }
-    var sharps = played.some(function (n) { return n.alter !== 0; });
+    var sharps = settings.sharps || played.some(function (n) { return n.alter !== 0; });
     var flats = keyOf(song()) < 0 || played.some(function (n) { return n.alter === -1; });
     var html = '', col = 1;
     function bell(midi, octave, n, black) {
       var pc = ((midi % 12) + 12) % 12;
       var label = black && flats ? FLAT_NAMES[pc] : window.BellArt.names[pc];
-      var group = octave <= 3 ? 'grand' : (octave >= 5 ? 'baby' : 'adult');
+      // The family goes by the octave the bell sounds in.
+      var heard = octave + lift();
+      var group = heard <= 3 ? 'grand' : (heard >= 5 ? 'baby' : 'adult');
       return '<button type="button" class="rp-bell' + (black ? ' is-sharp' : '') + '" data-midi="' + midi +
         '" style="grid-column: ' + (black ? col + 1 : col) + ' / span 2; grid-row: ' + (black ? 1 : 2) +
-        '" aria-label="' + label.replace('♯', ' sharp').replace('♭', ' flat') + ' ' + octave + '">' +
+        '" aria-label="' + label.replace('♯', ' sharp').replace('♭', ' flat') + ' ' + heard + '">' +
         window.BellArt.svg(window.BellArt.colors[pc], label, group, n) + '</button>';
     }
     for (var s = lo; s <= hi; s++) {
@@ -550,8 +552,12 @@
     b.classList.add('is-ringing');
   }
 
+  /* Real bells mostly sound an octave above the written note, so by
+     default these do too. Taps and the staff still go by the written note. */
+  function lift() { return settings.up ? 1 : 0; }
+
   function ring(midi) {
-    window.MusicToys.play('bells', midi);
+    window.MusicToys.play('bells', midi + 12 * lift());
     swing(midi);
   }
 
@@ -660,6 +666,12 @@
       names.map(function (k, i) {
         return '<button type="button" data-key="' + i + '" aria-pressed="' + (settings.key === i) + '">' + keyLabel(k) + '</button>';
       }).join('');
+    opts.querySelectorAll('[data-up]').forEach(function (b) {
+      b.setAttribute('aria-pressed', String((b.dataset.up === 'yes') === settings.up));
+    });
+    opts.querySelectorAll('[data-sharps]').forEach(function (b) {
+      b.setAttribute('aria-pressed', String((b.dataset.sharps === 'show') === settings.sharps));
+    });
     opts.querySelectorAll('[data-names]').forEach(function (b) {
       b.setAttribute('aria-pressed', String((b.dataset.names === 'show') === settings.names));
     });
@@ -687,6 +699,12 @@
       } else if (b.dataset.key) {
         settings.key = Number(b.dataset.key);
         newGame();
+      } else if (b.dataset.up) {
+        settings.up = b.dataset.up === 'yes';
+        drawBells();
+      } else if (b.dataset.sharps) {
+        settings.sharps = b.dataset.sharps === 'show';
+        drawBells();
       } else if (b.dataset.names) {
         settings.names = b.dataset.names === 'show';
         drawStaff();

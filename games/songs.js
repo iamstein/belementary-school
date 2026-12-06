@@ -58,13 +58,6 @@ window.READ_AND_PLAY_SONGS = [
            'C4q C4q D4q E4q F4q E4q D4q C4q B3q G3q A3q B3q C4h C4h' },
 
   /* Harder: songs with sharps and flats. */
-  { id: 'twinkle-d', name: 'Twinkle Twinkle Little Star, in D', key: 'D', meter: '4/4',
-    notes: 'D4q D4q A4q A4q B4q B4q A4h G4q G4q F#4q F#4q E4q E4q D4h ' +
-           'A4q A4q G4q G4q F#4q F#4q E4h A4q A4q G4q G4q F#4q F#4q E4h ' +
-           'D4q D4q A4q A4q B4q B4q A4h G4q G4q F#4q F#4q E4q E4q D4h' },
-  { id: 'joy-d', name: 'Ode to Joy, in D', key: 'D', meter: '4/4',
-    notes: 'F#4q F#4q G4q A4q A4q G4q F#4q E4q D4q D4q E4q F#4q F#4q. E4e E4h ' +
-           'F#4q F#4q G4q A4q A4q G4q F#4q E4q D4q D4q E4q F#4q E4q. D4e D4h' },
   { id: 'birthday-f', name: 'Happy Birthday, in F', key: 'F', meter: '3/4', pickup: 1,
     notes: 'C4e. C4s D4q C4q F4q E4h C4e. C4s D4q C4q G4q F4h C4e. C4s ' +
            'C5q A4q F4q E4q D4q Bb4e. Bb4s A4q F4q G4q F4h.' },

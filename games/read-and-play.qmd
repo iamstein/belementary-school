@@ -169,6 +169,16 @@ resources:
     <span class="rp-opt-label">Key</span>
     <span class="rp-keys"></span>
   </div>
+  <div class="rp-row-opt" role="group" aria-label="Bell sound">
+    <span class="rp-opt-label">Bell sound</span>
+    <button type="button" data-up="yes" aria-pressed="true">Octave up</button>
+    <button type="button" data-up="no" aria-pressed="false">As written</button>
+  </div>
+  <div class="rp-row-opt" role="group" aria-label="Sharps">
+    <span class="rp-opt-label">Sharps</span>
+    <button type="button" data-sharps="show" aria-pressed="false">Show</button>
+    <button type="button" data-sharps="hide" aria-pressed="true">Hide</button>
+  </div>
   <div class="rp-row-opt" role="group" aria-label="Note names">
     <span class="rp-opt-label">Note names</span>
     <button type="button" data-names="show" aria-pressed="true">Show</button>
@@ -194,6 +204,10 @@ resources:
   and A have none, one, two and three sharps, and F, B♭ and E♭ one, two
   and three flats. A song in a minor key offers the minor keys with the
   same signatures instead. The key chosen stays when the song changes.
+- **Bell sound** is an octave above the written note to start with, as
+  most real bells are; **As written** plays the note on the staff.
+- **Sharps** shows or hides the row of sharp bells, as in [Bells](bells.qmd).
+  A song with a sharp or flat in it gets the row whichever is chosen.
 - **Note names** shows or hides the letter under each note on the staff.
 - **Bell names** shows or hides the letter on each bell.
 
@@ -217,14 +231,14 @@ plays the whole song through with its rhythm, and turns into **Stop** while it
 plays. **Play again** starts over.
 
 The shelf holds a bell for every note from the song's lowest to its highest,
-and at least eight. A song that goes below middle C brings out the
-grandparents' bells, as in [Bells](bells.qmd).
+and at least eight. Each bell's family goes by the octave it sounds in, as in
+[Bells](bells.qmd): with **Octave up**, middle C is a baby's bell, and with
+**As written** a grown-up's.
 
 ## Harder Songs
 
-The songs at the end of the list have sharps and flats: Twinkle Twinkle and
-Ode to Joy in D, Happy Birthday in F, Bach's Minuet in G (by Christian
-Petzold) and the opening of Für Elise. Their shelves have a row of sharp
+The songs at the end of the list have sharps and flats: Happy Birthday in
+F, Bach's Minuet in G (by Christian Petzold) and the opening of Für Elise. Their shelves have a row of sharp
 bells above, where a piano has its black keys, named as flats in a song
 written with flats. Any song becomes one of these when **Key** moves it to a
 key other than C.

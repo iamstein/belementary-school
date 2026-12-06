@@ -25,6 +25,10 @@ The six games:
 
 ## Status
 
+- **2026-12-06, later.** Read and Play's bells sound an octave above the
+  written note by default, as most real bells do, with As written to undo
+  it; a Sharps setting shows the sharp bells for any song. Twinkle and Ode
+  to Joy in D are gone, since Key does the same.
 - **2026-12-06.** Read and Play has a Key setting: any song can be moved
   to C, G, D, A, F, B♭ or E♭ (or the minor keys with those signatures), up
   or down, whichever keeps it nearer the staff. Every song plays through in
