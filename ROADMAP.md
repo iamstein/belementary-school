@@ -230,6 +230,10 @@ In order. Each is small enough for one sitting.
 
 - **Built for one child first** (2026-12-05). What gets made next is what
   Andy's own child will play. Ideas aimed at other audiences wait.
+- **The tuner stays as it is** (2026-12-06). Dedicated tuner apps, and
+  clip-on tuners that sense the string's vibration, will beat a web page
+  built in a day, so the tuner is kept as a free, ad-free option without
+  further work for now. Andy may return to it; see Ideas for Later.
 - **No physics explainers** (2026-12-05). Chrome Music Lab and PhET already
   cover string modes, building a sound from harmonics, spectra and Fourier
   series, free and without ads, so the home page links to them. Considered
@@ -284,6 +288,9 @@ data.
   tolerance in `tolerance()` in `games/rhythm-quiz.js`.
 - **Bells on a phone.** The bells come out about 38 pixels wide; enlarge them
   if they prove fiddly.
+- **The tuner with a real instrument.** Tested only with synthetic tones and
+  the site's guitar samples. Andy found the first version clearly worse than
+  tuner apps; the second has not been tried.
 
 ## Ideas for Later
 
@@ -301,6 +308,14 @@ data.
   key signatures for older children.
 - Narrated instructions, so children who cannot read yet can play.
 - A progress view across games, kept on the device.
+- **A better tuner, if Andy wants one.** In order: (1) a hidden diagnostic
+  view showing live loudness, clarity, raw readings and
+  `track.getSettings()`, to see whether Safari really turns off noise
+  suppression, the likeliest cause of trouble on low strings; (2) phone
+  recordings of each string, a foot or two away, to tune the detector
+  against instead of samples; (3) an AudioWorklet so every sample is read,
+  a longer window for low strings, and skipping the sharp first moment of
+  each pluck.
 
 ### Learn, for children who cannot read yet
 
