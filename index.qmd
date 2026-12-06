@@ -1,6 +1,6 @@
 ---
 title: "Belementary School"
-subtitle: "Music games for elementary-school children"
+subtitle: "A set of free music games for anyone"
 toc: false
 ---
 

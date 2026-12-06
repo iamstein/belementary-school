@@ -1,0 +1,40 @@
+---
+title: "About"
+toc: false
+---
+
+Belementary School is a set of free music games for anyone, for hearing
+pitch, reading notes and keeping rhythm. The name is bells plus elementary
+school. The games start simple, and the top levels of Pitch Quiz are hard
+for most grown-ups too.
+
+## No Ads, No Account, No Data Collected
+
+- No ads, and no links to games that show them.
+- No account or sign-in.
+- No data collected. Settings and saved songs stay in this browser on this
+  device, and a song you send travels inside the link itself. The pages load
+  nothing from other sites; the only one to see a visit is GitHub, which
+  hosts them.
+
+## Who Made It
+
+Andy Stein made Belementary School for his child, who is learning to read
+music. He has two other sites: [TrinityMetrics](https://trinitymetrics.com),
+his professional site, and [Uke Skywalker](https://ukeskywalker.com), for
+ukulele.
+
+## Sounds and Code
+
+- Piano: [Salamander Grand Piano V3](https://archive.org/details/SalamanderGrandPianoV3)
+  by Alexander Holm.
+- Bells (a celesta), guitar, trumpet and flute: the FluidR3 soundfont by
+  Frank Wen, as split into single notes by
+  [midi-js-soundfonts](https://github.com/gleitz/midi-js-soundfonts).
+- Both are licensed [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
+- The code is free under the MIT License, on
+  [GitHub](https://github.com/iamstein/belementary-school).
+
+## Questions and Problems
+
+Email andy.stein [at] gmail [dot] com.

@@ -7,9 +7,9 @@ something was settled.
 
 ## The Project
 
-Free music games for elementary-school children, with no ads, no account and
-no data collected. They teach pitch, note reading and rhythm, and give two
-instruments to play and record. The site is the product today; an iPhone app
+Free music games for anyone, with no ads, no account and no data collected;
+the name is bells plus elementary school. They teach pitch, note reading and
+rhythm, and give two instruments to play and record. The site is the product today; an iPhone app
 in the App Store is the goal, worked on from time to time.
 
 The six games:
@@ -25,6 +25,11 @@ The six games:
 
 ## Status
 
+- **2026-12-06, late night.** An About page: no ads, no account, no data
+  collected, who made it, the sound credits and a contact email. It is
+  linked from the navbar and footer, and can serve as the privacy and
+  support page an App Store listing needs. The home page says the games
+  are for anyone.
 - **2026-12-06, night.** Pitch Quiz's bells ring an octave above the
   octave chosen, as in Read and Play; the other instruments are unchanged.
   Its bell recordings now reach C8.
@@ -115,7 +120,8 @@ In order. Each is small enough for one sitting.
    submitted from the App Store Connect app on a phone.
 8. **Write the store listing.** Name *Belementary School*, a subtitle such as
    *Music for Kids: Pitch & Rhythm*, screenshots, age rating, and a privacy
-   policy and support page on belementaryschool.com.
+   policy and support page on belementaryschool.com; `about.qmd` may do for
+   both.
 
 ## Open Decisions
 
