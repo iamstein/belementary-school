@@ -27,6 +27,19 @@ The seven games, and one tool:
 
 ## Status
 
+- **2026-12-06, a steadier, quicker tuner.** Andy found the needle slow to
+  move, D3 unreliable and Auto unsure. The tuner now reads 30 times a
+  second instead of 15, with no loudness cutoff, so a fading string or a
+  quiet phone microphone keeps the needle moving; it works at half the
+  sample rate to keep that light. The needle glides on a smoothed value,
+  ignores a single stray reading, and lets readings with clarity under 0.9
+  nudge it without moving it far. A reading an octave off counts as the
+  same note, and Auto keeps its string through a note unless another is
+  clearly nearer. Replayed through the site's guitar recordings with a
+  phone-like microphone (low end cut, quiet, noisy), the needle moved 4 to
+  18 times a second against 0 to 3 before, within about 3 cents, with no
+  wrong strings. The D3 trouble itself could not be reproduced from
+  recordings; a real guitar on a phone is the test that counts.
 - **2026-12-06, a Tools section and a tuner.** `tools/tuner.qmd` listens
   through the microphone and shows, on a dial, how many cents the string
   is from its note, within 5 cents counting as in tune. It knows guitar,

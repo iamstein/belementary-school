@@ -61,7 +61,7 @@ resources:
 .tu-end { font-size: 13px; font-weight: 700; fill: #4a5568; text-anchor: middle; }
 .tu-needle path { stroke: #9aa7b8; stroke-width: 5; stroke-linecap: round; }
 .tu-needle circle { fill: #9aa7b8; }
-.tu-needle { transition: transform 0.12s linear; }
+.tu-needle { transition: transform 0.08s linear; }
 .tu-tool.is-hearing .tu-needle path { stroke: #e0352b; }
 .tu-tool.is-hearing .tu-needle circle { fill: #e0352b; }
 .tu-tool.is-in-tune .tu-needle path { stroke: #2e8b47; }
@@ -143,8 +143,8 @@ playing, and the needle shows how far off it is:
 
 A cent is a hundredth of a half step. The needle reaches the end of the dial
 at 50 cents, halfway to the next note. The small line above **Listen** names the
-note heard and says how far off it is, in cents, or in half steps once it is
-a half step or more away.
+note heard and how far it is from the string's note, in cents, or in half
+steps once it is a half step or more away.
 
 **Auto** picks whichever string is nearest the note it hears. A string
 that is far out of tune can be nearer a different string. That is likely
