@@ -34,6 +34,8 @@ resources:
 
     <div class="ps-controls">
       <button type="button" class="ps-go">Go!</button>
+      <button type="button" class="ps-tonic" hidden>Play C</button>
+      <button type="button" class="ps-scale" hidden>Play scale</button>
       <button type="button" class="ps-show">Show me</button>
       <button type="button" class="ps-next" hidden>Next note ▶</button>
     </div>
@@ -188,6 +190,7 @@ resources:
   padding: 0 2rem;
   box-shadow: 0 4px 0 #1d6461;
 }
+.ps-game .ps-tonic, .ps-game .ps-scale { border-color: #e0352b; color: #b3261e; }
 .ps-game .ps-show { background: rgba(255, 255, 255, 0.85); border-color: #9aa7b8; color: #4a5568; }
 .ps-status { min-height: 2.8rem; margin: 0.6rem 0 0; font-size: 1.15rem; color: #1b2a40; }
 .ps-review { margin: 0.3rem 0 0; font-weight: 700; color: var(--ps-ink); }
@@ -229,6 +232,12 @@ resources:
     <button type="button" data-span="12">One octave</button>
     <button type="button" data-span="24">Two octaves</button>
   </div>
+  <div class="ps-row" role="group" aria-label="Hear C">
+    <span class="ps-label">Hear C</span>
+    <button type="button" data-tonic="off">Off</button>
+    <button type="button" data-tonic="c">C</button>
+    <button type="button" data-tonic="scale">C and scale</button>
+  </div>
 </div>
 <script src="phone-audio.js"></script>
 <script src="music-toys.js"></script>
@@ -249,8 +258,16 @@ resources:
   of each name on it, so the octave number does not matter. **Two
   octaves** can hold the same note twice, an octave apart, and only the
   one asked for is right.
+- **Hear C** is for someone new to music, who finds a note by counting up
+  from C. **C** puts a **Play C** button beside Go, which plays the C at
+  the bottom of the asked note's octave: for A4, that is C4. **C and
+  scale** adds **Play scale** as well, which plays C, D, E, F, G, A, B and
+  high C from that C. Neither costs a star. On a computer the C key plays C
+  and the S key plays the scale. Hear C starts off, since finding a note
+  with no C to count from is perfect pitch.
 
-Changing a setting starts a new game.
+Changing a setting starts a new game, except Hear C, which only shows or
+hides its buttons.
 
 ## How a Game Goes
 

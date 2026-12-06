@@ -26,6 +26,11 @@ The seven games:
 
 ## Status
 
+- **2026-12-06, Hear C for beginners.** Pitch Quiz's Hear C now starts on
+  C and scale, so Play C and Play scale show from the first note for
+  someone new to music. Pitch Slider gained the same setting, starting
+  off: Play C rings the C at the foot of the asked note's octave, and Play
+  scale rings C up to high C from it.
 - **2026-12-06, a new game.** Pitch Slider, for perfect pitch: the game
   names a note such as A4, and the child moves an unlabelled slider until
   the piano plays it. The slider covers a different stretch each round.

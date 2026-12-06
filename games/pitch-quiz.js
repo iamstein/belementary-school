@@ -498,7 +498,7 @@
   var START_LEVEL = 4; // the white keys, C to high C, around middle C
   var settings = { notes: LEVELS[START_LEVEL - 1].notes.slice(),
                    octaves: LEVELS[START_LEVEL - 1].octaves.slice(),
-                   tonic: 'off' };  // 'c' or 'scale' adds buttons for relative pitch
+                   tonic: 'scale' };  // the Play C and Play scale buttons: 'off', 'c' or 'scale'
   var state;
   var PRAISE = ['Yes!', 'Nice!', 'You got it!', 'Great!', 'Right!', 'Super!'];
 

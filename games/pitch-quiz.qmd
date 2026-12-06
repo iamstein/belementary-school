@@ -27,8 +27,8 @@ resources:
           <button type="button" class="pq-listen">▶ Listen</button>
           <span class="pq-space" aria-hidden="true">(space bar)</span>
         </div>
-        <button type="button" class="pq-tonic" hidden>Play C</button>
-        <button type="button" class="pq-scale" hidden>Play scale</button>
+        <button type="button" class="pq-tonic">Play C</button>
+        <button type="button" class="pq-scale">Play scale</button>
         <button type="button" class="pq-skip">Skip</button>
       </div>
       <p class="pq-status" role="status" aria-live="polite"></p>
@@ -263,9 +263,9 @@ resources:
   <div class="pq-row" role="group" aria-label="Hear C">
     <span class="pq-label">Hear C</span>
     <span class="pq-tonic-buttons">
-      <button type="button" data-tonic="off" aria-pressed="true">Off</button>
+      <button type="button" data-tonic="off" aria-pressed="false">Off</button>
       <button type="button" data-tonic="c" aria-pressed="false">C</button>
-      <button type="button" data-tonic="scale" aria-pressed="false">C and scale</button>
+      <button type="button" data-tonic="scale" aria-pressed="true">C and scale</button>
     </span>
   </div>
   <p class="pq-range"></p>
@@ -297,8 +297,9 @@ resources:
   well, which rings C, D, E, F, G, A, B and high C from that C, one bell
   at a time. Either can be pressed as often as wanted and costs no star;
   pressing Listen or a bell stops a scale partway. On a computer the C key
-  plays C and the S key plays the scale. Hear C starts off, for practising
-  perfect pitch.
+  plays C and the S key plays the scale. Hear C starts on C and scale, for
+  someone new to music; Off hides both buttons, for practising perfect
+  pitch.
 
 C and high C are different notes when one octave is on: C4 and C5. With more
 than one octave on, the high C of one octave is the C of the next, so either C

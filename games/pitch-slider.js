@@ -85,7 +85,8 @@
   var opts = document.getElementById('ps-options');
   if (!root || !opts || !window.MusicToys) { return; }
 
-  var settings = { steps: 'half', notes: 'white', octaves: [4], span: 12 };
+  var settings = { steps: 'half', notes: 'white', octaves: [4], span: 12,
+                   tonic: 'off' };  // the Play C and Play scale buttons: 'off', 'c' or 'scale'
   var state;
   var PRAISE = ['Yes!', 'Nice!', 'You found it!', 'Great ears!', 'Right!', 'Super!'];
 
@@ -99,6 +100,8 @@
     go: root.querySelector('.ps-go'),
     show: root.querySelector('.ps-show'),
     next: root.querySelector('.ps-next'),
+    tonic: root.querySelector('.ps-tonic'),
+    scale: root.querySelector('.ps-scale'),
     status: root.querySelector('.ps-status'),
     review: root.querySelector('.ps-review'),
     again: root.querySelector('.ps-new')
@@ -132,10 +135,40 @@
   }
 
   function hush() {
+    scaleTimers.forEach(clearTimeout);
+    scaleTimers = [];
     clearTimeout(waiting);
     if (voice) { window.MusicToys.stop(voice); }
     voice = null;
     heard = null;
+  }
+
+  /* Play C rings the C at the foot of the asked note's octave, and Play
+     scale rings C up to high C from it, for someone who finds a note by
+     counting up from C. Moving the slider, Go or a new note cuts a scale
+     short. */
+  var SCALE = [0, 2, 4, 5, 7, 9, 11, 12];
+  var scaleTimers = [];
+
+  function footC() { return 12 * Math.floor(state.round.target / 12); }
+
+  function playC() {
+    if (state.done || settings.tonic === 'off') { return; }
+    hush();
+    voice = window.MusicToys.play('piano', footC());
+  }
+
+  function playScale() {
+    if (state.done || settings.tonic !== 'scale') { return; }
+    hush();
+    var c = footC();
+    SCALE.forEach(function (step, i) {
+      scaleTimers.push(setTimeout(function () {
+        if (voice) { window.MusicToys.stop(voice); }
+        voice = window.MusicToys.play('piano', c + step);
+        voiceAt = performance.now();
+      }, i * 380));
+    });
   }
 
   /* ----- Drawing ----- */
@@ -159,6 +192,9 @@
     });
     opts.querySelectorAll('[data-span]').forEach(function (b) {
       b.setAttribute('aria-pressed', String(Number(b.dataset.span) === settings.span));
+    });
+    opts.querySelectorAll('[data-tonic]').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.dataset.tonic === settings.tonic));
     });
   }
 
@@ -212,6 +248,8 @@
     el.go.hidden = state.over || state.done;
     el.show.hidden = state.over || state.done;
     el.next.hidden = !state.over || state.done;
+    el.tonic.hidden = settings.tonic === 'off' || state.done;
+    el.scale.hidden = settings.tonic !== 'scale' || state.done;
     el.slider.disabled = state.done;
     /* Each wrong guess leaves a grey mark on the track, and the note
        found or shown leaves a gold one. */
@@ -233,6 +271,7 @@
 
   function go() {
     if (state.done || state.over) { return; }
+    hush();
     var p = pitch();
     var r = judge(p, state.round.target, settings.steps);
     if (r.right) {
@@ -283,7 +322,10 @@
     newRound();
   }
 
-  el.slider.addEventListener('input', function () { sound(pitch(), false); });
+  el.slider.addEventListener('input', function () {
+    if (scaleTimers.length) { hush(); }
+    sound(pitch(), false);
+  });
   /* A tap on the slider's knob that does not move it plays it again. */
   el.slider.addEventListener('pointerdown', function () {
     var before = el.slider.value;
@@ -296,6 +338,8 @@
     if (b === el.go) { go(); }
     else if (b === el.show) { showNote('Here is ' + nameOf(state.round.target) + '. No star for that one.'); }
     else if (b === el.next) { next(); }
+    else if (b === el.tonic) { playC(); }
+    else if (b === el.scale) { playScale(); }
     else if (b === el.again) { newGame(); }
   });
 
@@ -305,6 +349,13 @@
     if (b.dataset.steps) { settings.steps = b.dataset.steps; }
     else if (b.dataset.notes) { settings.notes = b.dataset.notes; }
     else if (b.dataset.span) { settings.span = Number(b.dataset.span); }
+    else if (b.dataset.tonic) {
+      // The buttons come and go without starting a new game.
+      settings.tonic = b.dataset.tonic;
+      drawSettings();
+      draw();
+      return;
+    }
     else if (b.dataset.octave) {
       var o = Number(b.dataset.octave);
       var i = settings.octaves.indexOf(o);
@@ -317,7 +368,8 @@
   });
 
   /* On a computer the arrow keys move the slider one step, or a tenth of a
-     semitone on Smooth, and Enter presses Go or Next note. */
+     semitone on Smooth, Enter presses Go or Next note, and C and S play C
+     and the scale when Hear C shows them. */
   document.addEventListener('keydown', function (e) {
     if (e.target.closest && e.target.closest('input:not(.ps-slider), textarea, select')) { return; }
     if (e.metaKey || e.ctrlKey || e.altKey || state.done) { return; }
@@ -328,6 +380,10 @@
       el.slider.value = Math.round(v * 100) / 100;
       sound(pitch(), false);
       e.preventDefault();
+    } else if (e.code === 'KeyC') {
+      playC();
+    } else if (e.code === 'KeyS') {
+      playScale();
     } else if (e.key === 'Enter') {
       if (e.target.closest && e.target.closest('button')) { return; }
       if (state.over) { next(); } else { go(); }
