@@ -108,8 +108,9 @@ resources:
 .ps-target sub { font-size: 0.55em; }
 .ps-alt { font-size: 1.1rem; font-weight: 600; color: #4a5568; }
 
-/* The slider: a thick track from dark (low) to light (high), with no
-   letters on it. The marks for missed guesses and the note sit over the
+/* The slider: a thick grey track from dark (low) to light (high), with
+   no letters on it. It stays grey so the blue, red and gold marks are the
+   only colours on it. The marks for missed guesses and the note sit over the
    track, placed by --f, the share of the way along. */
 .ps-track { display: flex; align-items: center; gap: 0.5rem; margin: 1.2rem 0 0.8rem; }
 .ps-end { font-size: 0.9rem; font-weight: 700; color: #4a5568; flex: none; }
@@ -128,12 +129,12 @@ resources:
 .ps-slider::-webkit-slider-runnable-track {
   height: 1.1rem;
   border-radius: 0.6rem;
-  background: linear-gradient(90deg, #1d3b5c, #2c8f8a 50%, #bde8e2);
+  background: linear-gradient(90deg, #6b7480, #e6e9ed);
 }
 .ps-slider::-moz-range-track {
   height: 1.1rem;
   border-radius: 0.6rem;
-  background: linear-gradient(90deg, #1d3b5c, #2c8f8a 50%, #bde8e2);
+  background: linear-gradient(90deg, #6b7480, #e6e9ed);
 }
 .ps-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
