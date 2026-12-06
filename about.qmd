@@ -15,8 +15,8 @@ school.
 
 ## Who Made It
 
-Andy Stein made Belementary School for his child, who is learning to read
-music. He has two other sites: [TrinityMetrics](https://trinitymetrics.com),
+Andy Stein made Belementary School for his daughter, who is learning to
+read music. He has two other sites: [TrinityMetrics](https://trinitymetrics.com),
 his professional site, and [Uke Skywalker](https://ukeskywalker.com), for
 ukulele.
 
