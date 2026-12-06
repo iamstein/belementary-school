@@ -11,10 +11,7 @@ school.
 
 - No ads.
 - No account or sign-in.
-- No data collected. Settings and saved songs stay in this browser on this
-  device, and a song you send travels inside the link itself. The pages load
-  nothing from other sites; the only one to see a visit is GitHub, which
-  hosts them.
+- No data collected. Settings and saved songs stay on your device.
 
 ## Who Made It
 
