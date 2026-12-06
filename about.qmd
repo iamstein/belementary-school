@@ -24,8 +24,8 @@ ukulele.
 
 - Piano: [Salamander Grand Piano V3](https://archive.org/details/SalamanderGrandPianoV3)
   by Alexander Holm.
-- Bells (a celesta), guitar, trumpet and flute: the FluidR3 soundfont by
-  Frank Wen, as split into single notes by
+- Bells (a celesta), guitar, trumpet, flute, drum and wood block: the
+  FluidR3 soundfont by Frank Wen, as split into single notes by
   [midi-js-soundfonts](https://github.com/gleitz/midi-js-soundfonts).
 - Both are licensed [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
 - The code is free under the MIT License, on

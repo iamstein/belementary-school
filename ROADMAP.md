@@ -18,13 +18,17 @@ The six games:
 |---|---|
 | Pitch Quiz | A bell rings, the child names it; 8 levels, perfect-pitch practice; bells an octave above the written note |
 | Note Quiz | A whole note on treble or bass staff, the child names it, against a clock |
-| Rhythm Quiz | Hear It, Tap It, Echo, Fill the Bar, or a mix |
+| Rhythm Quiz | Hear It, Tap It, Echo, Fill the Bar, or a mix; drum, wood block or tone |
 | Read and Play | A song on the staff, one note lit; the child taps its bell |
 | Bells | 3 shelves of C to C, C4 to C7 (from C2 to C5 up to C5 to C8), grandparents to babies; record, save, send |
 | Piano | Recorded grand piano, 1 to 3 octaves, pedal; record, save, send |
 
 ## Status
 
+- **2026-12-06, after midnight.** Rhythm Quiz plays its notes and taps on a
+  recorded drum, with a wood block or the old held tone in a new Sound
+  setting. Hear It's three choices now always differ in where notes start,
+  since a drum cannot hold a note.
 - **2026-12-06, late night.** An About page: no ads, no account, no data
   collected, who made it, the sound credits and a contact email. It is
   linked from the navbar and footer, and can serve as the privacy and

@@ -108,11 +108,12 @@
       .map(function (e) { return e.t; });
   }
 
-  /* What a rhythm sounds like: each note's start and length. Two bars with
-     the same signature can't be told apart by ear. */
+  /* What a rhythm sounds like: where each note starts. A drum or wood
+     block can't hold a note, so a half note and a quarter note then a
+     quarter rest sound the same, and two bars with the same signature
+     can't be told apart by ear. */
   function signature(bar) {
-    return barEvents(bar).filter(function (e) { return !e.rest; })
-      .map(function (e) { return e.t + ':' + e.d; }).join(' ');
+    return onsets(bar).join(' ');
   }
 
   function soundsOk(bar) {
@@ -310,9 +311,61 @@
       master.gain.value = 0.6;
       master.connect(comp);
       comp.connect(ctx.destination);
-      audio = { ctx: ctx, out: master };
+      audio = { ctx: ctx, out: master, hits: audio ? audio.hits : {} };
+      loadHits(audio);
     }
     return audio;
+  }
+
+  /* The drum and the wood block are recordings (see sounds/README.md).
+     The files are fetched when the page opens and decoded once there is
+     sound. LOUD evens them out against the tone. */
+  var HITS = ['drum', 'woodblock'];
+  var LOUD = { drum: 3.2, woodblock: 4.5 };
+  var hitFiles = {};
+  HITS.forEach(function (name) {
+    hitFiles[name] = fetch('sounds/rhythm/' + name + '.mp3')
+      .then(function (r) { if (!r.ok) { throw new Error('no recording'); } return r.arrayBuffer(); });
+    hitFiles[name].catch(function () {});
+  });
+
+  function loadHits(a) {
+    HITS.forEach(function (name) {
+      if (a.hits[name]) { return; }
+      a.hits[name] = 'loading';
+      hitFiles[name]
+        // decodeAudioData takes the data over, so each engine gets a copy.
+        .then(function (data) {
+          return new Promise(function (ok, bad) { a.ctx.decodeAudioData(data.slice(0), ok, bad); });
+        })
+        .then(function (buf) { a.hits[name] = buf; }, function () { delete a.hits[name]; });
+    });
+  }
+
+  function playHit(a, buf, time) {
+    var src = a.ctx.createBufferSource();
+    var g = a.ctx.createGain();
+    src.buffer = buf;
+    g.gain.value = LOUD[settings.sound];
+    src.connect(g);
+    g.connect(a.out);
+    src.start(time);
+    src.stop(time + 1.2);
+  }
+
+  /* One drum or wood block hit at `time`. A bar is scheduled all at once,
+     so a recording still loading is looked for again just before its
+     note, and the made-up knock plays if it is not there yet. */
+  function hit(a, time) {
+    var name = settings.sound;
+    var ready = function () { var b = a.hits[name]; return b && b !== 'loading' ? b : null; };
+    if (ready()) { playHit(a, ready(), time); return; }
+    var wait = (time - a.ctx.currentTime) * 1000 - 60;
+    if (wait <= 0) { knock(a, time); return; }
+    later(wait, function () {
+      var at = Math.max(time, a.ctx.currentTime);
+      if (ready()) { playHit(a, ready(), at); } else { knock(a, at); }
+    });
   }
 
   /* Runs fn once the audio is running, as a phone may take a moment. */
@@ -371,10 +424,11 @@
     g.connect(a.out);
   }
 
-  /* The sound of a tap: a quick drum knock. */
-  function knock(a) {
+  /* A quick drum knock made from a falling sine: the tap sound with the
+     tone, and the stand-in for a recording not loaded yet. */
+  function knock(a, at) {
     var ctx = a.ctx;
-    var time = ctx.currentTime;
+    var time = at || ctx.currentTime;
     var osc = ctx.createOscillator();
     var g = ctx.createGain();
     osc.type = 'sine';
@@ -585,7 +639,7 @@
   var TAP_PRAISE = ['Right on the beat!', 'Perfect timing!', 'Great rhythm!', 'You nailed it!'];
   var LENGTH = 10;
 
-  var settings = { mode: 'hear', level: 2, beats: 4, bpm: 80, strict: false };
+  var settings = { mode: 'hear', level: 2, beats: 4, bpm: 80, strict: false, sound: 'drum' };
   var state;
   var timers = [];
   var raf = null;
@@ -659,7 +713,8 @@
 
   function playBar(a, bar, start) {
     barEvents(bar).forEach(function (e) {
-      if (!e.rest && !e.gap) { tone(a, start + e.t * spb(), e.d * spb()); }
+      if (e.rest || e.gap) { return; }
+      if (settings.sound === 'tone') { tone(a, start + e.t * spb(), e.d * spb()); } else { hit(a, start + e.t * spb()); }
     });
   }
 
@@ -741,7 +796,9 @@
   function tap(e) {
     if (state.phase !== 'tapping' || !audio) { return; }
     var a = audio;
-    knock(a);
+    // A tap sounds like the notes: the drum or wood block, or with the
+    // tone, a knock.
+    if (settings.sound === 'tone') { knock(a); } else { hit(a, a.ctx.currentTime); }
     var t = eventTime(a, e);
     el.pad.classList.remove('is-hit');
     void el.pad.offsetWidth;
@@ -1002,6 +1059,9 @@
     opts.querySelectorAll('[data-strict]').forEach(function (b) {
       b.setAttribute('aria-pressed', String((b.dataset.strict === 'yes') === settings.strict));
     });
+    opts.querySelectorAll('[data-sound]').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.dataset.sound === settings.sound));
+    });
     var line = opts.querySelector('.rq-level-text');
     if (line) { line.textContent = 'Level ' + settings.level + ': ' + LEVELS[settings.level - 1].text + '.'; }
   }
@@ -1039,6 +1099,9 @@
       drawLevels();
     } else if (b.dataset.strict) {
       settings.strict = b.dataset.strict === 'yes';
+      drawLevels();
+    } else if (b.dataset.sound) {
+      settings.sound = b.dataset.sound;
       drawLevels();
     } else if (b === el.go) {
       primary();
