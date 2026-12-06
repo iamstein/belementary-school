@@ -596,13 +596,14 @@
 
   /* Each white bell's number is its step in the scale of C, so C is 1, G
      is 5 and high C is 8, whichever bells are in play. A sharp is the step
-     below it raised, so C♯ is ⇧1, picked on a computer with Shift and 1. */
+     below it raised, so C♯ is ⇧1, picked on a computer with Shift and 1.
+     A touch screen has no Shift key, so the page hides those there. */
   var DEGREE = { 0: 1, 2: 2, 4: 3, 5: 4, 7: 5, 9: 6, 11: 7, 12: 8 };
   var RAISED = { 1: 1, 3: 2, 6: 4, 8: 5, 10: 6 };
 
   function stepLabel(pc) {
     if (DEGREE[pc]) { return String(DEGREE[pc]); }
-    if (RAISED[pc]) { return '⇧' + RAISED[pc]; }
+    if (RAISED[pc]) { return '<span class="pq-shift">⇧' + RAISED[pc] + '</span>'; }
     return '&nbsp;';
   }
 

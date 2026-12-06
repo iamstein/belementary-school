@@ -161,6 +161,9 @@ resources:
   font-weight: 700;
   color: #24304a;
 }
+/* The Shift labels on sharps are for a keyboard, so a touch screen with
+   no mouse or trackpad leaves them blank. */
+@media not (any-pointer: fine) { .pq-shift { visibility: hidden; } }
 .pq-bell.is-tried { opacity: 0.4; }
 .pq-bell.is-glowing svg { filter: drop-shadow(0 0 8px #fff) drop-shadow(0 0 6px #ffd400); }
 .pq-bell:disabled { opacity: 1; }
@@ -319,7 +322,8 @@ Each white bell carries its number in the scale: C is 1, D 2, E 3, F 4, G 5,
 A 6, B 7 and high C 8, so the numbers stay the same at every level. A sharp
 carries the number below it with a Shift arrow, so C♯ is ⇧1 and F♯ is ⇧4. On a
 computer, the number keys pick the white bells, Shift with a number picks the
-sharp, and the space bar rings the mystery bell.
+sharp, and the space bar rings the mystery bell. A phone or tablet with no
+keyboard shows no number on the sharps, since it has no Shift key to press.
 
 The end of the game shows, for each note that rang, how many times it was named
 on the first try, with the notes missed in red.
