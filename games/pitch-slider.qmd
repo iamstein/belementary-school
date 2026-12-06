@@ -338,9 +338,8 @@ A game is 10 notes, with three tries at each unless Tries is changed:
   a mark on the slider where it was: blue for too low, red for too high.
   "A little" means within one half step. A guess on the right note in the
   wrong octave says so.
-- On Smooth, every guess says how far off it was in cents, such as "Too
-  high, by 40 cents" or "You were 12 cents low". 100 cents make a half
-  step.
+- Every guess says how far off it was in cents, such as "Too high, by
+  200 cents" or "You were 12 cents low". 100 cents make a half step.
 - A right answer after a wrong one earns no star.
 - After the last wrong try, or on **Show me**, the slider moves to the note,
   plays it, and marks it in gold, with no star.

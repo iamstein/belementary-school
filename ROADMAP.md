@@ -26,9 +26,9 @@ The seven games:
 
 ## Status
 
-- **2026-12-06, cents.** On Smooth, Pitch Slider says how far off each
-  guess was in cents, and the first report of a game says that 100 cents
-  make a half step. The help text explains cents as well.
+- **2026-12-06, cents.** Pitch Slider says how far off each guess was in
+  cents, on every Steps setting, and the first report of a game says that
+  100 cents make a half step. The help text explains cents as well.
 - **2026-12-06, home page line.** The line under the title reads "Free
   games for music practice".
 - **2026-12-06, coloured marks.** Pitch Slider marks a guess that was too
