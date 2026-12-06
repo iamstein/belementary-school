@@ -26,6 +26,10 @@ The seven games:
 
 ## Status
 
+- **2026-12-06, one note to practise.** Pitch Slider's Notes and Octaves
+  buttons became one Note row with two lists: a letter (any white key, any
+  of the twelve, or one note) and an octave number (2 to 6, or any of 3 to
+  5), so one note such as A4 can be practised every round.
 - **2026-12-06, Hear C for beginners.** Pitch Quiz's Hear C now starts on
   C and scale, so Play C and Play scale show from the first note for
   someone new to music. Pitch Slider gained the same setting, starting

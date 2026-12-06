@@ -85,7 +85,9 @@
   var opts = document.getElementById('ps-options');
   if (!root || !opts || !window.MusicToys) { return; }
 
-  var settings = { steps: 'half', notes: 'white', octaves: [4], span: 12,
+  /* letter is 'white', 'all' or one pitch class, 0 for C to 11 for B;
+     number is an octave from 2 to 6, or 'any' for 3 to 5. */
+  var settings = { steps: 'half', letter: 'white', number: '4', span: 12,
                    tonic: 'off' };  // the Play C and Play scale buttons: 'off', 'c' or 'scale'
   var state;
   var PRAISE = ['Yes!', 'Nice!', 'You found it!', 'Great ears!', 'Right!', 'Super!'];
@@ -184,12 +186,8 @@
     opts.querySelectorAll('[data-steps]').forEach(function (b) {
       b.setAttribute('aria-pressed', String(b.dataset.steps === settings.steps));
     });
-    opts.querySelectorAll('[data-notes]').forEach(function (b) {
-      b.setAttribute('aria-pressed', String(b.dataset.notes === settings.notes));
-    });
-    opts.querySelectorAll('[data-octave]').forEach(function (b) {
-      b.setAttribute('aria-pressed', String(settings.octaves.indexOf(Number(b.dataset.octave)) >= 0));
-    });
+    opts.querySelector('.ps-letter').value = settings.letter;
+    opts.querySelector('.ps-number').value = settings.number;
     opts.querySelectorAll('[data-span]').forEach(function (b) {
       b.setAttribute('aria-pressed', String(Number(b.dataset.span) === settings.span));
     });
@@ -206,8 +204,8 @@
 
   function newRound() {
     var r = makeRound({
-      notes: settings.notes === 'white' ? WHITE : ALL,
-      octaves: settings.octaves,
+      notes: settings.letter === 'white' ? WHITE : settings.letter === 'all' ? ALL : [Number(settings.letter)],
+      octaves: settings.number === 'any' ? OCTAVES : [Number(settings.number)],
       span: settings.span,
       steps: settings.steps,
       last: state.last
@@ -347,7 +345,6 @@
     var b = e.target.closest('button');
     if (!b) { return; }
     if (b.dataset.steps) { settings.steps = b.dataset.steps; }
-    else if (b.dataset.notes) { settings.notes = b.dataset.notes; }
     else if (b.dataset.span) { settings.span = Number(b.dataset.span); }
     else if (b.dataset.tonic) {
       // The buttons come and go without starting a new game.
@@ -356,14 +353,15 @@
       draw();
       return;
     }
-    else if (b.dataset.octave) {
-      var o = Number(b.dataset.octave);
-      var i = settings.octaves.indexOf(o);
-      if (i >= 0 && settings.octaves.length > 1) { settings.octaves.splice(i, 1); }
-      else if (i < 0) { settings.octaves.push(o); }
-      else { return; }
-    } else { return; }
+    else { return; }
     drawSettings();
+    newGame();
+  });
+
+  opts.addEventListener('change', function (e) {
+    if (e.target.classList.contains('ps-letter')) { settings.letter = e.target.value; }
+    else if (e.target.classList.contains('ps-number')) { settings.number = e.target.value; }
+    else { return; }
     newGame();
   });
 

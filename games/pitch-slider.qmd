@@ -202,6 +202,16 @@ resources:
 .ps-settings { display: grid; gap: 0.5rem; margin-top: 0.5rem; }
 .ps-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; }
 .ps-row button { min-width: 2.6rem; min-height: 2.6rem; padding: 0 0.7rem; }
+.ps-row select {
+  font: inherit;
+  min-height: 2.6rem;
+  padding: 0 0.5rem;
+  border: 2px solid var(--ps-accent);
+  border-radius: 0.6rem;
+  background: #fff;
+  color: var(--ps-ink);
+  cursor: pointer;
+}
 .ps-label { font-weight: 600; margin-right: 0.25rem; min-width: 5rem; }
 </style>
 ```
@@ -216,16 +226,32 @@ resources:
     <button type="button" data-steps="quarter">Quarter steps</button>
     <button type="button" data-steps="smooth">Smooth</button>
   </div>
-  <div class="ps-row" role="group" aria-label="Notes">
-    <span class="ps-label">Notes</span>
-    <button type="button" data-notes="white">White keys</button>
-    <button type="button" data-notes="all">All twelve</button>
-  </div>
-  <div class="ps-row" role="group" aria-label="Octaves">
-    <span class="ps-label">Octaves</span>
-    <button type="button" data-octave="3">3</button>
-    <button type="button" data-octave="4">4</button>
-    <button type="button" data-octave="5">5</button>
+  <div class="ps-row" role="group" aria-label="Note">
+    <span class="ps-label">Note</span>
+    <select class="ps-letter" aria-label="Letter">
+      <option value="white">Any white key</option>
+      <option value="all">Any of the twelve</option>
+      <option value="0">C</option>
+      <option value="1">C♯ or D♭</option>
+      <option value="2">D</option>
+      <option value="3">D♯ or E♭</option>
+      <option value="4">E</option>
+      <option value="5">F</option>
+      <option value="6">F♯ or G♭</option>
+      <option value="7">G</option>
+      <option value="8">G♯ or A♭</option>
+      <option value="9">A</option>
+      <option value="10">A♯ or B♭</option>
+      <option value="11">B</option>
+    </select>
+    <select class="ps-number" aria-label="Octave number">
+      <option value="2">2</option>
+      <option value="3">3</option>
+      <option value="4">4</option>
+      <option value="5">5</option>
+      <option value="6">6</option>
+      <option value="any">Any of 3 to 5</option>
+    </select>
   </div>
   <div class="ps-row" role="group" aria-label="Slider">
     <span class="ps-label">Slider</span>
@@ -250,10 +276,12 @@ resources:
   and those in-between places are never right. **Smooth** moves a hair at a
   time, and a guess counts if it is within a quarter of a half step of the
   note. The game starts on half steps.
-- **Notes** sets which notes the game asks for: the seven white keys, or
-  all twelve. A sharp is shown with its flat name as well, as C♯ or D♭.
-- **Octaves** sets which octaves the notes come from. Octave 4 starts at
-  middle C, so A4 is the A above middle C. At least one stays on.
+- **Note** sets which note the game asks for, as a letter and a number.
+  The letter can be any white key, any of the twelve notes, or one note
+  to practise again and again; a sharp is shown with its flat name as
+  well, as C♯ or D♭. The number is the octave, from 2 to 6, or any of 3 to
+  5. Octave 4 starts at middle C, so A4 is the A above middle C. The game
+  starts on any white key in octave 4.
 - **Slider** sets how wide the slider is. **One octave** has only one note
   of each name on it, so the octave number does not matter. **Two
   octaves** can hold the same note twice, an octave apart, and only the
