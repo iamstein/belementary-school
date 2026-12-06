@@ -141,7 +141,8 @@ resources:
   column-gap: 0;
   row-gap: 0.2rem;
   margin: 0 0 0.7rem;
-  padding: 0.2rem 0.3rem 0.75rem;
+  /* The bottom padding keeps the letters under the bells clear of the shelf. */
+  padding: 0.2rem 0.3rem 1.1rem;
   border-radius: 0 0 0.3rem 0.3rem;
   /* The bells stand on a wooden shelf, as in Bells. */
   background: linear-gradient(transparent calc(100% - 0.9rem), var(--pq-wood) calc(100% - 0.9rem),
