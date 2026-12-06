@@ -440,5 +440,7 @@
     draw();
   }
 
-  window.MusicToys = { start: start };
+  /* start() sets up a toy with its keys and recorder; play() rings one
+     note, for a game that needs the sound alone. */
+  window.MusicToys = { start: start, play: startNote };
 })();

@@ -80,6 +80,10 @@
       '</svg>';
   }
 
+  /* The bell pictures, for Read and Play, which loads this script for
+     them alone. */
+  window.BellArt = { svg: bellSvg, colors: COLORS, names: NAMES };
+
   var root = document.getElementById('bl-game');
   var opts = document.getElementById('bl-options');
   if (!root) { return; }

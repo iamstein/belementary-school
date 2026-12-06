@@ -11,7 +11,7 @@ resources:
 ::: {.game-buttons}
 [← Belementary School](../index.qmd)
 
-[👂 Pitch Quiz](pitch-quiz.qmd) [🎼 Note Quiz](note-quiz.qmd) [🥁 Rhythm Quiz](rhythm-quiz.qmd) [🔔 Bells]{.is-current} [🎹 Piano](piano.qmd)
+[👂 Pitch Quiz](pitch-quiz.qmd) [🎼 Note Quiz](note-quiz.qmd) [🥁 Rhythm Quiz](rhythm-quiz.qmd) [📖 Read and Play](read-and-play.qmd) [🔔 Bells]{.is-current} [🎹 Piano](piano.qmd)
 :::
 
 ```{=html}

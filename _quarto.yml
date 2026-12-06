@@ -21,6 +21,8 @@ website:
         text: Note Quiz
       - href: games/rhythm-quiz.qmd
         text: Rhythm Quiz
+      - href: games/read-and-play.qmd
+        text: Read and Play
       - text: Play
         menu:
           - href: games/bells.qmd

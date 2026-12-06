@@ -14,16 +14,18 @@ Free, with no ads, no account and nothing to install.
 [[🎼]{.tile-pic} [Note Quiz]{.tile-name} [Read notes on the staff]{.tile-note}](games/note-quiz.qmd){.tile-orange}
 
 [[🥁]{.tile-pic} [Rhythm Quiz]{.tile-name} [Hear, read and tap rhythms]{.tile-note}](games/rhythm-quiz.qmd){.tile-yellow}
+
+[[📖]{.tile-pic} [Read and Play]{.tile-name} [Read a song and play it on bells]{.tile-note}](games/read-and-play.qmd){.tile-green}
 :::
 
 ## Play
 
 ::: {.home-tiles}
-[[🔔]{.tile-pic} [Bells]{.tile-name} [Play, record and send a tune]{.tile-note}](games/bells.qmd){.tile-green}
+[[🔔]{.tile-pic} [Bells]{.tile-name} [Play, record and send a tune]{.tile-note}](games/bells.qmd){.tile-blue}
 
-[[🎹]{.tile-pic} [Piano]{.tile-name} [A grand piano with a pedal]{.tile-note}](games/piano.qmd){.tile-blue}
+[[🎹]{.tile-pic} [Piano]{.tile-name} [A grand piano with a pedal]{.tile-note}](games/piano.qmd){.tile-purple}
 
-[[🎸]{.tile-pic} [Uke Songs]{.tile-name} [Kid songs from Uke Skywalker]{.tile-note}](https://ukeskywalker.com/libraries/kids.html){.tile-purple}
+[[🎸]{.tile-pic} [Uke Songs]{.tile-name} [Kid songs from Uke Skywalker]{.tile-note}](https://ukeskywalker.com/libraries/kids.html){.tile-violet}
 :::
 
 ## More to Explore

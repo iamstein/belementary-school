@@ -1,0 +1,165 @@
+---
+title: "Read and Play"
+toc: false
+resources:
+  - read-and-play.js
+  - bells.js
+  - music-toys.js
+  - sounds/**
+---
+
+::: {.game-buttons}
+[← Belementary School](../index.qmd)
+
+[👂 Pitch Quiz](pitch-quiz.qmd) [🎼 Note Quiz](note-quiz.qmd) [🥁 Rhythm Quiz](rhythm-quiz.qmd) [📖 Read and Play]{.is-current} [🔔 Bells](bells.qmd) [🎹 Piano](piano.qmd)
+:::
+
+```{=html}
+<div id="rp-game" class="rp-game">
+  <div class="rp-top">
+    <span class="rp-title"></span>
+    <span class="rp-stars" aria-label="Stars"></span>
+  </div>
+  <div class="rp-staff"></div>
+  <p class="rp-status" aria-live="polite"></p>
+  <div class="rp-done" hidden>
+    <button type="button" data-hear>🔊 Hear it</button>
+    <button type="button" data-again>Play again</button>
+  </div>
+  <div class="rp-bells" role="group" aria-label="Bells"></div>
+</div>
+
+<style>
+.rp-game {
+  max-width: 46rem;
+  margin: 1rem auto 1.5rem;
+  padding: 0.6rem 0.6rem 0.9rem;
+  background: linear-gradient(#bfe4f7, #e3f4fc);
+  border-radius: 1rem;
+  text-align: center;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+.rp-top { display: flex; justify-content: space-between; align-items: baseline; padding: 0 0.3rem 0.3rem; }
+.rp-title { font-weight: 700; color: #33506e; }
+.rp-stars { font-weight: 700; color: #b8860b; font-size: 1.1rem; }
+.rp-staff { background: #fff; border-radius: 0.7rem; padding: 0.3rem 0 0.1rem; overflow: hidden; }
+.rp-staff svg { display: block; max-width: 100%; height: auto; }
+.rp-line { font-size: 0.8rem; color: #888; padding-bottom: 0.2rem; }
+.rp-clef {
+  font-family: "Bravura", "Noto Music", "Apple Symbols", "Segoe UI Symbol", "Noto Sans Symbols 2", serif;
+  fill: #222;
+}
+.rp-status { min-height: 1.6rem; margin: 0.45rem 0 0.3rem; font-weight: 700; color: #33506e; font-size: 1.1rem; }
+.rp-done { display: flex; gap: 0.5rem; justify-content: center; margin-bottom: 0.5rem; }
+.rp-done[hidden] { display: none; }
+.rp-done button {
+  font: inherit;
+  font-weight: 700;
+  min-height: 2.6rem;
+  padding: 0 1rem;
+  border: 2px solid #1e9ad6;
+  background: #fff;
+  color: #145f97;
+  border-radius: 0.6rem;
+  cursor: pointer;
+}
+/* Eight bells, C4 to C5, standing on a wooden plank. */
+.rp-bells {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 4.5rem));
+  justify-content: center;
+  gap: 0.2rem;
+  padding: 0.2rem 0.3rem 0.6rem;
+  background: linear-gradient(transparent calc(100% - 0.7rem), #b9844f calc(100% - 0.7rem),
+    #b9844f calc(100% - 0.25rem), #8c5f33 calc(100% - 0.25rem));
+  border-radius: 0 0 0.3rem 0.3rem;
+}
+.rp-bell {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transform-origin: 50% 8%;
+  -webkit-tap-highlight-color: transparent;
+}
+.rp-bell svg { display: block; width: 100%; height: auto; pointer-events: none; }
+.rp-game.hide-bell-names .bl-name { display: none; }
+.rp-bell.is-ringing { animation: rp-swing 0.7s ease-out; }
+@keyframes rp-swing {
+  0%   { transform: rotate(0); }
+  20%  { transform: rotate(12deg); }
+  45%  { transform: rotate(-9deg); }
+  70%  { transform: rotate(5deg); }
+  100% { transform: rotate(0); }
+}
+.rp-options { display: grid; gap: 0.5rem; }
+.rp-row-opt { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; }
+.rp-songs { display: contents; }
+.rp-row-opt button {
+  font: inherit;
+  min-height: 2.6rem;
+  padding: 0 0.8rem;
+  border: 2px solid #1e9ad6;
+  background: #fff;
+  color: #145f97;
+  border-radius: 0.6rem;
+  cursor: pointer;
+}
+.rp-row-opt button[aria-pressed="true"] { background: #1e9ad6; color: #fff; }
+.rp-opt-label { font-weight: 600; min-width: 6.5rem; }
+@media (prefers-reduced-motion: reduce) { .rp-bell.is-ringing { animation: none; } }
+</style>
+```
+
+## Settings
+
+```{=html}
+<div id="rp-options" class="rp-options">
+  <div class="rp-row-opt" role="group" aria-label="Song">
+    <span class="rp-opt-label">Song</span>
+    <span class="rp-songs"></span>
+  </div>
+  <div class="rp-row-opt" role="group" aria-label="Note names">
+    <span class="rp-opt-label">Note names</span>
+    <button type="button" data-names="show" aria-pressed="true">Show</button>
+    <button type="button" data-names="hide" aria-pressed="false">Hide</button>
+  </div>
+  <div class="rp-row-opt" role="group" aria-label="Bell names">
+    <span class="rp-opt-label">Bell names</span>
+    <button type="button" data-bellnames="show" aria-pressed="true">Show</button>
+    <button type="button" data-bellnames="hide" aria-pressed="false">Hide</button>
+  </div>
+</div>
+<script src="music-toys.js"></script>
+<script src="bells.js"></script>
+<script src="read-and-play.js"></script>
+```
+
+- **Song** picks one of four songs: Hot Cross Buns, Mary Had a Little Lamb,
+  Twinkle Twinkle Little Star and Ode to Joy. All four stay between C4 and A4.
+- **Note names** shows or hides the letter under each note on the staff.
+- **Bell names** shows or hides the letter on each bell.
+
+The three steps, from easiest:
+
+1. Both names shown: match the letter under the note to the letter on the
+   bell.
+2. Note names hidden: read the note from its place on the staff.
+3. Bell names hidden too: go from the staff to the bell with no letters at
+   all. The bells keep their colours.
+
+## How to Play
+
+A song appears on the staff with one note lit in blue. Find that note's bell
+and tap it. The right bell rings and the light moves to the next note; any
+other bell rings too, but the light waits. The bells never light up, so the
+staff is the only guide.
+
+A note played right on the first try earns a star. At the end, **Hear it**
+plays the whole song through with its rhythm, and **Play again** starts over.
+
+The song shows one line at a time, and the next line appears when the light
+reaches it.

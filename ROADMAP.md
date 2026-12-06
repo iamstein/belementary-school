@@ -12,18 +12,24 @@ no data collected. They teach pitch, note reading and rhythm, and give two
 instruments to play and record. The site is the product today; an iPhone app
 in the App Store is the goal, worked on from time to time.
 
-The five games:
+The six games:
 
 | Game | What it does |
 |---|---|
 | Pitch Quiz | A bell rings, the child names it; 8 levels, perfect-pitch practice |
 | Note Quiz | A whole note on treble or bass staff, the child names it, against a clock |
 | Rhythm Quiz | Hear It, Tap It, Echo, Fill the Bar, or a mix |
+| Read and Play | A song on the staff, one note lit; the child taps its bell |
 | Bells | 3 shelves of C to C, C3 to C6 (from C2 to C5 up to C5 to C8), grandparents to babies; record, save, send |
 | Piano | Recorded grand piano, 1 to 3 octaves, pedal; record, save, send |
 
 ## Status
 
+- **2026-12-05, late.** Read and Play: Hot Cross Buns, Mary Had a Little Lamb,
+  Twinkle Twinkle and Ode to Joy on the treble staff, one note lit at a time,
+  played on eight bells from C4 to C5. Note names and bell names can each be
+  hidden. It sits between Rhythm Quiz and Bells in every list, so the game
+  buttons' colours moved along one: Bells is now blue and Piano indigo.
 - **2026-12-05, night.** A String's Modes was built, then hidden: it stays
   at `sound/string-modes.html` but is linked from nowhere. The home page has
   a More to Explore section instead, linking Chrome Music Lab and two PhET
@@ -132,6 +138,9 @@ data.
 
 ## Not Yet Checked on a Real Device
 
+- **Read and Play on a phone.** Tested with simulated taps only. Check that
+  the staff is readable at phone width and that the bells, about 42 pixels
+  wide there, are easy to tap.
 - **Sound on Andy's iPhone.** Pitch Quiz once played nothing on his phone; the
   fix (playback audio session, silent WAV, waiting for the audio to resume)
   is in every game but has not been confirmed on the phone itself.
@@ -161,8 +170,8 @@ sound rather than words. Agreed as worth doing on 2026-12-05.
   Buns, Mary Had a Little Lamb, all in the public domain. Later, the light
   goes and the child finds the note by ear. On hold (2026-12-05): Andy's child
   is learning to read music, and a lit bell would allow playing without
-  reading the notes. A version that shows the song on a staff and lights the
-  note being played, not the bell, would help the reading instead.
+  reading the notes. Read and Play, which lights the note on the staff
+  rather than the bell, was built instead.
 - **High or low.** Two bells ring; tap the higher. The faces hint at first
   (babies high, grandpas low), then go, and the notes move closer together.
 - **Same or different.** Two short tunes; tap match or no match, then which

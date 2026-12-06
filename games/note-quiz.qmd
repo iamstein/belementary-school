@@ -8,7 +8,7 @@ resources:
 ::: {.game-buttons}
 [← Belementary School](../index.qmd)
 
-[👂 Pitch Quiz](pitch-quiz.qmd) [🎼 Note Quiz]{.is-current} [🥁 Rhythm Quiz](rhythm-quiz.qmd) [🔔 Bells](bells.qmd) [🎹 Piano](piano.qmd)
+[👂 Pitch Quiz](pitch-quiz.qmd) [🎼 Note Quiz]{.is-current} [🥁 Rhythm Quiz](rhythm-quiz.qmd) [📖 Read and Play](read-and-play.qmd) [🔔 Bells](bells.qmd) [🎹 Piano](piano.qmd)
 :::
 
 ```{=html}
