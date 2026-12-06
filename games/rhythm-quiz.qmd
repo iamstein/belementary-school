@@ -237,7 +237,7 @@ A game is ten rhythms, each one bar long. It works on a phone, a tablet or a
 computer, with the sound turned up. The buttons along the top pick one of four
 games, or **Mix** for a different one each rhythm:
 
-- **Hear It.** **Listen** plays the rhythm on its own, with no clicks. The
+- **Hear It.** **Listen** plays four clicks to count in, then the rhythm. The
   child picks the matching bar from three.
 - **Tap It.** The bar is shown. **Start** plays four clicks, and the child
   taps the rhythm in the next bar, on the big Tap button or any key, while a
@@ -252,11 +252,10 @@ games, or **Mix** for a different one each rhythm:
   that fills the gap, by counting the beats left over. **Hear it** plays the
   bar with the gap left silent; otherwise nothing plays.
 
-In the other three games the clicks keep the beat the whole time, with a
-higher click on beat 1. Each note is one hit of the drum, and a rest is
-silence. A tap counts where the note starts, so a half note is one tap. The
-three bars in Hear It always differ in the gaps between their notes, since a
-rest at the start or end of a bar can't be heard without the clicks.
+The clicks keep the beat the whole time, with a higher click on beat 1. Each
+note is one hit of the drum, and a rest is silence. A tap counts where the
+note starts, so a half note is one tap, and the three bars in Hear It always
+differ in where their notes start.
 
 Each rhythm right on the first try earns a star, and a rhythm right after a
 miss earns none. After a tapping try, each note turns green if a tap landed on
