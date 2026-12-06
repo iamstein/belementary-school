@@ -5,6 +5,7 @@ project:
     - "*.qmd"
     - "games/*.qmd"
     - "sound/*.qmd"
+    - "tools/*.qmd"
 
 website:
   title: "Belementary School"
@@ -33,6 +34,10 @@ website:
             text: Piano
           - href: "https://ukeskywalker.com/libraries/kids.html"
             text: Uke Songs
+      - text: Tools
+        menu:
+          - href: tools/tuner.qmd
+            text: Tuner
     right:
       - href: about.qmd
         text: About

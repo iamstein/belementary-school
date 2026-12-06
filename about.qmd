@@ -12,6 +12,8 @@ school.
 - No ads.
 - No account or sign-in.
 - No data collected. Settings and saved songs stay on your device.
+- The tuner uses the microphone only while its Listen button is on. It
+  works out the pitch inside the browser, and nothing is recorded or sent.
 
 ## Who Made It
 

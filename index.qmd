@@ -28,6 +28,12 @@ toc: false
 [[🎸]{.tile-pic} [Uke Songs]{.tile-name} [Kid songs from Uke Skywalker]{.tile-note}](https://ukeskywalker.com/libraries/kids.html){.tile-violet}
 :::
 
+## Tools
+
+::: {.home-tiles}
+[[🎸]{.tile-pic} [Tuner]{.tile-name} [Tune a guitar or ukulele]{.tile-note}](tools/tuner.qmd){.tile-green}
+:::
+
 ## More to Explore
 
 ::: {.home-tiles}

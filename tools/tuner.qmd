@@ -1,0 +1,160 @@
+---
+title: "Tuner"
+toc: false
+resources:
+  - tuner.js
+---
+
+::: {.back-link}
+[← Belementary School](../index.qmd)
+:::
+
+```{=html}
+<div id="tu-tool" class="tu-tool">
+  <div class="tu-board">
+    <svg class="tu-gauge" viewBox="0 0 300 180" aria-hidden="true"></svg>
+    <p class="tu-note"><span class="tu-letter">–</span><sub class="tu-octave"></sub></p>
+    <p class="tu-status" role="status" aria-live="polite"></p>
+    <p class="tu-heard"></p>
+    <div class="tu-controls">
+      <button type="button" class="tu-listen" aria-pressed="false">🎤 Listen</button>
+    </div>
+    <div class="tu-strings" role="group" aria-label="Strings"></div>
+  </div>
+</div>
+
+<style>
+.tu-tool {
+  --tu-ink: #145f97;
+  --tu-accent: #1e9ad6;
+  max-width: 32rem;
+  margin: 1.5rem auto;
+  font-size: 1.1rem;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+.tu-tool button {
+  font: inherit;
+  border: 2px solid var(--tu-accent);
+  background: #fff;
+  color: var(--tu-ink);
+  border-radius: 0.6rem;
+  cursor: pointer;
+}
+.tu-tool button[aria-pressed="true"] { background: var(--tu-accent); color: #fff; }
+.tu-tool button:disabled { opacity: 0.5; }
+
+.tu-board {
+  background: linear-gradient(#e6eefb, #f6f9fe);
+  border-radius: 1rem;
+  padding: 1rem 0.75rem 1.1rem;
+  text-align: center;
+  transition: background 0.2s ease;
+}
+.tu-tool.is-in-tune .tu-board { background: linear-gradient(#d6f2dc, #f0fbf2); }
+
+.tu-gauge { display: block; width: 100%; max-width: 22rem; margin: 0 auto; overflow: visible; }
+.tu-arc { fill: none; stroke: #c9d3e0; stroke-width: 14; stroke-linecap: round; }
+.tu-band { fill: none; stroke: #3fae5a; stroke-width: 14; }
+.tu-tick { stroke: #7a8799; stroke-width: 2; }
+.tu-end { font-size: 13px; font-weight: 700; fill: #4a5568; text-anchor: middle; }
+.tu-needle path { stroke: #9aa7b8; stroke-width: 5; stroke-linecap: round; }
+.tu-needle circle { fill: #9aa7b8; }
+.tu-needle { transition: transform 0.12s linear; }
+.tu-tool.is-hearing .tu-needle path { stroke: #e0352b; }
+.tu-tool.is-hearing .tu-needle circle { fill: #e0352b; }
+.tu-tool.is-in-tune .tu-needle path { stroke: #2e8b47; }
+.tu-tool.is-in-tune .tu-needle circle { fill: #2e8b47; }
+
+.tu-note { margin: -0.4rem 0 0; line-height: 1; color: #24304a; }
+.tu-letter { font-size: 3.6rem; font-weight: 800; }
+.tu-octave { font-size: 1.4rem; font-weight: 700; color: #4a5568; }
+.tu-tool.is-in-tune .tu-letter { color: #2e8b47; }
+.tu-status { min-height: 1.6rem; margin: 0.5rem 0 0; font-size: 1.25rem; font-weight: 700; color: #1b2a40; }
+.tu-tool.is-in-tune .tu-status { color: #2e8b47; }
+.tu-tool.is-off .tu-status { color: #b3261e; }
+.tu-heard { min-height: 1.4rem; margin: 0.2rem 0 0.6rem; font-size: 0.95rem; color: #4a5568; }
+
+.tu-controls { display: flex; justify-content: center; }
+.tu-tool .tu-listen {
+  min-height: 3.2rem;
+  padding: 0 2rem;
+  font-size: 1.3rem;
+  font-weight: 700;
+  background: #2b7fc4;
+  border-color: #2b7fc4;
+  color: #fff;
+  box-shadow: 0 4px 0 #1c5a8c;
+}
+.tu-tool .tu-listen[aria-pressed="true"] { background: #fff; color: #1c5a8c; }
+
+.tu-strings { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem; margin-top: 1.2rem; }
+.tu-strings button { min-width: 2.9rem; min-height: 3.2rem; padding: 0 0.4rem; font-size: 1.3rem; font-weight: 800; }
+.tu-strings button sub { font-size: 0.6em; font-weight: 600; }
+.tu-strings .tu-auto { font-size: 1rem; font-weight: 700; }
+.tu-strings button.is-heard { box-shadow: 0 0 0 3px #f5b301; }
+
+.tu-settings { display: grid; gap: 0.5rem; margin-top: 0.5rem; }
+.tu-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; }
+.tu-row button { min-height: 2.6rem; padding: 0 0.8rem; }
+.tu-label { font-weight: 600; margin-right: 0.25rem; min-width: 6rem; }
+</style>
+```
+
+## Settings
+
+```{=html}
+<div id="tu-options" class="tu-tool tu-settings">
+  <div class="tu-row" role="group" aria-label="Instrument">
+    <span class="tu-label">Instrument</span>
+    <button type="button" data-instrument="guitar">Guitar</button>
+    <button type="button" data-instrument="ukulele">Ukulele</button>
+    <button type="button" data-instrument="lowg">Ukulele, low G</button>
+    <button type="button" data-instrument="baritone">Baritone ukulele</button>
+  </div>
+</div>
+<script src="../games/phone-audio.js"></script>
+<script src="tuner.js"></script>
+```
+
+- **Instrument** sets which strings the tuner knows, in standard tuning.
+  The tuner remembers the choice on this device.
+  - **Guitar**: E~2~ A~2~ D~3~ G~3~ B~3~ E~4~, from the thickest string to
+    the thinnest.
+  - **Ukulele**: G~4~ C~4~ E~4~ A~4~, from the string nearest your chin.
+    The G is higher than the C, as on most ukuleles.
+  - **Ukulele, low G**: G~3~ C~4~ E~4~ A~4~, for a ukulele whose G string
+    is thick and an octave lower.
+  - **Baritone ukulele**: D~3~ G~3~ B~3~ E~4~, the same as the top four
+    strings of a guitar.
+
+## How to Tune
+
+Press **Listen** and let the browser use the microphone. Pluck one string
+and let it ring. The big letter is the string the tuner thinks you are
+playing, and the needle shows how far off it is:
+
+- Needle to the left, and **Too low**: tighten the string by turning its
+  peg a little, then pluck again.
+- Needle to the right, and **Too high**: loosen the string a little.
+- Needle in the green, and **In tune!**: within 5 cents, which is closer
+  than most ears can tell. Go on to the next string.
+
+A cent is a hundredth of a half step. The needle reaches the end of the dial
+at 50 cents, halfway to the next note. The small line above **Listen** names the
+note heard and says how far off it is, in cents, or in half steps once it is
+a half step or more away.
+
+**Auto** picks whichever string is nearest the note it hears. A string
+that is far out of tune can be nearer a different string. That is likely
+on a ukulele, where the G and A are only a whole step apart. Tap the
+string you are tuning so the tuner measures against that one. Tap
+**Auto** to go back.
+
+Tapping a string also plays its note, for tuning by ear without the
+microphone.
+
+The microphone only listens while Listen is on, and the sound goes
+nowhere: the tuner works it out inside the browser, and nothing is
+recorded or sent. Leaving the page turns Listen off.

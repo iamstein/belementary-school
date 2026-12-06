@@ -12,7 +12,7 @@ the name is bells plus elementary school. They teach pitch, note reading and
 rhythm, and give two instruments to play and record. The site is the product today; an iPhone app
 in the App Store is the goal, worked on from time to time.
 
-The seven games:
+The seven games, and one tool:
 
 | Game | What it does |
 |---|---|
@@ -23,9 +23,21 @@ The seven games:
 | Pitch Slider | The game names a note; the child slides to it by ear and presses Go; half steps, quarter steps or smooth |
 | Bells | 3 shelves of C to C, C4 to C7 (from C2 to C5 up to C5 to C8), grandparents to babies; record, save, send |
 | Piano | Recorded grand piano, 1 to 3 octaves, pedal, one note at a time or several; record, save, send |
+| Tuner (Tools) | Listens through the microphone; guitar, ukulele (high or low G) and baritone ukulele; tap a string to hear it |
 
 ## Status
 
+- **2026-12-06, a Tools section and a tuner.** `tools/tuner.qmd` listens
+  through the microphone and shows, on a dial, how many cents the string
+  is from its note, within 5 cents counting as in tune. It knows guitar,
+  ukulele, ukulele with low G and baritone ukulele, picks the nearest
+  string by itself or measures against one that is tapped, and a tapped
+  string plays its note for tuning by ear. The pitch is found with YIN in
+  the browser, and nothing is recorded or sent; the About page says so.
+  The home page has a Tools section and the navbar a Tools menu. Tested
+  with synthetic strings in Node and in desktop Chrome with a stand-in
+  microphone; not yet on an iPhone or with a real instrument, where the
+  audio session switches to play-and-record while Listen is on.
 - **2026-12-06, cents.** Pitch Slider says how far off each guess was in
   cents, on every Steps setting, and the first report of a game says that
   100 cents make a half step. The help text explains cents as well.
