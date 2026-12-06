@@ -595,8 +595,16 @@
   }
 
   /* Each white bell's number is its step in the scale of C, so C is 1, G
-     is 5 and high C is 8, whichever bells are in play. A sharp has none. */
+     is 5 and high C is 8, whichever bells are in play. A sharp is the step
+     below it raised, so C♯ is ♯1, picked on a computer with Shift and 1. */
   var DEGREE = { 0: 1, 2: 2, 4: 3, 5: 4, 7: 5, 9: 6, 11: 7, 12: 8 };
+  var RAISED = { 1: 1, 3: 2, 6: 4, 8: 5, 10: 6 };
+
+  function stepLabel(pc) {
+    if (DEGREE[pc]) { return String(DEGREE[pc]); }
+    if (RAISED[pc]) { return '♯' + RAISED[pc]; }
+    return '&nbsp;';
+  }
 
   function drawBells() {
     var html = '';
@@ -604,7 +612,7 @@
       var n = NOTES[pc];
       html += '<button type="button" class="pq-bell" data-pc="' + pc + '" aria-label="' +
         wordOf(pc) + (n.alt ? ' or ' + n.alt : '') + '">' +
-        '<span class="pq-key">' + (DEGREE[pc] || '&nbsp;') + '</span>' +
+        '<span class="pq-key">' + stepLabel(pc) + '</span>' +
         bellSvg(n.color, n.name, true) + '</button>';
     });
     el.bells.innerHTML = html;
@@ -816,8 +824,13 @@
 
   document.addEventListener('keydown', function (e) {
     if (e.target.closest && e.target.closest('input, textarea, select')) { return; }
-    if (/^[1-8]$/.test(e.key)) {
-      var pc = state.choices.filter(function (c) { return DEGREE[c] === Number(e.key); })[0];
+    // The digit comes from the key's place, so Shift and 1 reads as 1 on
+    // any keyboard layout, whatever symbol it types.
+    var digit = /^Digit[1-8]$/.test(e.code) ? Number(e.code.slice(5))
+              : /^[1-8]$/.test(e.key) ? Number(e.key) : 0;
+    if (digit && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      var steps = e.shiftKey ? RAISED : DEGREE;
+      var pc = state.choices.filter(function (c) { return steps[c] === digit; })[0];
       if (pc !== undefined) { guess(pc); }
     } else if (e.key === ' ' || e.key === 'Enter') {
       if (e.target.closest && e.target.closest('button')) { return; }
