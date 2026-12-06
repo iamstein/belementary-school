@@ -25,6 +25,12 @@ The six games:
 
 ## Status
 
+- **2026-12-05, later still.** Read and Play has fourteen songs: four as
+  buttons, the rest under More songs with a search box. Hear it turns into
+  Stop while it plays. The staff now handles 3/4 and 6/8, pickups,
+  sixteenths and notes from G3 up, and the shelf of bells grows to fit each
+  song. The songs live in `games/songs.js`, written from memory and checked
+  only for bar lengths, so a wrong note is possible: listen with Hear it.
 - **2026-12-05, late.** Read and Play: Hot Cross Buns, Mary Had a Little Lamb,
   Twinkle Twinkle and Ode to Joy on the treble staff, one note lit at a time,
   played on eight bells from C4 to C5. Note names and bell names can each be
@@ -152,6 +158,13 @@ data.
 
 ## Ideas for Later
 
+- **A hundred songs for Read and Play.** No ready-made collection of
+  children's song melodies exists. The candidates: PDMX (about 250,000
+  public-domain MusicXML scores from MuseScore, children's songs among them,
+  quality uneven); the ABC transcriptions of The Everyday Song Book (1927,
+  public domain in the US); Ruth Crawford Seeger's American Folk Songs for
+  Children on IMSLP; and transcribing well-known songs by hand in batches.
+  Any of them needs songs turned into C major and checked by ear.
 - Download a recorded song as a sound file, not only as a link.
 - A bell for each instrument in Pitch Quiz's settings, so the sound choice is
   visible as well as audible.

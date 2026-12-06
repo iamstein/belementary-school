@@ -3,6 +3,7 @@ title: "Read and Play"
 toc: false
 resources:
   - read-and-play.js
+  - songs.js
   - bells.js
   - music-toys.js
   - sounds/**
@@ -23,7 +24,7 @@ resources:
   <div class="rp-staff"></div>
   <p class="rp-status" aria-live="polite"></p>
   <div class="rp-done" hidden>
-    <button type="button" data-hear>🔊 Hear it</button>
+    <button type="button" data-hear aria-pressed="false">🔊 Hear it</button>
     <button type="button" data-again>Play again</button>
   </div>
   <div class="rp-bells" role="group" aria-label="Bells"></div>
@@ -98,6 +99,42 @@ resources:
 .rp-options { display: grid; gap: 0.5rem; }
 .rp-row-opt { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; }
 .rp-songs { display: contents; }
+.rp-more { margin: 0.2rem 0 0.4rem; }
+.rp-more[hidden] { display: none; }
+.rp-search {
+  font: inherit;
+  width: 100%;
+  max-width: 24rem;
+  min-height: 2.6rem;
+  padding: 0 0.8rem;
+  border: 2px solid #1e9ad6;
+  border-radius: 0.6rem;
+}
+.rp-list {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  max-height: 18rem;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: 0.3rem;
+}
+.rp-list button {
+  font: inherit;
+  width: 100%;
+  min-height: 2.4rem;
+  padding: 0.2rem 0.7rem;
+  text-align: left;
+  border: 2px solid #cfe6f5;
+  background: #fff;
+  color: #145f97;
+  border-radius: 0.6rem;
+  cursor: pointer;
+}
+.rp-list button[aria-pressed="true"] { background: #1e9ad6; border-color: #1e9ad6; color: #fff; }
+.rp-none { color: #777; padding: 0.4rem 0; }
+.rp-meter { font-family: Georgia, "Times New Roman", serif; font-size: 22px; font-weight: 700; fill: #222; }
 .rp-row-opt button {
   font: inherit;
   min-height: 2.6rem;
@@ -122,6 +159,10 @@ resources:
     <span class="rp-opt-label">Song</span>
     <span class="rp-songs"></span>
   </div>
+  <div class="rp-more" id="rp-more" hidden>
+    <input class="rp-search" type="search" placeholder="Type to find a song" aria-label="Find a song" autocomplete="off">
+    <ul class="rp-list"></ul>
+  </div>
   <div class="rp-row-opt" role="group" aria-label="Note names">
     <span class="rp-opt-label">Note names</span>
     <button type="button" data-names="show" aria-pressed="true">Show</button>
@@ -135,11 +176,14 @@ resources:
 </div>
 <script src="music-toys.js"></script>
 <script src="bells.js"></script>
+<script src="songs.js"></script>
 <script src="read-and-play.js"></script>
 ```
 
-- **Song** picks one of four songs: Hot Cross Buns, Mary Had a Little Lamb,
-  Twinkle Twinkle Little Star and Ode to Joy. All four stay between C4 and A4.
+- **Song** has buttons for Hot Cross Buns, Mary Had a Little Lamb, Twinkle
+  Twinkle Little Star and Ode to Joy. **More songs** opens the full list,
+  with a box to type part of a name into; Enter plays the first match. The
+  song chosen is remembered on this device.
 - **Note names** shows or hides the letter under each note on the staff.
 - **Bell names** shows or hides the letter on each bell.
 
@@ -159,7 +203,12 @@ other bell rings too, but the light waits. The bells never light up, so the
 staff is the only guide.
 
 A note played right on the first try earns a star. At the end, **Hear it**
-plays the whole song through with its rhythm, and **Play again** starts over.
+plays the whole song through with its rhythm, and turns into **Stop** while it
+plays. **Play again** starts over.
+
+The shelf holds a bell for every note from the song's lowest to its highest,
+and at least eight. A song that goes below middle C brings out the
+grandparents' bells, as in [Bells](bells.qmd).
 
 The song shows one line at a time, and the next line appears when the light
 reaches it.
