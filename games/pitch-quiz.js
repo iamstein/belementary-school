@@ -594,13 +594,17 @@
     draw();
   }
 
+  /* Each white bell's number is its step in the scale of C, so C is 1, G
+     is 5 and high C is 8, whichever bells are in play. A sharp has none. */
+  var DEGREE = { 0: 1, 2: 2, 4: 3, 5: 4, 7: 5, 9: 6, 11: 7, 12: 8 };
+
   function drawBells() {
     var html = '';
     state.choices.forEach(function (pc, i) {
       var n = NOTES[pc];
       html += '<button type="button" class="pq-bell" data-pc="' + pc + '" aria-label="' +
         wordOf(pc) + (n.alt ? ' or ' + n.alt : '') + '">' +
-        '<span class="pq-key">' + (i < 9 ? i + 1 : '&nbsp;') + '</span>' +
+        '<span class="pq-key">' + (DEGREE[pc] || '&nbsp;') + '</span>' +
         bellSvg(n.color, n.name, true) + '</button>';
     });
     el.bells.innerHTML = html;
@@ -812,8 +816,8 @@
 
   document.addEventListener('keydown', function (e) {
     if (e.target.closest && e.target.closest('input, textarea, select')) { return; }
-    if (/^[1-9]$/.test(e.key)) {
-      var pc = state.choices[Number(e.key) - 1];
+    if (/^[1-8]$/.test(e.key)) {
+      var pc = state.choices.filter(function (c) { return DEGREE[c] === Number(e.key); })[0];
       if (pc !== undefined) { guess(pc); }
     } else if (e.key === ' ' || e.key === 'Enter') {
       if (e.target.closest && e.target.closest('button')) { return; }
