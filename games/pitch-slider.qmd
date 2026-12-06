@@ -292,7 +292,8 @@ resources:
   to practise again and again; a sharp is shown with its flat name as
   well, as C♯ or D♭. The number is the octave, from 2 to 6, or any of 3 to
   5. Octave 4 starts at middle C, so A4 is the A above middle C. The game
-  starts on C4, middle C.
+  starts on any white key in octave 4. The first note of every game is
+  C4, middle C, whenever the letter and number allow it.
 - **Slider** sets how wide the slider is. **One octave** has only one note
   of each name on it, so the octave number does not matter. **Two
   octaves** can hold the same note twice, an octave apart, and only the
