@@ -4,8 +4,6 @@ subtitle: "Music games for elementary-school children"
 toc: false
 ---
 
-Free, with no ads, no account and nothing to install.
-
 ## Practice
 
 ::: {.home-tiles}
