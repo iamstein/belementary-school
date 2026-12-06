@@ -751,14 +751,15 @@
   }
 
   /* Hear It and Fill the Bar: a bar of clicks, then the rhythm with the
-     clicks going on under it. `after` runs once it has finished. */
+     clicks going on under it. Fill the Bar plays only when asked, with the
+     gap left silent. `after` runs once it has finished. */
   function listen(after) {
     var q = current();
     if (state.done || !q) { return; }
     whenReady(function (a) {
       stopAll();
       var start = a.ctx.currentTime + 0.15;
-      var bar = q.kind === 'fill' ? filledBar(q) : q.bar;
+      var bar = q.bar;
       var len = settings.beats * spb();
       clicks(a, start, 2, function (b) { say(b === 0 ? 'Here it comes…' : ''); });
       playBar(a, bar, start + len);
@@ -876,7 +877,7 @@
         say((state.tries === 0 ? PRAISE[Math.floor(rng() * PRAISE.length)] + ' ' : 'You got it! No star for that one. ') +
             'It’s ' + q.value.name + ': ' + q.value.beats + '.');
         draw();
-        listen(advance);
+        later(2000, advance);
       } else {
         say(state.tries === 0 ? PRAISE[Math.floor(rng() * PRAISE.length)] : 'You got it! No star for that one.');
         draw();
@@ -908,10 +909,10 @@
       say('Here’s how that one goes.');
     }
     draw();
-    if (q.kind === 'hear') {
-      later(1800, advance);
+    if (q.kind === 'hear' || q.kind === 'fill') {
+      later(q.kind === 'fill' ? 2200 : 1800, advance);
     } else {
-      listen(q.kind === 'fill' ? advance : null);
+      listen(null);
     }
   }
 
@@ -1044,7 +1045,7 @@
     } else if (q.kind === 'hear') {
       el.go.textContent = state.played ? '▶ Listen again' : '▶ Listen';
     } else if (q.kind === 'fill') {
-      el.go.hidden = true;
+      el.go.textContent = '▶ Hear it';
     } else {
       el.go.textContent = state.tries ? '↻ Try again' : '▶ Start';
     }

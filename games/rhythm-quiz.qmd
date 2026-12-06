@@ -251,7 +251,8 @@ games, or **Mix** for a different one each rhythm:
   clicks, then the rhythm, and the child taps it straight back in the bar after.
   The notes show once the bar is over.
 - **Fill the Bar.** A bar has one note missing, and the child picks the note
-  that fills the gap, by counting the beats left over. The bar then plays.
+  that fills the gap, by counting the beats left over. **Hear it** plays the
+  bar with the gap left silent; otherwise nothing plays.
 
 The clicks keep the beat the whole time, with a higher click on beat 1. Each
 note is one hit of the drum, and a rest is silence. A tap counts where the

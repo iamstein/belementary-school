@@ -25,6 +25,9 @@ The six games:
 
 ## Status
 
+- **2026-12-06, still later.** Fill the Bar plays nothing unless asked:
+  Hear it plays the bar with the gap silent, and a right answer moves on
+  without playing the filled bar.
 - **2026-12-06, later after midnight.** Tap It runs by itself after the
   first Start: a right rhythm moves on and the next counts itself in, a
   miss counts the same rhythm in again, and a bar with no taps waits for
