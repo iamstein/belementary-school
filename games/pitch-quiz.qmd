@@ -27,6 +27,7 @@ resources:
           <button type="button" class="pq-listen">▶ Listen</button>
           <span class="pq-space" aria-hidden="true">(space bar)</span>
         </div>
+        <button type="button" class="pq-tonic" hidden>Play C</button>
         <button type="button" class="pq-skip">Skip</button>
       </div>
       <p class="pq-status" role="status" aria-live="polite"></p>
@@ -124,6 +125,8 @@ resources:
   padding: 0 1.8rem;
   box-shadow: 0 4px 0 #1d6461;
 }
+.pq-game .pq-tonic { background: #fff; border-color: #e0352b; color: #b3261e; }
+.pq-game .pq-tonic[hidden] { display: none; }
 .pq-game .pq-skip { background: rgba(255, 255, 255, 0.85); border-color: #9aa7b8; color: #4a5568; }
 .pq-controls button:disabled { opacity: 0.45; }
 .pq-status { min-height: 2.8rem; margin: 0.5rem 0 0.2rem; font-size: 1.15rem; color: #1b2a40; }
@@ -255,6 +258,13 @@ resources:
     <span class="pq-label">Instrument</span>
     <span class="pq-instrument-buttons"></span>
   </div>
+  <div class="pq-row" role="group" aria-label="Hear C">
+    <span class="pq-label">Hear C</span>
+    <span class="pq-tonic-buttons">
+      <button type="button" data-tonic="off" aria-pressed="true">Off</button>
+      <button type="button" data-tonic="on" aria-pressed="false">On</button>
+    </span>
+  </div>
   <p class="pq-range"></p>
 </div>
 <script src="phone-audio.js"></script>
@@ -277,6 +287,11 @@ resources:
 - **Instrument** sets the sound: bells, piano, guitar, trumpet or flute. A
   new instrument keeps the game going and rings the current note again. Each
   is a recording of the real instrument, and the bells are a celesta.
+- **Hear C** puts a **Play C** button next to Listen, for learning relative
+  pitch: hearing each note as a step up from C rather than naming it alone.
+  It rings the C at the bottom of the mystery note's octave, on the same
+  instrument, as often as it is pressed, and costs no star. On a computer
+  the C key does the same. It starts off, for practising perfect pitch.
 
 C and high C are different notes when one octave is on: C4 and C5. With more
 than one octave on, the high C of one octave is the C of the next, so either C

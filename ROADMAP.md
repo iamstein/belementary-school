@@ -16,7 +16,7 @@ The six games:
 
 | Game | What it does |
 |---|---|
-| Pitch Quiz | A bell rings, the child names it; 8 levels, perfect-pitch practice; bells an octave above the written note |
+| Pitch Quiz | A bell rings, the child names it; 8 levels, perfect-pitch practice, or relative with Play C; bells an octave above the written note |
 | Note Quiz | A whole note on treble or bass staff, the child names it, against a clock |
 | Rhythm Quiz | Hear It, Tap It, Echo, Fill the Bar, or a mix; drum, wood block or tone |
 | Read and Play | A song on the staff, one note lit; the child taps its bell |
@@ -25,6 +25,10 @@ The six games:
 
 ## Status
 
+- **2026-12-06, for relative pitch.** Pitch Quiz has a Hear C setting,
+  off by default, that adds a Play C button beside Listen. It rings the C
+  at the foot of the mystery note's octave, as often as wanted, at no cost
+  in stars; the C key does the same.
 - **2026-12-06, latest of the day.** Piano plays one note at a time by
   default: each new note stops the one before, pedal or not. A Notes
   setting, Several at once, brings back chords.
