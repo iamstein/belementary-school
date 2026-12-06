@@ -26,6 +26,8 @@ The seven games:
 
 ## Status
 
+- **2026-12-06, home page line.** The line under the title reads "Free
+  games for music practice".
 - **2026-12-06, coloured marks.** Pitch Slider marks a guess that was too
   low in blue and one too high in red, each with a white edge; the note
   itself stays gold. The track turned grey, dark to light, so those three
