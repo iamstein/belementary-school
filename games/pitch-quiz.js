@@ -170,53 +170,21 @@
 
   var audio = null;
 
-  /* Phones need sound started inside a tap. The first tap that makes a sound
-     sets everything up, and does three things for iPhones and iPads:
-     - it asks for the playback audio session (Safari 17 and later), which
-       plays sound with the silent switch on, as a video would;
-     - it plays a moment of silence through an ordinary audio element, the
-       older way to get the same session;
-     - it plays one silent sample through the sound engine, which older
-       versions need before they play anything. */
-  function silentWav() {
-    var n = 800; // a tenth of a second at 8000 samples a second
-    var bytes = [82, 73, 70, 70];
-    var word = function (v, len) {
-      for (var i = 0; i < len; i++) { bytes.push((v >> (8 * i)) & 255); }
-    };
-    word(36 + n, 4);
-    bytes.push(87, 65, 86, 69, 102, 109, 116, 32);
-    word(16, 4); word(1, 2); word(1, 2); word(8000, 4); word(8000, 4); word(1, 2); word(8, 2);
-    bytes.push(100, 97, 116, 97);
-    word(n, 4);
-    for (var i = 0; i < n; i++) { bytes.push(128); }
-    return 'data:audio/wav;base64,' + btoa(String.fromCharCode.apply(null, bytes));
-  }
-
+  /* The sound engine comes from phone-audio.js, which also deals with
+     the phone pausing it; the parts here are built again whenever the
+     engine is a new one, keeping the sounds already made. A wave shape
+     belongs to one engine, so those are made again. */
   function getAudio() {
-    if (!audio) {
-      var Ctx = window.AudioContext || window.webkitAudioContext;
-      if (!Ctx) { return null; }
-      try {
-        if (navigator.audioSession) { navigator.audioSession.type = 'playback'; }
-      } catch (e) { /* not offered */ }
-      try {
-        var el = new Audio(silentWav());
-        el.setAttribute('playsinline', '');
-        var played = el.play();
-        if (played && played.catch) { played.catch(function () {}); }
-      } catch (e) { /* no audio element */ }
-      var ctx = new Ctx();
+    var ctx = window.PhoneAudio && window.PhoneAudio.context();
+    if (!ctx) { return null; }
+    if (!audio || audio.ctx !== ctx) {
       var comp = ctx.createDynamicsCompressor();
       var master = ctx.createGain();
       master.gain.value = 0.5;
       master.connect(comp);
       comp.connect(ctx.destination);
-      var tick = ctx.createBufferSource();
-      tick.buffer = ctx.createBuffer(1, 1, 22050);
-      tick.connect(ctx.destination);
-      tick.start(0);
-      audio = { ctx: ctx, out: master, noise: null, waves: {}, plucks: {}, recordings: {} };
+      audio = { ctx: ctx, out: master, noise: audio ? audio.noise : null, waves: {},
+        plucks: audio ? audio.plucks : {}, recordings: audio ? audio.recordings : {} };
     }
     return audio;
   }
@@ -462,7 +430,10 @@
             a.ctx.decodeAudioData(data, resolve, reject);
           });
         });
-      a.recordings[key].catch(function () {});
+      // A recording that failed, as one can when the engine is replaced
+      // while it decodes, is tried again next time.
+      var tried = a.recordings[key];
+      tried.catch(function () { if (a.recordings[key] === tried) { delete a.recordings[key]; } });
     }
     return a.recordings[key];
   }

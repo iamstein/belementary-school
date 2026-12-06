@@ -2,6 +2,7 @@
 title: "Pitch Quiz"
 toc: false
 resources:
+  - phone-audio.js
   - pitch-quiz.js
   - sounds/**
 ---
@@ -255,6 +256,7 @@ resources:
   </div>
   <p class="pq-range"></p>
 </div>
+<script src="phone-audio.js"></script>
 <script src="pitch-quiz.js"></script>
 ```
 

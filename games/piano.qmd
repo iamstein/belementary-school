@@ -2,6 +2,7 @@
 title: "Piano"
 toc: false
 resources:
+  - phone-audio.js
   - piano.js
   - music-toys.js
   - music-toys.css
@@ -147,6 +148,7 @@ resources:
     <button type="button" data-names="hide">Hide</button>
   </div>
 </div>
+<script src="phone-audio.js"></script>
 <script src="music-toys.js"></script>
 <script src="piano.js"></script>
 ```

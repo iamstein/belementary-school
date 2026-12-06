@@ -298,47 +298,18 @@
 
   var audio = null;
 
-  /* A tenth of a second of silence as a WAV file. Playing it through an
-     audio element moves an iPhone's web audio from the ringer channel, which
-     the silent switch mutes, to the media channel. */
-  function silentWav() {
-    var n = 800;
-    var bytes = [82, 73, 70, 70];
-    var word = function (v, len) {
-      for (var i = 0; i < len; i++) { bytes.push((v >> (8 * i)) & 255); }
-    };
-    word(36 + n, 4);
-    bytes.push(87, 65, 86, 69, 102, 109, 116, 32);
-    word(16, 4); word(1, 2); word(1, 2); word(8000, 4); word(8000, 4); word(1, 2); word(8, 2);
-    bytes.push(100, 97, 116, 97);
-    word(n, 4);
-    for (var i = 0; i < n; i++) { bytes.push(128); }
-    return 'data:audio/wav;base64,' + btoa(String.fromCharCode.apply(null, bytes));
-  }
-
+  /* The sound engine comes from phone-audio.js, which also deals with
+     the phone pausing it; the parts here are built again whenever the
+     engine is a new one. */
   function getAudio() {
-    if (!audio) {
-      var Ctx = window.AudioContext || window.webkitAudioContext;
-      if (!Ctx) { return null; }
-      try {
-        if (navigator.audioSession) { navigator.audioSession.type = 'playback'; }
-      } catch (e) { /* not offered */ }
-      try {
-        var el = new Audio(silentWav());
-        el.setAttribute('playsinline', '');
-        var played = el.play();
-        if (played && played.catch) { played.catch(function () {}); }
-      } catch (e) { /* no audio element */ }
-      var ctx = new Ctx();
+    var ctx = window.PhoneAudio && window.PhoneAudio.context();
+    if (!ctx) { return null; }
+    if (!audio || audio.ctx !== ctx) {
       var comp = ctx.createDynamicsCompressor();
       var master = ctx.createGain();
       master.gain.value = 0.6;
       master.connect(comp);
       comp.connect(ctx.destination);
-      var tick = ctx.createBufferSource();
-      tick.buffer = ctx.createBuffer(1, 1, 22050);
-      tick.connect(ctx.destination);
-      tick.start(0);
       audio = { ctx: ctx, out: master };
     }
     return audio;

@@ -25,6 +25,10 @@ The six games:
 
 ## Status
 
+- **2026-12-06, last.** Sound could stop on a phone after leaving the
+  browser and coming back. Every game now gets its sound engine from
+  `games/phone-audio.js`, which pauses it when the page is hidden and
+  builds a new one on the first tap back. Tested in desktop Chrome only.
 - **2026-12-06, latest.** Read and Play hides the note names on the staff
   by default and always shows the names on the bells; the Bell names
   setting is gone.
@@ -162,9 +166,11 @@ data.
 - **Read and Play on a phone.** Tested with simulated taps only. Check that
   the staff is readable at phone width and that the bells, about 42 pixels
   wide there, are easy to tap.
-- **Sound on Andy's iPhone.** Pitch Quiz once played nothing on his phone; the
-  fix (playback audio session, silent WAV, waiting for the audio to resume)
-  is in every game but has not been confirmed on the phone itself.
+- **Sound on Andy's iPhone.** Pitch Quiz once played nothing on his phone,
+  and later sound stopped after leaving the browser and coming back. Both
+  fixes are in `games/phone-audio.js`, used by every game, and neither has
+  been confirmed on the phone itself. To check: play a note, switch to
+  another app for a minute, come back and tap again.
 - **Tapping in Rhythm Quiz.** Timing was tested with simulated key presses
   only. If taps that feel on the beat are marked wrong, widen the Easy
   tolerance in `tolerance()` in `games/rhythm-quiz.js`.
@@ -220,9 +226,12 @@ sound rather than words. Agreed as worth doing on 2026-12-05.
   FluidR3 celesta, guitar, trumpet, flute; all CC BY 3.0). Each file's measured tuning error, in cents,
   sits in `TUNING` in `pitch-quiz.js` and `music-toys.js`; notes in between
   are played by speeding or slowing the nearest recording.
-- **iPhone audio.** Each game's `getAudio()` sets the playback audio session,
-  plays a silent WAV through an audio element and starts a one-sample buffer,
-  so sound plays with the silent switch on.
+- **iPhone audio.** `games/phone-audio.js` makes the one sound engine each
+  page uses. It sets the playback audio session, plays a silent WAV through
+  an audio element and starts a one-sample buffer, so sound plays with the
+  silent switch on. It pauses the engine when the page is hidden and
+  replaces it on the first tap back; each game's `getAudio()` rebuilds its
+  own parts on the new engine and keeps the recordings it has decoded.
 - **Song links.** Bells and Piano encode a song in the link after `#song=`:
   the name, then each note as three base-36 numbers (time since the last note
   in hundredths of a second, MIDI note, length). Nothing is stored on a

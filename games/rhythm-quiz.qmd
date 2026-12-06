@@ -2,6 +2,7 @@
 title: "Rhythm Quiz"
 toc: false
 resources:
+  - phone-audio.js
   - rhythm-quiz.js
 ---
 
@@ -202,6 +203,7 @@ resources:
     <button type="button" data-strict="yes" aria-pressed="false">Strict</button>
   </div>
 </div>
+<script src="phone-audio.js"></script>
 <script src="rhythm-quiz.js"></script>
 ```
 

@@ -57,50 +57,20 @@
 
   var audio = null;
 
-  function silentWav() {
-    var n = 800;
-    var bytes = [82, 73, 70, 70];
-    var word = function (v, len) {
-      for (var i = 0; i < len; i++) { bytes.push((v >> (8 * i)) & 255); }
-    };
-    word(36 + n, 4);
-    bytes.push(87, 65, 86, 69, 102, 109, 116, 32);
-    word(16, 4); word(1, 2); word(1, 2); word(8000, 4); word(8000, 4); word(1, 2); word(8, 2);
-    bytes.push(100, 97, 116, 97);
-    word(n, 4);
-    for (var i = 0; i < n; i++) { bytes.push(128); }
-    return 'data:audio/wav;base64,' + btoa(String.fromCharCode.apply(null, bytes));
-  }
-
-  /* Made on the first tap or key, as a phone asks. Playing a moment of
-     silence through an audio element lets an iPhone play sound with its
-     silent switch on. */
+  /* The sound engine comes from phone-audio.js, which also deals with
+     the phone pausing it; the parts here are built again whenever the
+     engine is a new one, keeping the recordings already decoded. */
   function getAudio() {
-    if (!audio) {
-      var Ctx = window.AudioContext || window.webkitAudioContext;
-      if (!Ctx) { return null; }
-      try {
-        if (navigator.audioSession) { navigator.audioSession.type = 'playback'; }
-      } catch (e) { /* not offered */ }
-      try {
-        var el = new Audio(silentWav());
-        el.setAttribute('playsinline', '');
-        var played = el.play();
-        if (played && played.catch) { played.catch(function () {}); }
-      } catch (e) { /* no audio element */ }
-      var ctx = new Ctx();
+    var ctx = window.PhoneAudio && window.PhoneAudio.context();
+    if (!ctx) { return null; }
+    if (!audio || audio.ctx !== ctx) {
       var comp = ctx.createDynamicsCompressor();
       var master = ctx.createGain();
       master.gain.value = 0.55;
       master.connect(comp);
       comp.connect(ctx.destination);
-      var tick = ctx.createBufferSource();
-      tick.buffer = ctx.createBuffer(1, 1, 22050);
-      tick.connect(ctx.destination);
-      tick.start(0);
-      audio = { ctx: ctx, out: master, buffers: {} };
+      audio = { ctx: ctx, out: master, buffers: audio ? audio.buffers : {} };
     }
-    if (audio.ctx.state !== 'running') { audio.ctx.resume(); }
     return audio;
   }
 
@@ -118,7 +88,10 @@
         .then(function (data) {
           return new Promise(function (ok, bad) { a.ctx.decodeAudioData(data, ok, bad); });
         });
-      a.buffers[key].catch(function () {});
+      // A recording that failed, as one can when the engine is replaced
+      // while it decodes, is tried again next time.
+      var tried = a.buffers[key];
+      tried.catch(function () { if (a.buffers[key] === tried) { delete a.buffers[key]; } });
     }
     return a.buffers[key];
   }
@@ -157,7 +130,7 @@
     if (!voice || voice.stopped) { return; }
     voice.stopped = true;
     if (!voice.gain) { return; }
-    var t = audio.ctx.currentTime;
+    var t = voice.gain.context.currentTime;
     voice.gain.gain.cancelScheduledValues(t);
     voice.gain.gain.setValueAtTime(voice.gain.gain.value, t);
     voice.gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);

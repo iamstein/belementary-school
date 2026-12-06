@@ -2,6 +2,7 @@
 title: "Bells"
 toc: false
 resources:
+  - phone-audio.js
   - bells.js
   - music-toys.js
   - music-toys.css
@@ -123,6 +124,7 @@ resources:
     <button type="button" data-names="hide" aria-pressed="false">Hide</button>
   </div>
 </div>
+<script src="phone-audio.js"></script>
 <script src="music-toys.js"></script>
 <script src="bells.js"></script>
 ```

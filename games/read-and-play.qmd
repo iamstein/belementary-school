@@ -2,6 +2,7 @@
 title: "Read and Play"
 toc: false
 resources:
+  - phone-audio.js
   - read-and-play.js
   - songs.js
   - bells.js
@@ -184,6 +185,7 @@ resources:
     <button type="button" data-names="hide" aria-pressed="true">Hide</button>
   </div>
 </div>
+<script src="phone-audio.js"></script>
 <script src="music-toys.js"></script>
 <script src="bells.js"></script>
 <script src="songs.js"></script>
