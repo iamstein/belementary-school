@@ -1,0 +1,285 @@
+---
+title: "Pitch Slider"
+toc: false
+resources:
+  - phone-audio.js
+  - music-toys.js
+  - pitch-slider.js
+  - sounds/piano/**
+---
+
+::: {.back-link}
+[← Belementary School](../index.qmd)
+:::
+
+```{=html}
+<div id="ps-game" class="ps-game">
+  <div class="ps-board">
+    <div class="ps-stars" aria-live="polite"></div>
+    <div class="ps-meta">
+      <span class="ps-count"></span>
+      <span class="ps-tries" aria-hidden="true"></span>
+    </div>
+
+    <p class="ps-ask">Find <span class="ps-target"></span></p>
+
+    <div class="ps-track">
+      <span class="ps-end">Low</span>
+      <div class="ps-slide">
+        <input type="range" class="ps-slider" aria-label="Pitch">
+        <div class="ps-marks" aria-hidden="true"></div>
+      </div>
+      <span class="ps-end">High</span>
+    </div>
+
+    <div class="ps-controls">
+      <button type="button" class="ps-go">Go!</button>
+      <button type="button" class="ps-show">Show me</button>
+      <button type="button" class="ps-next" hidden>Next note ▶</button>
+    </div>
+    <p class="ps-status" role="status" aria-live="polite"></p>
+    <p class="ps-review" hidden></p>
+  </div>
+
+  <div class="ps-actions">
+    <button type="button" class="ps-new">New game</button>
+  </div>
+</div>
+
+<style>
+.ps-game {
+  --ps-ink: #145f97;
+  --ps-accent: #1e9ad6;
+  --ps-thumb: 2.6rem;
+  max-width: 46rem;
+  margin: 1.5rem auto;
+  font-size: 1.1rem;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+.ps-game button {
+  font: inherit;
+  border: 2px solid var(--ps-accent);
+  background: #fff;
+  color: var(--ps-ink);
+  border-radius: 0.6rem;
+  cursor: pointer;
+}
+.ps-game button[hidden] { display: none; }
+.ps-game button[aria-pressed="true"] { background: var(--ps-accent); color: #fff; }
+
+.ps-board {
+  background: linear-gradient(#d9f1ee, #f0faf8);
+  border-radius: 1rem;
+  padding: 0.75rem 0.75rem 1rem;
+  text-align: center;
+}
+.ps-stars {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  justify-items: center;
+  max-width: 18rem;
+  margin: 0 auto;
+  background: rgba(255, 255, 255, 0.85);
+  border-radius: 0.8rem;
+  padding: 0.3rem 0.4rem;
+}
+.ps-slot { font-size: clamp(1.1rem, 5vw, 1.5rem); line-height: 1; color: #cfd8de; }
+.ps-slot.is-full { color: #f5b301; }
+.ps-meta {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 0.4rem;
+  font-size: 0.95rem;
+  color: #24304a;
+  min-height: 1.4rem;
+}
+.ps-tries { display: inline-flex; gap: 0.3rem; }
+.ps-try { width: 0.8rem; height: 0.8rem; border-radius: 50%; background: #6cb33f; }
+.ps-try.is-used { background: #fff; box-shadow: inset 0 0 0 2px #c0392b; }
+
+.ps-ask { margin: 0.8rem 0 0.4rem; font-size: 1.4rem; color: #24304a; }
+.ps-target { font-size: 2.6rem; font-weight: 800; color: #1fa39a; margin-left: 0.2rem; }
+.ps-target sub { font-size: 0.55em; }
+.ps-alt { font-size: 1.1rem; font-weight: 600; color: #4a5568; }
+
+/* The slider: a thick track from dark (low) to light (high), with no
+   letters on it. The marks for missed guesses and the note sit over the
+   track, placed by --f, the share of the way along. */
+.ps-track { display: flex; align-items: center; gap: 0.5rem; margin: 1.2rem 0 0.8rem; }
+.ps-end { font-size: 0.9rem; font-weight: 700; color: #4a5568; flex: none; }
+.ps-slide { position: relative; flex: 1; height: 4.2rem; }
+.ps-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  background: transparent;
+  touch-action: none;
+  cursor: pointer;
+}
+.ps-slider:focus { outline: none; }
+.ps-slider::-webkit-slider-runnable-track {
+  height: 1.1rem;
+  border-radius: 0.6rem;
+  background: linear-gradient(90deg, #1d3b5c, #2c8f8a 50%, #bde8e2);
+}
+.ps-slider::-moz-range-track {
+  height: 1.1rem;
+  border-radius: 0.6rem;
+  background: linear-gradient(90deg, #1d3b5c, #2c8f8a 50%, #bde8e2);
+}
+.ps-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: var(--ps-thumb);
+  height: var(--ps-thumb);
+  margin-top: calc((1.1rem - var(--ps-thumb)) / 2);
+  border-radius: 50%;
+  background: #fff;
+  border: 4px solid #f08c25;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.25);
+}
+.ps-slider::-moz-range-thumb {
+  width: var(--ps-thumb);
+  height: var(--ps-thumb);
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: #fff;
+  border: 4px solid #f08c25;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.25);
+}
+.ps-slider:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px rgba(30, 154, 214, 0.5); }
+.ps-slider:disabled { opacity: 0.5; }
+.ps-marks { position: absolute; inset: 0; pointer-events: none; }
+.ps-mark {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--ps-thumb) / 2 + var(--f) * (100% - var(--ps-thumb)));
+  width: 0.35rem;
+  height: 2.2rem;
+  transform: translate(-50%, -50%);
+  border-radius: 0.2rem;
+}
+.ps-mark.is-miss { background: rgba(80, 90, 100, 0.55); }
+.ps-mark.is-note { background: #f5b301; box-shadow: 0 0 0 2px #fff; }
+.ps-mark-name {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  margin-bottom: 0.15rem;
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: #8a6400;
+  white-space: nowrap;
+}
+
+.ps-controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; }
+.ps-controls button { min-height: 3rem; padding: 0 1.4rem; font-weight: 700; }
+.ps-game .ps-go, .ps-game .ps-next {
+  background: #2c8f8a;
+  border-color: #2c8f8a;
+  color: #fff;
+  font-size: 1.3rem;
+  padding: 0 2rem;
+  box-shadow: 0 4px 0 #1d6461;
+}
+.ps-game .ps-show { background: rgba(255, 255, 255, 0.85); border-color: #9aa7b8; color: #4a5568; }
+.ps-status { min-height: 2.8rem; margin: 0.6rem 0 0; font-size: 1.15rem; color: #1b2a40; }
+.ps-review { margin: 0.3rem 0 0; font-weight: 700; color: var(--ps-ink); }
+.ps-review[hidden] { display: none; }
+
+.ps-actions { display: flex; justify-content: center; margin-top: 1rem; }
+.ps-actions button { min-height: 2.8rem; padding: 0 1.2rem; }
+
+.ps-settings { display: grid; gap: 0.5rem; margin-top: 0.5rem; }
+.ps-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; }
+.ps-row button { min-width: 2.6rem; min-height: 2.6rem; padding: 0 0.7rem; }
+.ps-label { font-weight: 600; margin-right: 0.25rem; min-width: 5rem; }
+</style>
+```
+
+## Settings
+
+```{=html}
+<div id="ps-options" class="ps-game ps-settings">
+  <div class="ps-row" role="group" aria-label="Steps">
+    <span class="ps-label">Steps</span>
+    <button type="button" data-steps="half">Half steps</button>
+    <button type="button" data-steps="quarter">Quarter steps</button>
+    <button type="button" data-steps="smooth">Smooth</button>
+  </div>
+  <div class="ps-row" role="group" aria-label="Notes">
+    <span class="ps-label">Notes</span>
+    <button type="button" data-notes="white">White keys</button>
+    <button type="button" data-notes="all">All twelve</button>
+  </div>
+  <div class="ps-row" role="group" aria-label="Octaves">
+    <span class="ps-label">Octaves</span>
+    <button type="button" data-octave="3">3</button>
+    <button type="button" data-octave="4">4</button>
+    <button type="button" data-octave="5">5</button>
+  </div>
+  <div class="ps-row" role="group" aria-label="Slider">
+    <span class="ps-label">Slider</span>
+    <button type="button" data-span="12">One octave</button>
+    <button type="button" data-span="24">Two octaves</button>
+  </div>
+</div>
+<script src="phone-audio.js"></script>
+<script src="music-toys.js"></script>
+<script src="pitch-slider.js"></script>
+```
+
+- **Steps** sets how far the slider moves at a time. **Half steps** moves
+  from one piano key to the next, so every place on the slider is a real
+  note. **Quarter steps** adds a place halfway between each pair of keys,
+  and those in-between places are never right. **Smooth** moves a hair at a
+  time, and a guess counts if it is within a quarter of a half step of the
+  note. The game starts on half steps.
+- **Notes** sets which notes the game asks for: the seven white keys, or
+  all twelve. A sharp is shown with its flat name as well, as C♯ or D♭.
+- **Octaves** sets which octaves the notes come from. Octave 4 starts at
+  middle C, so A4 is the A above middle C. At least one stays on.
+- **Slider** sets how wide the slider is. **One octave** has only one note
+  of each name on it, so the octave number does not matter. **Two
+  octaves** can hold the same note twice, an octave apart, and only the
+  one asked for is right.
+
+Changing a setting starts a new game.
+
+## How a Game Goes
+
+The game names a note, such as A4. Moving the slider plays the piano at the
+slider's pitch, from low on the left to high on the right. When it sounds
+like the note asked for, press **Go!** A tap on the slider's knob plays it
+again without moving it. On Smooth, a note still ringing slides along with
+the slider.
+
+The slider has no letters on it, and it covers a different stretch of the
+piano in every round, so where a note sat last time says nothing about where
+it is now. Only listening finds it. This is practice for perfect pitch:
+knowing a note by its sound alone.
+
+A game is 10 notes, with three tries at each:
+
+- A right answer on the first try earns a star.
+- A wrong answer says whether the guess was too high or too low, and leaves
+  a grey mark on the slider where it was. "A little" means within one half
+  step. A guess on the right note in the wrong octave says so.
+- A right answer after a wrong one earns no star.
+- After three wrong tries, or on **Show me**, the slider moves to the note,
+  plays it, and marks it in gold, with no star.
+
+**Next note** moves on. On a computer, the arrow keys move the slider one
+step, or a tenth of a half step on Smooth, and Enter presses Go or Next note.
+
+The sound is the [Salamander Grand Piano](https://archive.org/details/SalamanderGrandPianoV3),
+recorded by Alexander Holm and licensed
+[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), as in
+[Piano](piano.qmd). A note between two recordings plays the nearest one a
+little faster or slower.

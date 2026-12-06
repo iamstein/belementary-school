@@ -34,6 +34,7 @@
 .home-tiles a.tile-orange { --gb: #e8741c; --gb-tint: #fdecdb; }
 .home-tiles a.tile-yellow { --gb: #e5b400; --gb-tint: #fff6c9; }
 .home-tiles a.tile-green  { --gb: #3fae5a; --gb-tint: #e2f5e4; }
+.home-tiles a.tile-teal   { --gb: #1fa39a; --gb-tint: #dcf3f1; }
 .home-tiles a.tile-blue   { --gb: #2b7fc4; --gb-tint: #dfeefa; }
 .home-tiles a.tile-purple { --gb: #5a4fcf; --gb-tint: #e8e6fa; }
 .home-tiles a.tile-violet { --gb: #a24bb0; --gb-tint: #f4e3f6; }

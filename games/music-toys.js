@@ -104,17 +104,16 @@
   function startNote(inst, midi) {
     var a = getAudio();
     if (!a) { return null; }
-    var voice = { stopped: false, gain: null, src: null };
     var g = nearest(inst, midi);
+    var voice = { stopped: false, gain: null, src: null, inst: inst, g: g };
     buffer(a, inst, g).then(function (buf) {
       if (voice.stopped) { return; }
       var ctx = a.ctx;
       var now = ctx.currentTime + 0.01;
-      var cents = TUNING[inst][(g - LOWEST) / STEP] || 0;
       var src = ctx.createBufferSource();
       var gain = ctx.createGain();
       src.buffer = buf;
-      src.playbackRate.value = Math.pow(2, (midi - g - cents / 100) / 12);
+      src.playbackRate.value = rate(inst, g, voice.midi || midi);
       gain.gain.value = LEVEL[inst];
       src.connect(gain);
       gain.connect(a.out);
@@ -124,6 +123,25 @@
     }, function () {});
     preload(a, inst);
     return voice;
+  }
+
+  function rate(inst, g, midi) {
+    var cents = TUNING[inst][(g - LOWEST) / STEP] || 0;
+    return Math.pow(2, (midi - g - cents / 100) / 12);
+  }
+
+  /* Slides a ringing note to another pitch, as Pitch Slider does while its
+     slider moves. A note that would have to move more than three semitones
+     from its recording is left alone, and bendNote returns false so the
+     caller can start a new one. */
+  function bendNote(voice, midi) {
+    if (!voice || voice.stopped || Math.abs(midi - voice.g) > 3) { return false; }
+    voice.midi = midi;
+    if (voice.src) {
+      var t = voice.src.context.currentTime;
+      voice.src.playbackRate.setTargetAtTime(rate(voice.inst, voice.g, midi), t, 0.015);
+    }
+    return true;
   }
 
   function stopNote(voice) {
@@ -446,6 +464,8 @@
   }
 
   /* start() sets up a toy with its keys and recorder; play() rings one
-     note, for a game that needs the sound alone. */
-  window.MusicToys = { start: start, play: startNote };
+     note, for a game that needs the sound alone, and bend() and stop()
+     slide or end a note that play() started. A note may fall between two
+     semitones, as 69.5 for a quarter step above A4. */
+  window.MusicToys = { start: start, play: startNote, bend: bendNote, stop: stopNote };
 })();

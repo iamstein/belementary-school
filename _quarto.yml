@@ -23,6 +23,8 @@ website:
         text: Rhythm Quiz
       - href: games/read-and-play.qmd
         text: Read and Play
+      - href: games/pitch-slider.qmd
+        text: Pitch Slider
       - text: Play
         menu:
           - href: games/bells.qmd

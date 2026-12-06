@@ -12,7 +12,7 @@ the name is bells plus elementary school. They teach pitch, note reading and
 rhythm, and give two instruments to play and record. The site is the product today; an iPhone app
 in the App Store is the goal, worked on from time to time.
 
-The six games:
+The seven games:
 
 | Game | What it does |
 |---|---|
@@ -20,11 +20,20 @@ The six games:
 | Note Quiz | A whole note on treble or bass staff, the child names it, against a clock |
 | Rhythm Quiz | Hear It, Tap It, Echo, Fill the Bar, or a mix; drum, wood block or tone |
 | Read and Play | A song on the staff, one note lit; the child taps its bell |
+| Pitch Slider | The game names a note; the child slides to it by ear and presses Go; half steps, quarter steps or smooth |
 | Bells | 3 shelves of C to C, C4 to C7 (from C2 to C5 up to C5 to C8), grandparents to babies; record, save, send |
 | Piano | Recorded grand piano, 1 to 3 octaves, pedal, one note at a time or several; record, save, send |
 
 ## Status
 
+- **2026-12-06, a new game.** Pitch Slider, for perfect pitch: the game
+  names a note such as A4, and the child moves an unlabelled slider until
+  the piano plays it. The slider covers a different stretch each round.
+  Steps sets half steps, quarter steps or smooth (right within a quarter
+  of a half step); Notes, Octaves (3 to 5) and Slider width (one or two
+  octaves) are settings too. Ten notes a game, three tries each, with too
+  high or too low after a miss. `music-toys.js` gained `bend` and `stop`
+  so a ringing note can slide with the slider.
 - **2026-12-06, the bell names in Pitch Quiz.** The letters on the row of
   bells moved from the knob to under each bell, as big as the scale
   numbers above. The mystery bell still shows ? or its note on the knob.

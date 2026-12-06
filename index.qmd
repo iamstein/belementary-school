@@ -14,6 +14,8 @@ toc: false
 [[🥁]{.tile-pic} [Rhythm Quiz]{.tile-name} [Hear, read and tap rhythms]{.tile-note}](games/rhythm-quiz.qmd){.tile-yellow}
 
 [[📖]{.tile-pic} [Read and Play]{.tile-name} [Read a song and play it on bells]{.tile-note}](games/read-and-play.qmd){.tile-green}
+
+[[🎚️]{.tile-pic} [Pitch Slider]{.tile-name} [Slide to the note you are asked for]{.tile-note}](games/pitch-slider.qmd){.tile-teal}
 :::
 
 ## Play
