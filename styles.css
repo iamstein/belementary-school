@@ -5,6 +5,7 @@
 /* The home page: one big tile per game, a picture over its name. */
 /* The home page's title, with the picture of the bells at school beside it
    on a wide screen and at the foot of the page on a phone. */
+.home #title-block-header { display: none; }
 .home-header {
   display: flex;
   align-items: center;

@@ -2,7 +2,7 @@
 title: "Belementary School"
 subtitle: "Free games for music practice"
 toc: false
-title-block-style: none
+body-classes: home
 ---
 
 <!-- The title, written out here so the picture can sit beside it on a wide

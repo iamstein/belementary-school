@@ -31,7 +31,7 @@ The seven games, and one tool:
   sits beside the title on a wide screen, 18rem across, moving the tiles
   down by about 90 pixels. On a phone it sits at the foot of the page
   instead, so the tiles stay at the top. The home page writes its own title
-  block for this (`title-block-style: none`).
+  for this and hides Quarto's, through the `home` body class.
 - **2026-12-06, a picture for shared links.** A link to the site shared on
   Facebook, LinkedIn or in a message now shows `images/share.png`: the
   singing bells in a classroom, grandmas, grandpas, grown-ups and babies at
