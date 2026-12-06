@@ -105,6 +105,7 @@
         var sharp = name.length > 1;
         if (sharp && !sharps) { continue; }
         html += '<button type="button" class="bl-bell' + (sharp ? ' is-sharp' : '') + '" data-midi="' + midi +
+          (pc === 12 ? '" data-end="' : '') +
           '" style="grid-column: ' + START_COLUMN[pc] + ' / span 2; grid-row: ' + (sharp ? 1 : 2) +
           '" aria-label="' + name.replace('♯', ' sharp') + ' ' + (pc === 12 ? octave + 1 : octave) + '">' +
           bellSvg(COLORS[pc % 12], name, s.group, pc) + '</button>';
@@ -118,15 +119,13 @@
     }
   }
 
-  /* The C at the top of one shelf is the C at the bottom of the next, so
-     both bells swing for it. */
-  function show(midi, down) {
-    if (!down) { return; }
-    keys.querySelectorAll('[data-midi="' + midi + '"]').forEach(function (b) {
-      b.classList.remove('is-ringing');
-      void b.offsetWidth; // start the swing again
-      b.classList.add('is-ringing');
-    });
+  /* Only the bell played swings, even where the top C of one shelf and
+     the bottom C of the next share a note. */
+  function show(midi, down, bell) {
+    if (!down || !bell) { return; }
+    bell.classList.remove('is-ringing');
+    void bell.offsetWidth; // start the swing again
+    bell.classList.add('is-ringing');
   }
 
   draw();

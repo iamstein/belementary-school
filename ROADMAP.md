@@ -25,6 +25,10 @@ The six games:
 
 ## Status
 
+- **2026-12-06, later in the evening.** In Bells, the top C of one shelf
+  and the bottom C of the next are separate bells: only the one played
+  swings. Comma and I on the computer keyboard play the top C of their
+  shelves; a recording played back swings the bottom C.
 - **2026-12-06, evening.** Bells starts at C4 to C7, an octave higher than
   before, nearer the sound of real bells.
 - **2026-12-06, after that.** Scripts and stylesheets are fingerprinted at

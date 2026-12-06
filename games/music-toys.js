@@ -153,9 +153,12 @@
   /* ---------- Starting a toy ---------- */
 
   /* o.app        'bells' or 'piano', for the sound and the saved songs
-     o.keys       the element holding the keys, each with data-midi
+     o.keys       the element holding the keys, each with data-midi, and
+                  data-end on a key that repeats the note of another
+                  key at the end of a row (the top C of a Bells shelf)
      o.recorder   the element for the recorder buttons
-     o.show       function (midi, down) to light a key up or let it go
+     o.show       function (midi, down, key) to light a key up or let it
+                  go; key is the element played
      o.hold       true if a key's note stops when it is let go
      o.lowest     function giving the MIDI note of the lowest C shown
      o.title      what the song is called when it is sent */
@@ -170,7 +173,18 @@
 
     function now() { return Math.round(performance.now() / 10); }
 
-    function press(id, midi) {
+    /* The key for a note. Where two keys share it, as the top C of one
+       Bells shelf and the bottom C of the next, `end` picks the one that
+       ends a row; otherwise it is the one that starts the next. */
+    function keyFor(midi, end) {
+      var all = o.keys.querySelectorAll('[data-midi="' + midi + '"]');
+      for (var i = 0; i < all.length; i++) {
+        if (all[i].hasAttribute('data-end') === !!end) { return all[i]; }
+      }
+      return all[0] || null;
+    }
+
+    function press(id, midi, key) {
       if (held[id]) { release(id); }
       var voice = startNote(o.app, midi);
       var r = null;
@@ -178,8 +192,8 @@
         r = [now() - rec.t0, midi, 0];
         rec.notes.push(r);
       }
-      held[id] = { midi: midi, voice: voice, rec: r, at: now() };
-      o.show(midi, true);
+      held[id] = { midi: midi, voice: voice, rec: r, at: now(), key: key };
+      o.show(midi, true, key);
     }
 
     function release(id) {
@@ -188,7 +202,7 @@
       delete held[id];
       if (o.hold && !o.pedal()) { stopNote(h.voice); }
       if (h.rec && o.hold && !o.pedal()) { h.rec[2] = Math.max(1, now() - h.at); }
-      o.show(h.midi, false);
+      o.show(h.midi, false, h.key);
     }
 
     /* Taps and clicks. A finger or mouse sliding to another key plays it. */
@@ -201,13 +215,13 @@
       var k = e.target.closest('[data-midi]');
       if (!k) { return; }
       e.preventDefault();
-      press('p' + e.pointerId, Number(k.dataset.midi));
+      press('p' + e.pointerId, Number(k.dataset.midi), k);
     });
     o.keys.addEventListener('pointermove', function (e) {
       var h = held['p' + e.pointerId];
       if (!h) { return; }
       var k = keyAt(e.clientX, e.clientY);
-      if (k && Number(k.dataset.midi) !== h.midi) { press('p' + e.pointerId, Number(k.dataset.midi)); }
+      if (k && k !== h.key) { press('p' + e.pointerId, Number(k.dataset.midi), k); }
     });
     ['pointerup', 'pointercancel'].forEach(function (type) {
       window.addEventListener(type, function (e) { release('p' + e.pointerId); });
@@ -220,7 +234,9 @@
       if (!(e.code in KEYS)) { return; }
       e.preventDefault();
       var midi = o.lowest() + KEYS[e.code] + (e.shiftKey ? 12 : 0);
-      if (o.keys.querySelector('[data-midi="' + midi + '"]')) { press('k' + e.code, midi); }
+      // Comma and I end their rows' octaves, on the C at the top.
+      var k = keyFor(midi, e.code === 'Comma' || e.code === 'KeyI');
+      if (k) { press('k' + e.code, midi, k); }
     });
     document.addEventListener('keyup', function (e) { release('k' + e.code); });
 
@@ -249,10 +265,11 @@
       notes.forEach(function (n) {
         playing.push(setTimeout(function () {
           var v = startNote(o.app, n[1]);
-          o.show(n[1], true);
+          var k = keyFor(n[1], false);
+          o.show(n[1], true, k);
           var len = n[2] ? n[2] * 10 : 250;
           playing.push(setTimeout(function () {
-            o.show(n[1], false);
+            o.show(n[1], false, k);
             if (n[2] && o.hold) { stopNote(v); }
           }, len));
         }, n[0] * 10 + 60));
