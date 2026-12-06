@@ -2,7 +2,20 @@
 title: "Belementary School"
 subtitle: "Free games for music practice"
 toc: false
+title-block-style: none
 ---
+
+<!-- The title, written out here so the picture can sit beside it on a wide
+screen. On a phone the picture moves to the foot of the page instead. -->
+```{=html}
+<header class="home-header">
+<div>
+<h1 class="title">Belementary School</h1>
+<p class="subtitle lead">Free games for music practice</p>
+</div>
+<img class="home-picture" src="images/share.png" width="1200" height="630" alt="Singing bells in a classroom, grandmas, grandpas, grown-ups and babies, learning their notes from a grandma bell at the chalkboard">
+</header>
+```
 
 ## Practice
 
@@ -43,3 +56,7 @@ toc: false
 
 [[〰️]{.tile-pic} [Making Waves]{.tile-name} [Build a wave from sines, from PhET]{.tile-note}](https://phet.colorado.edu/en/simulations/fourier-making-waves){.tile-yellow}
 :::
+
+```{=html}
+<img class="home-picture-foot" src="images/share.png" width="1200" height="630" alt="Singing bells in a classroom, grandmas, grandpas, grown-ups and babies, learning their notes from a grandma bell at the chalkboard">
+```

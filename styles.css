@@ -3,6 +3,29 @@
 .back-link p { margin: 0; }
 
 /* The home page: one big tile per game, a picture over its name. */
+/* The home page's title, with the picture of the bells at school beside it
+   on a wide screen and at the foot of the page on a phone. */
+.home-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin: 0.5rem 0 1.5rem;
+}
+.home-header .title { margin-bottom: 0.3rem; }
+.home-picture,
+.home-picture-foot {
+  height: auto;
+  border-radius: 12px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+}
+.home-picture { width: 18rem; flex: none; }
+.home-picture-foot { display: none; width: 100%; margin-bottom: 1rem; }
+@media (max-width: 767.98px) {
+  .home-picture { display: none; }
+  .home-picture-foot { display: block; }
+}
+
 .home-tiles {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
