@@ -16,7 +16,7 @@ The six games:
 
 | Game | What it does |
 |---|---|
-| Pitch Quiz | A bell rings, the child names it; 8 levels, perfect-pitch practice |
+| Pitch Quiz | A bell rings, the child names it; 8 levels, perfect-pitch practice; bells an octave above the written note |
 | Note Quiz | A whole note on treble or bass staff, the child names it, against a clock |
 | Rhythm Quiz | Hear It, Tap It, Echo, Fill the Bar, or a mix |
 | Read and Play | A song on the staff, one note lit; the child taps its bell |
@@ -25,6 +25,9 @@ The six games:
 
 ## Status
 
+- **2026-12-06, night.** Pitch Quiz's bells ring an octave above the
+  octave chosen, as in Read and Play; the other instruments are unchanged.
+  Its bell recordings now reach C8.
 - **2026-12-06, later in the evening.** In Bells, the top C of one shelf
   and the bottom C of the next are separate bells: only the one played
   swings. Comma and I on the computer keyboard play the top C of their

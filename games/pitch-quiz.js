@@ -391,14 +391,15 @@
   var PLAY = { bells: bells, piano: piano, guitar: guitar, trumpet: trumpet, flute: flute };
 
   /* The recordings. LOWEST is A1 and each one after is three semitones
-     higher, up to C7. TUNING gives, for each recording in that order, how
+     higher, up to C7, and for the bells on to C8. TUNING gives, for each recording in that order, how
      many cents sharp it measured. LEVEL evens out how loud the instruments
      are, and HOLD is how long a note sounds before it fades. The bells are a
      celesta. */
-  var LOWEST = 33, HIGHEST = 96, STEP = 3;
+  var LOWEST = 33, STEP = 3;
+  var HIGHEST = { bells: 108, piano: 96, guitar: 96, trumpet: 96, flute: 96 };
   var SHARP_NAMES = ['C', 'Cs', 'D', 'Ds', 'E', 'F', 'Fs', 'G', 'Gs', 'A', 'As', 'B'];
   var TUNING = {
-    bells: [10, 8, 5, 7, 8, 5, 2, 0, -1, -14, -11, 4, 2, 1, 1, 0, 0, 10, 11, 3, 3, 7],
+    bells: [10, 8, 5, 7, 8, 5, 2, 0, -1, -14, -11, 4, 2, 1, 1, 0, 0, 10, 11, 3, 3, 7, 6, 6, 6, 6],
     piano: [6, 4, 3, 0, 5, -3, 4, 1, 6, 5, 8, 3, 7, 10, 13, 5, 9, 9, 12, 15, 13, 24],
     guitar: [4, 4, 4, 3, 4, 4, 0, 7, 5, 4, 0, 0, 1, 0, -1, 1, 1, 1, 0, 0, 1, 1],
     trumpet: [-19, -17, -15, -13, -9, -7, -5, -3, -2, -1, -1, -1, -1, 3, 3, 2, 1, 4, 2, 0, 1, 1],
@@ -407,10 +408,14 @@
   var LEVEL = { bells: 1.9, piano: 0.8, guitar: 1.6, trumpet: 1.4, flute: 0.9 };
   var HOLD = { bells: 2.5, piano: 2.8, guitar: 2.5, trumpet: 1.3, flute: 1.3 };
 
-  function nearestRecording(midi) {
+  function nearestRecording(inst, midi) {
     var g = LOWEST + STEP * Math.round((midi - LOWEST) / STEP);
-    return Math.max(LOWEST, Math.min(HIGHEST, g));
+    return Math.max(LOWEST, Math.min(HIGHEST[inst], g));
   }
+
+  /* Real bells mostly sound an octave above the written note, so these do
+     too: octave 4 on the bells rings from C5. */
+  var ABOVE = { bells: 12 };
 
   function recordingUrl(inst, g) {
     return 'sounds/' + inst + '/' + SHARP_NAMES[g % 12] + (Math.floor(g / 12) - 1) + '.mp3';
@@ -443,7 +448,7 @@
   function preload(inst) {
     var a = audio;
     if (!a) { return; }
-    for (var g = LOWEST; g <= HIGHEST; g += STEP) { recording(a, inst, g); }
+    for (var g = LOWEST; g <= HIGHEST[inst]; g += STEP) { recording(a, inst, g); }
   }
 
   function playRecording(a, inst, buffer, g, midi) {
@@ -465,11 +470,12 @@
 
   /* A phone can hold the sound engine paused until a tap resumes it, so a
      note waits for the engine to run before it is scheduled. */
-  function ring(midi) {
+  function ring(written) {
     var a = getAudio();
     if (!a) { return; }
     var inst = instrument;
-    var g = nearestRecording(midi);
+    var midi = written + (ABOVE[inst] || 0);
+    var g = nearestRecording(inst, midi);
     var play = function () {
       recording(a, inst, g).then(function (buffer) {
         playRecording(a, inst, buffer, g, midi);

@@ -270,7 +270,9 @@ resources:
   between its two neighbours. The Notes buttons sit the same way.
 - **Octaves** sets where the notes can ring. Octave 4 runs from middle C up to
   the B above it, and its high C is the C above that. A note in any octave
-  counts as the same note, so C3 and C5 are both C.
+  counts as the same note, so C3 and C5 are both C. The bells ring an
+  octave above the octave chosen, as most real bells do, so octave 4 on the
+  bells sounds from C5; the other instruments ring where they are written.
 - **Instrument** sets the sound: bells, piano, guitar, trumpet or flute. A
   new instrument keeps the game going and rings the current note again. Each
   is a recording of the real instrument, and the bells are a celesta.
