@@ -26,6 +26,9 @@ The seven games:
 
 ## Status
 
+- **2026-12-06, coloured marks.** Pitch Slider marks a guess that was too
+  low in blue and one too high in red, each with a white edge; the note
+  itself stays gold.
 - **2026-12-06, C4 first.** The first note of every Pitch Slider game is
   C4, middle C, whenever the Note lists allow it; the rest are drawn at
   random, from any white key in octave 4 to start with.

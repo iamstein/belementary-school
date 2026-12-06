@@ -166,8 +166,12 @@ resources:
   transform: translate(-50%, -50%);
   border-radius: 0.2rem;
 }
-.ps-mark.is-miss { background: rgba(80, 90, 100, 0.55); }
-.ps-mark.is-note { background: #f5b301; box-shadow: 0 0 0 2px #fff; }
+/* A white edge keeps every mark clear of the track behind it, dark or
+   light. */
+.ps-mark { box-shadow: 0 0 0 2px #fff; }
+.ps-mark.is-low { background: #1e6fd9; }
+.ps-mark.is-high { background: #d93025; }
+.ps-mark.is-note { background: #f5b301; }
 .ps-mark-name {
   position: absolute;
   bottom: 100%;
@@ -329,8 +333,9 @@ A game is 10 notes, with three tries at each unless Tries is changed:
 
 - A right answer on the first try earns a star.
 - A wrong answer says whether the guess was too high or too low, and leaves
-  a grey mark on the slider where it was. "A little" means within one half
-  step. A guess on the right note in the wrong octave says so.
+  a mark on the slider where it was: blue for too low, red for too high.
+  "A little" means within one half step. A guess on the right note in the
+  wrong octave says so.
 - A right answer after a wrong one earns no star.
 - After the last wrong try, or on **Show me**, the slider moves to the note,
   plays it, and marks it in gold, with no star.

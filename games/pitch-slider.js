@@ -260,10 +260,10 @@
     el.tonic.hidden = settings.tonic === 'off' || state.done;
     el.scale.hidden = settings.tonic !== 'scale' || state.done;
     el.slider.disabled = state.done;
-    /* Each wrong guess leaves a grey mark on the track, and the note
-       found or shown leaves a gold one. */
+    /* Each wrong guess leaves a mark on the track, blue for too low and
+       red for too high, and the note found or shown leaves a gold one. */
     var marks = state.guesses.map(function (g) {
-      return '<span class="ps-mark is-miss" style="--f:' + place(g) + '"></span>';
+      return '<span class="ps-mark ' + (g.high ? 'is-high' : 'is-low') + '" style="--f:' + place(g.at) + '"></span>';
     });
     if (state.over) {
       marks.push('<span class="ps-mark is-note" style="--f:' + place(state.round.target - state.round.low) +
@@ -294,7 +294,7 @@
       return;
     }
     state.wrong += 1;
-    state.guesses.push(Number(el.slider.value));
+    state.guesses.push({ at: Number(el.slider.value), high: r.off > 0 });
     if (settings.tries && state.wrong >= settings.tries) {
       showNote('Here is ' + nameOf(state.round.target) + ', marked in gold. Listen, then press Next note.');
       return;
