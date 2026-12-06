@@ -25,6 +25,8 @@ The six games:
 
 ## Status
 
+- **2026-12-06, after that.** Scripts and stylesheets are fingerprinted at
+  publish, after a phone mixed a new page with an old script.
 - **2026-12-06, last.** Sound could stop on a phone after leaving the
   browser and coming back. Every game now gets its sound engine from
   `games/phone-audio.js`, which pauses it when the page is hidden and
@@ -237,4 +239,9 @@ sound rather than words. Agreed as worth doing on 2026-12-05.
   in hundredths of a second, MIDI note, length). Nothing is stored on a
   server.
 - **Caching.** GitHub Pages lets browsers keep scripts and styles for up to 10
-  minutes, so a change may need Shift-Reload to show.
+  minutes. A phone once ran a new page with an old script, so new buttons
+  did nothing. The publish workflow now runs `_scripts/version-assets.py`,
+  which adds each local script's and stylesheet's fingerprint to its
+  links (`read-and-play.js?v=3f9a1c2b7e`), so a page always gets the
+  scripts it was built with. The page itself can still be up to 10 minutes
+  old.

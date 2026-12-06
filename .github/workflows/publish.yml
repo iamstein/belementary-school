@@ -27,6 +27,9 @@ jobs:
       - name: Render site
         uses: quarto-dev/quarto-actions/render@v2
 
+      - name: Fingerprint scripts and stylesheets
+        run: python3 _scripts/version-assets.py _site
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
