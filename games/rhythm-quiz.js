@@ -116,6 +116,14 @@
     return onsets(bar).join(' ');
   }
 
+  /* What a rhythm sounds like with no clicks under it, as in Hear It:
+     the gaps between its notes. A rest at the start or the end can't be
+     heard there, so [rest, q, q, q] and [q, q, q, rest] sound the same. */
+  function heard(bar) {
+    var on = onsets(bar);
+    return on.map(function (t) { return t - on[0]; }).join(' ');
+  }
+
   function soundsOk(bar) {
     var notes = onsets(bar).length;
     var rests = barEvents(bar).filter(function (e) { return e.rest; }).length;
@@ -155,12 +163,12 @@
   function hearQuestion(level, beats, rng, last) {
     var answer = makeBar(level, beats, rng, last ? [last] : null);
     var choices = [answer];
-    var seen = [signature(answer)];
+    var seen = [heard(answer)];
     for (var tries = 0; choices.length < 3 && tries < 80; tries++) {
       var v = tries < 40 ? variant(answer, level, rng) : makeBar(level, beats, rng);
-      if (soundsOk(v) && seen.indexOf(signature(v)) < 0) {
+      if (soundsOk(v) && seen.indexOf(heard(v)) < 0) {
         choices.push(v);
-        seen.push(signature(v));
+        seen.push(heard(v));
       }
     }
     var order = shuffle(choices.map(function (_, i) { return i; }), rng);
@@ -290,7 +298,7 @@
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = { CELLS: CELLS, VALUES: VALUES, canStart: canStart, makeBar: makeBar,
                        barEvents: barEvents, onsets: onsets, signature: signature,
-                       variant: variant, hearQuestion: hearQuestion, fillQuestion: fillQuestion,
+                       variant: variant, heard: heard, hearQuestion: hearQuestion, fillQuestion: fillQuestion,
                        filledBar: filledBar, judge: judge, tolerance: tolerance, valueOf: valueOf };
   }
   if (typeof document === 'undefined') { return; }
@@ -750,9 +758,9 @@
     raf = requestAnimationFrame(step);
   }
 
-  /* Hear It and Fill the Bar: a bar of clicks, then the rhythm with the
-     clicks going on under it. Fill the Bar plays only when asked, with the
-     gap left silent. `after` runs once it has finished. */
+  /* Hear It plays the rhythm alone. Fill the Bar plays a bar of clicks,
+     then the rhythm with the clicks going on under it and the gap left
+     silent, and only when asked. `after` runs once it has finished. */
   function listen(after) {
     var q = current();
     if (state.done || !q) { return; }
@@ -761,12 +769,18 @@
       var start = a.ctx.currentTime + 0.15;
       var bar = q.bar;
       var len = settings.beats * spb();
-      clicks(a, start, 2, function (b) { say(b === 0 ? 'Here it comes…' : ''); });
-      playBar(a, bar, start + len);
-      if (q.kind !== 'hear') { later((len + 0.1) * 1000, function () { playhead(a, start + len); }); }
+      var bars = q.kind === 'hear' ? 1 : 2;
+      if (q.kind === 'hear') {
+        // Begin at the first note, since a rest before it can't be heard.
+        start -= onsets(bar)[0] * spb();
+      } else {
+        clicks(a, start, 2, function (b) { say(b === 0 ? 'Here it comes…' : ''); });
+        later((len + 0.1) * 1000, function () { playhead(a, start + len); });
+      }
+      playBar(a, bar, start + (bars - 1) * len);
       state.played = true;
-      later((2 * len + 0.15) * 1000, function () { lightBeat(-1); draw(); });
-      if (after) { later((2 * len + 1) * 1000, after); }
+      later((bars * len + 0.15) * 1000, function () { lightBeat(-1); draw(); });
+      if (after) { later((bars * len + 1) * 1000, after); }
       draw();
     });
   }
