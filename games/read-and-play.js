@@ -31,6 +31,56 @@
 
   function keyOf(song) { return KEYS[song.key || 'C'] || 0; }
 
+  /* The keys a song can be moved to, in the order of their buttons: none,
+     one, two and three sharps, then one, two and three flats. A song in a
+     minor key moves to the minor key with the same signature. Each key's
+     first note is given as its letter and its pitch class. */
+  var MAJOR = ['C', 'G', 'D', 'A', 'F', 'Bb', 'Eb'];
+  var MINOR = ['Am', 'Em', 'Bm', 'F#m', 'Dm', 'Gm', 'Cm'];
+  var TONIC = { C: [0, 0], G: [4, 7], D: [1, 2], A: [5, 9], F: [3, 5], Bb: [6, 10], Eb: [2, 3],
+    Am: [5, 9], Em: [2, 4], Bm: [6, 11], 'F#m': [3, 6], Dm: [1, 2], Gm: [4, 7], Cm: [0, 0] };
+  function keyLabel(k) { return k.replace('#', '♯').replace('b', '♭'); }
+
+  /* The song moved to another key: every note goes up or down by the same
+     distance, both in sound and in letters, so a song in C moved to G has
+     its Fs written as F sharps. Of the two ways to move, up or down, the
+     one that keeps the song nearer the staff (G3 to C6) wins, then the
+     shorter one. */
+  function transpose(song, target) {
+    var from = song.key || 'C';
+    if (target === from) { return song; }
+    var a = TONIC[from], b = TONIC[target];
+    var up = ((b[1] - a[1]) % 12 + 12) % 12, upLetters = ((b[0] - a[0]) % 7 + 7) % 7;
+    var tokens = song.notes.trim().split(/\s+/);
+    var midis = tokens.filter(function (t) { return t[0] !== 'R'; }).map(function (t) {
+      var m = t.match(/^([A-G])([#b]?)(\d)/);
+      return 12 * (Number(m[3]) + 1) + SEMITONE[LETTERS.indexOf(m[1])] + (m[2] === '#' ? 1 : (m[2] === 'b' ? -1 : 0));
+    });
+    var lo = Math.min.apply(null, midis), hi = Math.max.apply(null, midis);
+    var ways = [[up, upLetters], [up - 12, upLetters - 7]].map(function (w) {
+      return { semis: w[0], letters: w[1], off: Math.max(0, 55 - lo - w[0]) + Math.max(0, hi + w[0] - 84) };
+    }).sort(function (x, y) { return x.off - y.off || Math.abs(x.semis) - Math.abs(y.semis); });
+    var way = ways[0];
+    var notes = tokens.map(function (t) {
+      if (t[0] === 'R') { return t; }
+      var m = t.match(/^([A-G])([#b]?)(\d)(.*)$/);
+      var letter = LETTERS.indexOf(m[1]), octave = Number(m[3]);
+      var midi = 12 * (octave + 1) + SEMITONE[letter] + (m[2] === '#' ? 1 : (m[2] === 'b' ? -1 : 0)) + way.semis;
+      var at = step(letter, octave) + way.letters;
+      var alter;
+      for (;;) {
+        letter = ((at % 7) + 7) % 7;
+        octave = Math.floor(at / 7);
+        alter = midi - (12 * (octave + 1) + SEMITONE[letter]);
+        // A double sharp or flat is written as the next letter instead.
+        if (alter > 1) { at++; } else if (alter < -1) { at--; } else { break; }
+      }
+      return LETTERS[letter] + (alter === 1 ? '#' : (alter === -1 ? 'b' : '')) + octave + m[4];
+    }).join(' ');
+    var name = song.name.replace(/, in [A-G][#b]?m?$/, '') + ', in ' + keyLabel(target);
+    return { id: song.id, name: name, key: target, meter: song.meter, pickup: song.pickup, notes: notes };
+  }
+
   /* The sharp (1) or flat (-1) the key signature puts on a letter, or 0. */
   function keyAlter(count, letter) {
     if (count > 0) { return SHARP_ORDER.slice(0, count).indexOf(letter) >= 0 ? 1 : 0; }
@@ -369,7 +419,7 @@
   };
 
   var STORE = 'read-and-play';
-  var settings = { song: SONGS[0].id, names: true, bellNames: true };
+  var settings = { song: SONGS[0].id, key: -1, names: true, bellNames: true };
   try {
     var saved = JSON.parse(localStorage.getItem(STORE));
     if (saved) { Object.keys(settings).forEach(function (k) { if (k in saved) { settings[k] = saved[k]; } }); }
@@ -381,8 +431,22 @@
   var state = null;
   var timers = [];
 
-  function song() {
+  function written() {
     return SONGS.filter(function (s) { return s.id === settings.song; })[0] || SONGS[0];
+  }
+
+  function isMinor(s) { return /m$/.test(s.key || 'C'); }
+
+  /* The song as it is played: as written, or moved to the key chosen in
+     the settings, which is -1 for as written or a place in MAJOR. */
+  var moved = { from: null, key: null, song: null };
+  function song() {
+    var s = written();
+    if (settings.key < 0 || settings.key >= MAJOR.length) { return s; }
+    if (moved.from !== s || moved.key !== settings.key) {
+      moved = { from: s, key: settings.key, song: transpose(s, (isMinor(s) ? MINOR : MAJOR)[settings.key]) };
+    }
+    return moved.song;
   }
 
   function stopPlayback() {
@@ -436,10 +500,19 @@
      the third, grown-ups in the fourth, babies in the fifth. */
   var FLAT_NAMES = { 1: 'D♭', 3: 'E♭', 6: 'G♭', 8: 'A♭', 10: 'B♭' };
 
+  /* The white bell at or below a note (way -1) or at or above it (way 1),
+     as a step counted like step(). */
+  function white(midi, way) {
+    while (SEMITONE.indexOf(((midi % 12) + 12) % 12) < 0) { midi += way; }
+    return step(SEMITONE.indexOf(midi % 12), Math.floor(midi / 12) - 1);
+  }
+
   function drawBells() {
     var played = state.notes.filter(function (n) { return !n.rest; });
-    var steps = played.map(function (n) { return step(n.letter, n.octave); });
-    var lo = Math.min.apply(null, steps), hi = Math.max.apply(null, steps);
+    // Measured by sound, so a B flat below the lowest C or a B sharp above
+    // the highest B still has its bell.
+    var midis = played.map(function (n) { return n.midi; });
+    var lo = white(Math.min.apply(null, midis), -1), hi = white(Math.max.apply(null, midis), 1);
     while (hi - lo < 7) { if (hi < step(0, 6)) { hi++; } else { lo--; } }
     var sharps = played.some(function (n) { return n.alter !== 0; });
     var flats = keyOf(song()) < 0 || played.some(function (n) { return n.alter === -1; });
@@ -577,10 +650,16 @@
     });
     var moreButton = opts.querySelector('[data-more]');
     var other = featured.indexOf(settings.song) < 0;
-    moreButton.textContent = (other ? song().name : 'More songs (' + (SONGS.length - FEATURED) + ')') +
+    moreButton.textContent = (other ? written().name : 'More songs (' + (SONGS.length - FEATURED) + ')') +
       (more.hidden ? ' ▾' : ' ▴');
     moreButton.setAttribute('aria-pressed', String(other));
     moreButton.setAttribute('aria-expanded', String(!more.hidden));
+    var names = isMinor(written()) ? MINOR : MAJOR;
+    opts.querySelector('.rp-keys').innerHTML =
+      '<button type="button" data-key="-1" aria-pressed="' + (settings.key < 0) + '">As written</button>' +
+      names.map(function (k, i) {
+        return '<button type="button" data-key="' + i + '" aria-pressed="' + (settings.key === i) + '">' + keyLabel(k) + '</button>';
+      }).join('');
     opts.querySelectorAll('[data-names]').forEach(function (b) {
       b.setAttribute('aria-pressed', String((b.dataset.names === 'show') === settings.names));
     });
@@ -605,6 +684,9 @@
       } else if (b.hasAttribute('data-more')) {
         more.hidden = !more.hidden;
         if (!more.hidden) { search.value = ''; drawList(); search.focus(); }
+      } else if (b.dataset.key) {
+        settings.key = Number(b.dataset.key);
+        newGame();
       } else if (b.dataset.names) {
         settings.names = b.dataset.names === 'show';
         drawStaff();
@@ -638,6 +720,7 @@
     return SONGS.map(function (s) {
       var meter = METERS[s.meter || '4/4'];
       var notes = parse(s), bars = {};
+      (isMinor(s) ? MINOR : MAJOR).forEach(function (k) { parse(transpose(s, k)); });
       notes.forEach(function (n) { bars[n.bar] = (bars[n.bar] || 0) + n.len; });
       var keys = Object.keys(bars).map(Number).sort(function (a, b) { return a - b; });
       var bad = keys.filter(function (k, i) {

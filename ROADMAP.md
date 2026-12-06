@@ -25,7 +25,11 @@ The six games:
 
 ## Status
 
-- **2026-12-05, latest.** Read and Play reads sharps and flats: key
+- **2026-12-06.** Read and Play has a Key setting: any song can be moved
+  to C, G, D, A, F, B♭ or E♭ (or the minor keys with those signatures), up
+  or down, whichever keeps it nearer the staff. Every song plays through in
+  every key in the test.
+- **2026-12-05, late night.** Read and Play reads sharps and flats: key
   signatures, accidentals with naturals, rests, 3/8, and a row of sharp
   bells for songs that need them. Five harder songs: Twinkle and Ode to Joy
   in D, Happy Birthday in F, Minuet in G and the opening of Für Elise.

@@ -100,7 +100,7 @@ resources:
 }
 .rp-options { display: grid; gap: 0.5rem; }
 .rp-row-opt { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; }
-.rp-songs { display: contents; }
+.rp-songs, .rp-keys { display: contents; }
 .rp-more { margin: 0.2rem 0 0.4rem; }
 .rp-more[hidden] { display: none; }
 .rp-search {
@@ -165,6 +165,10 @@ resources:
     <input class="rp-search" type="search" placeholder="Type to find a song" aria-label="Find a song" autocomplete="off">
     <ul class="rp-list"></ul>
   </div>
+  <div class="rp-row-opt" role="group" aria-label="Key">
+    <span class="rp-opt-label">Key</span>
+    <span class="rp-keys"></span>
+  </div>
   <div class="rp-row-opt" role="group" aria-label="Note names">
     <span class="rp-opt-label">Note names</span>
     <button type="button" data-names="show" aria-pressed="true">Show</button>
@@ -186,6 +190,10 @@ resources:
   Twinkle Little Star and Ode to Joy. **More songs** opens the full list,
   with a box to type part of a name into; Enter plays the first match. The
   song chosen is remembered on this device.
+- **Key** plays the song as written, or moves it to another key: C, G, D
+  and A have none, one, two and three sharps, and F, B♭ and E♭ one, two
+  and three flats. A song in a minor key offers the minor keys with the
+  same signatures instead. The key chosen stays when the song changes.
 - **Note names** shows or hides the letter under each note on the staff.
 - **Bell names** shows or hides the letter on each bell.
 
@@ -218,7 +226,8 @@ The songs at the end of the list have sharps and flats: Twinkle Twinkle and
 Ode to Joy in D, Happy Birthday in F, Bach's Minuet in G (by Christian
 Petzold) and the opening of Für Elise. Their shelves have a row of sharp
 bells above, where a piano has its black keys, named as flats in a song
-written with flats.
+written with flats. Any song becomes one of these when **Key** moves it to a
+key other than C.
 
 The staff shows these songs as printed music does. A key signature after the
 clef says which notes are sharp or flat all through the song, so those notes
