@@ -15,7 +15,7 @@
 
   /* As many octaves as fit at about 36 pixels a white key, from 1 to 3. */
   var fit = Math.floor((root.clientWidth || 600) / (7 * 36));
-  var settings = { octaves: Math.max(1, Math.min(3, fit)), names: true, pedal: false };
+  var settings = { octaves: Math.max(1, Math.min(3, fit)), names: true, pedal: false, single: true };
   settings.lowest = settings.octaves === 1 ? 60 : 48;
 
   function isBlack(midi) { return LETTERS[midi % 12] === ''; }
@@ -49,6 +49,9 @@
       opts.querySelectorAll('[data-names]').forEach(function (b) {
         b.setAttribute('aria-pressed', String((b.dataset.names === 'show') === settings.names));
       });
+      opts.querySelectorAll('[data-notes]').forEach(function (b) {
+        b.setAttribute('aria-pressed', String((b.dataset.notes === 'one') === settings.single));
+      });
       opts.querySelector('.pn-range').textContent = 'C' + (settings.lowest / 12 - 1) + ' to C' + (top / 12 - 1);
       opts.querySelector('[data-move="-1"]').disabled = settings.lowest <= LOW;
       opts.querySelector('[data-move="1"]').disabled = top >= HIGH;
@@ -77,6 +80,8 @@
         if (next >= LOW && next + 12 * settings.octaves <= HIGH) { settings.lowest = next; }
       } else if (b.dataset.names) {
         settings.names = b.dataset.names === 'show';
+      } else if (b.dataset.notes) {
+        settings.single = b.dataset.notes === 'one';
       }
       draw();
     });
@@ -92,6 +97,7 @@
     show: show,
     hold: true,
     pedal: function () { return settings.pedal; },
+    single: function () { return settings.single; },
     lowest: function () { return settings.lowest; },
     received: function (name) {
       var p = root.querySelector('.pn-received');

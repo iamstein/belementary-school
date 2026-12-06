@@ -145,6 +145,11 @@ resources:
     <button type="button" data-names="show">Show</button>
     <button type="button" data-names="hide">Hide</button>
   </div>
+  <div class="pn-row" role="group" aria-label="Notes at once">
+    <span class="pn-label">Notes</span>
+    <button type="button" data-notes="one">One at a time</button>
+    <button type="button" data-notes="many">Several at once</button>
+  </div>
 </div>
 <script src="phone-audio.js"></script>
 <script src="music-toys.js"></script>
@@ -156,15 +161,21 @@ resources:
 - **Keys** moves the keyboard down or up an octave, anywhere from C2 to C7.
 - **Names** shows or hides the letter on each white key. Every C carries its
   octave number, and middle C, C4, is in red.
+- **Notes** starts at **One at a time**: each new note stops the one before,
+  even with the pedal on, so a tune comes out clean however the keys are
+  pressed. **Several at once** lets notes sound together, for chords and
+  for two hands.
 
 ## How to Play
 
 Press a key to play it. A note sounds for as long as its key is held, as on a
 real piano, and a finger or mouse sliding across the keys plays each one it
-reaches. There is no score.
+reaches. At first only one note plays at a time, so pressing a new key stops
+the last one; **Notes** in Settings changes that. There is no score.
 
 **Pedal** works like the sustain pedal on a piano: while it is on, every note
-rings on after its key is let go.
+rings on after its key is let go, until the next note when only one plays at
+a time.
 
 The sound is the [Salamander Grand Piano](https://archive.org/details/SalamanderGrandPianoV3),
 recorded by Alexander Holm and licensed

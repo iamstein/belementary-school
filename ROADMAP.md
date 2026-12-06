@@ -21,10 +21,13 @@ The six games:
 | Rhythm Quiz | Hear It, Tap It, Echo, Fill the Bar, or a mix; drum, wood block or tone |
 | Read and Play | A song on the staff, one note lit; the child taps its bell |
 | Bells | 3 shelves of C to C, C4 to C7 (from C2 to C5 up to C5 to C8), grandparents to babies; record, save, send |
-| Piano | Recorded grand piano, 1 to 3 octaves, pedal; record, save, send |
+| Piano | Recorded grand piano, 1 to 3 octaves, pedal, one note at a time or several; record, save, send |
 
 ## Status
 
+- **2026-12-06, latest of the day.** Piano plays one note at a time by
+  default: each new note stops the one before, pedal or not. A Notes
+  setting, Several at once, brings back chords.
 - **2026-12-06, later again.** The game pages open with one link back to
   the home page; the row of buttons for the other games is gone.
 - **2026-12-06, still later.** Fill the Bar plays nothing unless asked:

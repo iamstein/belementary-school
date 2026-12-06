@@ -160,11 +160,14 @@
      o.show       function (midi, down, key) to light a key up or let it
                   go; key is the element played
      o.hold       true if a key's note stops when it is let go
+     o.single     function, true while only one note may sound at a time
      o.lowest     function giving the MIDI note of the lowest C shown
      o.title      what the song is called when it is sent */
   function start(o) {
     o.pedal = o.pedal || function () { return false; };
+    o.single = o.single || function () { return false; };
     var held = {};       // pointer or key -> { midi, voice, rec }
+    var last = null;     // the note played last, which may still ring
     var rec = { on: false, t0: 0, notes: [] };
     var song = [];       // the last recording, or a song opened from a link
     var songName = '';
@@ -184,8 +187,19 @@
       return all[0] || null;
     }
 
+    /* With one note at a time, a new note lets go of every key still down
+       and silences the note before it, even one the pedal holds. A
+       recording keeps the note as long as it was heard. */
+    function cut() {
+      Object.keys(held).forEach(release);
+      if (!last) { return; }
+      stopNote(last.voice);
+      if (last.rec && !last.rec[2]) { last.rec[2] = Math.max(1, now() - last.at); }
+      last = null;
+    }
+
     function press(id, midi, key) {
-      if (held[id]) { release(id); }
+      if (o.single()) { cut(); } else if (held[id]) { release(id); }
       var voice = startNote(o.app, midi);
       var r = null;
       if (rec.on) {
@@ -193,6 +207,7 @@
         rec.notes.push(r);
       }
       held[id] = { midi: midi, voice: voice, rec: r, at: now(), key: key };
+      last = held[id];
       o.show(midi, true, key);
     }
 
