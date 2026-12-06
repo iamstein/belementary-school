@@ -25,6 +25,9 @@ The six games:
 
 ## Status
 
+- **2026-12-06, latest.** Read and Play hides the note names on the staff
+  by default and always shows the names on the bells; the Bell names
+  setting is gone.
 - **2026-12-06, later.** Read and Play's bells sound an octave above the
   written note by default, as most real bells do, with As written to undo
   it; a Sharps setting shows the sharp bells for any song. Twinkle and Ode

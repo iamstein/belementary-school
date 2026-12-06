@@ -89,7 +89,6 @@ resources:
 .rp-bell.is-sharp { width: 86%; justify-self: center; align-self: end; }
 .rp-bells { row-gap: 0.1rem; }
 .rp-bell svg { display: block; width: 100%; height: auto; pointer-events: none; }
-.rp-game.hide-bell-names .bl-name { display: none; }
 .rp-bell.is-ringing { animation: rp-swing 0.7s ease-out; }
 @keyframes rp-swing {
   0%   { transform: rotate(0); }
@@ -181,13 +180,8 @@ resources:
   </div>
   <div class="rp-row-opt" role="group" aria-label="Note names">
     <span class="rp-opt-label">Note names</span>
-    <button type="button" data-names="show" aria-pressed="true">Show</button>
-    <button type="button" data-names="hide" aria-pressed="false">Hide</button>
-  </div>
-  <div class="rp-row-opt" role="group" aria-label="Bell names">
-    <span class="rp-opt-label">Bell names</span>
-    <button type="button" data-bellnames="show" aria-pressed="true">Show</button>
-    <button type="button" data-bellnames="hide" aria-pressed="false">Hide</button>
+    <button type="button" data-names="show" aria-pressed="false">Show</button>
+    <button type="button" data-names="hide" aria-pressed="true">Hide</button>
   </div>
 </div>
 <script src="music-toys.js"></script>
@@ -208,16 +202,9 @@ resources:
   most real bells are; **As written** plays the note on the staff.
 - **Sharps** shows or hides the row of sharp bells, as in [Bells](bells.qmd).
   A song with a sharp or flat in it gets the row whichever is chosen.
-- **Note names** shows or hides the letter under each note on the staff.
-- **Bell names** shows or hides the letter on each bell.
-
-The three steps, from easiest:
-
-1. Both names shown: match the letter under the note to the letter on the
-   bell.
-2. Note names hidden: read the note from its place on the staff.
-3. Bell names hidden too: go from the staff to the bell with no letters at
-   all. The bells keep their colours.
+- **Note names** are hidden to start with, so the note is read from its
+  place on the staff and found by the letter on its bell. **Show** puts the
+  letter under each note too, to match letter to letter.
 
 ## How to Play
 
@@ -246,8 +233,8 @@ key other than C.
 The staff shows these songs as printed music does. A key signature after the
 clef says which notes are sharp or flat all through the song, so those notes
 carry no sign of their own. A sign before a note lasts to the end of its bar,
-and a natural sign (♮) cancels a sharp or flat. The names under the notes
-always give the full name, such as F♯.
+and a natural sign (♮) cancels a sharp or flat. The names under the notes,
+when shown, always give the full name, such as F♯.
 
 The song shows one line at a time, and the next line appears when the light
 reaches it.

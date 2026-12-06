@@ -418,8 +418,10 @@
     hear: root.querySelector('[data-hear]')
   };
 
-  var STORE = 'read-and-play';
-  var settings = { song: SONGS[0].id, key: -1, up: true, sharps: false, names: true, bellNames: true };
+  /* The -2 started everyone's settings afresh when note names became
+     hidden by default, on 2026-12-06. */
+  var STORE = 'read-and-play-2';
+  var settings = { song: SONGS[0].id, key: -1, up: true, sharps: false, names: false };
   try {
     var saved = JSON.parse(localStorage.getItem(STORE));
     if (saved) { Object.keys(settings).forEach(function (k) { if (k in saved) { settings[k] = saved[k]; } }); }
@@ -541,7 +543,6 @@
     }
     el.bells.innerHTML = html;
     el.bells.style.gridTemplateColumns = 'repeat(' + (col - 1) + ', minmax(0, 2.25rem))';
-    root.classList.toggle('hide-bell-names', !settings.bellNames);
   }
 
   function swing(midi) {
@@ -675,9 +676,6 @@
     opts.querySelectorAll('[data-names]').forEach(function (b) {
       b.setAttribute('aria-pressed', String((b.dataset.names === 'show') === settings.names));
     });
-    opts.querySelectorAll('[data-bellnames]').forEach(function (b) {
-      b.setAttribute('aria-pressed', String((b.dataset.bellnames === 'show') === settings.bellNames));
-    });
   }
 
   if (opts) {
@@ -708,9 +706,6 @@
       } else if (b.dataset.names) {
         settings.names = b.dataset.names === 'show';
         drawStaff();
-      } else if (b.dataset.bellnames) {
-        settings.bellNames = b.dataset.bellnames === 'show';
-        root.classList.toggle('hide-bell-names', !settings.bellNames);
       }
       save();
       showOptions();
