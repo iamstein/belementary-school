@@ -290,8 +290,9 @@ resources:
   from one piano key to the next, so every place on the slider is a real
   note. **Quarter steps** adds a place halfway between each pair of keys,
   and those in-between places are never right. **Smooth** moves a hair at a
-  time, and a guess counts if it is within a quarter of a half step of the
-  note. The game starts on half steps.
+  time, and a guess counts if it is within 25 cents of the note. A cent is
+  a hundredth of a half step, so 100 cents make a half step and 1,200 make
+  an octave. The game starts on half steps.
 - **Note** sets which note the game asks for, as a letter and a number.
   The letter can be any white key, any of the twelve notes, or one note
   to practise again and again; a sharp is shown with its flat name as
@@ -337,6 +338,9 @@ A game is 10 notes, with three tries at each unless Tries is changed:
   a mark on the slider where it was: blue for too low, red for too high.
   "A little" means within one half step. A guess on the right note in the
   wrong octave says so.
+- On Smooth, every guess says how far off it was in cents, such as "Too
+  high, by 40 cents" or "You were 12 cents low". 100 cents make a half
+  step.
 - A right answer after a wrong one earns no star.
 - After the last wrong try, or on **Show me**, the slider moves to the note,
   plays it, and marks it in gold, with no star.

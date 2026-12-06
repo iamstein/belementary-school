@@ -286,9 +286,13 @@
     if (r.right) {
       state.marks.push(state.wrong === 0 ? 1 : 0);
       state.over = true;
-      var hair = Math.abs(r.off) >= 0.05 ? (r.off > 0 ? ' A tiny bit high, but close enough.' : ' A tiny bit low, but close enough.') : '';
+      var off = '';
+      if (settings.steps === 'smooth') {
+        off = Math.round(Math.abs(r.off) * 100) === 0 ? ' Right on it, 0 cents off.' :
+          ' You were ' + cents(r.off) + ' ' + (r.off > 0 ? 'high' : 'low') + '.' + centWord();
+      }
       say((state.wrong === 0 ? pick(PRAISE, Math.random) : 'You got it! No star for that one.') +
-          ' That’s ' + nameOf(state.round.target) + '.' + hair);
+          ' That’s ' + nameOf(state.round.target) + '.' + off);
       sound(p, true);
       draw();
       return;
@@ -302,9 +306,24 @@
     if (r.octave) {
       say('That’s the right note, but an octave too ' + (r.octave > 0 ? 'high' : 'low') + '. Try again.');
     } else {
-      say((r.little ? 'A little too ' : 'Too ') + (r.high ? 'high.' : 'low.') + ' Try again.');
+      var by = settings.steps === 'smooth' ? ', by ' + cents(r.off) : '';
+      say((r.little ? 'A little too ' : 'Too ') + (r.high ? 'high' : 'low') + by + '. Try again.' +
+          (by ? centWord() : ''));
     }
     draw();
+  }
+
+  /* How far off a guess was on Smooth, in cents: hundredths of a half step. */
+  function cents(off) {
+    var n = Math.round(Math.abs(off) * 100);
+    return n + (n === 1 ? ' cent' : ' cents');
+  }
+
+  /* Says what a cent is, the first time a game reports one. */
+  function centWord() {
+    if (state.centsSaid) { return ''; }
+    state.centsSaid = true;
+    return ' (A cent is a hundredth of a half step: 100 cents make a half step.)';
   }
 
   /* Shows where the note is, moves the slider there and plays it. */
