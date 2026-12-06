@@ -28,6 +28,8 @@ The six games:
 - **2026-12-06, latest of the day.** Piano plays one note at a time by
   default: each new note stops the one before, pedal or not. A Notes
   setting, Several at once, brings back chords.
+- **2026-12-06, last thing.** The note names on the bells, in Bells and
+  Read and Play, are half again as big, on a larger tag above each bell.
 - **2026-12-06, later again.** The game pages open with one link back to
   the home page; the row of buttons for the other games is gone.
 - **2026-12-06, still later.** Fill the Bar plays nothing unless asked:

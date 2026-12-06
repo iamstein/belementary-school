@@ -68,15 +68,17 @@
     return eyes(3.5) + SMILE;
   }
 
+  /* The name sits on a round tag above the bell, given room by starting
+     the picture 9 units higher than the bell's top. */
   function bellSvg(color, label, group, n) {
-    return '<svg viewBox="0 0 100 110" aria-hidden="true">' +
+    return '<svg viewBox="0 -9 100 119" aria-hidden="true">' +
       '<path d="M50 24 C30 24 27 46 24 64 C22 76 12 80 12 92 C12 102 30 106 50 106 ' +
       'C70 106 88 102 88 92 C88 80 78 76 76 64 C73 46 70 24 50 24 Z" fill="' + color + '"/>' +
       '<path d="M22 94 Q26 100 34 101" stroke="rgba(255,255,255,0.55)" stroke-width="3" fill="none" stroke-linecap="round"/>' +
       face(group, n) +
-      '<circle cx="50" cy="16" r="13" fill="#fff" stroke="' + color + '" stroke-width="3"/>' +
-      '<text class="bl-name" x="50" y="21.5" text-anchor="middle" font-size="' + (label.length > 1 ? 13 : 16) +
-      '" font-weight="700" fill="' + INK + '">' + label + '</text>' +
+      '<circle cx="50" cy="10" r="17" fill="#fff" stroke="' + color + '" stroke-width="3"/>' +
+      '<text class="bl-name" x="50" y="10" dy="0.36em" text-anchor="middle" font-size="' + (label.length > 1 ? 18 : 24) +
+      '" font-weight="800" fill="' + INK + '">' + label + '</text>' +
       '</svg>';
   }
 
