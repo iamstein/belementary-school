@@ -42,10 +42,10 @@ website:
             text: Interval
           - href: games/chord-quiz.qmd
             text: Chord
-      - href: games/read-and-play.qmd
-        text: Read and Play
-      - href: games/pitch-slider.qmd
-        text: Pitch Slider
+          - href: games/read-and-play.qmd
+            text: Read and Play
+          - href: games/pitch-slider.qmd
+            text: Pitch Slider
       - text: Play
         menu:
           - href: games/bells.qmd
@@ -56,10 +56,12 @@ website:
             text: Chord Player
           - href: "https://ukeskywalker.com"
             text: Uke Skywalker
-      - href: tools/tuner.qmd
-        text: Tuner
-      - href: tools/metronome.qmd
-        text: Metronome
+      - text: Tools
+        menu:
+          - href: tools/tuner.qmd
+            text: Tuner
+          - href: tools/metronome.qmd
+            text: Metronome
       - text: Harmonics
         menu:
           - href: tools/harmonics-overview.qmd

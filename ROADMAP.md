@@ -37,6 +37,19 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
+- **2026-12-07, a Tools menu, and a fuller Exercises menu.** At Andy's
+  request Tuner and Metronome moved from the navbar itself into a Tools
+  menu, between Play and Harmonics, and Read and Play and Pitch Slider
+  moved into the Exercises menu, after Chord. The navbar is now Home,
+  Exercises, Play, Tools and Harmonics.
+- **2026-12-07, Pipe Harmonics explains ordinary fingering.** Andy was
+  unsure how the page's holes fit with playing notes, so a new section,
+  How Finger Holes Change the Note, says that a wide finger hole makes the
+  tube act shorter and moves every harmonic up, while the page's small
+  holes keep the full length and pick harmonics, as pressing a string to
+  a fret differs from touching it lightly. What an Open Hole Does adds that
+  a clarinet uses both: finger holes for the length, the register key for
+  the harmonic.
 - **2026-12-07, the marimba bar is drawn with its arch.** At Andy's
   request the bar at the top of Marimba Harmonics is shaped like a real
   marimba bar: a flat top, full depth near the ends and a long arch
