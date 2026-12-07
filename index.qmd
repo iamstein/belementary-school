@@ -67,6 +67,8 @@ screen. On a phone the picture moves to the foot of the page instead. -->
 [[🪙]{.tile-pic} [Gong]{.tile-name} [Strike a gong and see its patterns]{.tile-note}](tools/gong-harmonics.qmd){.tile-violet}
 
 [[🛎️]{.tile-pic} [Bell]{.tile-name} [Ring a bell and see how it bends]{.tile-note}](tools/bell-harmonics.qmd){.tile-pink}
+
+[[🤝]{.tile-pic} [Chords]{.tile-name} [Why some notes sound good together]{.tile-note}](tools/chords.qmd){.tile-red}
 :::
 
 ```{=html}

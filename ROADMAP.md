@@ -25,6 +25,7 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 | Bells | 3 shelves of C to C, C4 to C7 (from C2 to C5 up to C5 to C8), grandparents to babies; record, save, send |
 | Piano | Recorded grand piano, 1 to 3 octaves, pedal, one note at a time or several; record, save, send |
 | Tuner (Tools) | Listens through the microphone; guitar, ukulele (high or low G) and baritone ukulele; tap a string to hear it |
+| Why Chords Sound Good (Harmonics) | Two notes held together, the upper one moved by step buttons or a slider; a chart joins their matching harmonics in gold and clashing ones in red, and a curve shows how rough every step of the octave is; piano or pure tuning, with harmonics or pure tones |
 | Metronome (Tools) | 30 to 240 beats a minute with the Italian tempo name; 1 to 6 beats in a bar, the first accented; beats split in 2, 3 or 4; click, drum or wood block; tap to set the tempo |
 | Harmonics Overview (Harmonics) | A moving picture of each instrument's wave linking to its page, a table comparing them, and one chart of every instrument's partials |
 | String Harmonics (Harmonics) | One guitar string over a fretboard: pluck it, touch a fret to play a harmonic, see each harmonic's loudness in bell colours |
@@ -36,6 +37,19 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
+- **2026-12-07, Why Chords Sound Good.** `tools/chords.qmd` and `.js`, the
+  last tile in the Harmonics section and the last item in its menu. Two
+  tones of 8 harmonics each (each 0.88 as loud as the one below) are held
+  while the upper one moves, so the beats can be heard changing. Roughness
+  is the Plomp and Levelt (1965) curve in Sethares's (1993) form, summed
+  over every pair of harmonics across the two notes, and the sound uses
+  the same harmonics as the model. Its curve has dips at the octave,
+  fifth, fourth, both sixths and both thirds (at their pure ratios, such
+  as 3.86 half steps for 5 to 4), and none with pure tones. A pair of
+  harmonics within 0.9% of each other counts as matched, and the status
+  says how fast it beats: about once a second for the piano's fifth from
+  C4, about 10 times a second for its major third. With Pure tuning the
+  matched pairs do not beat.
 - **2026-12-07, Interval Quiz.** `games/interval-quiz.qmd` and `.js`, a
   tile after Rhythm Quiz (every later tile moved one colour along) and
   Interval in the Exercises menu. 15 steps a game, three tries each, a
@@ -377,7 +391,7 @@ In order. Each is small enough for one sitting.
 2. ~~**Interval exercise** (Exercises).~~ Done 2026-12-07, as Interval Quiz. Two bells ring, one after the other or
    together, and the child names the step between them, building on Pitch
    Quiz's relative mode.
-3. **Why Chords Sound Good** (Harmonics). Two notes and both sets of
+3. ~~**Why Chords Sound Good** (Harmonics).~~ Done 2026-12-07. Two notes and both sets of
    harmonics on one chart: an octave or a fifth lines many of them up, a
    half step or a tritone leaves them clashing, and the beating can be
    heard.

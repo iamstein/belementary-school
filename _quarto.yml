@@ -72,6 +72,8 @@ website:
             text: Gong
           - href: tools/bell-harmonics.qmd
             text: Bell
+          - href: tools/chords.qmd
+            text: Why Chords Sound Good
     right:
       - href: explore.qmd
         text: More

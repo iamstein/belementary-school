@@ -1,0 +1,144 @@
+---
+title: "Why Chords Sound Good"
+toc: false
+resources:
+  - chords.js
+  - round-harmonics.css
+---
+
+::: {.back-link}
+[← Belementary School](../index.qmd)
+:::
+
+Press a step, such as **Fifth**, to hear two notes held together, then
+press other steps or drag the slider to move the upper note. The chart
+shows both notes' harmonics. Where a harmonic of one note lands right on a
+harmonic of the other, they are joined in gold; where two harmonics are
+close but not the same, they clash, joined by a red zigzag. The more gold
+and the less red, the smoother the two notes sound together.
+
+```{=html}
+<link rel="stylesheet" href="round-harmonics.css">
+<div id="ch-tool" class="rh-tool ch-tool">
+  <div class="ch-steps" role="group" aria-label="Steps"></div>
+  <input class="ch-slider" type="range" min="0" max="12" step="0.01" value="7" aria-label="Half steps above the lower note">
+  <p class="ch-label"></p>
+  <div class="ch-chart hv-graph"></div>
+  <div class="ch-rough"><span class="ch-end">Smooth</span><span class="ch-meter"><span></span></span><span class="ch-end">Rough</span></div>
+  <p class="rh-status ch-status" role="status" aria-live="polite"></p>
+  <div class="rh-controls"><button type="button" class="rh-strike ch-play" aria-pressed="false">▶ Play</button></div>
+</div>
+
+<style>
+.ch-steps { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.2rem, 1fr)); gap: 0.35rem; }
+.ch-tool .ch-steps button { min-height: 2.6rem; padding: 0.2rem 0.3rem; border-color: var(--ch); border-left-width: 0.5rem; line-height: 1.15; }
+.ch-tool .ch-steps button[aria-pressed="true"] { background: var(--ch); color: #2a1a0e; }
+.ch-slider { display: block; width: 100%; margin: 0.9rem 0 0.2rem; accent-color: #b9844f; }
+.ch-label { text-align: center; font-size: 1.15rem; margin: 0.3rem 0; color: #3b2314; }
+.ch-label .hv-chip { font-size: 1.3rem; }
+.ch-label span:last-child { font-weight: 700; margin-left: 0.3rem; }
+.ch-chart { max-width: 44rem; }
+.ch-rough { display: flex; align-items: center; gap: 0.5rem; max-width: 30rem; margin: 0.4rem auto 0; font-size: 0.95rem; color: #6b4a2b; }
+.ch-meter { flex: 1; height: 0.9rem; border-radius: 0.5rem; background: #efe2cf; overflow: hidden; }
+.ch-meter span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #f5b301, #d1342b); transition: width 0.15s ease; }
+#ch-curve { max-width: 44rem; cursor: pointer; }
+@media (max-width: 575.98px) { .ch-steps { grid-template-columns: repeat(3, 1fr); } .ch-tool .ch-steps button { font-size: 0.9rem; } }
+@media (prefers-reduced-motion: reduce) { .ch-meter span { transition: none; } }
+</style>
+```
+
+## Settings
+
+```{=html}
+<div id="ch-options" class="rh-tool rh-settings">
+  <div class="rh-row" role="group" aria-label="Tuning">
+    <span class="rh-label">Tuning</span>
+    <button type="button" data-tuning="piano">Piano</button>
+    <button type="button" data-tuning="pure">Pure</button>
+  </div>
+  <div class="rh-row" role="group" aria-label="Each note">
+    <span class="rh-label">Each note</span>
+    <button type="button" data-kind="full">With its harmonics</button>
+    <button type="button" data-kind="sine">A pure tone</button>
+  </div>
+  <div class="rh-row" role="group" aria-label="Lower note">
+    <span class="rh-label">Lower note</span>
+    <button type="button" data-low="60">C4, middle C</button>
+    <button type="button" data-low="48">C3</button>
+  </div>
+</div>
+<script src="../games/phone-audio.js"></script>
+<script src="chords.js"></script>
+```
+
+- **Tuning** sets the steps as a piano tunes them, or pure, at the exact
+  whole-number steps such as 3 to 2 for a fifth. The slider is always a
+  piano's half steps.
+- **Each note** plays each note with its first 8 harmonics, as an
+  instrument does, or as a pure tone with no harmonics at all.
+- **Lower note** sets the note that stays put. Beats are easier to hear
+  from C3, since they come more slowly.
+- The tool remembers these settings on this device.
+
+## Beats
+
+When two tones are close in pitch but not the same, they go in and out of
+step with each other, and you hear one tone getting louder and softer:
+**beats**. Two tones 2 vibrations a second apart beat twice a second, a
+slow wobble. Further apart, the beats come faster, and at 20 to 50 a
+second they no longer sound like a wobble but like a buzz: the two tones
+sound **rough**. Further apart still, the ear hears two separate tones,
+and the roughness goes away. Two tones at exactly the same pitch do not
+beat at all.
+
+Drag the slider slowly from **Unison** toward **Half step** to hear this:
+first a slow wobble, then a fast one, then a rough buzz.
+
+## Why Some Steps Sound Smooth
+
+Every note on an instrument is a whole family of harmonics, at 1, 2, 3, 4
+and more times its frequency, as the [String Harmonics](string-harmonics.qmd)
+page shows. Play two notes together and their harmonics meet. Any pair of
+harmonics close together beats and sounds rough, and the roughness of the
+two notes is all those pairs added up.
+
+For some steps, the harmonics land on each other. A fifth is the step
+whose frequencies go 3 to 2, so the lower note's 3rd harmonic is the upper
+note's 2nd, its 6th is the upper note's 4th, and so on: many pairs match,
+and few are left close enough to clash. An octave goes 2 to 1, and every
+harmonic of the upper note is one of the lower note's, so an octave sounds
+almost like one note. A tritone has no small whole-number ratio, so its
+harmonics fall near each other without meeting, and they clash.
+
+This curve shows how rough every step of the octave sounds, with the two
+notes' harmonics as the tool plays them. Press anywhere on it to play that
+step. The dips are where harmonics line up: the octave, the fifth, the
+fourth, the sixths and the thirds, the steps chords are built from. A
+major chord, such as C, E and G, puts three notes together whose
+frequencies go 4 to 5 to 6, so all three pairs of notes line up.
+
+```{=html}
+<div class="hv-graph" id="ch-curve"></div>
+```
+
+Now set **Each note** to **A pure tone**. With no harmonics, the dips
+disappear, and a tritone sounds about as smooth as a fifth: only notes
+close together sound rough. It is the harmonics that make some steps sound
+good together and others not. An instrument with harmonics at uneven
+steps, such as a gong or a bell (see the [Harmonics Overview](harmonics-overview.qmd)),
+would have its dips in different places.
+
+## The Piano's Small Compromise
+
+A piano does not tune its fifths to exactly 3 to 2. If it did, its notes
+would not come out even all the way round the keyboard, and music in one
+key would sound fine while another sounded out of tune. So a piano makes
+every half step the same size, and each fifth is a little narrower than
+pure, by about a fiftieth of a half step. The matching harmonics then
+come very slightly apart and beat slowly, about once a second for the
+fifth from middle C. Set **Tuning** to **Pure** and the beats stop. The
+thirds are further off on a piano, and beat faster.
+
+The model of roughness is the one Reinier Plomp and Willem Levelt measured
+in 1965, by asking listeners how smooth or rough pairs of tones sounded,
+in the form William Sethares gave it in 1993.
