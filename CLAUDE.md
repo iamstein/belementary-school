@@ -21,7 +21,11 @@ watch the publish run. Andy can revert.
 - Every game page opens with a `.back-link` block holding one link back to
   the home page, and no buttons for the other games (removed 2026-12-06 at
   Andy's request). Adding a game means a tile on `index.qmd` and an entry in
-  the navbar in `_quarto.yml`.
+  the navbar in `_quarto.yml`. The home page tiles run in rainbow order
+  from first to last across every section (red, orange, yellow, green,
+  teal, blue, purple, violet, pink, as `tile-` classes in `styles.css`),
+  so a new tile takes the colour after the one before it, and a tile
+  added in the middle moves the later colours along.
 - Then the game itself, with no paragraph above it; then `## Settings`, with
   the controls in their own `#xx-options` block; then the instructions.
 - A right answer on the first try earns a star, and a right answer after a
