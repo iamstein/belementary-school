@@ -1,0 +1,170 @@
+---
+title: "Chord Player"
+toc: false
+resources:
+  - phone-audio.js
+  - music-toys.js
+  - chord-player.js
+  - sounds/piano/**
+  - sounds/bells/**
+---
+
+::: {.back-link}
+[← Belementary School](../index.qmd)
+:::
+
+```{=html}
+<div id="cp-player" class="cp-player">
+  <div class="cp-head">
+    <span class="cp-key"></span>
+    <span class="cp-now" aria-live="polite"> </span>
+  </div>
+  <div class="cp-strips"></div>
+</div>
+
+<style>
+.cp-player {
+  max-width: 46rem;
+  margin: 1rem auto;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.cp-head { display: flex; justify-content: space-between; align-items: baseline; padding: 0 0.3rem 0.4rem; }
+.cp-key { font-weight: 700; color: #3d5e5b; }
+.cp-now { font-size: 2rem; font-weight: 800; min-height: 2.6rem; color: #1d3a38; }
+.cp-strips {
+  display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.35rem;
+  touch-action: none; background: #eef6f5; border-radius: 1rem; padding: 0.4rem;
+}
+.cp-strip { display: grid; grid-template-rows: 3.6rem 6rem 3.6rem 3.4rem; gap: 3px; }
+.cp-part {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  border: 0; margin: 0; padding: 0; font: inherit; cursor: pointer; line-height: 1.1;
+  background: var(--cp); color: var(--cp-on); touch-action: none;
+}
+.cp-high { border-radius: 0.7rem 0.7rem 0 0; filter: brightness(1.12) saturate(0.85); }
+.cp-low { filter: brightness(0.9); }
+.cp-bass { border-radius: 0 0 0.7rem 0.7rem; background: #fff; color: #1d3a38; box-shadow: inset 0 0 0 3px var(--cp); }
+.cp-part b { font-size: 1.5rem; }
+.cp-bass b { font-size: 1.05rem; }
+.cp-part i { font-style: normal; font-size: 0.75rem; opacity: 0.45; }
+.cp-part span { font-size: 0.8rem; font-weight: 700; opacity: 0.85; }
+.cp-part kbd {
+  position: absolute; right: 0.25rem; bottom: 0.15rem; font-size: 0.65rem; background: none; color: inherit;
+  opacity: 0.6; padding: 0; box-shadow: none;
+}
+.cp-part.is-on { filter: brightness(0.7); }
+.cp-bass.is-on { background: var(--cp); color: var(--cp-on); filter: none; }
+@media (hover: none), (max-width: 575.98px) { .cp-part kbd { display: none; } }
+@media (max-width: 575.98px) {
+  .cp-strips { gap: 0.2rem; padding: 0.25rem; }
+  .cp-strip { grid-template-rows: 4rem 6.5rem 4rem 3.6rem; }
+  .cp-part b { font-size: 1.15rem; }
+  .cp-bass b { font-size: 0.95rem; }
+  .cp-part span { font-size: 0.7rem; }
+}
+.cp-settings { display: grid; gap: 0.5rem; margin-top: 0.5rem; }
+.cp-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; }
+.cp-row button {
+  min-height: 2.6rem; padding: 0 0.8rem; font: inherit; border: 2px solid #1fa39a; background: #fff;
+  color: #0f5f5a; border-radius: 0.6rem; cursor: pointer;
+}
+.cp-row button[aria-pressed="true"] { background: #1fa39a; color: #fff; }
+.cp-label { font-weight: 600; margin-right: 0.25rem; min-width: 6.5rem; }
+@media (max-width: 575.98px) { .cp-label { flex-basis: 100%; } }
+</style>
+```
+
+## Settings
+
+```{=html}
+<div id="cp-options" class="cp-settings">
+  <div class="cp-row" role="group" aria-label="Key">
+    <span class="cp-label">Key</span>
+    <button type="button" data-key="C">C</button>
+    <button type="button" data-key="G">G</button>
+    <button type="button" data-key="D">D</button>
+    <button type="button" data-key="A">A</button>
+    <button type="button" data-key="E">E</button>
+    <button type="button" data-key="F">F</button>
+    <button type="button" data-key="Bb">B♭</button>
+  </div>
+  <div class="cp-row" role="group" aria-label="Sound">
+    <span class="cp-label">Sound</span>
+    <button type="button" data-sound="piano">Piano</button>
+    <button type="button" data-sound="bells">Bells</button>
+  </div>
+  <div class="cp-row" role="group" aria-label="Bass note">
+    <span class="cp-label">Bass note</span>
+    <button type="button" data-bass="with">With every chord</button>
+    <button type="button" data-bass="own">Only from the bass row</button>
+  </div>
+  <div class="cp-row" role="group" aria-label="Strum">
+    <span class="cp-label">Strum</span>
+    <button type="button" data-strum="together">All together</button>
+    <button type="button" data-strum="strum">Strum</button>
+  </div>
+  <div class="cp-row" role="group" aria-label="Ring">
+    <span class="cp-label">Ring</span>
+    <button type="button" data-ring="held">While held</button>
+    <button type="button" data-ring="ring">Let ring</button>
+  </div>
+</div>
+<script src="phone-audio.js"></script>
+<script src="music-toys.js"></script>
+<script src="chord-player.js"></script>
+```
+
+- **Key** sets which chords the strips play. C, G, D, A, E and F are the
+  keys most ukulele and guitar song sheets are written in.
+- **Sound** is the piano or the bells.
+- **Bass note** sets whether every chord plays its own bass note under it,
+  or only the bass row plays bass notes.
+- **Strum** plays the notes of a chord all at once, or one after another
+  from the lowest up, as a strum on a ukulele does.
+- **Ring** sets whether a chord stops when you let go, or rings until the
+  next chord.
+- The player remembers these settings on this device.
+
+## How to Play
+
+Each strip is one chord of the key, named by its letters and by its
+number, as in [Chord Quiz](chord-quiz.qmd): in C, 1 is C, 4 is F, 5 is G
+and 6m is Am. Touch a strip to play its chord, and hold it as long as the
+chord should last. Several fingers can play at once.
+
+- **The big middle part** plays the chord around middle C.
+- **The part above it** plays the same chord an octave higher, and **the
+  part below** an octave lower.
+- **The white part at the bottom** plays the chord's bass note on its own.
+- **Slide a finger** up or down a strip, or across to another strip, and
+  the chord changes as the finger moves.
+
+On a computer the keys 1 to 7 play the middle parts, Q to U the high
+parts, A to J the low parts, and Z to M the bass notes.
+
+## Chords Over Other Bass Notes
+
+Hold one strip's bass note and play another strip's chord, and the chord
+sounds over that bass instead of its own. The name at the top shows it
+with a slash, the chord first and the bass after: hold the bass of G and
+play C, and it shows C/G, a C chord with G at the bottom. Songs use these
+to make the bass walk smoothly from one chord to the next, as in C, C/B,
+Am, which steps down C, B, A in the bass.
+
+## Where the Idea Comes From
+
+Players of chords have long had one button for each chord. The
+**Autoharp** has a bar for each chord that holds down every string not in
+it. The **accordion** has a row of buttons that each play a whole chord,
+beside a row that each play a bass note, which is where the bass row here
+comes from. The **Omnichord**, an electronic instrument from the 1980s,
+has a button for each chord and a strip to strum it. **GarageBand**, on an
+iPad or iPhone, gives each chord a strip like the ones here, with the
+chord at different heights and the bass note at the bottom.
+
+The piano is the [Salamander Grand Piano](https://archive.org/details/SalamanderGrandPianoV3),
+recorded by Alexander Holm and licensed
+[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), as in
+[Piano](piano.qmd).

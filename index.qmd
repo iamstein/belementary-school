@@ -42,35 +42,37 @@ screen. On a phone the picture moves to the foot of the page instead. -->
 
 [[🎹]{.tile-pic} [Piano]{.tile-name} [A grand piano with a pedal]{.tile-note}](games/piano.qmd){.tile-pink}
 
-[[🎸]{.tile-pic} [Uke Skywalker]{.tile-name} [Songs for Ukulele and Guitar]{.tile-note}](https://ukeskywalker.com){.tile-red}
+[[🎛️]{.tile-pic} [Chord Player]{.tile-name} [One strip for each chord]{.tile-note}](games/chord-player.qmd){.tile-red}
+
+[[🎸]{.tile-pic} [Uke Skywalker]{.tile-name} [Songs for Ukulele and Guitar]{.tile-note}](https://ukeskywalker.com){.tile-orange}
 :::
 
 ## Tools
 
 ::: {.home-tiles}
-[[🎯]{.tile-pic} [Tuner]{.tile-name} [Tune a guitar or ukulele]{.tile-note}](tools/tuner.qmd){.tile-orange}
+[[🎯]{.tile-pic} [Tuner]{.tile-name} [Tune a guitar or ukulele]{.tile-note}](tools/tuner.qmd){.tile-yellow}
 
-[[⏱️]{.tile-pic} [Metronome]{.tile-name} [Keep a steady beat]{.tile-note}](tools/metronome.qmd){.tile-yellow}
+[[⏱️]{.tile-pic} [Metronome]{.tile-name} [Keep a steady beat]{.tile-note}](tools/metronome.qmd){.tile-green}
 :::
 
 ## Harmonics
 
 ::: {.home-tiles}
-[[🌈]{.tile-pic} [Overview]{.tile-name} [Every instrument side by side]{.tile-note}](tools/harmonics-overview.qmd){.tile-green}
+[[🌈]{.tile-pic} [Overview]{.tile-name} [Every instrument side by side]{.tile-note}](tools/harmonics-overview.qmd){.tile-teal}
 
-[[🎻]{.tile-pic} [String]{.tile-name} [Pluck a string and see its harmonics]{.tile-note}](tools/string-harmonics.qmd){.tile-teal}
+[[🎻]{.tile-pic} [String]{.tile-name} [Pluck a string and see its harmonics]{.tile-note}](tools/string-harmonics.qmd){.tile-blue}
 
-[[🪈]{.tile-pic} [Pipe]{.tile-name} [Blow a pipe and see its air move]{.tile-note}](tools/pipe-harmonics.qmd){.tile-blue}
+[[🪈]{.tile-pic} [Pipe]{.tile-name} [Blow a pipe and see its air move]{.tile-note}](tools/pipe-harmonics.qmd){.tile-purple}
 
-[[🪵]{.tile-pic} [Marimba]{.tile-name} [Strike a bar and see it bend]{.tile-note}](tools/marimba-harmonics.qmd){.tile-purple}
+[[🪵]{.tile-pic} [Marimba]{.tile-name} [Strike a bar and see it bend]{.tile-note}](tools/marimba-harmonics.qmd){.tile-violet}
 
-[[🪘]{.tile-pic} [Drum]{.tile-name} [Hit a drum and see its patterns]{.tile-note}](tools/drum-harmonics.qmd){.tile-violet}
+[[🪘]{.tile-pic} [Drum]{.tile-name} [Hit a drum and see its patterns]{.tile-note}](tools/drum-harmonics.qmd){.tile-pink}
 
-[[🪙]{.tile-pic} [Gong]{.tile-name} [Strike a gong and see its patterns]{.tile-note}](tools/gong-harmonics.qmd){.tile-pink}
+[[🪙]{.tile-pic} [Gong]{.tile-name} [Strike a gong and see its patterns]{.tile-note}](tools/gong-harmonics.qmd){.tile-red}
 
-[[🛎️]{.tile-pic} [Bell]{.tile-name} [Ring a bell and see how it bends]{.tile-note}](tools/bell-harmonics.qmd){.tile-red}
+[[🛎️]{.tile-pic} [Bell]{.tile-name} [Ring a bell and see how it bends]{.tile-note}](tools/bell-harmonics.qmd){.tile-orange}
 
-[[🤝]{.tile-pic} [Chords]{.tile-name} [Why some notes sound good together]{.tile-note}](tools/chords.qmd){.tile-orange}
+[[🤝]{.tile-pic} [Chords]{.tile-name} [Why some notes sound good together]{.tile-note}](tools/chords.qmd){.tile-yellow}
 :::
 
 ```{=html}

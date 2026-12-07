@@ -37,6 +37,17 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
+- **2026-12-07, Chord Player.** Andy asked for a Play page for playing
+  chords, one button per chord, and was unsure how to give higher and
+  lower chords and other bass notes. The answer follows GarageBand's chord
+  strips, with the bass row of an accordion: one strip for each chord of
+  the key (1, 2m, 3m, 4, 5, 6m, ♭7, named as letters and numbers as in
+  Chord Quiz), the chord high, in the middle and low in the top three
+  parts, and the bass note alone at the bottom. Holding one strip's bass
+  and playing another's chord plays it over that bass, shown as C/G.
+  Settings: key (C, G, D, A, E, F, B♭), piano or bells, a bass note with
+  every chord or only from the bass row, all together or strummed, and
+  stopping on release or ringing to the next chord.
 - **2026-12-07, Chord Quiz links to Uke Skywalker.** At Andy's request,
   once a progression is answered the quiz lists Uke Skywalker songs that
   use it, linked to their song sheets, and the foot of the page lists every

@@ -1,0 +1,231 @@
+/* Chord Player: one strip for each chord in a key, as in GarageBand's
+   chord strips and the Omnichord. The top three parts of a strip play the
+   chord high, in the middle and low; the bottom part plays its bass note
+   alone. Holding one strip's bass and playing another strip's chord plays
+   a chord over a different bass note, as an accordion's bass and chord
+   buttons do. The rules are in the pure functions at the top, which load
+   in Node; the rest plays through MusicToys. */
+(function () {
+  'use strict';
+
+  /* The chords, by number: half steps above the key's home note, and
+     whether minor. The same numbers as Chord Quiz. */
+  var CHORDS = [
+    { n: '1', at: 0 }, { n: '2m', at: 2, minor: true }, { n: '3m', at: 4, minor: true },
+    { n: '4', at: 5 }, { n: '5', at: 7 }, { n: '6m', at: 9, minor: true }, { n: 'b7', at: 10 }
+  ];
+  /* The keys: the uke and guitar keys of most song sheets, and B♭. A key
+     with flats in it, and C (for its B♭), names notes with flats. */
+  var KEYS = { C: 0, G: 7, D: 2, A: 9, E: 4, F: 5, Bb: 10 };
+  var FLAT_KEYS = { C: 1, F: 1, Bb: 1 };
+  var SHARPS = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
+  var FLATS = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B'];
+  /* Colours of the bells, by note, as on every page of the site. */
+  var COLORS = ['#e0352b', '#ec5f2a', '#f08c25', '#f5b301', '#f2d91c', '#8cc63f',
+                '#3fae57', '#1fa39a', '#2f86c9', '#6c4fb5', '#a24bb0', '#d6418a'];
+  /* Where each part of a strip plays: the chord's three notes within the
+     octave from this note up, or the bass note within the octave below C3. */
+  var PARTS = { high: 72, mid: 60, low: 48, bass: 36 };
+
+  function noteName(pc, key) { return (FLAT_KEYS[key] ? FLATS : SHARPS)[((pc % 12) + 12) % 12]; }
+
+  /* A chord in a key: its root, name, notes and colour. */
+  function chordIn(c, key) {
+    var root = (KEYS[key] + c.at) % 12;
+    return {
+      n: c.n, number: c.n === 'b7' ? '♭7' : c.n, root: root,
+      name: noteName(root, key) + (c.minor ? 'm' : ''),
+      pcs: [root, (root + (c.minor ? 3 : 4)) % 12, (root + 7) % 12],
+      color: COLORS[root]
+    };
+  }
+
+  /* The MIDI notes for one part of a strip. A chord part puts each of the
+     chord's notes in the octave starting at that part's note, which gives
+     whichever inversion falls there, so neighbouring chords move little. */
+  function notesFor(ch, part) {
+    var lo = PARTS[part];
+    if (part === 'bass') { return [lo + ((ch.root - lo % 12) + 12) % 12]; }
+    return ch.pcs.map(function (pc) { return lo + ((pc - lo % 12) + 12) % 12; }).sort(function (a, b) { return a - b; });
+  }
+
+  var api = { CHORDS: CHORDS, KEYS: KEYS, chordIn: chordIn, notesFor: notesFor, noteName: noteName };
+  if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
+
+  /* ---------- The page ---------- */
+
+  var root = document.getElementById('cp-player');
+  var opts = document.getElementById('cp-options');
+  if (!root || !opts || !window.MusicToys) { return; }
+
+  var STORE = 'chord-player-1';
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { saved = {}; }
+  var settings = {
+    key: KEYS[saved.key] !== undefined ? saved.key : 'C',
+    sound: saved.sound === 'bells' ? 'bells' : 'piano',
+    bass: saved.bass === 'own' ? 'own' : 'with',
+    strum: saved.strum === 'strum' ? 'strum' : 'together',
+    ring: saved.ring === 'ring' ? 'ring' : 'held'
+  };
+  function save() { try { localStorage.setItem(STORE, JSON.stringify(settings)); } catch (e) { /* private mode */ } }
+
+  var strips = root.querySelector('.cp-strips');
+  var shown = root.querySelector('.cp-now');
+  var chords = [];
+
+  function ink(hex) {
+    var v = [1, 3, 5].map(function (i) {
+      var c = parseInt(hex.substr(i, 2), 16) / 255;
+      return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+    });
+    var l = 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2];
+    return 1.05 / (l + 0.05) >= (l + 0.05) / 0.0625 ? '#fff' : '#2a1a0e';
+  }
+
+  var KEYS_ROW = { high: 'QWERTYU', mid: '1234567', low: 'ASDFGHJ', bass: 'ZXCVBNM' };
+  function drawStrips() {
+    chords = CHORDS.map(function (c) { return chordIn(c, settings.key); });
+    strips.innerHTML = chords.map(function (ch, i) {
+      var style = ' style="--cp:' + ch.color + ';--cp-on:' + ink(ch.color) + '"';
+      var part = function (p, label) {
+        return '<button type="button" class="cp-part cp-' + p + '" data-i="' + i + '" data-part="' + p + '"' +
+          ' aria-label="' + ch.name + ', ' + label + '">' +
+          (p === 'mid' ? '<b>' + ch.name + '</b><span>' + ch.number + '</span>' : p === 'bass' ? '<b>' + noteName(ch.root, settings.key) + '</b><span>bass</span>' :
+            '<i aria-hidden="true">' + (p === 'high' ? '▲' : '▼') + '</i>') +
+          '<kbd aria-hidden="true">' + KEYS_ROW[p].charAt(i) + '</kbd></button>';
+      };
+      return '<div class="cp-strip"' + style + '>' + part('high', 'high') + part('mid', 'middle') + part('low', 'low') + part('bass', 'bass note') + '</div>';
+    }).join('');
+  }
+
+  /* ----- Sound ----- */
+
+  /* What is held down: each finger, mouse or key, with its part and the
+     voices it started. */
+  var held = {};
+  var ringing = [];   // voices left to ring, with Let ring on
+
+  function stopVoices(list) { list.forEach(function (v) { window.MusicToys.stop(v); }); }
+
+  function bassHeld(except) {
+    return Object.keys(held).some(function (k) { return k !== except && held[k].part === 'bass'; });
+  }
+
+  function start(id, i, part) {
+    var ch = chords[i];
+    if (!ch) { return; }
+    var notes = notesFor(ch, part);
+    // a chord's own bass note, unless a bass is held to go under it instead
+    if (part !== 'bass' && settings.bass === 'with' && !bassHeld(id)) { notes = notesFor(ch, 'bass').concat(notes); }
+    if (settings.ring === 'ring' && part !== 'bass') { stopVoices(ringing); ringing = []; }
+    var h = { i: i, part: part, voices: [], timers: [] };
+    held[id] = h;
+    notes.forEach(function (m, k) {
+      var go = function () {
+        var v = window.MusicToys.play(settings.sound, settings.sound === 'bells' ? m + 12 : m);
+        if (v) { h.voices.push(v); if (settings.ring === 'ring') { ringing.push(v); } }
+      };
+      if (settings.strum === 'strum' && k) { h.timers.push(setTimeout(go, k * 35)); } else { go(); }
+    });
+    show();
+  }
+
+  function end(id) {
+    var h = held[id];
+    if (!h) { return; }
+    delete held[id];
+    if (settings.ring === 'held') { h.timers.forEach(clearTimeout); stopVoices(h.voices); }
+    show();
+  }
+
+  /* The name of what is playing: a chord over another strip's bass is
+     written chord/bass, as C/G. */
+  function show() {
+    var chord = null, bass = null;
+    Object.keys(held).forEach(function (k) {
+      var h = held[k];
+      if (h.part === 'bass') { bass = chords[h.i]; } else { chord = chords[h.i]; }
+    });
+    var text = chord ? chord.name + (bass && bass.root !== chord.root ? '/' + noteName(bass.root, settings.key) : '') :
+      bass ? noteName(bass.root, settings.key) + ' bass' : '';
+    shown.textContent = text || ' ';
+    root.querySelectorAll('.cp-part').forEach(function (b) {
+      var on = Object.keys(held).some(function (k) { return held[k].i === +b.dataset.i && held[k].part === b.dataset.part; });
+      b.classList.toggle('is-on', on);
+    });
+  }
+
+  /* ----- Touch, mouse and keys ----- */
+
+  function partAt(x, y) {
+    var el = document.elementFromPoint(x, y);
+    return el && el.closest ? el.closest('.cp-part') : null;
+  }
+
+  strips.addEventListener('pointerdown', function (e) {
+    var b = e.target.closest('.cp-part');
+    if (!b) { return; }
+    e.preventDefault();
+    // a touch is held by the part it began on; let it go, so a slide can reach the others
+    if (b.hasPointerCapture && b.hasPointerCapture(e.pointerId)) { b.releasePointerCapture(e.pointerId); }
+    start('p' + e.pointerId, +b.dataset.i, b.dataset.part);
+  });
+  /* Sliding a finger onto another part plays that one instead, so a slide
+     up a strip runs through the chord from low to high. */
+  strips.addEventListener('pointermove', function (e) {
+    var id = 'p' + e.pointerId, h = held[id];
+    if (!h) { return; }
+    var b = partAt(e.clientX, e.clientY);
+    if (!b || (+b.dataset.i === h.i && b.dataset.part === h.part)) { return; }
+    end(id);
+    start(id, +b.dataset.i, b.dataset.part);
+  });
+  ['pointerup', 'pointercancel'].forEach(function (t) {
+    document.addEventListener(t, function (e) { end('p' + e.pointerId); });
+  });
+  strips.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) { return; }
+    if (e.target.closest && e.target.closest('input, textarea, select')) { return; }
+    var k = e.key.toUpperCase();
+    Object.keys(KEYS_ROW).forEach(function (part) {
+      var i = KEYS_ROW[part].indexOf(k);
+      if (i >= 0 && k.length === 1) { e.preventDefault(); start('k' + k, i, part); }
+    });
+  });
+  document.addEventListener('keyup', function (e) { end('k' + e.key.toUpperCase()); });
+  // nothing stays stuck down when the page is left
+  window.addEventListener('blur', function () { Object.keys(held).forEach(end); });
+
+  /* ----- Settings ----- */
+
+  var NAMES = ['key', 'sound', 'bass', 'strum', 'ring'];
+  function drawSettings() {
+    NAMES.forEach(function (key) {
+      opts.querySelectorAll('[data-' + key + ']').forEach(function (b) {
+        b.setAttribute('aria-pressed', String(b.dataset[key] === settings[key]));
+      });
+    });
+    root.querySelector('.cp-key').textContent = 'Key of ' + noteName(KEYS[settings.key], settings.key);
+  }
+  opts.addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b) { return; }
+    var key = NAMES.filter(function (k) { return b.dataset[k]; })[0];
+    if (!key) { return; }
+    settings[key] = b.dataset[key];
+    save();
+    Object.keys(held).forEach(end);
+    stopVoices(ringing);
+    ringing = [];
+    if (key === 'key') { drawStrips(); }
+    drawSettings();
+    show();
+  });
+
+  drawStrips();
+  drawSettings();
+  show();
+})();

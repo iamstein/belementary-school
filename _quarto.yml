@@ -52,6 +52,8 @@ website:
             text: Bells
           - href: games/piano.qmd
             text: Piano
+          - href: games/chord-player.qmd
+            text: Chord Player
           - href: "https://ukeskywalker.com"
             text: Uke Skywalker
       - href: tools/tuner.qmd
