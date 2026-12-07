@@ -25,7 +25,8 @@ watch the publish run. Andy can revert.
   from first to last across every section (red, orange, yellow, green,
   teal, blue, purple, violet, pink, as `tile-` classes in `styles.css`),
   so a new tile takes the colour after the one before it, and a tile
-  added in the middle moves the later colours along.
+  added in the middle moves the later colours along. Every tile has its own
+  picture, on the home page and `explore.qmd` together.
 - Then the game itself, with no paragraph above it; then `## Settings`, with
   the controls in their own `#xx-options` block; then the instructions.
 - A right answer on the first try earns a star, and a right answer after a
