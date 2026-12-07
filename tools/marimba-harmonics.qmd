@@ -1,0 +1,111 @@
+---
+title: "Marimba Harmonics"
+toc: false
+resources:
+  - line-harmonics.js
+  - round-harmonics.css
+---
+
+::: {.back-link}
+[← Belementary School](../index.qmd)
+:::
+
+Press **Strike** to hit the bar, then press one of the numbered marks above
+it. You are looking at a marimba bar from the side, hanging on a cord at the
+two dark holes. The thick bar is every partial added together, and each
+thin coloured line is one partial, in the colour of its bar below. A finger
+on a mark leaves ringing only the partials that are still there.
+
+```{=html}
+<link rel="stylesheet" href="round-harmonics.css">
+<div id="lh-tool" class="rh-tool" data-instrument="bar">
+  <div class="rh-picture rh-picture-line"><canvas aria-label="A marimba bar seen from the side. Hold a mark to touch the bar there." role="img"></canvas></div>
+  <p class="rh-status" role="status" aria-live="polite"></p>
+  <div class="rh-controls"><button type="button" class="rh-strike">Strike</button></div>
+  <div class="rh-bars" role="group" aria-label="The bar's partials, as loud as they are now"></div>
+</div>
+```
+
+## Settings
+
+```{=html}
+<div id="rh-options" class="rh-tool rh-settings">
+  <div class="rh-row" role="group" aria-label="Bar">
+    <span class="rh-label">Bar</span>
+    <button type="button" data-bar="marimba">Marimba bar</button>
+    <button type="button" data-bar="plain">Plain bar</button>
+  </div>
+  <div class="rh-row" role="group" aria-label="Mallet">
+    <span class="rh-label">Mallet</span>
+    <button type="button" data-spot="middle">Middle</button>
+    <button type="button" data-spot="end">Near the end</button>
+    <button type="button" data-spot="cord">Over a cord</button>
+  </div>
+  <div class="rh-row" role="group" aria-label="Partials on the bar">
+    <span class="rh-label">Partials on the bar</span>
+    <button type="button" data-parts="show">Show</button>
+    <button type="button" data-parts="hide">Hide</button>
+  </div>
+  <div class="rh-row" role="group" aria-label="Sound">
+    <span class="rh-label">Sound</span>
+    <button type="button" data-sound="on">On</button>
+    <button type="button" data-sound="off">Off</button>
+  </div>
+</div>
+<script src="../games/phone-audio.js"></script>
+<script src="line-harmonics.js"></script>
+```
+
+- **Bar** picks a marimba bar, carved so its partials fit, or a plain bar
+  of the same length, flat on the bottom.
+- **Mallet** sets where the bar is struck: in the middle, where players
+  usually strike, near one end, or right over a cord.
+- **Partials on the bar** draws each loud partial's own shape in its colour.
+- The tool remembers these settings on this device.
+
+## How a Bar Rings
+
+A bar is free at both ends, so its ends swing the most. Its lowest
+partial bows the whole bar, the middle going one way while the two ends go
+the other, with two still points between, about a fifth of the way in from
+each end. A marimba bar hangs on a cord through holes at exactly those two
+points, so the cord does not stop the lowest partial. The picture is in
+slow motion and drawn at one scale.
+
+```{=html}
+<div class="hv-shapes hv-shapes-wide" id="rh-shapes"></div>
+```
+
+## Plain Bars and Tuned Bars
+
+A plain bar's partials come at 1, 2.76, 5.40 and 8.93 times the lowest,
+none of them on a string's harmonics, which gives a plain metal bar, such as
+a glockenspiel's, its bright, clinking sound. Marimba makers carve an arch
+out of the underside of each wooden bar, thinning its middle. That pulls
+the second partial down to 4 times the lowest, two octaves up, and the
+third to about 10 times, three octaves and a third up. Both land on string
+harmonics, so the bar rings a clear note. A xylophone bar is carved the
+other way, with its second partial at 3 times the lowest, an octave and a
+fifth up, and a vibraphone's metal bars are tuned like a marimba's. On this
+page the carved bar's shapes are drawn as the plain bar's.
+
+```{=html}
+<div class="hv-graph" id="rh-compare"></div>
+<p class="hv-graph-note">Grey dashed lines: a string's harmonics. Switch Bar above to compare the plain bar.</p>
+```
+
+Under each marimba bar hangs a tube, closed at the bottom: a closed pipe,
+like the one on the Pipe Harmonics page, cut to ring at the bar's lowest
+note, so that note sounds loud and long.
+
+## Where You Strike and Where You Touch
+
+A strike starts each partial by as much as the bar moves where the mallet
+lands. In the middle, partial 2 does not start, since it is still there,
+and the bar sounds round and full. Near the end every partial starts, and
+the sound is brighter. Right over a cord the lowest partial does not start
+at all, so the bar's own note is missing and the sound is thin.
+
+A finger stops every partial that moves under it. The marks show where a
+finger leaves some ringing: mark 1, over a cord, keeps the lowest partial;
+mark 2, in the middle, keeps partial 2; and mark 3 keeps partial 3.

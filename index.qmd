@@ -45,12 +45,22 @@ screen. On a phone the picture moves to the foot of the page instead. -->
 
 ::: {.home-tiles}
 [[🎯]{.tile-pic} [Tuner]{.tile-name} [Tune a guitar or ukulele]{.tile-note}](tools/tuner.qmd){.tile-pink}
+:::
 
-[[🎻]{.tile-pic} [String Harmonics]{.tile-name} [Pluck a string and see its harmonics]{.tile-note}](tools/string-harmonics.qmd){.tile-red}
+## Harmonics
 
-[[🛎️]{.tile-pic} [Bell Harmonics]{.tile-name} [Ring a bell and see how it bends]{.tile-note}](tools/bell-harmonics.qmd){.tile-orange}
+::: {.home-tiles}
+[[🎻]{.tile-pic} [String]{.tile-name} [Pluck a string and see its harmonics]{.tile-note}](tools/string-harmonics.qmd){.tile-red}
 
-[[🪙]{.tile-pic} [Gong Harmonics]{.tile-name} [Strike a gong and see its patterns]{.tile-note}](tools/gong-harmonics.qmd){.tile-yellow}
+[[🪈]{.tile-pic} [Pipe]{.tile-name} [Blow a pipe and see its air move]{.tile-note}](tools/pipe-harmonics.qmd){.tile-orange}
+
+[[🪵]{.tile-pic} [Marimba]{.tile-name} [Strike a bar and see it bend]{.tile-note}](tools/marimba-harmonics.qmd){.tile-yellow}
+
+[[🪘]{.tile-pic} [Drum]{.tile-name} [Hit a drum and see its patterns]{.tile-note}](tools/drum-harmonics.qmd){.tile-green}
+
+[[🪙]{.tile-pic} [Gong]{.tile-name} [Strike a gong and see its patterns]{.tile-note}](tools/gong-harmonics.qmd){.tile-teal}
+
+[[🛎️]{.tile-pic} [Bell]{.tile-name} [Ring a bell and see how it bends]{.tile-note}](tools/bell-harmonics.qmd){.tile-blue}
 :::
 
 ```{=html}

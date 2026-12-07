@@ -12,7 +12,7 @@ the name is bells plus elementary school. They teach pitch, note reading and
 rhythm, and give two instruments to play and record. The site is the product today; an iPhone app
 in the App Store is the goal, worked on from time to time.
 
-The seven games, and four tools:
+The seven games, the tuner, and six harmonics tools:
 
 | Game | What it does |
 |---|---|
@@ -24,12 +24,38 @@ The seven games, and four tools:
 | Bells | 3 shelves of C to C, C4 to C7 (from C2 to C5 up to C5 to C8), grandparents to babies; record, save, send |
 | Piano | Recorded grand piano, 1 to 3 octaves, pedal, one note at a time or several; record, save, send |
 | Tuner (Tools) | Listens through the microphone; guitar, ukulele (high or low G) and baritone ukulele; tap a string to hear it |
-| String Harmonics (Tools) | One guitar string over a fretboard: pluck it, touch a fret to play a harmonic, see each harmonic's loudness in bell colours |
-| Bell Harmonics (Tools) | A church bell seen from below: strike it, touch its rim to keep some partials, see how each bends the rim |
-| Gong Harmonics (Tools) | A flat gong: strike it, touch it anywhere, see each partial's pattern of still lines and rings |
+| String Harmonics (Harmonics) | One guitar string over a fretboard: pluck it, touch a fret to play a harmonic, see each harmonic's loudness in bell colours |
+| Pipe Harmonics (Harmonics) | A tube of air, open like a flute or closed like a clarinet: blow it, open a hole to keep some harmonics, see the air squeezed |
+| Marimba Harmonics (Harmonics) | A marimba bar or a plain bar from the side: strike it, touch a mark to keep a partial, see the bar bend |
+| Drum Harmonics (Harmonics) | A drumhead from above: strike it, touch it anywhere, see each partial's pattern, with the rim always still |
+| Gong Harmonics (Harmonics) | A flat gong: strike it, touch it anywhere, see each partial's pattern of still lines and rings |
+| Bell Harmonics (Harmonics) | A church bell seen from below: strike it, touch its rim to keep some partials, see how each bends the rim |
 
 ## Status
 
+- **2026-12-07, Pipe, Marimba and Drum Harmonics, and a Harmonics
+  section.** The six harmonics tools moved out of Tools into their own
+  Harmonics section on the home page, ordered String, Pipe, Marimba, Drum,
+  Gong, Bell, and the navbar's Tools menu lists them in that order after
+  the Tuner. Andy asked why "String Harmonics" took two lines on its tile:
+  a tile has about 154 pixels for its name and "String Harmonics" needs
+  156, so the tiles in that section now name just the instrument.
+  Drum Harmonics adds a drumhead to `tools/round-harmonics.js`: nine
+  partials at the ratios of the Bessel zeros (1, 1.59, 2.14, 2.30, 2.65,
+  2.92, 3.16, 3.50, 3.60) on G3, the rim always still, a cream skin
+  shaded as the gong is, struck near the rim or in the centre. Pipe
+  Harmonics and Marimba Harmonics share the new `tools/line-harmonics.js`.
+  The pipe is blown, not struck: while Blow is on, each harmonic grows to
+  a steady size, and an open hole lowers it for every harmonic that
+  squeezes the air there. It is open at both ends like a flute (all
+  harmonics, on C4) or closed at one end like a clarinet (odd harmonics
+  only, on C3), drawn as a graph of how squeezed the air is above a tube
+  of moving dots. The bar hangs on cords at its lowest partial's still
+  points and is a marimba bar (1, 4, 10) or a plain bar (1, 2.76, 5.40,
+  8.93), struck in the middle, near the end or over a cord; the carved
+  bar's shapes are drawn as the plain bar's. Circles under the bars blow
+  with that hole open, or strike near the end with a finger on that mark,
+  and on narrow screens the picture leaves out marks there is no room for.
 - **2026-12-07, Bell Harmonics and Gong Harmonics.** The Harmonic
   Visualizer is now String Harmonics, at `tools/string-harmonics.html`;
   the old address redirects there. Two pages share
@@ -397,6 +423,9 @@ data.
 - **The Harmonic Visualizer on a phone.** Check that the sound plays,
   that one finger can hold a fret while another plucks, and that the frets
   above 12 are not too close together to hit.
+- **The other harmonics pages on a phone.** Check that the pipe's Blow
+  sound holds steady without clicks, and that the pipe's holes, the bar's
+  marks and the drum's face are easy to hit with a finger.
 - **The tuner with a real instrument.** Tested only with synthetic tones and
   the site's guitar samples. Andy found the first version clearly worse than
   tuner apps; the second has not been tried.

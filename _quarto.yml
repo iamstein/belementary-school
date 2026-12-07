@@ -54,10 +54,16 @@ website:
             text: Tuner
           - href: tools/string-harmonics.qmd
             text: String Harmonics
-          - href: tools/bell-harmonics.qmd
-            text: Bell Harmonics
+          - href: tools/pipe-harmonics.qmd
+            text: Pipe Harmonics
+          - href: tools/marimba-harmonics.qmd
+            text: Marimba Harmonics
+          - href: tools/drum-harmonics.qmd
+            text: Drum Harmonics
           - href: tools/gong-harmonics.qmd
             text: Gong Harmonics
+          - href: tools/bell-harmonics.qmd
+            text: Bell Harmonics
     right:
       - href: explore.qmd
         text: More

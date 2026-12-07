@@ -29,9 +29,11 @@ watch the publish run. Andy can revert.
   picture, on the home page and `explore.qmd` together.
 - Then the game itself, with no paragraph above it; then `## Settings`, with
   the controls in their own `#xx-options` block; then the instructions.
-  The three harmonics tools (String, Bell and Gong Harmonics) are the
-  exception: Andy asked for a short paragraph above each saying what to
-  press.
+  The six harmonics tools (String, Pipe, Marimba, Drum, Gong and Bell
+  Harmonics) are the exception: Andy asked for a short paragraph above each
+  saying what to press. They have their own Harmonics section on the home
+  page, whose tiles name just the instrument so each name fits on one
+  line.
 - A right answer on the first try earns a star, and a right answer after a
   miss earns none.
 - Sound must work on an iPhone with the silent switch on, and after leaving

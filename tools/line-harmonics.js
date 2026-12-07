@@ -1,0 +1,864 @@
+/* Pipe Harmonics and Marimba Harmonics: a tube of air and a bar, each seen
+   from the side. They share the model String Harmonics uses: each partial
+   has a size that fades at its own rate, and a finger, or an open hole,
+   fades whatever moves where it is, so a partial that is still there keeps
+   ringing. The picture is slowed down but drawn at one scale, and the sound
+   is one sine wave per partial at its real pitch.
+
+   The pipe is blown, not struck: while Blow is on, each harmonic grows
+   toward a steady size and holds it, and an open hole lowers that size for
+   every harmonic that squeezes the air where the hole is. The marimba bar
+   is struck and rings down, as the string does.
+
+   The page says which with data-instrument on #lh-tool. */
+(function () {
+  'use strict';
+
+  var SLOW = 0.45;       // turns a second on screen for a partial at ratio 1
+  var DAMP = 400;        // how fast a finger stills what moves under it, per second
+  var HOLE = 4000;       // the same for an open hole in the pipe, which leaks far more
+  var MIN_TOUCH = 0.25;  // a quick tap still touches this long, in seconds
+  var LEVEL = 0.16;      // loudness of a partial of size 1
+  var STORE = 'line-harmonics-1';
+
+  var COLORS = ['#e0352b', '#e8622a', '#f08c25', '#f5b51f', '#f2d91c', '#8cc63f',
+                '#3fae5a', '#1fa39a', '#2b7fc4', '#6c4fb5', '#a24bb0', '#e0679f'];
+  var NAMES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
+
+  /* ---------- The instruments, without a screen ---------- */
+
+  /* A pipe open at both ends, like a flute: the air is never squeezed at
+     either end, so harmonic n squeezes it in n humps, sin(nπx), and every
+     whole-number harmonic fits. A pipe closed at the mouthpiece end, like
+     a clarinet: the air is squeezed most at the closed end and never at
+     the open one, so only odd harmonics fit, cos(nπx/2), and the same tube
+     sounds an octave lower. x runs from the mouthpiece, 0, to the far end,
+     1. `push` is how far the air itself moves, back and forth along the
+     tube, which is greatest where the squeezing is least. */
+  function pipe(kind) {
+    var open = kind === 'open', list = [];
+    for (var n = 1; list.length < 8; n++) {
+      if (!open && n % 2 === 0) { continue; }
+      (function (n) {
+        list.push({
+          n: n, ratio: n, tau: 0.06, w: 1 / Math.pow(n, open ? 1.3 : 1),
+          shape: open ? function (x) { return Math.sin(n * Math.PI * x); } : function (x) { return Math.cos(n * Math.PI * x / 2); },
+          push: open ? function (x) { return Math.cos(n * Math.PI * x) / n; } : function (x) { return Math.sin(n * Math.PI * x / 2) / n; }
+        });
+      })(n);
+    }
+    return { base: open ? 60 : 48, partials: list, blown: true };
+  }
+
+  /* A bar free at both ends, like a marimba bar before it is tuned. Its
+     shapes are the free bar's, with βL = 4.730, 7.853, 10.996 and 14.137,
+     and its partials sit at the squares of those, 1, 2.76, 5.40 and 8.93
+     times the lowest. A marimba bar is carved thinner under its middle,
+     which pulls its second partial down to 4 times the first and its third
+     to 10; the shapes are drawn as for the plain bar. */
+  var BETA = [4.7300, 7.8532, 10.9956, 14.1372];
+  function barShape(beta) {
+    var sigma = (Math.cosh(beta) - Math.cos(beta)) / (Math.sinh(beta) - Math.sin(beta));
+    var f = function (x) {
+      var b = beta * x;
+      return Math.cosh(b) + Math.cos(b) - sigma * (Math.sinh(b) + Math.sin(b));
+    };
+    var most = 0;
+    for (var i = 0; i <= 400; i++) { most = Math.max(most, Math.abs(f(i / 400))); }
+    return function (x) { return f(x) / most; };
+  }
+  function bar(kind) {
+    var marimba = kind === 'marimba';
+    var ratios = marimba ? [1, 4, 10] : BETA.map(function (b) { return Math.round(b * b / (BETA[0] * BETA[0]) * 100) / 100; });
+    var taus = marimba ? [1.6, 0.5, 0.25] : [4, 2, 1.2, 0.8];
+    return {
+      base: 60,
+      partials: ratios.map(function (r, k) {
+        return { n: k + 1, ratio: r, tau: taus[k], w: 1 / (k + 1), shape: barShape(BETA[k]) };
+      })
+    };
+  }
+
+  /* Where a shape is zero between 0 and 1, found by its sign changing. */
+  function zeros(f) {
+    var out = [], steps = 2000, prev = f(0);
+    for (var i = 1; i <= steps; i++) {
+      var x = i / steps, v = f(x);
+      if (prev === 0 || prev * v < 0) { out.push(Math.round((x - 0.5 / steps) * 1000) / 1000); }
+      prev = v;
+    }
+    return out.filter(function (x) { return x > 0.01 && x < 0.99; });
+  }
+
+  /* The marks, places where a finger or a hole leaves some partials: for
+     each partial in turn, its still points that leave nothing lower, and
+     are not too close to a mark already made; only the first few
+     partials get marks, so they do not crowd. */
+  function marksFor(inst) {
+    var marks = [], most = inst.blown && inst.partials[1].n === 2 ? 4 : 3;
+    inst.partials.forEach(function (p, k) {
+      if (k > most) { return; }
+      zeros(p.shape).forEach(function (x) {
+        var lower = inst.partials.slice(0, k).some(function (q) { return Math.abs(q.shape(x)) < 0.02; });
+        if (lower) { return; }
+        if (marks.some(function (m) { return Math.abs(m.x - x) < 0.045; })) { return; }
+        marks.push({ x: x, k: k });
+      });
+    });
+    return marks.sort(function (a, b) { return a.x - b.x; });
+  }
+
+  function noteOf(midi) {
+    var near = Math.round(midi);
+    return {
+      midi: near, cents: Math.round((midi - near) * 100), name: NAMES[((near % 12) + 12) % 12],
+      octave: Math.floor(near / 12) - 1, color: COLORS[((near % 12) + 12) % 12]
+    };
+  }
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = { pipe: pipe, bar: bar, zeros: zeros, marksFor: marksFor };
+  }
+  if (typeof document === 'undefined') { return; }
+
+  var root = document.getElementById('lh-tool');
+  if (!root) { return; }
+  var KIND = root.dataset.instrument === 'bar' ? 'bar' : 'pipe';
+  var canvas = root.querySelector('.rh-picture canvas');
+  var barsBox = root.querySelector('.rh-bars');
+  var status = root.querySelector('.rh-status');
+  var actButton = root.querySelector('.rh-strike');
+  var options = document.getElementById('rh-options');
+
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { saved = {}; }
+  var settings = {
+    pipe: saved.pipe === 'closed' ? 'closed' : 'open',
+    bar: saved.bar === 'plain' ? 'plain' : 'marimba',
+    spot: { middle: 1, end: 1, cord: 1 }[saved.spot] ? saved.spot : 'middle',
+    parts: saved.parts === 'hide' ? 'hide' : 'show',
+    sound: saved.sound === 'off' ? 'off' : 'on'
+  };
+  function save() {
+    try { localStorage.setItem(STORE, JSON.stringify(settings)); } catch (e) { /* private mode */ }
+  }
+
+  var INST, P, N, MARKS;
+  var size = [], target = [], rate = [], at = 0, born = 0, finger = null, blowing = false;
+
+  function choose() {
+    INST = KIND === 'pipe' ? pipe(settings.pipe) : bar(settings.bar);
+    P = INST.partials;
+    N = P.length;
+    var wSum = P.reduce(function (s, p) { return s + p.w; }, 0);
+    P.forEach(function (p) {
+      p.w /= wSum;
+      p.note = noteOf(INST.base + 12 * Math.log(p.ratio) / Math.LN2);
+    });
+    MARKS = marksFor(INST);
+    size = []; target = []; rate = [];
+    for (var k = 0; k < N; k++) { size.push(0); target.push(0); rate.push(1 / P[k].tau); }
+    born = 0;
+    blowing = false;
+  }
+
+  function now() { return performance.now() / 1000; }
+  /* Each size moves toward its target at its rate: down to nothing after
+     a strike, or up to a steady size while the pipe is blown. */
+  function sizeNow(k, t) { return target[k] + (size[k] - target[k]) * Math.exp(-rate[k] * (t - at)); }
+  function settle(t) {
+    for (var k = 0; k < N; k++) { size[k] = sizeNow(k, t); }
+    at = t;
+  }
+  function retune() {
+    for (var k = 0; k < N; k++) {
+      var natural = 1 / P[k].tau, r = natural;
+      if (finger != null) { var s = P[k].shape(finger); r += (INST.blown ? HOLE : DAMP) * s * s; }
+      rate[k] = r;
+      target[k] = INST.blown && blowing ? P[k].w * natural / r : 0;
+    }
+  }
+
+  /* ---------- Sound ---------- */
+
+  var audio = null, voices = null;
+  function hertz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+
+  function getAudio() {
+    var ctx = window.PhoneAudio && window.PhoneAudio.context();
+    if (!ctx) { return null; }
+    if (!audio || audio.ctx !== ctx) {
+      var comp = ctx.createDynamicsCompressor();
+      var master = ctx.createGain();
+      master.gain.value = settings.sound === 'on' ? 1 : 0;
+      master.connect(comp);
+      comp.connect(ctx.destination);
+      audio = { ctx: ctx, master: master };
+      voices = null;
+    }
+    return audio;
+  }
+
+  function stopVoices() {
+    if (!voices || !audio) { voices = null; return; }
+    var when = audio.ctx.currentTime;
+    voices.forEach(function (v) {
+      v.gain.gain.cancelScheduledValues(when);
+      v.gain.gain.setTargetAtTime(0, when, 0.01);
+      try { v.osc.stop(when + 0.1); } catch (e) { /* already stopped */ }
+    });
+    voices = null;
+  }
+
+  /* One sine wave per partial, started at its size now and moving the way
+     the model moves it. */
+  function soundStart(t) {
+    var a = getAudio();
+    if (!a) { return; }
+    stopVoices();
+    var when = a.ctx.currentTime, f1 = hertz(INST.base);
+    voices = P.map(function (p, k) {
+      var osc = a.ctx.createOscillator(), g = a.ctx.createGain();
+      osc.frequency.value = p.ratio * f1;
+      g.gain.setValueAtTime(0, when);
+      g.gain.linearRampToValueAtTime(LEVEL * Math.abs(sizeNow(k, t)), when + 0.003);
+      g.gain.setTargetAtTime(LEVEL * Math.abs(target[k]), when + 0.003, 1 / rate[k]);
+      osc.connect(g);
+      g.connect(a.master);
+      osc.start(when);
+      if (!INST.blown) { osc.stop(when + 30); }
+      return { osc: osc, gain: g };
+    });
+  }
+
+  function soundFollow(t) {
+    if (!voices || !audio) { return; }
+    var when = audio.ctx.currentTime;
+    voices.forEach(function (v, k) {
+      v.gain.gain.cancelScheduledValues(when);
+      v.gain.gain.setValueAtTime(LEVEL * Math.abs(sizeNow(k, t)), when);
+      v.gain.gain.setTargetAtTime(LEVEL * Math.abs(target[k]), when, 1 / rate[k]);
+    });
+  }
+
+  function soundOne(k) {
+    var a = getAudio();
+    if (!a) { return; }
+    var t = a.ctx.currentTime, osc = a.ctx.createOscillator(), g = a.ctx.createGain();
+    osc.frequency.value = P[k].ratio * hertz(INST.base);
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(0.22, t + 0.01);
+    g.gain.setTargetAtTime(0, t + 0.01, 0.6);
+    osc.connect(g);
+    g.connect(a.master);
+    osc.start(t);
+    osc.stop(t + 4);
+  }
+
+  /* ---------- Blowing, striking and the finger ---------- */
+
+  var strikeFlash = -10, strikeSpot = 0.5;
+  function strikeAt() { return { middle: 0.5, end: 0.05, cord: zeros(P[0].shape)[0] }[settings.spot]; }
+
+  function act(spot) {
+    var t = now();
+    if (INST.blown) {
+      settle(t);
+      blowing = !blowing;
+      if (blowing && born === 0) { born = t; }
+      retune();
+      if (blowing && !voices) { soundStart(t); } else { soundFollow(t); }
+      showAct();
+      return;
+    }
+    var x = spot != null ? spot : strikeAt();
+    for (var k = 0; k < N; k++) { size[k] = P[k].w * P[k].shape(x); }
+    at = t;
+    born = t;
+    strikeFlash = t;
+    strikeSpot = x;
+    retune();
+    soundStart(t);
+  }
+
+  function showAct() {
+    if (!INST.blown) { return; }
+    actButton.textContent = blowing ? 'Stop' : 'Blow';
+    actButton.setAttribute('aria-pressed', String(blowing));
+  }
+
+  function setFinger(x) {
+    var t = now();
+    settle(t);
+    finger = x;
+    retune();
+    soundFollow(t);
+  }
+
+  /* ---------- Drawing ---------- */
+
+  var c2 = canvas.getContext('2d');
+  var W = 0, H = 0, dpr = 1, x0 = 0, x1 = 0, midY = 0, graphY = 0, tubeH = 0;
+
+  function layout() {
+    var box = canvas.getBoundingClientRect();
+    dpr = window.devicePixelRatio || 1;
+    W = box.width;
+    H = box.height;
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    x0 = Math.max(24, W * 0.06);
+    x1 = W - Math.max(16, W * 0.04);
+    midY = KIND === 'pipe' ? H * 0.74 : H * 0.45;
+    graphY = H * 0.33;
+    tubeH = Math.max(26, H * 0.17);
+  }
+  function xOf(s) { return x0 + s * (x1 - x0); }
+  function shareOf(x) { return (x - x0) / (x1 - x0); }
+
+  function letterOn(hex) {
+    var v = [1, 3, 5].map(function (i) {
+      var c = parseInt(hex.substr(i, 2), 16) / 255;
+      return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+    });
+    var l = 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2];
+    return 1.05 / (l + 0.05) >= (l + 0.05) / 0.0625 ? '#fff' : '#2a1a0e';
+  }
+
+  function swings(t) {
+    var tt = t - born, out = [];
+    for (var k = 0; k < N; k++) { out.push(sizeNow(k, t) * Math.cos(2 * Math.PI * P[k].ratio * SLOW * tt)); }
+    return out;
+  }
+
+  /* The marks there is room to draw, lower partials first, so that on a
+     narrow screen the circles do not overlap. An open hole is always drawn. */
+  function shown(r) {
+    var out = [];
+    MARKS.slice().sort(function (a, b) { return a.k - b.k; }).forEach(function (m) {
+      var open = finger != null && Math.abs(finger - m.x) < 1e-6;
+      if (open || out.every(function (o) { return Math.abs(xOf(o.x) - xOf(m.x)) >= 2.2 * r; })) { out.push(m); }
+    });
+    return out;
+  }
+
+  function markColor(m) { return P[m.k].note.color; }
+
+  function drawMark(m, y, r) {
+    var c = c2, color = markColor(m), x = xOf(m.x);
+    var open = finger != null && Math.abs(finger - m.x) < 1e-6;
+    c.fillStyle = open ? '#1d120a' : color;
+    c.strokeStyle = open ? color : 'rgba(0,0,0,0.25)';
+    c.lineWidth = open ? 3 : 1;
+    c.beginPath();
+    c.arc(x, y, r, 0, 2 * Math.PI);
+    c.fill();
+    c.stroke();
+    if (!open) {
+      c.fillStyle = letterOn(color);
+      c.font = '800 ' + Math.round(r * 1.25) + 'px system-ui, sans-serif';
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      c.fillText(String(P[m.k].n), x, y + 0.5);
+    }
+  }
+
+  /* The pipe: a graph of how squeezed the air is along the tube, above the
+     tube itself with its air shown as dots that crowd together where it is
+     squeezed. */
+  function drawPipe(t) {
+    var c = c2, sw = swings(t), steps = 160, gp = H * 0.34, pushPx = (x1 - x0) * 0.08;
+    // the graph's middle line
+    c.strokeStyle = '#d9c6aa';
+    c.lineWidth = 1;
+    c.setLineDash([4, 4]);
+    c.beginPath();
+    c.moveTo(x0, graphY);
+    c.lineTo(x1, graphY);
+    c.stroke();
+    c.setLineDash([]);
+    c.fillStyle = '#8a6a4a';
+    c.font = '600 ' + Math.max(11, Math.min(14, H * 0.055)) + 'px system-ui, sans-serif';
+    c.textAlign = 'left';
+    c.textBaseline = 'top';
+    c.fillText('squeezed ↑   stretched ↓', x0, 6);
+    if (settings.parts === 'show') {
+      var loudest = 0;
+      for (var k = 0; k < N; k++) { loudest = Math.max(loudest, Math.abs(sizeNow(k, t))); }
+      for (var j = 0; j < N; j++) {
+        var share = loudest > 0 ? Math.abs(sizeNow(j, t)) / loudest : 0;
+        if (share < 0.06) { continue; }
+        c.strokeStyle = P[j].note.color;
+        c.globalAlpha = Math.min(0.75, 0.25 + 0.5 * share);
+        c.lineWidth = 1.75;
+        c.beginPath();
+        for (var i = 0; i <= steps; i++) {
+          var s = i / steps, y = graphY - gp * sw[j] * P[j].shape(s);
+          if (i === 0) { c.moveTo(xOf(s), y); } else { c.lineTo(xOf(s), y); }
+        }
+        c.stroke();
+        c.globalAlpha = 1;
+      }
+    }
+    c.strokeStyle = '#3b2314';
+    c.lineWidth = 4;
+    c.lineCap = 'round';
+    c.beginPath();
+    for (var q = 0; q <= steps; q++) {
+      var sq = q / steps, p = 0;
+      for (var a = 0; a < N; a++) { p += sw[a] * P[a].shape(sq); }
+      if (q === 0) { c.moveTo(xOf(sq), graphY - gp * p); } else { c.lineTo(xOf(sq), graphY - gp * p); }
+    }
+    c.stroke();
+    // the tube
+    var top = midY - tubeH / 2, closed = settings.pipe === 'closed';
+    c.fillStyle = closed ? '#2f2a2a' : '#c9ccd1';
+    c.fillRect(x0 - 4, top - 5, x1 - x0 + 8, tubeH + 10);
+    c.fillStyle = '#f6efe2';
+    c.fillRect(x0, top, x1 - x0, tubeH);
+    // the mouthpiece: a cap for the closed pipe, a lip plate for the open one
+    if (closed) {
+      c.fillStyle = '#1d1a1a';
+      c.beginPath();
+      c.moveTo(x0 - 4, top - 5);
+      c.lineTo(x0 - 4, top + tubeH + 5);
+      c.lineTo(x0 - 22, midY + tubeH * 0.2);
+      c.lineTo(x0 - 22, midY - tubeH * 0.2);
+      c.closePath();
+      c.fill();
+    } else {
+      c.fillStyle = '#9aa0a8';
+      c.fillRect(x0 + 6, top - 10, 22, 6);
+    }
+    // the air, as dots pushed back and forth
+    var cols = Math.max(30, Math.round((x1 - x0) / 7)), rows = 4;
+    c.fillStyle = '#2b7fc4';
+    for (var col = 0; col <= cols; col++) {
+      var rest = col / cols, push = 0;
+      for (var b = 0; b < N; b++) { push += sw[b] * P[b].push(rest); }
+      var dx = xOf(rest) + pushPx * push;
+      if (dx < x0 + 1 || dx > x1 + 6) { continue; }
+      for (var row = 0; row < rows; row++) {
+        c.beginPath();
+        c.arc(dx, top + tubeH * (row + 0.5) / rows, 2, 0, 2 * Math.PI);
+        c.fill();
+      }
+    }
+    // the holes
+    var mr = Math.max(7, Math.min(10, tubeH * 0.3));
+    shown(mr).forEach(function (m) { drawMark(m, top - mr - 9, mr); });
+    if (finger != null && !MARKS.some(function (m) { return Math.abs(m.x - finger) < 1e-6; })) {
+      c.fillStyle = '#1d120a';
+      c.beginPath();
+      c.arc(xOf(finger), top - mr - 9, mr * 0.8, 0, 2 * Math.PI);
+      c.fill();
+    }
+  }
+
+  /* The bar: seen from the side, bending, hung on cords through the two
+     points where its lowest partial is still. */
+  function drawBar(t) {
+    var c = c2, sw = swings(t), steps = 160, px = H * 0.4, thick = Math.max(12, H * 0.08);
+    var marimba = settings.bar === 'marimba';
+    function yAt(s, only) {
+      var y = 0;
+      for (var k = 0; k < N; k++) { if (only == null || only === k) { y += sw[k] * P[k].shape(s); } }
+      return midY - px * y;
+    }
+    // a resonator tube under a marimba bar
+    if (marimba) {
+      c.fillStyle = '#b8bcc4';
+      c.fillRect(xOf(0.5) - thick * 0.9, midY + thick * 1.4, thick * 1.8, H * 0.95 - midY - thick * 1.4);
+    }
+    // the cord's posts
+    var cords = zeros(P[0].shape);
+    c.strokeStyle = '#8a6a4a';
+    c.lineWidth = 3;
+    cords.forEach(function (x) {
+      c.beginPath();
+      c.moveTo(xOf(x), midY);
+      c.lineTo(xOf(x), H * 0.95);
+      c.stroke();
+    });
+    if (settings.parts === 'show') {
+      var loudest = 0;
+      for (var k = 0; k < N; k++) { loudest = Math.max(loudest, Math.abs(sizeNow(k, t))); }
+      for (var j = 0; j < N; j++) {
+        var share = loudest > 0 ? Math.abs(sizeNow(j, t)) / loudest : 0;
+        if (share < 0.06) { continue; }
+        c.strokeStyle = P[j].note.color;
+        c.globalAlpha = Math.min(0.75, 0.25 + 0.5 * share);
+        c.lineWidth = 1.75;
+        c.beginPath();
+        for (var i = 0; i <= steps; i++) {
+          var s = i / steps;
+          if (i === 0) { c.moveTo(xOf(s), yAt(s, j)); } else { c.lineTo(xOf(s), yAt(s, j)); }
+        }
+        c.stroke();
+        c.globalAlpha = 1;
+      }
+    }
+    // the bar itself, as a thick band along its middle line
+    c.lineCap = 'butt';
+    c.lineJoin = 'round';
+    c.beginPath();
+    for (var q = 0; q <= steps; q++) {
+      var sq = q / steps;
+      if (q === 0) { c.moveTo(xOf(sq), yAt(sq)); } else { c.lineTo(xOf(sq), yAt(sq)); }
+    }
+    c.strokeStyle = marimba ? '#7a4a22' : '#6b7079';
+    c.lineWidth = thick + 3;
+    c.stroke();
+    c.strokeStyle = marimba ? '#c98a4b' : '#c9ccd1';
+    c.lineWidth = thick;
+    c.globalAlpha = 0.92;
+    c.stroke();
+    c.globalAlpha = 1;
+    // the cord holes
+    c.fillStyle = '#3b2314';
+    cords.forEach(function (x) {
+      c.beginPath();
+      c.arc(xOf(x), yAt(x), Math.max(2.5, thick * 0.18), 0, 2 * Math.PI);
+      c.fill();
+    });
+    // where the mallet hits, for a moment
+    var since = t - strikeFlash, sx = strikeSpot;
+    if (since < 0.5) {
+      c.globalAlpha = 1 - since / 0.5;
+      c.fillStyle = '#f5b51f';
+      c.beginPath();
+      c.arc(xOf(sx), yAt(sx) - thick, 8 + 16 * since, 0, 2 * Math.PI);
+      c.fill();
+      c.globalAlpha = 1;
+    }
+    var mr = Math.max(7, Math.min(10, H * 0.04));
+    shown(mr).forEach(function (m) { drawMark(m, H * 0.1, mr); });
+    if (finger != null) {
+      c.fillStyle = 'rgba(244, 196, 160, 0.92)';
+      c.strokeStyle = '#a86b4a';
+      c.lineWidth = 2;
+      c.beginPath();
+      c.ellipse(xOf(finger), yAt(finger) - thick * 0.9, 9, 14, 0, 0, 2 * Math.PI);
+      c.fill();
+      c.stroke();
+    }
+  }
+
+  /* ---------- The bars of partials ---------- */
+
+  var bars = [];
+
+  function buildBars() {
+    barsBox.innerHTML = '';
+    barsBox.style.gridTemplateColumns = 'repeat(' + N + ', minmax(0, 1fr))';
+    bars = [];
+    P.forEach(function (p, k) {
+      var h = p.note, b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'rh-bar';
+      b.style.gridRow = '1';
+      b.style.setProperty('--hv', h.color);
+      b.style.setProperty('--hv-ink', letterOn(h.color));
+      var offBy = Math.abs(h.cents) >= 15 ? (h.cents > 0 ? '+' : '−') + Math.abs(h.cents) + '¢' : '';
+      var label = (KIND === 'pipe' ? 'Harmonic ' : 'Partial ') + p.n;
+      b.setAttribute('aria-label', label + ', ' + h.name + h.octave + (offBy ? ', ' + offBy : '') + '. Tap to hear it alone.');
+      b.innerHTML = '<span class="rh-num">' + p.n + '</span>' +
+        '<span class="hv-well"><span class="hv-fill"></span></span>' +
+        '<span class="hv-name">' + h.name + '<sub>' + h.octave + '</sub></span>' +
+        '<span class="hv-step">×' + p.ratio + '</span>' +
+        '<span class="hv-off">' + offBy + '</span>';
+      b.addEventListener('click', function () {
+        soundOne(k);
+        b.classList.add('is-ringing');
+        setTimeout(function () { b.classList.remove('is-ringing'); }, 700);
+      });
+      barsBox.appendChild(b);
+      bars.push(b.querySelector('.hv-fill'));
+    });
+    var caption = document.createElement('span');
+    caption.className = 'hv-caption';
+    caption.style.gridRow = '2';
+    caption.style.gridColumn = '1 / ' + (N + 1);
+    caption.textContent = KIND === 'pipe' ? 'Open this hole to keep the harmonic:' : 'Touch the bar at this mark to keep the partial:';
+    barsBox.appendChild(caption);
+    P.forEach(function (p, k) {
+      var cell = document.createElement('span');
+      cell.className = 'hv-frets';
+      cell.style.gridRow = '3';
+      cell.style.gridColumn = String(k + 1);
+      var mine = MARKS.filter(function (m) { return m.k === k; });
+      if (mine.length) {
+        var f = document.createElement('button');
+        f.type = 'button';
+        f.className = 'hv-fret';
+        f.style.background = p.note.color;
+        f.style.borderColor = p.note.color;
+        f.style.color = letterOn(p.note.color);
+        f.textContent = String(p.n);
+        f.setAttribute('aria-label', KIND === 'pipe' ? 'Blow with this hole open' : 'Strike the bar and touch this mark');
+        f.addEventListener('click', function () { useMark(mine[0]); });
+        cell.appendChild(f);
+      }
+      barsBox.appendChild(cell);
+    });
+  }
+
+  /* A circle under the bars: the pipe blows with that hole open for a
+     moment and a half; the bar is struck with a finger on the mark. */
+  function useMark(m) {
+    clearTimeout(liftTimer);
+    if (INST.blown) {
+      setFinger(m.x);
+      if (!blowing) { act(); }
+      liftTimer = setTimeout(function () { if (pointer == null) { setFinger(null); } }, 1500);
+    } else {
+      setFinger(m.x);
+      act(0.05);   // near the end, where every partial starts
+      liftTimer = setTimeout(function () { if (pointer == null) { setFinger(null); } }, 400);
+    }
+  }
+
+  function drawBars(t) {
+    for (var k = 0; k < bars.length; k++) {
+      var l = Math.abs(sizeNow(k, t)) / 0.35;
+      var db = l > 0 ? 20 * Math.log(l) / Math.LN10 : -99;
+      bars[k].style.height = (Math.max(0, Math.min(1, (db + 48) / 48)) * 100).toFixed(1) + '%';
+    }
+  }
+
+  var STEP_WORDS = ['', 'a half step', 'a second', 'a minor third', 'a third', 'a fourth',
+                    'a sharp fourth', 'a fifth', 'a minor sixth', 'a sixth', 'a flat seventh', 'a seventh'];
+  var OCTAVE_WORDS = ['', 'an octave', 'two octaves', 'three octaves', 'four octaves'];
+  function intervalWords(ratio) {
+    var steps = Math.round(12 * Math.log(ratio) / Math.LN2), oct = Math.floor(steps / 12), rest = steps - 12 * oct;
+    if (steps === 0) { return 'the lowest note'; }
+    return (OCTAVE_WORDS[oct] || oct + ' octaves') + (rest ? (oct ? ' and ' : '') + STEP_WORDS[rest] : '') + ' up';
+  }
+
+  var lastStatus = '';
+  function drawStatus(t) {
+    var total = 0, most = 0, low = -1, best = -1;
+    for (var k = 0; k < N; k++) {
+      var l = Math.abs(sizeNow(k, t));
+      total += l;
+      if (l > most) { most = l; best = k; }
+    }
+    for (var j = 0; j < N; j++) { if (Math.abs(sizeNow(j, t)) > 0.5 * most) { low = j; break; } }
+    var text;
+    if (total < 0.004 || best < 0) {
+      text = INST.blown ? (blowing ? 'The hole stops every harmonic here.' : 'Press Blow to blow into the pipe.') :
+        (born > 0 && finger != null ? 'The finger stopped the bar.' : 'Press Strike to hit the bar.');
+    } else {
+      var k2 = INST.blown ? low : best, p = P[k2], h = p.note;
+      text = (INST.blown ? 'Sounding: ' : 'Loudest now: ') + '<b style="background:' + h.color + ';color:' + letterOn(h.color) + '">' +
+        h.name + '<sub>' + h.octave + '</sub></b>, ' + (INST.blown ? 'harmonic ' : 'partial ') + p.n +
+        (k2 > 0 ? ', ' + intervalWords(p.ratio / P[0].ratio) : '');
+    }
+    if (text !== lastStatus) {
+      status.innerHTML = text;
+      lastStatus = text;
+    }
+  }
+
+  function frame() {
+    var t = now();
+    if (Math.abs(canvas.getBoundingClientRect().width - W) > 0.5) { layout(); }
+    c2.setTransform(dpr, 0, 0, dpr, 0, 0);
+    c2.clearRect(0, 0, W, H);
+    if (KIND === 'pipe') { drawPipe(t); } else { drawBar(t); }
+    drawBars(t);
+    drawStatus(t);
+    requestAnimationFrame(frame);
+  }
+
+  /* ---------- The graphs further down the page ---------- */
+
+  function chipSvg(x, y, h, size) {
+    var w = size * 1.9 + (h.name.length > 1 ? size * 0.6 : 0);
+    return '<rect x="' + (x - w / 2) + '" y="' + (y - size * 0.8) + '" width="' + w + '" height="' + (size * 1.3) +
+      '" rx="' + (size * 0.35) + '" fill="' + h.color + '"/>' +
+      '<text x="' + x + '" y="' + (y + size * 0.15) + '" text-anchor="middle" font-size="' + size +
+      '" font-weight="800" fill="' + letterOn(h.color) + '">' + h.name + '</text>';
+  }
+
+  function compareSvg() {
+    var low = P[0].ratio, top = P[N - 1].ratio / low + 0.6;
+    var left = 20, right = 585, base = 170, roof = 50, most = Math.max.apply(null, P.map(function (p) { return p.w; }));
+    var xOfR = function (q) { return left + (q / top) * (right - left); };
+    var out = '<line x1="' + left + '" y1="' + base + '" x2="' + right + '" y2="' + base + '" stroke="#6b4a2b" stroke-width="2"/>';
+    for (var n = 1; n < top; n++) {
+      var x = xOfR(n);
+      out += '<line x1="' + x + '" y1="' + base + '" x2="' + x + '" y2="' + roof + '" stroke="#9a8a74" stroke-width="2" stroke-dasharray="4 5"/>';
+      out += '<text x="' + x + '" y="' + (base + 20) + '" text-anchor="middle" font-size="15" fill="#6b4a2b">' + n + '</text>';
+    }
+    P.forEach(function (p, k) {
+      var x = xOfR(p.ratio / low), tall = (base - roof - 22) * (0.45 + 0.55 * p.w / most);
+      out += '<line x1="' + x + '" y1="' + base + '" x2="' + x + '" y2="' + (base - tall) + '" stroke="' + p.note.color + '" stroke-width="7" stroke-linecap="round"/>';
+      out += chipSvg(x, base - tall - 13 - (k % 2) * 20, p.note, 13);
+    });
+    out += '<text x="' + ((left + right) / 2) + '" y="' + (base + 42) + '" text-anchor="middle" font-size="15" fill="#6b4a2b">' +
+      'times the frequency of the lowest ' + (KIND === 'pipe' ? 'harmonic' : 'partial') + '</text>';
+    return '<svg viewBox="0 0 600 220" role="img" aria-label="The partials beside a string\'s harmonics">' + out + '</svg>';
+  }
+
+  /* A card's picture: the partial's shape along the pipe or bar, at its
+     widest both ways, with its still points as white dots. */
+  function shapeSvg(p) {
+    var Wd = 300, a = 8, b = 292, mid = 42, amp = 26, up = '', down = '';
+    var xs = function (u) { return a + u * (b - a); };
+    var out = KIND === 'pipe' ?
+      '<rect x="' + a + '" y="' + (mid - 30) + '" width="' + (b - a) + '" height="60" rx="4" fill="#2b7fc4" opacity="0.08"/>' :
+      '<rect x="' + a + '" y="' + (mid - 30) + '" width="' + (b - a) + '" height="60" rx="4" fill="#c98a4b" opacity="0.1"/>';
+    for (var i = 0; i <= 120; i++) {
+      var u = i / 120, y = amp * p.shape(u);
+      up += (i ? 'L' : 'M') + xs(u).toFixed(1) + ' ' + (mid - y).toFixed(1);
+      down += (i ? 'L' : 'M') + xs(u).toFixed(1) + ' ' + (mid + y).toFixed(1);
+    }
+    out += '<line x1="' + a + '" y1="' + mid + '" x2="' + b + '" y2="' + mid + '" stroke="#6b4a2b" stroke-width="1" stroke-dasharray="3 3"/>';
+    out += '<path d="' + up + '" fill="none" stroke="#3b2314" stroke-width="4.5" opacity="0.25"/>';
+    out += '<path d="' + up + '" fill="none" stroke="' + p.note.color + '" stroke-width="3"/>';
+    out += '<path d="' + down + '" fill="none" stroke="' + p.note.color + '" stroke-width="3" opacity="0.45"/>';
+    var still = zeros(p.shape);
+    if (KIND === 'pipe') {
+      if (Math.abs(p.shape(0)) < 1e-6) { still.unshift(0); }
+      if (Math.abs(p.shape(1)) < 1e-6) { still.push(1); }
+    }
+    still.forEach(function (x) {
+      out += '<circle cx="' + xs(x).toFixed(1) + '" cy="' + mid + '" r="4.5" fill="#fff" stroke="#3b2314" stroke-width="1.5"/>';
+    });
+    return { svg: '<svg viewBox="0 0 ' + Wd + ' 84" aria-hidden="true">' + out + '</svg>', still: still };
+  }
+
+  function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
+
+  function buildGraphs() {
+    var cmp = document.getElementById('rh-compare');
+    if (cmp) { cmp.innerHTML = compareSvg(); }
+    var box = document.getElementById('rh-shapes');
+    if (!box) { return; }
+    box.innerHTML = '';
+    var f1 = hertz(INST.base);
+    P.forEach(function (p) {
+      var h = p.note, pic = shapeSvg(p), fig = document.createElement('figure');
+      fig.className = 'hv-shape hv-shape-wide';
+      var inner = pic.still.filter(function (x) { return x > 0.005 && x < 0.995; }).length;
+      var text = KIND === 'pipe' ?
+        'Never squeezed at ' + plural(pic.still.length, 'point', 'points') + ', counting the open end' + (settings.pipe === 'open' ? 's' : '') :
+        'Still at ' + plural(inner, 'point', 'points') + ' along the bar';
+      fig.innerHTML = '<figcaption><b>' + (KIND === 'pipe' ? 'Harmonic ' : 'Partial ') + p.n + '</b> ' +
+        '<span class="hv-chip" style="background:' + h.color + ';color:' + letterOn(h.color) + '">' + h.name + '<sub>' + h.octave + '</sub></span> ' +
+        Math.round(p.ratio * f1) + ' Hz</figcaption>' + pic.svg + '<p>' + text + '</p>';
+      box.appendChild(fig);
+    });
+  }
+
+  /* ---------- Taps ---------- */
+
+  var pointer = null, downAt = 0, liftTimer = null;
+
+  /* Where a press lands along the pipe or bar: on a mark if one is within
+     3% of the length, or right there. Only presses near the tube or bar
+     count. */
+  function touchAt(e) {
+    var box = canvas.getBoundingClientRect();
+    var s = shareOf(e.clientX - box.left), y = e.clientY - box.top;
+    var band = KIND === 'pipe' ? [midY - tubeH * 1.6, midY + tubeH] : [H * 0.02, H * 0.8];
+    if (y < band[0] || y > band[1] || s < 0.01 || s > 0.99) { return null; }
+    var best = null, bestD = 0.03;
+    MARKS.forEach(function (m) { if (Math.abs(m.x - s) < bestD) { bestD = Math.abs(m.x - s); best = m.x; } });
+    return best == null ? s : best;
+  }
+
+  canvas.addEventListener('pointerdown', function (e) {
+    e.preventDefault();
+    if (Math.abs(canvas.getBoundingClientRect().width - W) > 0.5) { layout(); }
+    var x = touchAt(e);
+    if (x == null) { return; }
+    getAudio();
+    pointer = e.pointerId;
+    downAt = now();
+    clearTimeout(liftTimer);
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* not offered */ }
+    setFinger(x);
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (e.pointerId !== pointer) { return; }
+    var x = touchAt(e);
+    if (x != null && x !== finger) { setFinger(x); }
+  });
+  function lift(e) {
+    if (e.pointerId !== pointer) { return; }
+    pointer = null;
+    var wait = MIN_TOUCH - (now() - downAt);
+    if (wait > 0) {
+      liftTimer = setTimeout(function () { if (pointer == null) { setFinger(null); } }, wait * 1000);
+    } else {
+      setFinger(null);
+    }
+  }
+  canvas.addEventListener('pointerup', lift);
+  canvas.addEventListener('pointercancel', lift);
+
+  actButton.addEventListener('click', function () { act(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.code === 'Space' && !e.repeat && !/^(INPUT|TEXTAREA|BUTTON)$/.test(e.target.tagName)) {
+      e.preventDefault();
+      act();
+    }
+  });
+
+  /* ---------- Settings ---------- */
+
+  function showSettings() {
+    if (!options) { return; }
+    ['pipe', 'bar', 'spot', 'parts', 'sound'].forEach(function (key) {
+      options.querySelectorAll('[data-' + key + ']').forEach(function (b) {
+        b.setAttribute('aria-pressed', String(b.dataset[key] === settings[key]));
+      });
+    });
+  }
+  if (options) {
+    options.addEventListener('click', function (e) {
+      var b = e.target.closest('button');
+      if (!b) { return; }
+      var key = ['pipe', 'bar', 'spot', 'parts', 'sound'].filter(function (k) { return b.dataset[k]; })[0];
+      if (!key) { return; }
+      settings[key] = b.dataset[key];
+      if (key === 'pipe' || key === 'bar') {
+        stopVoices();
+        finger = null;
+        choose();
+        buildBars();
+        buildGraphs();
+        showAct();
+      }
+      if (key === 'sound' && audio) {
+        audio.master.gain.setTargetAtTime(settings.sound === 'on' ? 1 : 0, audio.ctx.currentTime, 0.02);
+      }
+      save();
+      showSettings();
+    });
+  }
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) {
+      for (var k = 0; k < N; k++) { size[k] = 0; target[k] = 0; }
+      blowing = false;
+      voices = null;
+      showAct();
+    }
+  });
+
+  choose();
+  window.addEventListener('resize', layout);
+  layout();
+  buildBars();
+  showSettings();
+  showAct();
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', buildGraphs);
+  } else {
+    buildGraphs();
+  }
+  requestAnimationFrame(frame);
+})();

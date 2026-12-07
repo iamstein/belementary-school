@@ -79,6 +79,26 @@
     rings: { '0,1': [2.405, 0.68], '1,1': [3.832, 0.78], '2,1': [5.136, 0.82], '0,2': [5.520, 0.84] }
   };
 
+  /* A drumhead: a skin held tight at its rim, so the rim cannot move. Its
+     shapes are Bessel functions, each with a zero at the rim, and its
+     partials sit at the ratios of those zeros: m still lines across, and
+     n still rings counting the rim itself. */
+  var DRUM = {
+    base: 55,            // the lowest partial: G3
+    partials: [
+      { m: 0, n: 1, zero: 2.4048, tau: 0.5, w: 1.0 },
+      { m: 1, n: 1, zero: 3.8317, tau: 1.0, w: 0.8 },
+      { m: 2, n: 1, zero: 5.1356, tau: 0.9, w: 0.65 },
+      { m: 0, n: 2, zero: 5.5201, tau: 0.4, w: 0.5 },
+      { m: 3, n: 1, zero: 6.3802, tau: 0.8, w: 0.5 },
+      { m: 1, n: 2, zero: 7.0156, tau: 0.6, w: 0.4 },
+      { m: 4, n: 1, zero: 7.5883, tau: 0.7, w: 0.35 },
+      { m: 2, n: 2, zero: 8.4172, tau: 0.5, w: 0.3 },
+      { m: 0, n: 3, zero: 8.6537, tau: 0.3, w: 0.3 }
+    ]
+  };
+  DRUM.partials.forEach(function (p) { p.ratio = Math.round(p.zero / 2.4048 * 100) / 100; });
+
   /* ---------- The metal, without a screen ---------- */
 
   function besselJ(m, x) {
@@ -103,6 +123,11 @@
     return function (r) { return besselJ(p.m, lambda * r) / most; };
   }
   GONG.partials.forEach(function (p) { p.radial = radialMaker(p); });
+  DRUM.partials.forEach(function (p) {
+    var most = 0;
+    for (var i = 0; i <= 200; i++) { most = Math.max(most, Math.abs(besselJ(p.m, p.zero * i / 200))); }
+    p.radial = function (r) { return besselJ(p.m, p.zero * r) / most; };
+  });
 
   function noteOf(midi) {
     var near = Math.round(midi);
@@ -117,14 +142,15 @@
   function partialNote(inst, p) { return noteOf(inst.base + 12 * Math.log(p.ratio) / Math.LN2); }
 
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { BELL: BELL, GONG: GONG, besselJ: besselJ, partialNote: partialNote };
+    module.exports = { BELL: BELL, GONG: GONG, DRUM: DRUM, besselJ: besselJ, partialNote: partialNote };
   }
   if (typeof document === 'undefined') { return; }
 
   var root = document.getElementById('rh-tool');
   if (!root) { return; }
-  var KIND = root.dataset.instrument === 'gong' ? 'gong' : 'bell';
-  var INST = KIND === 'gong' ? GONG : BELL;
+  var KIND = { gong: 'gong', drum: 'drum' }[root.dataset.instrument] || 'bell';
+  var INST = { gong: GONG, drum: DRUM, bell: BELL }[KIND];
+  var FACE = KIND !== 'bell';   // seen from the front, struck and touched anywhere
   var P = INST.partials, N = P.length;
   var canvas = root.querySelector('.rh-picture canvas');
   var barsBox = root.querySelector('.rh-bars');
@@ -151,8 +177,8 @@
      quarter turn up from there), and for the gong a share of the radius. */
   var strikeAngle = Math.PI, strikeR = 0.55;
   function setSpot() {
-    if (KIND === 'gong') {
-      strikeR = settings.spot === 'centre' ? 0 : 0.55;
+    if (FACE) {
+      strikeR = settings.spot === 'centre' ? 0 : (KIND === 'drum' ? 0.7 : 0.55);
       strikeAngle = Math.PI * 1.15;
     }
   }
@@ -162,7 +188,7 @@
      ignored; on the gong, across the face. */
   function shapeAt(k, r, angle) {
     var p = P[k], around = Math.cos(p.m * (angle - strikeAngle));
-    return KIND === 'gong' ? p.radial(r) * around : around;
+    return FACE ? p.radial(r) * around : around;
   }
 
   var size = [], rate = [], at = 0, born = 0, finger = null;
@@ -269,13 +295,13 @@
   function strike() {
     var t = now();
     for (var k = 0; k < N; k++) {
-      size[k] = P[k].w * (KIND === 'gong' ? P[k].radial(strikeR) : 1);
+      size[k] = P[k].w * (FACE ? P[k].radial(strikeR) : 1);
       rate[k] = fadeRate(k);
     }
     at = t;
     born = t;
     strikeFlash = t;
-    if (KIND === 'gong') { patterns(); }
+    if (FACE) { patterns(); }
     soundStrike();
   }
 
@@ -301,7 +327,7 @@
     canvas.height = Math.round(H * dpr);
     cx = W / 2;
     cy = KIND === 'gong' ? H * 0.53 : H / 2;
-    R = Math.min(W, H) * (KIND === 'gong' ? 0.4 : 0.31);
+    R = Math.min(W, H) * (KIND === 'gong' ? 0.4 : KIND === 'drum' ? 0.42 : 0.31);
   }
 
   function letterOn(hex) {
@@ -441,7 +467,7 @@
   off.height = GRID;
   var offCtx = off.getContext('2d');
   var img = offCtx.createImageData(GRID, GRID);
-  if (KIND === 'gong') {
+  if (FACE) {
     for (var y = 0; y < GRID; y++) {
       for (var x = 0; x < GRID; x++) {
         var u = (x + 0.5) / GRID * 2 - 1, v = 1 - (y + 0.5) / GRID * 2;
@@ -462,9 +488,12 @@
       return a;
     });
   }
-  if (KIND === 'gong') { patterns(); }
+  if (FACE) { patterns(); }
 
-  var BRONZE = [196, 146, 72], LIGHT = [255, 238, 184], DARK = [86, 52, 20];
+  // bronze for the gong; a cream skin for the drum
+  var BRONZE = KIND === 'drum' ? [236, 222, 192] : [196, 146, 72];
+  var LIGHT = KIND === 'drum' ? [255, 253, 244] : [255, 238, 184];
+  var DARK = KIND === 'drum' ? [150, 122, 84] : [86, 52, 20];
   function shade(v, out, o) {
     var to = v > 0 ? LIGHT : DARK, s = Math.min(1, Math.abs(v));
     out[o] = BRONZE[0] + (to[0] - BRONZE[0]) * s;
@@ -475,6 +504,20 @@
 
   function drawGong(t) {
     var c = c2, sw = swings(t), d = img.data;
+    if (KIND === 'drum') {
+      // the drum's shell, seen from above, with its tuning lugs
+      c.fillStyle = '#b5362b';
+      c.beginPath();
+      c.arc(cx, cy, R * 1.12, 0, 2 * Math.PI);
+      c.fill();
+      c.fillStyle = '#c9ccd1';
+      for (var lug = 0; lug < 10; lug++) {
+        var la = lug * Math.PI / 5;
+        c.beginPath();
+        c.arc(cx + R * 1.06 * Math.cos(la), cy - R * 1.06 * Math.sin(la), Math.max(2.5, R * 0.03), 0, 2 * Math.PI);
+        c.fill();
+      }
+    } else {
     // the frame it hangs from
     c.strokeStyle = '#6b4226';
     c.lineWidth = 6;
@@ -492,6 +535,7 @@
     c.moveTo(cx + R * 0.45, cy - R * 1.22);
     c.lineTo(cx + R * 0.3, cy - R * 0.95);
     c.stroke();
+    }
     for (var i = 0, o = 0; i < GRID * GRID; i++, o += 4) {
       if (!inside[i]) { d[o + 3] = 0; continue; }
       var disp = 0;
@@ -619,7 +663,7 @@
     var text;
     if (total < 0.002 || best < 0) {
       text = born > 0 && finger ? 'The finger stopped the ' + KIND + '.' :
-        (KIND === 'bell' ? 'Press Strike, or tap inside the bell, to ring it.' : 'Press Strike to strike the gong.');
+        (KIND === 'bell' ? 'Press Strike, or tap inside the bell, to ring it.' : 'Press Strike to strike the ' + KIND + '.');
     } else {
       var p = P[best], h = p.note;
       text = 'Loudest now: <b style="background:' + h.color + ';color:' + letterOn(h.color) + '">' +
@@ -637,7 +681,7 @@
     if (Math.abs(canvas.getBoundingClientRect().width - W) > 0.5) { layout(); }
     c2.setTransform(dpr, 0, 0, dpr, 0, 0);
     c2.clearRect(0, 0, W, H);
-    if (KIND === 'gong') { drawGong(t); } else { drawBell(t); }
+    if (FACE) { drawGong(t); } else { drawBell(t); }
     drawBars(t);
     drawStatus(t);
     requestAnimationFrame(frame);
@@ -736,13 +780,15 @@
       if (KIND === 'bell') {
         text = 'The rim bends in and out ' + plural(p.m, 'time', 'times') + ' around, still at ' + (2 * p.m) +
           ' points; ' + (p.rings === 0 ? 'no still ring up the side' : plural(p.rings, 'still ring', 'still rings') + ' up the side');
+      } else if (KIND === 'drum') {
+        text = plural(p.m, 'still line', 'still lines') + ' across, ' + plural(p.n - 1, 'still ring', 'still rings') + ' inside the rim';
       } else {
         text = plural(p.m, 'still line', 'still lines') + ' across, ' + plural(p.n, 'still ring', 'still rings');
       }
       fig.innerHTML = '<figcaption><b>' + title + '</b> <span class="hv-chip" style="background:' + h.color + ';color:' + letterOn(h.color) + '">' +
         h.name + '<sub>' + h.octave + '</sub></span> ' + Math.round(p.ratio * f1) + ' Hz</figcaption>' +
         (KIND === 'bell' ? bellShapeSvg(p) : '') + '<p>' + text + '</p>';
-      if (KIND === 'gong') {
+      if (FACE) {
         var cv = gongShapeCanvas(k);
         cv.className = 'rh-gong-card';
         fig.insertBefore(cv, fig.querySelector('p'));
@@ -768,7 +814,7 @@
     var box = canvas.getBoundingClientRect();
     var x = e.clientX - box.left - cx, y = cy - (e.clientY - box.top);
     var dist = Math.sqrt(x * x + y * y) / R, angle = Math.atan2(y, x);
-    if (KIND === 'gong') { return dist <= 1.05 ? { r: Math.min(1, dist), angle: angle } : null; }
+    if (FACE) { return dist <= 1.05 ? { r: Math.min(1, dist), angle: angle } : null; }
     if (dist < 0.72 || dist > 1.45) { return dist < 0.72 ? 'inside' : null; }
     var best = null, bestD = 7 * Math.PI / 180;
     INST.marks.forEach(function (mk) {
