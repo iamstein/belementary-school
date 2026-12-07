@@ -25,7 +25,6 @@ resources:
     <p class="iq-notes" aria-live="polite"></p>
     <div class="iq-controls">
       <button type="button" class="iq-listen">▶ Listen</button>
-      <button type="button" class="iq-next" hidden>Next step ▶</button>
     </div>
     <p class="iq-status" role="status" aria-live="polite"></p>
     <div class="iq-choices" role="group" aria-label="Steps"></div>
@@ -86,11 +85,10 @@ resources:
 .iq-note sub { font-size: 0.6em; }
 .iq-arrow { font-size: 1.6rem; font-weight: 800; color: #6b4a2b; }
 .iq-controls { display: flex; justify-content: center; gap: 0.6rem; margin: 0.3rem 0; }
-.iq-game .iq-listen, .iq-game .iq-next {
+.iq-game .iq-listen {
   min-height: 3.2rem; padding: 0 1.8rem; font-size: 1.3rem; font-weight: 700; white-space: nowrap;
   background: var(--iq-accent); color: #fff; box-shadow: 0 4px 0 #a8500f;
 }
-.iq-game .iq-next { background: #fff; color: var(--iq-ink); }
 .iq-status { min-height: 3rem; margin: 0.6rem 0; font-size: 1.1rem; color: #3b2314; }
 .iq-choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: 0.5rem; }
 .iq-game .iq-choice {
@@ -118,7 +116,7 @@ resources:
   .iq-choices { grid-template-columns: 1fr 1fr; }
   .iq-label { flex-basis: 100%; }
   .iq-key { display: none; }
-  .iq-game .iq-listen, .iq-game .iq-next { padding: 0 1rem; font-size: 1.15rem; }
+  .iq-game .iq-listen { padding: 0 1rem; font-size: 1.15rem; }
 }
 </style>
 ```
@@ -181,18 +179,20 @@ on the piano to the very next, black or white, is a half step.
 
 A game is 15 steps, with three tries at each:
 
+- A right answer rings a little chime, and the next two notes play by
+  themselves a moment later.
 - A right answer on the first try earns a star.
 - A wrong answer says whether the real step is wider or narrower, and
   greys out the one you picked. **Again** plays the two notes once more.
 - A right answer after a miss earns no star.
-- After three wrong tries the game shows the answer and plays it again.
+- After three wrong tries the game shows the answer, plays it again, and
+  then moves on.
 
-After each answer the two notes are shown in their bell colours.
-**Next step** plays the next pair at once. At the end, the game lists each
+After each answer the two notes are shown in their bell colours. At the end, the game lists each
 step it asked for and how often you named it on the first try.
 
-On a computer, Space or L listens, the number keys pick the steps in order,
-and Enter moves to the next step.
+On a computer, Space or L listens, and the number keys pick the steps in
+order.
 
 ## How to Hear a Step
 

@@ -37,6 +37,11 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
+- **2026-12-07, Interval Quiz chimes and moves on.** At Andy's request a
+  right answer rings a chime, two small made-up bells a fourth apart
+  (G6 then C7), and the next pair plays by itself 1.6 seconds later; after
+  three misses the answer plays once and the game moves on after 3.4
+  seconds. The Next step button is gone.
 - **2026-12-07, Why Chords Sound Good.** `tools/chords.qmd` and `.js`, the
   last tile in the Harmonics section and the last item in its menu. Two
   tones of 8 harmonics each (each 0.88 as loud as the one below) are held

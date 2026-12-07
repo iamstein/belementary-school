@@ -91,7 +91,6 @@
     ask: root.querySelector('.iq-ask'),
     notes: root.querySelector('.iq-notes'),
     listen: root.querySelector('.iq-listen'),
-    next: root.querySelector('.iq-next'),
     choices: root.querySelector('.iq-choices'),
     status: root.querySelector('.iq-status'),
     review: root.querySelector('.iq-review'),
@@ -102,7 +101,38 @@
 
   /* ----- Sound ----- */
 
-  var voices = [], timers = [];
+  var voices = [], timers = [], advance = null;
+
+  /* A right answer's chime: two small bells, the second a fourth above the
+     first, each with a few quiet overtones and a quick fade, made with the
+     sound engine directly rather than from recordings. */
+  function chime() {
+    var ctx = window.PhoneAudio && window.PhoneAudio.context();
+    if (!ctx) { return; }
+    var out = ctx.createGain();
+    out.gain.value = 0.16;
+    out.connect(ctx.destination);
+    [[1568, 0], [2093, 0.13]].forEach(function (n) {
+      var t = ctx.currentTime + 0.02 + n[1];
+      [[1, 1, 0.9], [2, 0.3, 0.5], [3, 0.12, 0.3], [4.2, 0.08, 0.2]].forEach(function (p) {
+        var o = ctx.createOscillator(), g = ctx.createGain();
+        o.frequency.value = n[0] * p[0];
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(p[1], t + 0.005);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + p[2]);
+        o.connect(g);
+        g.connect(out);
+        o.start(t);
+        o.stop(t + p[2] + 0.05);
+      });
+    });
+  }
+
+  /* Moves on to the next pair by itself, after a pause. */
+  function moveOn(ms) {
+    clearTimeout(advance);
+    advance = setTimeout(function () { advance = null; next(); }, ms);
+  }
   function hush() {
     timers.forEach(clearTimeout);
     timers = [];
@@ -175,7 +205,6 @@
       'Two notes, going ' + r.dir;
     el.notes.innerHTML = state.over && !state.done ? noteHtml(r.dir === 'down' ? r.first : r.first) +
       '<span class="iq-arrow">' + (r.dir === 'together' ? '+' : r.dir === 'up' ? '↗' : '↘') + '</span>' + noteHtml(r.second) : '';
-    el.next.hidden = !state.over || state.done;
     el.listen.hidden = state.done;
     el.listen.textContent = state.heard ? '🔁 Again' : '▶ Listen';
     root.querySelectorAll('.iq-choice').forEach(function (b) {
@@ -213,6 +242,8 @@
   /* ----- Playing ----- */
 
   function newGame() {
+    clearTimeout(advance);
+    advance = null;
     hush();
     state = { at: 0, marks: [], log: [], done: false, last: null };
     drawChoices();
@@ -256,8 +287,10 @@
       say((star ? PRAISE[Math.floor(Math.random() * PRAISE.length)] : 'You got it! No star for that one.') +
         ' ' + nameOf(r.first) + (r.dir === 'together' ? ' with ' : ' to ') + nameOf(r.second) + ' is ' +
         aStep(r.semis) + ', ' + r.semis + ' half step' + (r.semis === 1 ? '' : 's') + '.');
-      play(r);
+      hush();
+      chime();
       draw();
+      moveOn(1600);
       return;
     }
     state.wrong += 1;
@@ -270,6 +303,7 @@
         (settings.songs === 'on' ? ', the start of ' + st.song : '') + '. Listen once more.');
       play(r);
       draw();
+      moveOn(3400);
       return;
     }
     var wide = semis < r.semis ? 'wider' : 'narrower';
@@ -295,23 +329,18 @@
     var b = e.target.closest('button');
     if (!b || b.disabled) { return; }
     if (b === el.listen) { listen(); }
-    else if (b === el.next) { next(); }
     else if (b === el.again) { newGame(); }
     else if (b.dataset.semis) { guess(Number(b.dataset.semis)); }
   });
 
-  /* On a computer: Space or L listens, the number keys pick the steps in
-     order (0 for the tenth), and Enter goes to the next step. */
+  /* On a computer: Space or L listens, and the number keys pick the steps
+     in order (0 for the tenth). */
   document.addEventListener('keydown', function (e) {
     if (e.metaKey || e.ctrlKey || e.altKey) { return; }
     if (e.target.closest && e.target.closest('input, textarea, select')) { return; }
     var steps = LEVELS[settings.level - 1].steps;
     if (e.code === 'Space' || e.code === 'KeyL') { e.preventDefault(); listen(); }
-    else if (e.key === 'Enter') {
-      if (e.target.closest && e.target.closest('button')) { return; }
-      e.preventDefault();
-      next();
-    } else if (/^Digit[0-9]$/.test(e.code)) {
+    else if (/^Digit[0-9]$/.test(e.code)) {
       var n = Number(e.code.slice(5)), i = n === 0 ? 9 : n - 1;
       if (i < steps.length) { guess(steps[i]); }
     }
