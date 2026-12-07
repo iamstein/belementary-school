@@ -27,6 +27,12 @@ The seven games, and one tool:
 
 ## Status
 
+- **2026-12-07, bell colours in Read and Play.** A Bell colours setting,
+  off to start with, draws each note as a circle in its bell's colour with
+  its name inside, for a beginner to match colour to colour. Quarter notes
+  and shorter are filled circles; half and whole notes are white circles
+  with a coloured ring, so the two still look different. The letter is
+  white or dark, whichever stands out more against the colour.
 - **2026-12-07, Pitch Quiz controls.** Skip is gone: after three misses
   the right bell glows, which is enough. Play C and Play scale are small
   buttons in a row under Listen, which stays the one big button.

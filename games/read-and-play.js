@@ -254,7 +254,35 @@
 
   /* One line of the song as SVG. Notes before `current` are drawn faded as
      done, and the note at `current` is lit. */
-  function lineSvg(song, notes, line, width, current, names, isLast) {
+  /* With bell colours on, a note is a circle in its bell's colour with its
+     name inside: filled for a quarter note and shorter, white with a
+     coloured ring for a half or whole note. The letter is white or dark,
+     whichever stands out more against the colour. */
+  var HEAD_R = 7.8;
+  function luminance(hex) {
+    return [1, 3, 5].map(function (i) {
+      var c = parseInt(hex.substr(i, 2), 16) / 255;
+      return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+    }).reduce(function (sum, c, i) { return sum + c * [0.2126, 0.7152, 0.0722][i]; }, 0);
+  }
+  function letterOn(hex) {
+    var l = luminance(hex);
+    return (1.05 / (l + 0.05)) >= ((l + 0.05) / 0.0625) ? '#fff' : '#2a1a0e';
+  }
+  function colorHeadSvg(n, cx, cy, done) {
+    var col = window.BellArt.colors[((n.midi % 12) + 12) % 12];
+    var hollow = n.kind === 'h' || n.kind === 'w';
+    var name = nameOf(n);
+    var out = '<g' + (done ? ' opacity="0.35"' : '') + '>' + (hollow
+      ? '<circle cx="' + cx + '" cy="' + cy + '" r="' + (HEAD_R - 0.9) + '" fill="#fff" stroke="' + col + '" stroke-width="2.6"/>'
+      : '<circle cx="' + cx + '" cy="' + cy + '" r="' + HEAD_R + '" fill="' + col + '" stroke="rgba(0,0,0,0.25)" stroke-width="0.8"/>');
+    out += '<text x="' + cx + '" y="' + cy + '" dy="0.36em" text-anchor="middle" font-size="' + (name.length > 1 ? 8.5 : 11) +
+      '" font-weight="800" font-family="system-ui, -apple-system, sans-serif" fill="' + (hollow ? '#2a1a0e' : letterOn(col)) + '">' +
+      name + '</text>';
+    return out + '</g>';
+  }
+
+  function lineSvg(song, notes, line, width, current, names, isLast, colors) {
     var meter = METERS[song.meter || '4/4'];
     var lowest = Math.min.apply(null, notes.filter(function (n) { return !n.rest; }).map(offsetOf));
     var namesY = BOTTOM + 30 + Math.max(0, -2 - lowest) * GAP / 2;
@@ -296,6 +324,7 @@
 
     var groups = beamGroups(notes, meter, line.first, line.last);
     var drawnGroups = [];
+    var heads = '';  // coloured note heads, drawn last so they cover their stems
 
     for (var k = line.first; k <= line.last; k++) {
       var n = notes[k];
@@ -319,13 +348,17 @@
           '" stroke="' + ledgerColor + '" stroke-width="1.2"/>';
       }
       var hollow = n.kind === 'h' || n.kind === 'w';
-      h += hollow
-        ? '<path fill="' + color + '" fill-rule="evenodd" d="' + ovalPath(cx, cy, 7, 5, -20) + ' ' +
-          ovalPath(cx, cy, n.kind === 'w' ? 4.2 : 4.6, n.kind === 'w' ? 2.6 : 2, n.kind === 'w' ? -55 : -30) + '"/>'
-        : '<path fill="' + color + '" d="' + ovalPath(cx, cy, 6.8, 4.8, -20) + '"/>';
+      if (colors) {
+        heads += colorHeadSvg(n, cx, cy, k < current);
+      } else {
+        h += hollow
+          ? '<path fill="' + color + '" fill-rule="evenodd" d="' + ovalPath(cx, cy, 7, 5, -20) + ' ' +
+            ovalPath(cx, cy, n.kind === 'w' ? 4.2 : 4.6, n.kind === 'w' ? 2.6 : 2, n.kind === 'w' ? -55 : -30) + '"/>'
+          : '<path fill="' + color + '" d="' + ovalPath(cx, cy, 6.8, 4.8, -20) + '"/>';
+      }
       if (n.dot) {
         var dy = off % 2 === 0 ? cy - GAP / 2 : cy;
-        h += '<circle cx="' + (cx + 11) + '" cy="' + dy + '" r="1.8" fill="' + color + '"/>';
+        h += '<circle cx="' + (cx + (colors ? 12 : 11)) + '" cy="' + dy + '" r="1.8" fill="' + color + '"/>';
       }
       if (n.kind === 'w') { continue; }
 
@@ -391,6 +424,7 @@
       return out;
     }
 
+    h += heads;
     if (names) {
       for (var q = line.first; q <= line.last; q++) {
         if (notes[q].rest) { continue; }
@@ -421,7 +455,7 @@
   /* The -2 started everyone's settings afresh when note names became
      hidden by default, on 2026-12-06. */
   var STORE = 'read-and-play-2';
-  var settings = { song: SONGS[0].id, key: -1, up: true, sharps: false, names: false };
+  var settings = { song: SONGS[0].id, key: -1, up: true, sharps: false, names: false, colors: false };
   try {
     var saved = JSON.parse(localStorage.getItem(STORE));
     if (saved) { Object.keys(settings).forEach(function (k) { if (k in saved) { settings[k] = saved[k]; } }); }
@@ -490,7 +524,7 @@
     var find = current >= 0 ? current : state.notes.length - 1;
     var shown = lines.filter(function (l) { return find >= l.first && find <= l.last; })[0];
     var which = lines.indexOf(shown);
-    el.staff.innerHTML = lineSvg(song(), state.notes, shown, width, current, settings.names, which === lines.length - 1) +
+    el.staff.innerHTML = lineSvg(song(), state.notes, shown, width, current, settings.names, which === lines.length - 1, settings.colors) +
       (lines.length > 1 ? '<div class="rp-line">Line ' + (which + 1) + ' of ' + lines.length + '</div>' : '');
   }
 
@@ -676,6 +710,9 @@
     opts.querySelectorAll('[data-names]').forEach(function (b) {
       b.setAttribute('aria-pressed', String((b.dataset.names === 'show') === settings.names));
     });
+    opts.querySelectorAll('[data-colors]').forEach(function (b) {
+      b.setAttribute('aria-pressed', String((b.dataset.colors === 'show') === settings.colors));
+    });
   }
 
   if (opts) {
@@ -705,6 +742,9 @@
         drawBells();
       } else if (b.dataset.names) {
         settings.names = b.dataset.names === 'show';
+        drawStaff();
+      } else if (b.dataset.colors) {
+        settings.colors = b.dataset.colors === 'show';
         drawStaff();
       }
       save();

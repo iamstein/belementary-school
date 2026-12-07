@@ -182,6 +182,11 @@ resources:
     <button type="button" data-names="show" aria-pressed="false">Show</button>
     <button type="button" data-names="hide" aria-pressed="true">Hide</button>
   </div>
+  <div class="rp-row-opt" role="group" aria-label="Bell colours">
+    <span class="rp-opt-label">Bell colours</span>
+    <button type="button" data-colors="show" aria-pressed="false">Show</button>
+    <button type="button" data-colors="hide" aria-pressed="true">Hide</button>
+  </div>
 </div>
 <script src="phone-audio.js"></script>
 <script src="music-toys.js"></script>
@@ -205,6 +210,10 @@ resources:
 - **Note names** are hidden to start with, so the note is read from its
   place on the staff and found by the letter on its bell. **Show** puts the
   letter under each note too, to match letter to letter.
+- **Bell colours** are hidden to start with too. **Show** draws each note as
+  a circle in the colour of its bell, with its name inside, for a beginner
+  to match colour to colour. A filled circle is a quarter note or shorter;
+  a white circle with a coloured ring is a half or whole note.
 
 ## How to Play
 
