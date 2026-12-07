@@ -23,13 +23,12 @@ resources:
     <div class="pq-stage">
       <div class="pq-mystery" role="img"></div>
       <div class="pq-controls">
-        <div class="pq-listen-wrap">
-          <button type="button" class="pq-listen">▶ Listen</button>
-          <span class="pq-space" aria-hidden="true">(space bar)</span>
+        <button type="button" class="pq-listen">▶ Listen</button>
+        <span class="pq-space" aria-hidden="true">(space bar)</span>
+        <div class="pq-helpers">
+          <button type="button" class="pq-tonic">Play C</button>
+          <button type="button" class="pq-scale">Play scale</button>
         </div>
-        <button type="button" class="pq-tonic">Play C</button>
-        <button type="button" class="pq-scale">Play scale</button>
-        <button type="button" class="pq-skip">Skip</button>
       </div>
       <p class="pq-status" role="status" aria-live="polite"></p>
     </div>
@@ -112,13 +111,15 @@ resources:
   transform-origin: 50% 8%;
 }
 .pq-mystery svg, .pq-bell svg { display: block; width: 100%; height: auto; }
-.pq-controls { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 0.6rem; }
-.pq-listen-wrap { display: flex; flex-direction: column; align-items: center; }
+/* Listen is the one big button. Play C and Play scale are small helpers
+   in a row under it. */
+.pq-controls { display: flex; flex-direction: column; align-items: center; }
 .pq-space { margin-top: 0.35rem; font-size: 0.8rem; color: #33506e; }
 /* No space bar on a phone or tablet. */
 @media (hover: none) { .pq-space { display: none; } }
-.pq-controls button { min-height: 3rem; padding: 0 1.2rem; font-weight: 700; }
 .pq-game .pq-listen {
+  min-height: 3rem;
+  font-weight: 700;
   background: #2c8f8a;
   border-color: #2c8f8a;
   color: #fff;
@@ -126,9 +127,19 @@ resources:
   padding: 0 1.8rem;
   box-shadow: 0 4px 0 #1d6461;
 }
-.pq-game .pq-tonic, .pq-game .pq-scale { background: #fff; border-color: #e0352b; color: #b3261e; }
+.pq-helpers { display: flex; justify-content: center; gap: 0.5rem; margin-top: 0.5rem; }
+.pq-helpers:not(:has(button:not([hidden]))) { display: none; }
+.pq-game .pq-tonic, .pq-game .pq-scale {
+  min-height: 2.2rem;
+  padding: 0 0.8rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  border-width: 1px;
+  background: rgba(255, 255, 255, 0.85);
+  border-color: #e0352b;
+  color: #b3261e;
+}
 .pq-game .pq-tonic[hidden], .pq-game .pq-scale[hidden] { display: none; }
-.pq-game .pq-skip { background: rgba(255, 255, 255, 0.85); border-color: #9aa7b8; color: #4a5568; }
 .pq-controls button:disabled { opacity: 0.45; }
 .pq-status { min-height: 2.8rem; margin: 0.5rem 0 0.2rem; font-size: 1.15rem; color: #1b2a40; }
 
@@ -292,8 +303,8 @@ resources:
   new instrument keeps the game going and rings the current note again. Each
   is a recording of the real instrument, and the bells are a celesta.
 - **Hear C** is for learning relative pitch: hearing each note as a step
-  up from C rather than naming it alone. **C** puts a **Play C** button
-  next to Listen, which rings the C at the bottom of the mystery note's
+  up from C rather than naming it alone. **C** puts a small **Play C** button
+  under Listen, which rings the C at the bottom of the mystery note's
   octave, on the same instrument. **C and scale** adds **Play scale** as
   well, which rings C, D, E, F, G, A, B and high C from that C, one bell
   at a time. Either can be pressed as often as wanted and costs no star;
@@ -336,7 +347,6 @@ bell fill in as the game goes:
 
 - A right answer on the first try earns a star.
 - A right answer after a wrong one earns no star.
-- **Skip** gives the answer and moves on, with no star.
 
 After three wrong tries on one note, the right bell glows. Each bell carries its
 own colour, the same in every game, which gives a second thing to link to the

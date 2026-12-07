@@ -114,9 +114,8 @@
   }
 
   /* One star for a right answer on the first try, and none after a wrong
-     one or for a note skipped. */
-  function starsFor(wrongTries, skipped) {
-    if (skipped) { return 0; }
+     one. */
+  function starsFor(wrongTries) {
     return wrongTries === 0 ? 1 : 0;
   }
 
@@ -508,7 +507,6 @@
     tries: root.querySelector('.pq-tries'),
     mystery: root.querySelector('.pq-mystery'),
     listen: root.querySelector('.pq-listen'),
-    skip: root.querySelector('.pq-skip'),
     tonic: root.querySelector('.pq-tonic'),
     scale: root.querySelector('.pq-scale'),
     tonicButtons: opts.querySelector('.pq-tonic-buttons'),
@@ -661,7 +659,6 @@
     drawStars();
     var playing = !state.done;
     el.listen.disabled = !playing;
-    el.skip.disabled = !playing || state.revealed;
     el.tonic.disabled = !playing;
     el.scale.disabled = !playing;
     el.count.textContent = state.done ? '' : 'Note ' + (state.at + 1) + ' of ' + state.game.length;
@@ -775,7 +772,7 @@
     ring(midiOf(pc, note.octave));
     swing(bell);
     if (isRight(pc, note, settings.octaves)) {
-      var mark = starsFor(state.wrong, false);
+      var mark = starsFor(state.wrong);
       state.marks.push(mark);
       say(mark === 1 ? PRAISE[Math.floor(Math.random() * PRAISE.length)]
                      : 'You got it! No star for that one.');
@@ -790,15 +787,6 @@
       }
       draw();
     }
-  }
-
-  function skip() {
-    if (state.done || state.revealed) { return; }
-    hush();
-    state.marks.push(starsFor(state.wrong, true));
-    say('That one was ' + wordOf(current().pc) + '.');
-    ring(current().midi);
-    reveal();
   }
 
   /* The mystery bell shows its note for a moment, then the next note rings
@@ -855,7 +843,6 @@
     if (!b || b.disabled) { return; }
     if (b.dataset.pc !== undefined) { guess(Number(b.dataset.pc)); }
     else if (b === el.listen) { listen(); }
-    else if (b === el.skip) { skip(); }
     else if (b === el.tonic) { tonic(); }
     else if (b === el.scale) { scale(); }
     else if (b.dataset.tonic) { settings.tonic = b.dataset.tonic; if (settings.tonic !== 'scale') { hush(); } drawSettings(); }

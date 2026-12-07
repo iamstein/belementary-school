@@ -27,6 +27,9 @@ The seven games, and one tool:
 
 ## Status
 
+- **2026-12-07, Pitch Quiz controls.** Skip is gone: after three misses
+  the right bell glows, which is enough. Play C and Play scale are small
+  buttons in a row under Listen, which stays the one big button.
 - **2026-12-06, Uke Skywalker by name.** The Play tile and navbar entry
   are called Uke Skywalker and link to its home page, not its kids' songs.
 - **2026-12-06, More to Explore moved off the home page.** Chrome Music
