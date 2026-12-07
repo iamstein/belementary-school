@@ -11,7 +11,8 @@ resources:
 [← Belementary School](../index.qmd)
 :::
 
-Press **Pluck** to pluck the string, then press one of the coloured frets.
+Press **Pluck** to pluck the string, or tap the string anywhere while it is
+still to pluck it right there. Then press one of the coloured frets.
 Your finger touches the string over that fret, and only some of its
 harmonics keep ringing, just as on a guitar, a violin or any string
 instrument. The number above a coloured fret is the harmonic you will
@@ -25,7 +26,7 @@ press for each harmonic.
 
 ```{=html}
 <div id="hv-tool" class="hv-tool">
-  <div class="hv-string"><canvas aria-label="A guitar string over a fretboard. Tap the body to pluck it; hold a fret to touch the string there." role="img"></canvas></div>
+  <div class="hv-string"><canvas aria-label="A guitar string over a fretboard. Tap it while it is still to pluck it there; hold a fret to touch the string there." role="img"></canvas></div>
   <p class="hv-status" role="status" aria-live="polite"></p>
   <div class="hv-controls">
     <button type="button" class="hv-pluck">Pluck</button>
@@ -239,8 +240,10 @@ press for each harmonic.
 
 ## How to Play Harmonics
 
-Tap the body of the guitar, to the right of the fretboard, or press
-**Pluck** or the space bar. The string swings in slow motion: a real low E
+Tap the string anywhere while it is still, and it is plucked where you
+tap. While it rings, a tap on the fretboard is a finger instead. You can
+also tap the body of the guitar, to the right of the fretboard, or press
+**Pluck** or the space bar, any time. The string swings in slow motion: a real low E
 string goes back and forth 82 times a second, far too fast to see. Only the
 speed is changed. The swing is drawn larger than a real string's, by the
 same amount everywhere, so when a finger stills part of the string the

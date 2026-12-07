@@ -84,17 +84,18 @@
      partials sit at the ratios of those zeros: m still lines across, and
      n still rings counting the rim itself. */
   var DRUM = {
-    base: 55,            // the lowest partial: G3
+    base: 40,            // the lowest partial: E2, about where a floor tom sits
+    thump: true,         // a stick's knock and a skin's pitch drop, in the sound only
     partials: [
-      { m: 0, n: 1, zero: 2.4048, tau: 0.5, w: 1.0 },
-      { m: 1, n: 1, zero: 3.8317, tau: 1.0, w: 0.8 },
-      { m: 2, n: 1, zero: 5.1356, tau: 0.9, w: 0.65 },
-      { m: 0, n: 2, zero: 5.5201, tau: 0.4, w: 0.5 },
-      { m: 3, n: 1, zero: 6.3802, tau: 0.8, w: 0.5 },
-      { m: 1, n: 2, zero: 7.0156, tau: 0.6, w: 0.4 },
-      { m: 4, n: 1, zero: 7.5883, tau: 0.7, w: 0.35 },
-      { m: 2, n: 2, zero: 8.4172, tau: 0.5, w: 0.3 },
-      { m: 0, n: 3, zero: 8.6537, tau: 0.3, w: 0.3 }
+      { m: 0, n: 1, zero: 2.4048, tau: 0.45, w: 1.0 },
+      { m: 1, n: 1, zero: 3.8317, tau: 0.4, w: 0.8 },
+      { m: 2, n: 1, zero: 5.1356, tau: 0.3, w: 0.65 },
+      { m: 0, n: 2, zero: 5.5201, tau: 0.2, w: 0.5 },
+      { m: 3, n: 1, zero: 6.3802, tau: 0.25, w: 0.5 },
+      { m: 1, n: 2, zero: 7.0156, tau: 0.18, w: 0.4 },
+      { m: 4, n: 1, zero: 7.5883, tau: 0.2, w: 0.35 },
+      { m: 2, n: 2, zero: 8.4172, tau: 0.15, w: 0.3 },
+      { m: 0, n: 3, zero: 8.6537, tau: 0.12, w: 0.3 }
     ]
   };
   DRUM.partials.forEach(function (p) { p.ratio = Math.round(p.zero / 2.4048 * 100) / 100; });
@@ -180,6 +181,8 @@
     if (FACE) {
       strikeR = settings.spot === 'centre' ? 0 : (KIND === 'drum' ? 0.7 : 0.55);
       strikeAngle = Math.PI * 1.15;
+    } else {
+      strikeAngle = Math.PI;
     }
   }
   setSpot();
@@ -251,6 +254,12 @@
       var osc = a.ctx.createOscillator();
       var g = a.ctx.createGain();
       osc.frequency.value = p.ratio * f1;
+      if (INST.thump) {
+        // a hit skin is stretched tighter for a moment, so it starts a
+        // little sharp and settles
+        osc.frequency.setValueAtTime(p.ratio * f1 * 1.1, t);
+        osc.frequency.setTargetAtTime(p.ratio * f1, t, 0.05);
+      }
       g.gain.setValueAtTime(0, t);
       g.gain.linearRampToValueAtTime(loudness(k, size[k]), t + 0.003);
       g.gain.setTargetAtTime(0, t + 0.003, 1 / rate[k]);
@@ -260,6 +269,24 @@
       osc.stop(t + 60);
       return { osc: osc, gain: g };
     });
+    if (INST.thump) { knock(a, t); }
+  }
+
+  /* The stick's knock on a drum: a few hundredths of a second of muffled noise. */
+  function knock(a, t) {
+    var len = Math.round(a.ctx.sampleRate * 0.06), buf = a.ctx.createBuffer(1, len, a.ctx.sampleRate), d = buf.getChannelData(0);
+    for (var i = 0; i < len; i++) { d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (a.ctx.sampleRate * 0.012)); }
+    var src = a.ctx.createBufferSource(), low = a.ctx.createBiquadFilter(), g = a.ctx.createGain();
+    src.buffer = buf;
+    low.type = 'lowpass';
+    low.frequency.value = 1200;
+    var hit = 0;
+    for (var k = 0; k < N; k++) { hit += Math.abs(size[k]); }
+    g.gain.value = 0.5 * Math.min(1, hit);
+    src.connect(low);
+    low.connect(g);
+    g.connect(a.master);
+    src.start(t);
   }
 
   function soundFades(t) {
@@ -652,6 +679,13 @@
     }
   }
 
+  /* Quiet: never struck, or rung right down, as the status line has it. */
+  function quiet(t) {
+    var total = 0;
+    for (var k = 0; k < N; k++) { total += Math.abs(sizeNow(k, t)); }
+    return total < 0.002;
+  }
+
   var lastStatus = '';
   function drawStatus(t) {
     var best = -1, most = 0, total = 0;
@@ -663,7 +697,7 @@
     var text;
     if (total < 0.002 || best < 0) {
       text = born > 0 && finger ? 'The finger stopped the ' + KIND + '.' :
-        (KIND === 'bell' ? 'Press Strike, or tap inside the bell, to ring it.' : 'Press Strike to strike the ' + KIND + '.');
+        (KIND === 'bell' ? 'Tap the bell, or press Strike, to ring it.' : 'Tap the ' + KIND + ' anywhere, or press Strike, to strike it.');
     } else {
       var p = P[best], h = p.note;
       text = 'Loudest now: <b style="background:' + h.color + ';color:' + letterOn(h.color) + '">' +
@@ -828,9 +862,19 @@
     e.preventDefault();
     if (Math.abs(canvas.getBoundingClientRect().width - W) > 0.5) { layout(); }
     var f = touchAt(e);
-    if (f === 'inside') { strike(); return; }
     if (!f) { return; }
     getAudio();
+    /* A tap inside the bell, or any touch while it is quiet, strikes it
+       where the touch is: on the bell, toward that side of the rim; on a
+       face, at that very spot. A touch while it rings is a finger. */
+    if (f === 'inside' || quiet(now())) {
+      var box = canvas.getBoundingClientRect();
+      var x = e.clientX - box.left - cx, y = cy - (e.clientY - box.top);
+      strikeAngle = Math.atan2(y, x);
+      if (FACE) { strikeR = Math.min(1, Math.sqrt(x * x + y * y) / R); }
+      strike();
+      return;
+    }
     pointer = e.pointerId;
     downAt = now();
     clearTimeout(liftTimer);
@@ -855,10 +899,11 @@
   canvas.addEventListener('pointerup', lift);
   canvas.addEventListener('pointercancel', lift);
 
-  strikeButton.addEventListener('click', strike);
+  strikeButton.addEventListener('click', function () { setSpot(); strike(); });
   document.addEventListener('keydown', function (e) {
     if (e.code === 'Space' && !e.repeat && !/^(INPUT|TEXTAREA|BUTTON)$/.test(e.target.tagName)) {
       e.preventDefault();
+      setSpot();
       strike();
     }
   });

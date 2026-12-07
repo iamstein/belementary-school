@@ -30,12 +30,14 @@ website:
     left:
       - href: index.qmd
         text: Home
-      - href: games/pitch-quiz.qmd
-        text: Pitch Quiz
-      - href: games/note-quiz.qmd
-        text: Note Quiz
-      - href: games/rhythm-quiz.qmd
-        text: Rhythm Quiz
+      - text: Quiz
+        menu:
+          - href: games/pitch-quiz.qmd
+            text: Pitch
+          - href: games/note-quiz.qmd
+            text: Note
+          - href: games/rhythm-quiz.qmd
+            text: Rhythm
       - href: games/read-and-play.qmd
         text: Read and Play
       - href: games/pitch-slider.qmd
@@ -48,22 +50,24 @@ website:
             text: Piano
           - href: "https://ukeskywalker.com"
             text: Uke Skywalker
-      - text: Tools
+      - href: tools/tuner.qmd
+        text: Tuner
+      - text: Harmonics
         menu:
-          - href: tools/tuner.qmd
-            text: Tuner
+          - href: tools/harmonics-overview.qmd
+            text: Overview
           - href: tools/string-harmonics.qmd
-            text: String Harmonics
+            text: String
           - href: tools/pipe-harmonics.qmd
-            text: Pipe Harmonics
+            text: Pipe
           - href: tools/marimba-harmonics.qmd
-            text: Marimba Harmonics
+            text: Marimba
           - href: tools/drum-harmonics.qmd
-            text: Drum Harmonics
+            text: Drum
           - href: tools/gong-harmonics.qmd
-            text: Gong Harmonics
+            text: Gong
           - href: tools/bell-harmonics.qmd
-            text: Bell Harmonics
+            text: Bell
     right:
       - href: explore.qmd
         text: More

@@ -32,8 +32,14 @@ watch the publish run. Andy can revert.
   The six harmonics tools (String, Pipe, Marimba, Drum, Gong and Bell
   Harmonics) are the exception: Andy asked for a short paragraph above each
   saying what to press. They have their own Harmonics section on the home
-  page, whose tiles name just the instrument so each name fits on one
-  line.
+  page and Harmonics menu in the navbar, both opening with the Harmonics
+  Overview (`tools/harmonics-overview.qmd`), a page with no game that
+  compares them; the tiles and menu items name just the instrument so each
+  name fits on one line. On every one but the pipe, a touch while the
+  instrument is quiet strikes or plucks it at that spot, and a touch while
+  it rings is a finger; the pipe is only blown with Blow.
+- The navbar has a Quiz menu (Pitch, Note, Rhythm), Read and Play, Pitch
+  Slider, the Play menu, Tuner and the Harmonics menu.
 - A right answer on the first try earns a star, and a right answer after a
   miss earns none.
 - Sound must work on an iPhone with the silent switch on, and after leaving

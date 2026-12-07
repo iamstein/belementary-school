@@ -10,7 +10,8 @@ resources:
 [← Belementary School](../index.qmd)
 :::
 
-Press **Strike** to hit the gong, then press anywhere on its face. You are
+Press **Strike** to hit the gong, or tap the gong while it is quiet to hit
+it right where you tap. Then press anywhere on its face. You are
 looking straight at a flat bronze gong. Where the metal moves toward you it
 turns lighter, and where it moves away it turns darker. The pattern is every
 partial added together, and the bars below show how loud each one is. A

@@ -10,8 +10,9 @@ resources:
 [← Belementary School](../index.qmd)
 :::
 
-Press **Strike** to ring the bell, then press one of the numbered marks
-around its rim. You are looking up into the bell from underneath: the dark
+Press **Strike** to ring the bell, or tap the bell while it is quiet to
+strike it on that side. Then press one of the numbered marks around its
+rim. You are looking up into the bell from underneath: the dark
 middle is the inside of the bell, and the bronze ring is its rim. The thick
 rim is every partial added together, and each thin coloured ring is one
 partial, in the colour of its bar below. A finger on a mark leaves ringing
@@ -20,7 +21,7 @@ only the partials whose rim is still there.
 ```{=html}
 <link rel="stylesheet" href="round-harmonics.css">
 <div id="rh-tool" class="rh-tool" data-instrument="bell">
-  <div class="rh-picture"><canvas aria-label="A bell seen from below. Tap inside it to strike it; hold a mark on its rim to touch it there." role="img"></canvas></div>
+  <div class="rh-picture"><canvas aria-label="A bell seen from below. Tap inside it, or anywhere while it is quiet, to strike it; hold a mark on its rim to touch it there." role="img"></canvas></div>
   <p class="rh-status" role="status" aria-live="polite"></p>
   <div class="rh-controls"><button type="button" class="rh-strike">Strike</button></div>
   <div class="rh-bars" role="group" aria-label="The bell's partials, as loud as they are now"></div>
@@ -60,8 +61,10 @@ same time and each at its own speed. The picture is in slow motion and drawn
 larger than a real bell bends, by the same amount everywhere, so a partial
 that fades or is stopped shrinks in the picture just as much.
 
-Tap inside the bell or press **Strike**, and the clapper, the brown ball on
-the left, hits the rim. A strike starts every partial at once, each bent
+Press **Strike**, and the clapper, the brown ball, hits the rim on the
+left. Tap inside the bell, or anywhere on it while it is quiet, and the
+clapper hits the rim on the side you tap; the marks move with it, since
+the patterns are set by where the bell is struck. A strike starts every partial at once, each bent
 outward where the clapper hits.
 
 ## A Church Bell's Partials

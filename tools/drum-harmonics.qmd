@@ -10,7 +10,8 @@ resources:
 [← Belementary School](../index.qmd)
 :::
 
-Press **Strike** to hit the drum, then press anywhere on the drumhead. You
+Press **Strike** to hit the drum, or tap the drumhead while it is quiet to
+hit it right where you tap. Then press anywhere on the drumhead. You
 are looking down at the drum from above. Where the skin moves up toward you
 it turns lighter, and where it moves down it turns darker. The pattern is
 every partial added together, and the bars below show how loud each one
@@ -73,7 +74,7 @@ A plain drumhead's partials come at 1, 1.59, 2.14, 2.30, 2.65 and so on
 times the lowest, close together and none of them a whole-number multiple
 of the lowest. That is why most drums do not play a note you could sing.
 They make a thump with a pitch you can only call high or low. The
-partials also fade fast, a second or less, and the round ones, with no
+partials also fade fast, in half a second or less, and the round ones, with no
 still line across, fade fastest, since they push the most air.
 
 The grey dashed lines in this graph are the harmonics of a string tuned to
@@ -110,6 +111,8 @@ harmonics, and those drums play clear notes.
   physicist C. V. Raman showed that the patch moves the partials onto
   nearly whole-number steps, which is why these drums sing a note.
 
-The drum on this page is a plain one, without the air of a timpani or the
-patch of a tabla, and it plays a G~3~ as its lowest partial only so that
-the bars have notes to show.
+The drum on this page is a plain one, tuned about as low as a floor tom,
+with its lowest partial at E~2~. It has no bowl of air like a timpani and
+no patch like a tabla, so it thumps rather than playing a note. The sound
+adds the stick's short knock, and each partial starts a little sharp and
+drops, as a hit drumhead does while the hit stretches it.

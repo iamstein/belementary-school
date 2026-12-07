@@ -12,7 +12,7 @@ the name is bells plus elementary school. They teach pitch, note reading and
 rhythm, and give two instruments to play and record. The site is the product today; an iPhone app
 in the App Store is the goal, worked on from time to time.
 
-The seven games, the tuner, and six harmonics tools:
+The seven games, the tuner, and six harmonics tools with an overview:
 
 | Game | What it does |
 |---|---|
@@ -24,6 +24,7 @@ The seven games, the tuner, and six harmonics tools:
 | Bells | 3 shelves of C to C, C4 to C7 (from C2 to C5 up to C5 to C8), grandparents to babies; record, save, send |
 | Piano | Recorded grand piano, 1 to 3 octaves, pedal, one note at a time or several; record, save, send |
 | Tuner (Tools) | Listens through the microphone; guitar, ukulele (high or low G) and baritone ukulele; tap a string to hear it |
+| Harmonics Overview (Harmonics) | A moving picture of each instrument's wave linking to its page, a table comparing them, and one chart of every instrument's partials |
 | String Harmonics (Harmonics) | One guitar string over a fretboard: pluck it, touch a fret to play a harmonic, see each harmonic's loudness in bell colours |
 | Pipe Harmonics (Harmonics) | A tube of air, open like a flute or closed like a clarinet: blow it, open a hole to keep some harmonics, see the air squeezed |
 | Marimba Harmonics (Harmonics) | A marimba bar or a plain bar from the side: strike it, touch a mark to keep a partial, see the bar bend |
@@ -33,6 +34,30 @@ The seven games, the tuner, and six harmonics tools:
 
 ## Status
 
+- **2026-12-07, Harmonics Overview, tap to strike, and the navbar.** A new
+  page, `tools/harmonics-overview.qmd`, is the first tile in the Harmonics
+  section and the first item in the Harmonics menu. It has a moving card
+  for each instrument (a line for the string, pipe and bar, a shaded
+  surface for the drum and gong, the rim for the bell), each linking to
+  its page; a table of what vibrates, where it is held, its partials and
+  how it sounds; and one chart with every instrument's partials against
+  the whole numbers, coloured as notes on C. On String, Marimba, Drum,
+  Gong and Bell Harmonics, a touch while the instrument is quiet now
+  strikes or plucks it right there, and a touch while it rings is a finger
+  as before; on the bell the clapper hits the side tapped and the marks
+  turn with it. Andy pointed out that a pipe is blown steadily rather than
+  struck, so a touch on the pipe is always a hole and only Blow blows it.
+  The Marimba page has side-view pictures of a plain bar, a marimba bar,
+  a xylophone bar and a vibraphone bar, showing the arch under each. The
+  navbar groups the quizzes into a Quiz menu (Pitch, Note, Rhythm), and
+  Tuner is its own link beside a Harmonics menu.
+  Andy said the drum did not sound like a drum, and that a bass drum or a
+  tom would do. It is now tuned like a floor tom, its lowest partial at E2
+  rather than G3, its partials fade in half a second or less, each starts
+  10% sharp and settles in about a twentieth of a second, and a strike
+  adds a short knock of muffled noise. Its shapes and ratios are
+  unchanged, so it is still a plain drumhead, and timpani stay described
+  in the text.
 - **2026-12-07, Pipe, Marimba and Drum Harmonics, and a Harmonics
   section.** The six harmonics tools moved out of Tools into their own
   Harmonics section on the home page, ordered String, Pipe, Marimba, Drum,

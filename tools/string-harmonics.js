@@ -593,7 +593,7 @@
     var text;
     if (total < LEVEL * 0.006 || low < 0) {
       text = born > 0 && finger != null ? 'The finger stopped the string.' :
-        'Tap the body of the guitar, or Pluck, to pluck the string.';
+        'Tap the string anywhere, or press Pluck, to pluck it.';
     } else {
       var h = harmonicNote(m, low + 1);
       text = 'Ringing: <b style="background:' + h.color + ';color:' + letterOn(h.color) + '">' +
@@ -754,13 +754,24 @@
   var MIN_TOUCH = 0.25;
   var fingerPointer = null, fingerDown = 0, liftTimer = null;
 
+  /* Whether the string has gone quiet, or was never plucked: the same
+     test the status line uses. */
+  function quiet(t) {
+    var total = 0;
+    for (var k = 0; k < N; k++) { total += loudness(k, sizeNow(k, t)); }
+    return total < LEVEL * 0.006;
+  }
+
+  /* A touch on a quiet string plucks it right there; on a ringing string
+     it is a finger. */
   canvas.addEventListener('pointerdown', function (e) {
     e.preventDefault();
     var box = canvas.getBoundingClientRect();
     if (Math.abs(box.width - W) > 0.5) { layout(); }
     var s = shareOf(e.clientX - box.left);
-    if (s > FRETBOARD_END) {
-      pluck(Math.max(FRETBOARD_END + 0.01, Math.min(0.97, s)));
+    if (s > FRETBOARD_END || (s >= 0 && quiet(now()))) {
+      getAudio();
+      pluck(Math.max(0.02, Math.min(0.97, s)));
       return;
     }
     if (s < 0) { return; }

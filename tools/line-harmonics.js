@@ -635,6 +635,13 @@
     return (OCTAVE_WORDS[oct] || oct + ' octaves') + (rest ? (oct ? ' and ' : '') + STEP_WORDS[rest] : '') + ' up';
   }
 
+  /* Quiet: never struck, or rung right down, as the status line has it. */
+  function quiet(t) {
+    var total = 0;
+    for (var k = 0; k < N; k++) { total += Math.abs(sizeNow(k, t)); }
+    return total < 0.004;
+  }
+
   var lastStatus = '';
   function drawStatus(t) {
     var total = 0, most = 0, low = -1, best = -1;
@@ -647,7 +654,7 @@
     var text;
     if (total < 0.004 || best < 0) {
       text = INST.blown ? (blowing ? 'The hole stops every harmonic here.' : 'Press Blow to blow into the pipe.') :
-        (born > 0 && finger != null ? 'The finger stopped the bar.' : 'Press Strike to hit the bar.');
+        (born > 0 && finger != null ? 'The finger stopped the bar.' : 'Tap the bar anywhere, or press Strike, to hit it.');
     } else {
       var k2 = INST.blown ? low : best, p = P[k2], h = p.note;
       text = (INST.blown ? 'Sounding: ' : 'Loudest now: ') + '<b style="background:' + h.color + ';color:' + letterOn(h.color) + '">' +
@@ -775,6 +782,14 @@
     var x = touchAt(e);
     if (x == null) { return; }
     getAudio();
+    /* A touch while the bar is quiet strikes it right there; a touch while
+       it rings is a finger. The pipe is only ever blown with Blow, so a
+       touch on it is always an open hole. */
+    if (!INST.blown && quiet(now())) {
+      var box = canvas.getBoundingClientRect();
+      act(Math.max(0.01, Math.min(0.99, shareOf(e.clientX - box.left))));
+      return;
+    }
     pointer = e.pointerId;
     downAt = now();
     clearTimeout(liftTimer);
