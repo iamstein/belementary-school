@@ -27,6 +27,17 @@ The seven games, and one tool:
 
 ## Status
 
+- **2026-12-07, holding notes in Rhythm Quiz.** Andy asked whether the game
+  could tell when a child holds a whole note down for the full bar. It
+  always let a hold pass, since only where a tap starts counted. A Hold
+  notes setting, off to start with, now also checks how long each tap is
+  held, from key-up or finger-up: a note of two beats or more must be held
+  for at least three quarters of its length, and no note may run more than
+  a third of a beat into the rest after it, so a half note differs from a
+  quarter note and a quarter rest. A bar under each tap shows the hold. In
+  Echo it counts only with the Tone sound, and with the tone a held tap
+  rings while it is held. Tested with rules in Node and with key holds sent
+  to headless Chrome; not yet on a phone with a finger.
 - **2026-12-07, bell colours in Read and Play.** A Bell colours setting,
   off to start with, draws each note as a circle in its bell's colour with
   its name inside, for a beginner to match colour to colour. Quarter notes

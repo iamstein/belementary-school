@@ -207,6 +207,11 @@ resources:
     <button type="button" data-sound="woodblock" aria-pressed="false">Wood block</button>
     <button type="button" data-sound="tone" aria-pressed="false">Tone</button>
   </div>
+  <div class="rq-row" role="group" aria-label="Hold notes">
+    <span class="rq-label">Hold notes</span>
+    <button type="button" data-hold="no" aria-pressed="true">Off</button>
+    <button type="button" data-hold="yes" aria-pressed="false">On</button>
+  </div>
 </div>
 <script src="phone-audio.js"></script>
 <script src="rhythm-quiz.js"></script>
@@ -220,9 +225,19 @@ resources:
 - **Sound** sets what the notes and taps sound like: a drum, a wood block,
   or a held tone, which also lets a half note sound longer than a quarter
   note.
+- **Hold notes** is off to start with, and then only where each tap starts
+  counts, so a whole note can be tapped once or held down, either way. With
+  **On**, Tap It also checks how long each note is held: a half, dotted half
+  or whole note must be held for at least three quarters of its length, and
+  no note may be held more than a third of a beat into the rest after it.
+  So a half note and a quarter note then a quarter rest are told apart. A
+  bar under each tap shows how long it was held. In Echo, holds count only
+  with the Tone sound, since a drum or wood block can't play a long note
+  for the child to copy. With the tone, a held tap rings for as long as it
+  is held.
 
-Changing the level or the beats starts a new game. Speed and timing apply at
-once.
+Changing the level or the beats starts a new game. Speed, timing and holds
+apply at once.
 
 | Level | Notes and rests |
 |---|---|
@@ -256,7 +271,8 @@ games, or **Mix** for a different one each rhythm:
 The clicks keep the beat the whole time, with a higher click on beat 1. Each
 note is one hit of the drum, and a rest is silence. A tap counts where the
 note starts, so a half note is one tap, and the three bars in Hear It always
-differ in where their notes start.
+differ in where their notes start. With **Hold notes** on, how long each
+tap is held counts as well.
 
 Each rhythm right on the first try earns a star, and a rhythm right after a
 miss earns none. After a tapping try, each note turns green if a tap landed on

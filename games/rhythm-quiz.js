@@ -267,6 +267,25 @@
              pass: hits.every(function (h) { return h >= 0; }) && extras.length === 0 };
   }
 
+  /* With Hold notes on, how long each note was held: null when it was
+     held long enough and let go in time, 'short' for a note of two beats
+     or more let go before three quarters of its length, and 'long' for a
+     note held more than a third of a beat past its end, into a rest. A
+     hold ends when the key or finger comes up, or at the next tap if that
+     comes first. `hits` is judge()'s; times are in seconds. */
+  function holdFaults(bar, hits, taps, ups, secondsPerBeat) {
+    var notes = barEvents(bar).filter(function (e) { return !e.rest && !e.gap; });
+    return hits.map(function (ti, k) {
+      if (ti < 0) { return null; }
+      var end = ups[ti];
+      if (ti + 1 < taps.length) { end = Math.min(end, taps[ti + 1]); }
+      var held = (end - taps[ti]) / secondsPerBeat, d = notes[k].d;
+      if (d >= 2 && held < 0.75 * d) { return 'short'; }
+      if (held > d + 0.34) { return 'long'; }
+      return null;
+    });
+  }
+
   /* How close a tap must be, in seconds: a fifth of a beat when timing is
      easy, an eighth when strict, and never more than 45% of the gap to the
      nearest note, so two quick notes can't share one tap. */
@@ -291,7 +310,7 @@
     module.exports = { CELLS: CELLS, VALUES: VALUES, canStart: canStart, makeBar: makeBar,
                        barEvents: barEvents, onsets: onsets, signature: signature,
                        variant: variant, hearQuestion: hearQuestion, fillQuestion: fillQuestion,
-                       filledBar: filledBar, judge: judge, tolerance: tolerance, valueOf: valueOf };
+                       filledBar: filledBar, judge: judge, holdFaults: holdFaults, tolerance: tolerance, valueOf: valueOf };
   }
   if (typeof document === 'undefined') { return; }
 
@@ -424,6 +443,39 @@
     g.connect(a.out);
   }
 
+  /* The tone for as long as a note is held, with Hold notes on: it rings
+     from now until the function it returns is called. */
+  function heldTone(a) {
+    var ctx = a.ctx, time = ctx.currentTime;
+    var g = ctx.createGain();
+    var lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 2400;
+    g.gain.setValueAtTime(0.0001, time);
+    g.gain.exponentialRampToValueAtTime(0.5, time + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.3, time + 0.15);
+    var oscs = [[523.25, 'triangle', 1], [1046.5, 'sine', 0.25]].map(function (p) {
+      var osc = ctx.createOscillator();
+      var pg = ctx.createGain();
+      osc.type = p[1];
+      osc.frequency.value = p[0];
+      pg.gain.value = p[2];
+      osc.connect(pg);
+      pg.connect(lp);
+      osc.start(time);
+      return osc;
+    });
+    lp.connect(g);
+    g.connect(a.out);
+    return function () {
+      var now = ctx.currentTime;
+      g.gain.cancelScheduledValues(now);
+      g.gain.setValueAtTime(Math.max(0.0001, g.gain.value), now);
+      g.gain.linearRampToValueAtTime(0.0001, now + 0.04);
+      oscs.forEach(function (o) { o.stop(now + 0.06); });
+    };
+  }
+
   /* A quick drum knock made from a falling sine: the tap sound with the
      tone, and the stand-in for a recording not loaded yet. */
   function knock(a, at) {
@@ -533,7 +585,8 @@
   }
 
   /* A bar of rhythm on one line. o.colors maps an event's place in the bar
-     to a colour; o.taps lists taps as [beat, colour]; o.counts writes the
+     to a colour; o.taps lists taps as [beat, colour], with the beat the note was
+     let go as a third item when holds are marked; o.counts writes the
      beat numbers under the line. */
   function drawBar(bar, o) {
     o = o || {};
@@ -588,6 +641,13 @@
       var tx = xOf(tp[0]);
       if (tx < 4 || tx > width - 4) { return; }
       s += '<path d="M' + tx + ' 84 l -5 8 h 10 z" fill="' + tp[1] + '"/>';
+      if (tp.length > 2) {
+        // How long the note was held, as a bar from the tap.
+        var ex = Math.min(width - 10, xOf(tp[2]));
+        if (ex > tx + 2) {
+          s += '<rect x="' + tx + '" y="78" width="' + (ex - tx) + '" height="4" rx="2" fill="' + tp[1] + '" opacity="0.6"/>';
+        }
+      }
     });
     return s + '</svg>';
   }
@@ -639,7 +699,7 @@
   var TAP_PRAISE = ['Right on the beat!', 'Perfect timing!', 'Great rhythm!', 'You nailed it!'];
   var LENGTH = 10;
 
-  var settings = { mode: 'hear', level: 2, beats: 4, bpm: 80, strict: false, sound: 'drum' };
+  var settings = { mode: 'hear', level: 2, beats: 4, bpm: 80, strict: false, sound: 'drum', hold: false };
   var state;
   var timers = [];
   var raf = null;
@@ -785,6 +845,7 @@
       var yours = start + (bars - 1) * len;
       state.phase = 'tapping';
       state.taps = [];
+      state.ups = [];
       state.window = [yours - Math.min(0.35 * spb(), 0.25), yours + len + 0.3 * spb()];
       state.barStart = yours;
       state.result = null;
@@ -807,17 +868,49 @@
     });
   }
 
+  /* Whether holds are marked for this rhythm: with Hold notes on, in Tap
+     It, and in Echo only with the tone, since a drum or wood block can't
+     play a long note for the child to copy. */
+  function holdsCount(q) {
+    return settings.hold && (q.kind === 'tap' || settings.sound === 'tone');
+  }
+
+  /* The note being held down, if any: which tap it was, the key holding
+     it, and how to stop its tone. */
+  var held = null;
+
   function tap(e) {
     if (state.phase !== 'tapping' || !audio) { return; }
     var a = audio;
+    release(e);
     // A tap sounds like the notes: the drum or wood block, or with the
-    // tone, a knock.
-    if (settings.sound === 'tone') { knock(a); } else { hit(a, a.ctx.currentTime); }
+    // tone, a knock; with Hold notes on, the tone rings while it is held.
+    var stop = null;
+    if (settings.sound === 'tone' && settings.hold) { stop = heldTone(a); }
+    else if (settings.sound === 'tone') { knock(a); } else { hit(a, a.ctx.currentTime); }
     var t = eventTime(a, e);
     el.pad.classList.remove('is-hit');
     void el.pad.offsetWidth;
     el.pad.classList.add('is-hit');
-    if (t >= state.window[0] && t <= state.window[1]) { state.taps.push(t); }
+    var index = -1;
+    if (t >= state.window[0] && t <= state.window[1]) {
+      state.taps.push(t);
+      state.ups.push(state.window[1]);
+      index = state.taps.length - 1;
+    }
+    held = { index: index, key: e && e.type === 'keydown' ? e.code : null, stop: stop };
+  }
+
+  /* A key or finger coming up ends the note it was holding. */
+  function release(e) {
+    if (!held) { return; }
+    if (e && e.type === 'keyup' && e.code !== held.key) { return; }
+    if (e && /^pointer(up|cancel)$/.test(e.type) && held.key) { return; }
+    if (held.stop) { held.stop(); }
+    if (held.index >= 0 && audio && state.ups) {
+      state.ups[held.index] = Math.min(state.window[1], eventTime(audio, e));
+    }
+    held = null;
   }
 
   function finishTapping(a) {
@@ -826,7 +919,12 @@
     lightBeat(-1);
     var s = spb();
     var notes = onsets(q.bar).map(function (t) { return state.barStart + t * s; });
+    if (held) { release(null); }
     var r = judge(notes, state.taps, tolerance(q.bar, s, settings.strict));
+    r.holds = holdsCount(q) ? holdFaults(q.bar, r.hits, state.taps, state.ups, s) : r.hits.map(function () { return null; });
+    var short = r.holds.filter(function (f) { return f === 'short'; }).length;
+    var long = r.holds.filter(function (f) { return f === 'long'; }).length;
+    r.pass = r.pass && !short && !long;
     state.result = r;
     if (r.pass) {
       award(state.tries === 0 ? 1 : 0);
@@ -846,6 +944,8 @@
         if (r.extras.length) {
           parts.push(r.extras.length === 1 ? '1 tap was extra' : r.extras.length + ' taps were extra');
         }
+        if (short) { parts.push(short === 1 ? '1 note was let go too soon' : short + ' notes were let go too soon'); }
+        if (long) { parts.push(long === 1 ? '1 note was held too long' : long + ' notes were held too long'); }
         parts = [parts.join(' and ') + '.'];
       }
       state.phase = 'ready';
@@ -1061,10 +1161,19 @@
     var noteIdx = [];
     evs.forEach(function (e, i) { if (!e.rest) { noteIdx.push(i); } });
     o.colors = {};
-    r.hits.forEach(function (h, k) { o.colors[noteIdx[k]] = h >= 0 ? '#2e9e5b' : '#d0342c'; });
+    r.hits.forEach(function (h, k) {
+      o.colors[noteIdx[k]] = h >= 0 && !(r.holds && r.holds[k]) ? '#2e9e5b' : '#d0342c';
+    });
     var s = spb();
+    var badHold = {};
+    if (r.holds) { r.hits.forEach(function (h, k) { if (h >= 0 && r.holds[k]) { badHold[h] = true; } }); }
     o.taps = state.taps.map(function (t, i) {
-      return [(t - r.shift - state.barStart) / s, r.extras.indexOf(i) >= 0 ? '#d0342c' : '#2e9e5b'];
+      var tp = [(t - r.shift - state.barStart) / s, r.extras.indexOf(i) >= 0 || badHold[i] ? '#d0342c' : '#2e9e5b'];
+      if (r.holds && holdsCount(q)) {
+        var end = i + 1 < state.taps.length ? Math.min(state.ups[i], state.taps[i + 1]) : state.ups[i];
+        tp.push((end - r.shift - state.barStart) / s);
+      }
+      return tp;
     });
   }
 
@@ -1084,6 +1193,9 @@
     });
     opts.querySelectorAll('[data-sound]').forEach(function (b) {
       b.setAttribute('aria-pressed', String(b.dataset.sound === settings.sound));
+    });
+    opts.querySelectorAll('[data-hold]').forEach(function (b) {
+      b.setAttribute('aria-pressed', String((b.dataset.hold === 'yes') === settings.hold));
     });
     var line = opts.querySelector('.rq-level-text');
     if (line) { line.textContent = 'Level ' + settings.level + ': ' + LEVELS[settings.level - 1].text + '.'; }
@@ -1138,6 +1250,9 @@
     } else if (b.dataset.sound) {
       settings.sound = b.dataset.sound;
       drawLevels();
+    } else if (b.dataset.hold) {
+      settings.hold = b.dataset.hold === 'yes';
+      drawLevels();
     } else if (b === el.go) {
       primary();
     } else if (b === el.hear) {
@@ -1164,6 +1279,10 @@
     if (state.phase === 'tapping') { tap(e); }
     else { primary(); }
   });
+
+  window.addEventListener('pointerup', release);
+  window.addEventListener('pointercancel', release);
+  document.addEventListener('keyup', release);
 
   document.addEventListener('keydown', function (e) {
     if (e.target && /input|textarea|select/i.test(e.target.tagName)) { return; }
