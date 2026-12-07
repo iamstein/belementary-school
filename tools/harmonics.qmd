@@ -9,6 +9,11 @@ resources:
 [← Belementary School](../index.qmd)
 :::
 
+Press **Pluck** to pluck the string, then press any circle on the
+fretboard. Your finger touches the string there, and only some of its
+harmonics keep ringing, just as on a guitar, a violin or any string
+instrument.
+
 ```{=html}
 <div id="hv-tool" class="hv-tool">
   <div class="hv-string"><canvas aria-label="A guitar string over a fretboard. Tap the body to pluck it; hold a fret to touch the string there." role="img"></canvas></div>
@@ -112,12 +117,30 @@ resources:
   white-space: nowrap;
 }
 .hv-name sub { font-size: 0.6em; font-weight: 700; }
-.hv-off { min-height: 0.9rem; font-size: 0.65rem; color: #8a6a4a; line-height: 1; }
+.hv-step { min-height: 1rem; font-size: 0.8rem; font-weight: 700; color: #5a3a1e; line-height: 1.2; white-space: nowrap; }
+.hv-off { min-height: 0.8rem; font-size: 0.65rem; color: #8a6a4a; line-height: 1; }
+.hv-band {
+  margin: 0.1rem 0.1rem 0;
+  padding: 0.15rem 0.2rem 0;
+  border-top: 3px solid #b9844f;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #6b4a2b;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: clip;
+}
+.hv-band-0 { border-color: #d9c6aa; }
+.hv-band-2 { border-color: #8a5d33; }
+.hv-band-3 { border-color: #5a3a1e; }
 .hv-label { font-weight: 600; margin-right: 0.25rem; min-width: 9rem; }
 @media (max-width: 575.98px) {
   .hv-string canvas { height: 10rem; }
   .hv-bars { gap: 0.1rem; padding: 0.5rem 0.2rem 0.3rem; }
   .hv-name { font-size: 0.9rem; }
+  .hv-step, .hv-band { font-size: 0.62rem; }
+  .hv-band { margin: 0.1rem 0.05rem 0; padding: 0.1rem 0 0; white-space: normal; overflow: visible; line-height: 1.15; }
   .hv-well { height: 5rem; width: 80%; }
   .hv-label { flex-basis: 100%; }
 }
@@ -164,9 +187,10 @@ resources:
 
 - **String** picks one of a guitar's six strings, from the thickest, E~2~,
   to the thinnest, E~4~.
-- **Finger** puts the finger over the nearest fret, right on a harmonic's
-  still point if one is beside the fret, as guitarists play harmonics; or
-  right where you touch, which needs care to hit a harmonic exactly.
+- **Finger** puts the finger over the fret whose space you touch, the
+  wire on the space's bridge side, right on a harmonic's still point if
+  one is beside the fret, as guitarists play harmonics. **Anywhere** puts
+  it right where you touch, which needs care to hit a harmonic exactly.
 - **Harmonics on the string** draws each loud harmonic's own shape on the
   string in its bell colour, under the white string that adds them all up.
 - The tool remembers these settings on this device.
@@ -177,15 +201,15 @@ Tap the body of the guitar, to the right of the fretboard, or press
 **Pluck** or the space bar. The string swings in slow motion: a real low E
 string goes back and forth 82 times a second, far too fast to see.
 
-While it rings, press and hold over the **12th fret**, the one with two
-dots. The finger touches the string without pressing it down. The string
-now swings in two halves, with a still point under the finger, and the
-note jumps up an octave. Let go and it keeps ringing. This is a
+While it rings, press the **12th fret**, the space with two dots. The
+finger touches the string without pressing it down. The string now swings
+in two halves, with a still point under the finger, and the note jumps up
+an octave. Let go and it keeps ringing. This is a
 **harmonic**, and guitarists play them the same way.
 
 Other frets give other harmonics:
 
-| Hold over | String splits into | Note |
+| Press | String splits into | Note |
 |---|---|---|
 | Fret 12 | 2 parts | An octave up |
 | Fret 7 or 19 | 3 parts | An octave and a fifth up |
@@ -204,6 +228,13 @@ higher, harmonic 3 three times as fast, and so on. Each bar shows how loud
 one harmonic is right now, in the colour of the bell with the same name,
 so the harmonics of a low E make E, E, B, E, G♯, B: an E major chord. Tap a
 bar to hear its harmonic alone.
+
+The bands under the bars say how far above the open string each harmonic
+is. Harmonic 2 is an octave up, and harmonic 3, marked +5th in the same
+band, is an octave and a fifth up. Harmonics 4 to 7 are two octaves up and
+more, and 8 to 12 three octaves up and more. Each band starts on a
+harmonic twice the number of the one before: doubling a harmonic's number
+always takes it up an octave.
 
 A finger over fret 12 sits at the middle of the string. Harmonics 1, 3, 5
 and the other odd ones swing hardest there, so the finger stops them and

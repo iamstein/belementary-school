@@ -28,6 +28,16 @@ The seven games, and two tools:
 
 ## Status
 
+- **2026-12-07, the Harmonic Visualizer explained.** At Andy's request
+  the page opens with a short paragraph: press Pluck, then any circle on
+  the fretboard. Pressing anywhere in a fret's space, its dot included,
+  now counts as that fret, and even a quick tap touches the string for a
+  quarter of a second, so every dot gives a clean harmonic. The default
+  pluck moved to 93% of the way along, where no harmonic up to the 12th
+  comes out faint. Under the bars, bands mark the open string and 1, 2
+  and 3 octaves up, and each bar shows its interval above the octave,
+  such as +5th, so harmonic 3 reads as an octave and a fifth up; the
+  Ringing line says the same in words.
 - **2026-12-07, a Harmonic Visualizer.** Andy asked for one guitar string
   to pluck and watch in slow motion, with a finger to put on a fret so the
   string rings at a harmonic, the harmonics shown in bell colours by

@@ -19,8 +19,8 @@
   var FRETBOARD_END = 1 - Math.pow(2, -(FRETS + 0.6) / 12);   // a little past the last fret
   var SLOW = 0.45;       // turns a second for harmonic 1 on screen: slow motion
   var LEVEL = 0.07;      // loudness of one unit of harmonic
-  var FINGER_DAMP = 120; // how fast a finger stills a harmonic that moves under it, per second
-  var DEFAULT_PLUCK = 0.87;
+  var FINGER_DAMP = 400; // how fast a finger stills a harmonic that moves under it, per second
+  var DEFAULT_PLUCK = 0.93;   // where no harmonic up to the 12th comes out faint
   var STORE = 'harmonics-1';
 
   /* The bells' colours, C to B, as in games/bells.js. */
@@ -84,6 +84,20 @@
     };
   }
 
+  /* How far harmonic n sits above the open string: whole octaves, and the
+     interval above the last of them, to the nearest half step. */
+  var STEP_SHORT = ['', '♭2nd', '2nd', '♭3rd', '3rd', '4th', '♯4th', '5th', '♭6th', '6th', '♭7th', '7th'];
+  var STEP_WORDS = ['', 'a half step', 'a second', 'a minor third', 'a third', 'a fourth',
+                    'a sharp fourth', 'a fifth', 'a minor sixth', 'a sixth', 'a flat seventh', 'a seventh'];
+  var OCTAVE_WORDS = ['', 'an octave', 'two octaves', 'three octaves', 'four octaves'];
+  function interval(n) {
+    var steps = Math.round(12 * Math.log(n) / Math.LN2);
+    var oct = Math.floor(steps / 12), rest = steps - 12 * oct;
+    var words = n === 1 ? 'the open string' :
+      (OCTAVE_WORDS[oct] || oct + ' octaves') + (rest ? ' and ' + STEP_WORDS[rest] : '') + ' up';
+    return { octaves: oct, short: rest ? '+' + STEP_SHORT[rest] : '', words: words };
+  }
+
   function hertz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
 
   /* White or dark ink, whichever stands out more on a bell colour, as in
@@ -101,7 +115,7 @@
   }
 
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { fretAt: fretAt, touchNear: touchNear, pluckSizes: pluckSizes, fadeRate: fadeRate, harmonicNote: harmonicNote };
+    module.exports = { fretAt: fretAt, touchNear: touchNear, interval: interval, pluckSizes: pluckSizes, fadeRate: fadeRate, harmonicNote: harmonicNote };
   }
   if (typeof document === 'undefined') { return; }
 
@@ -435,11 +449,14 @@
       b.style.setProperty('--hv', h.color);
       b.style.setProperty('--hv-ink', letterOn(h.color));
       var off = Math.abs(h.cents) >= 15 ? (h.cents > 0 ? '+' : '−') + Math.abs(h.cents) + '¢' : '';
-      b.setAttribute('aria-label', 'Harmonic ' + n + ', ' + h.name + h.octave +
+      var iv = interval(n);
+      b.style.gridRow = '1';
+      b.setAttribute('aria-label', 'Harmonic ' + n + ', ' + h.name + h.octave + ', ' + iv.words +
         (off ? ', ' + off : '') + '. Tap to hear it alone.');
       b.innerHTML = '<span class="hv-num">' + n + '</span>' +
         '<span class="hv-well"><span class="hv-fill"></span></span>' +
         '<span class="hv-name">' + h.name + '<sub>' + h.octave + '</sub></span>' +
+        '<span class="hv-step">' + iv.short + '</span>' +
         '<span class="hv-off">' + off + '</span>';
       (function (n, b) {
         b.addEventListener('click', function () {
@@ -450,6 +467,22 @@
       })(n, b);
       barsBox.appendChild(b);
       bars.push(b.querySelector('.hv-fill'));
+    }
+    /* A band under the bars for each octave above the open string, so
+       harmonics 2 and 3 sit under "1 octave up", 4 to 7 under "2 octaves
+       up", and so on. The +5th and the like on each bar count from the
+       start of its band. */
+    var start = 1;
+    while (start <= BARS) {
+      var oct = interval(start).octaves;
+      var end = Math.min(BARS, 2 * start - 1);
+      var band = document.createElement('span');
+      band.className = 'hv-band hv-band-' + oct;
+      band.style.gridRow = '2';
+      band.style.gridColumn = start + ' / ' + (end + 1);
+      band.textContent = oct === 0 ? 'Open' : oct + (oct === 1 ? ' octave up' : ' octaves up');
+      barsBox.appendChild(band);
+      start *= 2;
     }
   }
 
@@ -475,17 +508,17 @@
       loudest = Math.max(loudest, l);
     }
     for (var j = 0; j < N; j++) {
-      if (loudness(j, sizeNow(j, t)) > 0.3 * loudest) { low = j; break; }
+      if (loudness(j, sizeNow(j, t)) > 0.5 * loudest) { low = j; break; }
     }
     var text;
-    if (total < LEVEL * 0.02 || low < 0) {
+    if (total < LEVEL * 0.006 || low < 0) {
       text = born > 0 && finger != null ? 'The finger stopped the string.' :
         'Tap the body of the guitar, or Pluck, to pluck the string.';
     } else {
       var h = harmonicNote(m, low + 1);
       text = 'Ringing: <b style="background:' + h.color + ';color:' + letterOn(h.color) + '">' +
         h.name + '<sub>' + h.octave + '</sub></b>' +
-        (low === 0 ? ', the open string' : ', harmonic ' + (low + 1));
+        (low === 0 ? ', the open string' : ', harmonic ' + (low + 1) + ', ' + interval(low + 1).words);
     }
     if (text !== lastStatus) {
       status.innerHTML = text;
@@ -508,18 +541,21 @@
 
   /* ---------- Taps ---------- */
 
-  /* Where a finger lands: over the nearest fret, or right where it is. */
+  /* A touch anywhere in a fret's space, the dot included, counts as that
+     fret, the wire on the space's bridge side, as a guitarist counts
+     frets. */
   function fingerAt(s) {
     if (settings.snap === 'anywhere') { return Math.max(0.005, Math.min(FRETBOARD_END, s)); }
-    var best = 1, bestD = 9;
-    for (var k = 1; k <= FRETS; k++) {
-      var d = Math.abs(fretAt(k) - s);
-      if (d < bestD) { bestD = d; best = k; }
-    }
-    return touchNear(best);
+    var k = 1;
+    while (k < FRETS && fretAt(k) < s) { k++; }
+    return touchNear(k);
   }
 
-  var fingerPointer = null;
+  /* A quick tap on the fretboard still touches the string for a quarter
+     of a second, about as long as a guitarist's touch, so it stills the
+     harmonics it should. */
+  var MIN_TOUCH = 0.25;
+  var fingerPointer = null, fingerDown = 0, liftTimer = null;
 
   canvas.addEventListener('pointerdown', function (e) {
     e.preventDefault();
@@ -533,6 +569,8 @@
     if (s < 0) { return; }
     getAudio();
     fingerPointer = e.pointerId;
+    fingerDown = now();
+    clearTimeout(liftTimer);
     try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* not offered */ }
     setFinger(fingerAt(s));
   });
@@ -545,7 +583,12 @@
   function lift(e) {
     if (e.pointerId !== fingerPointer) { return; }
     fingerPointer = null;
-    setFinger(null);
+    var wait = MIN_TOUCH - (now() - fingerDown);
+    if (wait > 0) {
+      liftTimer = setTimeout(function () { if (fingerPointer == null) { setFinger(null); } }, wait * 1000);
+    } else {
+      setFinger(null);
+    }
   }
   canvas.addEventListener('pointerup', lift);
   canvas.addEventListener('pointercancel', lift);
