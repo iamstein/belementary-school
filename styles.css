@@ -20,7 +20,8 @@
   border-radius: 12px;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
 }
-.home-picture { width: 18rem; flex: none; }
+/* as wide as it can be beside the title, up to 24rem, never past 45% of the row */
+.home-picture { width: min(24rem, 45%); flex: none; }
 .home-picture-foot { display: none; width: 100%; margin-bottom: 1rem; }
 @media (max-width: 767.98px) {
   .home-picture { display: none; }

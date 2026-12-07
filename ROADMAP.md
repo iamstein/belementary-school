@@ -37,6 +37,10 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
+- **2026-12-07, a bigger picture on the home page.** At Andy's request
+  the classroom picture beside the title grew from 18rem to 24rem wide,
+  never more than 45% of the row, so the title keeps one line down to the
+  narrowest screen that shows it there.
 - **2026-12-07, Pitch Quiz can stop the bells swinging.** At Andy's
   request Settings has an Animation row, On or Off, starting On. Off stops
   the swing when a bell rings; it is kept on the device under
