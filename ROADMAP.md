@@ -37,6 +37,9 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
+- **2026-12-07, a shorter footer.** At Andy's request the footer no
+  longer says "free, no ads, no data collected"; the About page still
+  says so, under No Ads, No Account, No Data Collected.
 - **2026-12-07, a Tools menu, and a fuller Exercises menu.** At Andy's
   request Tuner and Metronome moved from the navbar itself into a Tools
   menu, between Play and Harmonics, and Read and Play and Pitch Slider
