@@ -30,7 +30,7 @@ website:
     left:
       - href: index.qmd
         text: Home
-      - text: Quiz
+      - text: Exercises
         menu:
           - href: games/pitch-quiz.qmd
             text: Pitch

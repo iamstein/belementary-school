@@ -34,6 +34,8 @@ The seven games, the tuner, and six harmonics tools with an overview:
 
 ## Status
 
+- **2026-12-07, the Exercises menu.** At Andy's request the navbar's Quiz
+  menu is now called Exercises; it still holds Pitch, Note and Rhythm.
 - **2026-12-07, Harmonics Overview, tap to strike, and the navbar.** A new
   page, `tools/harmonics-overview.qmd`, is the first tile in the Harmonics
   section and the first item in the Harmonics menu. It has a moving card
