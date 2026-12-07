@@ -83,12 +83,17 @@ resources:
   <div class="cp-row" role="group" aria-label="Key">
     <span class="cp-label">Key</span>
     <button type="button" data-key="C">C</button>
-    <button type="button" data-key="G">G</button>
+    <button type="button" data-key="Db">D♭</button>
     <button type="button" data-key="D">D</button>
-    <button type="button" data-key="A">A</button>
+    <button type="button" data-key="Eb">E♭</button>
     <button type="button" data-key="E">E</button>
     <button type="button" data-key="F">F</button>
+    <button type="button" data-key="F#">F♯</button>
+    <button type="button" data-key="G">G</button>
+    <button type="button" data-key="Ab">A♭</button>
+    <button type="button" data-key="A">A</button>
     <button type="button" data-key="Bb">B♭</button>
+    <button type="button" data-key="B">B</button>
   </div>
   <div class="cp-row" role="group" aria-label="Sound">
     <span class="cp-label">Sound</span>
@@ -116,8 +121,9 @@ resources:
 <script src="chord-player.js"></script>
 ```
 
-- **Key** sets which chords the strips play. C, G, D, A, E and F are the
-  keys most ukulele and guitar song sheets are written in.
+- **Key** sets which chords the strips play, in any of the twelve keys.
+  C, G, D, A, E and F are the keys most ukulele and guitar song sheets are
+  written in.
 - **Sound** is the piano or the bells.
 - **Bass note** sets whether every chord plays its own bass note under it,
   or only the bass row plays bass notes.

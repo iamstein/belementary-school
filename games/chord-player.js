@@ -14,12 +14,13 @@
     { n: '1', at: 0 }, { n: '2m', at: 2, minor: true }, { n: '3m', at: 4, minor: true },
     { n: '4', at: 5 }, { n: '5', at: 7 }, { n: '6m', at: 9, minor: true }, { n: 'b7', at: 10 }
   ];
-  /* The keys: the uke and guitar keys of most song sheets, and B♭. A key
-     with flats in it, and C (for its B♭), names notes with flats. */
-  var KEYS = { C: 0, G: 7, D: 2, A: 9, E: 4, F: 5, Bb: 10 };
-  var FLAT_KEYS = { C: 1, F: 1, Bb: 1 };
-  var SHARPS = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
-  var FLATS = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B'];
+  /* All twelve keys, by their home note. */
+  var KEYS = { C: 0, Db: 1, D: 2, Eb: 3, E: 4, F: 5, 'F#': 6, G: 7, Ab: 8, A: 9, Bb: 10, B: 11 };
+  var LETTERS = 'CDEFGAB', NATURAL = [0, 2, 4, 5, 7, 9, 11];
+  /* How far up the scale each chord's root is, counting the home note as
+     0, so its letter can be counted from the key's: in E♭ the 4 is A♭,
+     not G♯, and in F♯ the 7 note is E, not F♭. */
+  var DEGREE = { '1': 0, '2m': 1, '3m': 2, '4': 3, '5': 4, '6m': 5, 'b7': 6 };
   /* Colours of the bells, by note, as on every page of the site. */
   var COLORS = ['#e0352b', '#ec5f2a', '#f08c25', '#f5b301', '#f2d91c', '#8cc63f',
                 '#3fae57', '#1fa39a', '#2f86c9', '#6c4fb5', '#a24bb0', '#d6418a'];
@@ -27,14 +28,24 @@
      octave from this note up, or the bass note within the octave below C3. */
   var PARTS = { high: 72, mid: 60, low: 48, bass: 36 };
 
-  function noteName(pc, key) { return (FLAT_KEYS[key] ? FLATS : SHARPS)[((pc % 12) + 12) % 12]; }
+  /* A note's name from its letter, and the sharp or flat that brings that
+     letter to the note. */
+  function spell(letter, pc) {
+    var d = ((pc - NATURAL[letter] + 18) % 12) - 6;
+    return LETTERS[letter] + (d === 1 ? '♯' : d === -1 ? '♭' : d === 2 ? '𝄪' : d === -2 ? '𝄫' : '');
+  }
+  function keyName(key) { return key.replace('b', '♭').replace('#', '♯'); }
+  function noteName(c, key) {
+    return spell((LETTERS.indexOf(key.charAt(0)) + DEGREE[c.n]) % 7, (KEYS[key] + c.at) % 12);
+  }
 
   /* A chord in a key: its root, name, notes and colour. */
   function chordIn(c, key) {
     var root = (KEYS[key] + c.at) % 12;
     return {
       n: c.n, number: c.n === 'b7' ? '♭7' : c.n, root: root,
-      name: noteName(root, key) + (c.minor ? 'm' : ''),
+      note: noteName(c, key),
+      name: noteName(c, key) + (c.minor ? 'm' : ''),
       pcs: [root, (root + (c.minor ? 3 : 4)) % 12, (root + 7) % 12],
       color: COLORS[root]
     };
@@ -91,7 +102,7 @@
       var part = function (p, label) {
         return '<button type="button" class="cp-part cp-' + p + '" data-i="' + i + '" data-part="' + p + '"' +
           ' aria-label="' + ch.name + ', ' + label + '">' +
-          (p === 'mid' ? '<b>' + ch.name + '</b><span>' + ch.number + '</span>' : p === 'bass' ? '<b>' + noteName(ch.root, settings.key) + '</b><span>bass</span>' :
+          (p === 'mid' ? '<b>' + ch.name + '</b><span>' + ch.number + '</span>' : p === 'bass' ? '<b>' + ch.note + '</b><span>bass</span>' :
             '<i aria-hidden="true">' + (p === 'high' ? '▲' : '▼') + '</i>') +
           '<kbd aria-hidden="true">' + KEYS_ROW[p].charAt(i) + '</kbd></button>';
       };
@@ -147,8 +158,8 @@
       var h = held[k];
       if (h.part === 'bass') { bass = chords[h.i]; } else { chord = chords[h.i]; }
     });
-    var text = chord ? chord.name + (bass && bass.root !== chord.root ? '/' + noteName(bass.root, settings.key) : '') :
-      bass ? noteName(bass.root, settings.key) + ' bass' : '';
+    var text = chord ? chord.name + (bass && bass.root !== chord.root ? '/' + bass.note : '') :
+      bass ? bass.note + ' bass' : '';
     shown.textContent = text || ' ';
     root.querySelectorAll('.cp-part').forEach(function (b) {
       var on = Object.keys(held).some(function (k) { return held[k].i === +b.dataset.i && held[k].part === b.dataset.part; });
@@ -208,7 +219,7 @@
         b.setAttribute('aria-pressed', String(b.dataset[key] === settings[key]));
       });
     });
-    root.querySelector('.cp-key').textContent = 'Key of ' + noteName(KEYS[settings.key], settings.key);
+    root.querySelector('.cp-key').textContent = 'Key of ' + keyName(settings.key);
   }
   opts.addEventListener('click', function (e) {
     var b = e.target.closest('button');

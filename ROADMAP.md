@@ -37,6 +37,10 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
+- **2026-12-07, Chord Player in every key.** At Andy's request the key
+  setting lists all twelve keys. Each chord's letter is counted up the
+  scale from the key's, so the names are spelled as in that key: A♭ in E♭,
+  not G♯, and C♭ as the ♭7 of D♭.
 - **2026-12-07, a rainbow for each section.** At Andy's request each
   section of the home page starts its rainbow again from red, so the
   colours are the same from section to section.
