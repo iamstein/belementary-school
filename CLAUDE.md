@@ -39,7 +39,7 @@ watch the publish run. Andy can revert.
   instrument is quiet strikes or plucks it at that spot, and a touch while
   it rings is a finger; the pipe is only blown with Blow.
 - The navbar has an Exercises menu (Pitch, Note, Rhythm), Read and Play, Pitch
-  Slider, the Play menu, Tuner and the Harmonics menu.
+  Slider, the Play menu, Tuner, Metronome and the Harmonics menu.
 - A right answer on the first try earns a star, and a right answer after a
   miss earns none.
 - Sound must work on an iPhone with the silent switch on, and after leaving

@@ -52,6 +52,8 @@ website:
             text: Uke Skywalker
       - href: tools/tuner.qmd
         text: Tuner
+      - href: tools/metronome.qmd
+        text: Metronome
       - text: Harmonics
         menu:
           - href: tools/harmonics-overview.qmd

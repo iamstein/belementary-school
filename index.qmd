@@ -45,24 +45,26 @@ screen. On a phone the picture moves to the foot of the page instead. -->
 
 ::: {.home-tiles}
 [[🎯]{.tile-pic} [Tuner]{.tile-name} [Tune a guitar or ukulele]{.tile-note}](tools/tuner.qmd){.tile-pink}
+
+[[⏱️]{.tile-pic} [Metronome]{.tile-name} [Keep a steady beat]{.tile-note}](tools/metronome.qmd){.tile-red}
 :::
 
 ## Harmonics
 
 ::: {.home-tiles}
-[[🌈]{.tile-pic} [Overview]{.tile-name} [Every instrument side by side]{.tile-note}](tools/harmonics-overview.qmd){.tile-red}
+[[🌈]{.tile-pic} [Overview]{.tile-name} [Every instrument side by side]{.tile-note}](tools/harmonics-overview.qmd){.tile-orange}
 
-[[🎻]{.tile-pic} [String]{.tile-name} [Pluck a string and see its harmonics]{.tile-note}](tools/string-harmonics.qmd){.tile-orange}
+[[🎻]{.tile-pic} [String]{.tile-name} [Pluck a string and see its harmonics]{.tile-note}](tools/string-harmonics.qmd){.tile-yellow}
 
-[[🪈]{.tile-pic} [Pipe]{.tile-name} [Blow a pipe and see its air move]{.tile-note}](tools/pipe-harmonics.qmd){.tile-yellow}
+[[🪈]{.tile-pic} [Pipe]{.tile-name} [Blow a pipe and see its air move]{.tile-note}](tools/pipe-harmonics.qmd){.tile-green}
 
-[[🪵]{.tile-pic} [Marimba]{.tile-name} [Strike a bar and see it bend]{.tile-note}](tools/marimba-harmonics.qmd){.tile-green}
+[[🪵]{.tile-pic} [Marimba]{.tile-name} [Strike a bar and see it bend]{.tile-note}](tools/marimba-harmonics.qmd){.tile-teal}
 
-[[🪘]{.tile-pic} [Drum]{.tile-name} [Hit a drum and see its patterns]{.tile-note}](tools/drum-harmonics.qmd){.tile-teal}
+[[🪘]{.tile-pic} [Drum]{.tile-name} [Hit a drum and see its patterns]{.tile-note}](tools/drum-harmonics.qmd){.tile-blue}
 
-[[🪙]{.tile-pic} [Gong]{.tile-name} [Strike a gong and see its patterns]{.tile-note}](tools/gong-harmonics.qmd){.tile-blue}
+[[🪙]{.tile-pic} [Gong]{.tile-name} [Strike a gong and see its patterns]{.tile-note}](tools/gong-harmonics.qmd){.tile-purple}
 
-[[🛎️]{.tile-pic} [Bell]{.tile-name} [Ring a bell and see how it bends]{.tile-note}](tools/bell-harmonics.qmd){.tile-purple}
+[[🛎️]{.tile-pic} [Bell]{.tile-name} [Ring a bell and see how it bends]{.tile-note}](tools/bell-harmonics.qmd){.tile-violet}
 :::
 
 ```{=html}

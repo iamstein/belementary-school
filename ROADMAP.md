@@ -12,7 +12,7 @@ the name is bells plus elementary school. They teach pitch, note reading and
 rhythm, and give two instruments to play and record. The website is the
 product, and it runs on a phone as it is; an iPhone app is on hold.
 
-The seven games, the tuner, and six harmonics tools with an overview:
+The seven games, the tuner and metronome, and six harmonics tools with an overview:
 
 | Game | What it does |
 |---|---|
@@ -24,6 +24,7 @@ The seven games, the tuner, and six harmonics tools with an overview:
 | Bells | 3 shelves of C to C, C4 to C7 (from C2 to C5 up to C5 to C8), grandparents to babies; record, save, send |
 | Piano | Recorded grand piano, 1 to 3 octaves, pedal, one note at a time or several; record, save, send |
 | Tuner (Tools) | Listens through the microphone; guitar, ukulele (high or low G) and baritone ukulele; tap a string to hear it |
+| Metronome (Tools) | 30 to 240 beats a minute with the Italian tempo name; 1 to 6 beats in a bar, the first accented; beats split in 2, 3 or 4; click, drum or wood block; tap to set the tempo |
 | Harmonics Overview (Harmonics) | A moving picture of each instrument's wave linking to its page, a table comparing them, and one chart of every instrument's partials |
 | String Harmonics (Harmonics) | One guitar string over a fretboard: pluck it, touch a fret to play a harmonic, see each harmonic's loudness in bell colours |
 | Pipe Harmonics (Harmonics) | A tube of air, open like a flute or closed like a clarinet: blow it, open a hole to keep some harmonics, see the air squeezed |
@@ -34,6 +35,15 @@ The seven games, the tuner, and six harmonics tools with an overview:
 
 ## Status
 
+- **2026-12-07, Metronome.** `tools/metronome.qmd` and `.js`, a tile after
+  the Tuner (the Harmonics tiles each moved one colour along) and its own
+  navbar link after Tuner. Each tick is booked on the sound engine's clock
+  a tenth of a second ahead, so it stays steady; in Chrome every tick came
+  exactly 0.250 seconds apart at 80 beats a minute split in three. The
+  drum and wood block are Rhythm Quiz's recordings, played higher and
+  louder on an accented first beat and quieter on the split ticks. Tap
+  sets the tempo from the last four gaps. It stops when the page is
+  hidden, since the phone pauses the sound then.
 - **2026-12-07, the iPhone app on hold.** Andy put the app on hold and
   chose three things to build next: a metronome, an interval exercise and
   Why Chords Sound Good. Next Steps now lists those, and the app's steps
@@ -349,7 +359,7 @@ The seven games, the tuner, and six harmonics tools with an overview:
 
 In order. Each is small enough for one sitting.
 
-1. **Metronome** (Tools). Beats a minute, beats in a bar with the first
+1. ~~**Metronome** (Tools).~~ Done 2026-12-07. Beats a minute, beats in a bar with the first
    accented, and the drum, wood block and tone sounds Rhythm Quiz uses,
    timed on the audio clock so it does not drift.
 2. **Interval exercise** (Exercises). Two bells ring, one after the other or

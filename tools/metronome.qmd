@@ -1,0 +1,158 @@
+---
+title: "Metronome"
+toc: false
+resources:
+  - metronome.js
+---
+
+::: {.back-link}
+[← Belementary School](../index.qmd)
+:::
+
+```{=html}
+<div id="mn-tool" class="mn-tool">
+  <div class="mn-board">
+    <div class="mn-lights" aria-hidden="true"></div>
+    <div class="mn-tempo">
+      <button type="button" class="mn-down" aria-label="One beat a minute slower">−</button>
+      <p><span class="mn-bpm">80</span><small>beats a minute</small></p>
+      <button type="button" class="mn-up" aria-label="One beat a minute faster">+</button>
+    </div>
+    <p class="mn-name"></p>
+    <input class="mn-slider" type="range" min="30" max="240" step="1" value="80" aria-label="Beats a minute">
+    <div class="mn-controls">
+      <button type="button" class="mn-start" aria-pressed="false">▶ Start</button>
+      <button type="button" class="mn-tap">Tap</button>
+    </div>
+  </div>
+</div>
+
+<style>
+.mn-tool {
+  --mn-ink: #5a2d82;
+  --mn-accent: #8a4fc0;
+  max-width: 32rem;
+  margin: 1.5rem auto;
+  font-size: 1.1rem;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+.mn-tool button {
+  font: inherit;
+  border: 2px solid var(--mn-accent);
+  background: #fff;
+  color: var(--mn-ink);
+  border-radius: 0.6rem;
+  cursor: pointer;
+}
+.mn-tool button[aria-pressed="true"] { background: var(--mn-accent); color: #fff; }
+.mn-board {
+  background: linear-gradient(#efe6fa, #faf6fe);
+  border-radius: 1rem;
+  padding: 1.2rem 0.9rem 1.3rem;
+  text-align: center;
+}
+.mn-lights { display: flex; justify-content: center; gap: 0.6rem; margin-bottom: 1rem; }
+.mn-light {
+  width: 2.8rem; height: 2.8rem; border-radius: 50%;
+  display: grid; place-items: center;
+  font-weight: 800; font-size: 1.1rem;
+  background: #ddd0ec; color: #7d6a96;
+  transition: transform 0.06s ease;
+}
+.mn-light.is-first { background: #f3d7a8; color: #8a5a14; }
+.mn-light.is-lit { background: var(--mn-accent); color: #fff; transform: scale(1.18); }
+.mn-light.is-first.is-lit { background: #e8862a; }
+.mn-tempo { display: flex; align-items: center; justify-content: center; gap: 1rem; }
+.mn-tempo p { margin: 0; line-height: 1; color: #2a1a40; min-width: 8rem; }
+.mn-bpm { display: block; font-size: 4.2rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.mn-tempo small { display: block; font-size: 0.95rem; color: #6b5a82; margin-top: 0.3rem; }
+.mn-tool .mn-down, .mn-tool .mn-up { width: 3.2rem; height: 3.2rem; font-size: 1.8rem; font-weight: 800; line-height: 1; }
+.mn-name { margin: 0.6rem 0 0.4rem; font-size: 1.3rem; font-weight: 700; font-style: italic; color: var(--mn-ink); }
+.mn-slider { width: 100%; max-width: 24rem; accent-color: var(--mn-accent); margin: 0.2rem 0 1rem; }
+.mn-controls { display: flex; justify-content: center; gap: 0.7rem; }
+.mn-tool .mn-start {
+  min-height: 3.2rem; padding: 0 2rem; font-size: 1.3rem; font-weight: 700;
+  background: var(--mn-accent); color: #fff; box-shadow: 0 4px 0 #5a2d82;
+}
+.mn-tool .mn-start[aria-pressed="true"] { background: #fff; color: var(--mn-ink); }
+.mn-tool .mn-tap { min-height: 3.2rem; padding: 0 1.6rem; font-size: 1.2rem; font-weight: 700; }
+.mn-tool .mn-tap.is-tapped { background: #efe6fa; }
+.mn-settings { display: grid; gap: 0.5rem; margin-top: 0.5rem; }
+.mn-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; }
+.mn-row button { min-height: 2.6rem; padding: 0 0.8rem; }
+.mn-label { font-weight: 600; margin-right: 0.25rem; min-width: 7.5rem; }
+@media (max-width: 575.98px) {
+  .mn-light { width: 2.3rem; height: 2.3rem; }
+  .mn-lights { gap: 0.4rem; }
+  .mn-label { flex-basis: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .mn-light { transition: none; } .mn-light.is-lit { transform: none; } }
+</style>
+```
+
+## Settings
+
+```{=html}
+<div id="mn-options" class="mn-tool mn-settings">
+  <div class="mn-row" role="group" aria-label="Beats in a bar">
+    <span class="mn-label">Beats in a bar</span>
+    <button type="button" data-beats="1">1</button>
+    <button type="button" data-beats="2">2</button>
+    <button type="button" data-beats="3">3</button>
+    <button type="button" data-beats="4">4</button>
+    <button type="button" data-beats="5">5</button>
+    <button type="button" data-beats="6">6</button>
+  </div>
+  <div class="mn-row" role="group" aria-label="Split each beat">
+    <span class="mn-label">Split each beat</span>
+    <button type="button" data-split="1">No</button>
+    <button type="button" data-split="2">In 2</button>
+    <button type="button" data-split="3">In 3</button>
+    <button type="button" data-split="4">In 4</button>
+  </div>
+  <div class="mn-row" role="group" aria-label="Sound">
+    <span class="mn-label">Sound</span>
+    <button type="button" data-sound="click">Click</button>
+    <button type="button" data-sound="drum">Drum</button>
+    <button type="button" data-sound="woodblock">Wood block</button>
+  </div>
+  <div class="mn-row" role="group" aria-label="Accent the first beat">
+    <span class="mn-label">First beat</span>
+    <button type="button" data-accent="on">Accented</button>
+    <button type="button" data-accent="off">Like the others</button>
+  </div>
+</div>
+<script src="../games/phone-audio.js"></script>
+<script src="metronome.js"></script>
+```
+
+- **Beats in a bar** sets how many lights there are, and how often the first
+  beat comes round. 4 is for most songs, 3 for a waltz, 2 for a march, and 6
+  for songs such as *Row, Row, Row Your Boat*. 1 gives a plain beat with no
+  bars.
+- **Split each beat** adds quieter ticks between the beats: 2 for eighth
+  notes, 3 for triplets, 4 for sixteenth notes.
+- **Sound** picks a made-up click or the drum and wood block from Rhythm
+  Quiz.
+- **First beat** makes the first beat of each bar louder, and higher for the
+  click, so you can hear where the bar starts.
+- The metronome remembers these settings on this device.
+
+## How to Use It
+
+Press **Start**, or the space bar, and the metronome ticks until you press
+**Stop**. Change the speed with **−** and **+**, the slider, or the arrow
+keys; it changes from the next tick. The number is beats a minute: 60 is
+one beat a second, and 120 is two.
+
+To match a song you already know, press **Tap** four or five times in time
+with it, and the metronome sets itself to your speed.
+
+The word under the number is the Italian name a piece of music might give
+for that speed, such as *Andante*, walking pace, or *Allegro*, quick and
+cheerful. Practise a hard passage slowly first, with the metronome, and
+turn it up a few beats a minute at a time once it feels easy.
+
+The metronome stops when you leave the page or switch to another app.
