@@ -28,6 +28,20 @@ The seven games, and two tools:
 
 ## Status
 
+- **2026-12-07, the Harmonic Visualizer explains itself.** The white
+  string is drawn thick and the coloured harmonics thin, and the opening
+  paragraph says the white string's swing is the coloured swings added
+  together. Under the bars, circles name the frets for each harmonic, and
+  tapping one plucks the string with a finger on that fret. New sections
+  at the foot of the page: a graph of the frequencies in a pluck; one
+  small graph per harmonic with its humps and the frets over its still
+  points; the same frequency graph after a finger on fret 12, with the
+  stopped harmonics dashed; and harmonics in music around the world, where
+  strings and pipes everywhere share whole-number harmonics and bells,
+  gongs and the metal bars of a gamelan do not. Andy asked for this as
+  western music against eastern; the page puts the line between kinds of
+  instrument instead, since a sitar or an erhu has the same harmonics as
+  a guitar.
 - **2026-12-07, the Harmonic Visualizer explained.** At Andy's request
   the page opens with a short paragraph: press Pluck, then any circle on
   the fretboard. Pressing anywhere in a fret's space, its dot included,

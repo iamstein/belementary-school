@@ -70,6 +70,20 @@
     return best;
   }
 
+  /* The frets that leave harmonic n as the lowest one ringing: those
+     whose touch lands on a still point of harmonic n and of no lower one. */
+  function fretsFor(n) {
+    var list = [];
+    for (var k = 1; k <= 24; k++) {
+      var q = touchNear(k);
+      for (var m = 1; m <= n; m++) {
+        if (Math.abs(Math.sin(m * Math.PI * q)) < 1e-6) { break; }
+      }
+      if (m === n) { list.push(k); }
+    }
+    return list;
+  }
+
   /* Harmonic n of a string whose open note is MIDI note m: its nearest
      note and how far off that note it is, in cents. */
   function harmonicNote(m, n) {
@@ -115,7 +129,7 @@
   }
 
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { fretAt: fretAt, touchNear: touchNear, interval: interval, pluckSizes: pluckSizes, fadeRate: fadeRate, harmonicNote: harmonicNote };
+    module.exports = { fretAt: fretAt, touchNear: touchNear, fretsFor: fretsFor, interval: interval, pluckSizes: pluckSizes, fadeRate: fadeRate, harmonicNote: harmonicNote };
   }
   if (typeof document === 'undefined') { return; }
 
@@ -385,8 +399,8 @@
         if (share < 0.06 || Math.abs(a) < 0.004) { continue; }
         var phase = Math.cos(2 * Math.PI * (j + 1) * SLOW * tt);
         c.strokeStyle = harmonicNote(m, j + 1).color;
-        c.globalAlpha = Math.min(0.85, 0.25 + 0.6 * share);
-        c.lineWidth = 2.5;
+        c.globalAlpha = Math.min(0.7, 0.2 + 0.5 * share);
+        c.lineWidth = 1.75;
         c.beginPath();
         for (var i = 0; i <= steps; i++) {
           var s = i / steps;
@@ -399,7 +413,8 @@
     }
     // the string itself, all harmonics together
     c.strokeStyle = '#fbf6ea';
-    c.lineWidth = 3;
+    c.lineWidth = Math.max(4.5, Math.min(7, H * 0.035));
+    c.lineCap = 'round';
     c.shadowColor = 'rgba(0,0,0,0.35)';
     c.shadowBlur = 3;
     c.beginPath();
@@ -484,6 +499,42 @@
       barsBox.appendChild(band);
       start *= 2;
     }
+    /* Under the bands, the frets to press for each harmonic, drawn as the
+       fretboard's circles. Tapping one plucks the string and touches that
+       fret. */
+    var caption = document.createElement('span');
+    caption.className = 'hv-caption';
+    caption.style.gridRow = '3';
+    caption.style.gridColumn = '1 / ' + (BARS + 1);
+    caption.textContent = 'Press this fret to hear the harmonic:';
+    barsBox.appendChild(caption);
+    for (var h = 1; h <= BARS; h++) {
+      var cell = document.createElement('span');
+      cell.className = 'hv-frets';
+      cell.style.gridRow = '4';
+      cell.style.gridColumn = String(h);
+      var frets = h === 1 ? [0] : fretsFor(h);
+      frets.forEach(function (k) {
+        var f = document.createElement('button');
+        f.type = 'button';
+        f.className = 'hv-fret' + (k === 0 ? ' is-open' : '');
+        f.textContent = k === 0 ? 'Open' : String(k);
+        f.setAttribute('aria-label', k === 0 ? 'Pluck the open string' : 'Pluck and touch fret ' + k);
+        f.addEventListener('click', function () { playFret(k); });
+        cell.appendChild(f);
+      });
+      barsBox.appendChild(cell);
+    }
+  }
+
+  /* Plucks the string with a finger on fret k for a moment, or open. */
+  function playFret(k) {
+    clearTimeout(liftTimer);
+    setFinger(k ? touchNear(k) : null);
+    pluck(DEFAULT_PLUCK);
+    if (k) {
+      liftTimer = setTimeout(function () { if (fingerPointer == null) { setFinger(null); } }, 400);
+    }
   }
 
   /* Bars on a scale of loudness in decibels, 48 dB from empty to full, so
@@ -537,6 +588,120 @@
     drawBars(t);
     drawStatus(t);
     requestAnimationFrame(frame);
+  }
+
+  /* ---------- The graphs further down the page ---------- */
+
+  var SVGNS = 'http://www.w3.org/2000/svg';
+
+  function chipSvg(x, y, h, size) {
+    var w = size * 1.9 + (h.name.length > 1 ? size * 0.6 : 0);
+    return '<rect x="' + (x - w / 2) + '" y="' + (y - size * 0.8) + '" width="' + w + '" height="' + (size * 1.3) +
+      '" rx="' + (size * 0.35) + '" fill="' + h.color + '"/>' +
+      '<text x="' + x + '" y="' + (y + size * 0.15) + '" text-anchor="middle" font-size="' + size +
+      '" font-weight="800" fill="' + letterOn(h.color) + '">' + h.name + '</text>';
+  }
+
+  /* The frequencies in one pluck at Pluck's spot, each as tall as its bar
+     would be. With `after`, the same pluck that long after a finger
+     touches at `q`: a harmonic it stopped is drawn as a grey dashed line
+     where it was. */
+  function spectrumSvg(q, after) {
+    var m = STRINGS[settings.string], f1 = hertz(m);
+    var sizes = pluckSizes(DEFAULT_PLUCK);
+    var W = 600, left = 30, right = 585, base = 170, top = 38;
+    var out = '';
+    var xOfF = function (f) { return left + (f / (12.6 * f1)) * (right - left); };
+    var heightOf = function (k, a) {
+      var l = loudness(k, a) / (LEVEL * 0.9);
+      var db = l > 0 ? 20 * Math.log(l) / Math.LN10 : -99;
+      return Math.max(0, Math.min(1, (db + 48) / 48)) * (base - top);
+    };
+    out += '<line x1="' + left + '" y1="' + base + '" x2="' + right + '" y2="' + base + '" stroke="#6b4a2b" stroke-width="2"/>';
+    out += '<text x="' + left + '" y="20" font-size="15" fill="#6b4a2b">↑ louder</text>';
+    for (var k = 0; k < BARS; k++) {
+      var n = k + 1, x = xOfF(n * f1), h = harmonicNote(m, n);
+      var before = heightOf(k, sizes[k]);
+      var a = q == null ? sizes[k] : sizes[k] * Math.exp(-fadeRate(n, q) * after);
+      var hgt = heightOf(k, a);
+      if (q != null && hgt < 0.15 * before) {
+        out += '<line x1="' + x + '" y1="' + base + '" x2="' + x + '" y2="' + (base - before) +
+          '" stroke="#b9a58a" stroke-width="3" stroke-dasharray="5 5"/>';
+        out += '<circle cx="' + x + '" cy="' + (base - before) + '" r="5" fill="none" stroke="#b9a58a" stroke-width="2"/>';
+      } else {
+        out += '<line x1="' + x + '" y1="' + base + '" x2="' + x + '" y2="' + (base - hgt) +
+          '" stroke="' + h.color + '" stroke-width="8" stroke-linecap="round"/>';
+        out += chipSvg(x, base - hgt - 14, h, 14);
+      }
+      out += '<text x="' + x + '" y="' + (base + 21) + '" text-anchor="middle" font-size="17" font-weight="700" fill="#3b2314">' +
+        Math.round(n * f1) + '</text>';
+    }
+    out += '<text x="' + ((left + right) / 2) + '" y="' + (base + 44) + '" text-anchor="middle" font-size="15" fill="#6b4a2b">' +
+      'vibrations a second (hertz)</text>';
+    return '<svg viewBox="0 0 ' + W + ' 222" role="img" aria-label="The frequencies in a pluck">' + out + '</svg>';
+  }
+
+  /* Harmonic n's shape along the string, at its widest swing up and down,
+     with its still points as white dots. */
+  function shapeSvg(n, color) {
+    var W = 300, x0s = 8, x1s = 292, mid = 40, amp = 27;
+    var xs = function (u) { return x0s + u * (x1s - x0s); };
+    var out = '<rect x="' + x0s + '" y="6" width="' + (xs(FRETBOARD_END) - x0s) + '" height="68" fill="#6b4226" opacity="0.13"/>';
+    for (var k = 1; k <= FRETS; k++) {
+      var fx = xs(fretAt(k)).toFixed(1);
+      out += '<line x1="' + fx + '" y1="6" x2="' + fx + '" y2="74" stroke="#b9a58a" stroke-width="0.8"/>';
+    }
+    var up = '', down = '';
+    for (var i = 0; i <= 120; i++) {
+      var u = i / 120, y = amp * Math.sin(n * Math.PI * u);
+      up += (i ? 'L' : 'M') + xs(u).toFixed(1) + ' ' + (mid - y).toFixed(1);
+      down += (i ? 'L' : 'M') + xs(u).toFixed(1) + ' ' + (mid + y).toFixed(1);
+    }
+    // a faint dark edge, so a yellow harmonic shows on the light card
+    out += '<path d="' + up + '" fill="none" stroke="#3b2314" stroke-width="4.5" opacity="0.25"/>';
+    out += '<path d="' + up + '" fill="none" stroke="' + color + '" stroke-width="3"/>';
+    out += '<path d="' + down + '" fill="none" stroke="' + color + '" stroke-width="3" opacity="0.45"/>';
+    out += '<line x1="' + x0s + '" y1="' + mid + '" x2="' + x1s + '" y2="' + mid + '" stroke="#6b4a2b" stroke-width="1" stroke-dasharray="3 3"/>';
+    for (var j = 0; j <= n; j++) {
+      out += '<circle cx="' + xs(j / n).toFixed(1) + '" cy="' + mid + '" r="4.5" fill="#fff" stroke="#3b2314" stroke-width="1.5"/>';
+    }
+    return '<svg viewBox="0 0 ' + W + ' 80" aria-hidden="true">' + out + '</svg>';
+  }
+
+  /* The frets where harmonic n is still, in order along the string. */
+  function stillFrets(n) {
+    var list = [];
+    for (var k = 1; k <= FRETS; k++) {
+      if (Math.abs(Math.sin(n * Math.PI * touchNear(k))) < 1e-6) { list.push(k); }
+    }
+    return list;
+  }
+
+  function joinAnd(list) {
+    if (list.length < 2) { return list.join(''); }
+    return list.slice(0, -1).join(', ') + ' and ' + list[list.length - 1];
+  }
+
+  function buildGraphs() {
+    var open = document.getElementById('hv-spectrum-open');
+    var touched = document.getElementById('hv-spectrum-12');
+    var shapes = document.getElementById('hv-shapes');
+    if (open) { open.innerHTML = spectrumSvg(null, 0); }
+    if (touched) { touched.innerHTML = spectrumSvg(0.5, 0.3); }
+    if (!shapes) { return; }
+    var m = STRINGS[settings.string], f1 = hertz(m), html = '';
+    for (var n = 1; n <= BARS; n++) {
+      var h = harmonicNote(m, n), still = stillFrets(n);
+      html += '<figure class="hv-shape">' +
+        '<figcaption><b>Harmonic ' + n + '</b> <span class="hv-chip" style="background:' + h.color + ';color:' + letterOn(h.color) + '">' +
+        h.name + '<sub>' + h.octave + '</sub></span> ' + Math.round(n * f1) + ' Hz</figcaption>' +
+        shapeSvg(n, h.color) +
+        '<p>' + n + (n === 1 ? ' hump' : ' humps') + '; ' +
+        (n === 1 ? 'still only at the two ends' :
+          still.length ? 'still over fret' + (still.length > 1 ? 's ' : ' ') + joinAnd(still) : 'no still point over a fret') +
+        '</p></figure>';
+    }
+    shapes.innerHTML = html;
   }
 
   /* ---------- Taps ---------- */
@@ -629,6 +794,7 @@
         for (var k = 0; k < N; k++) { size[k] = 0; }
         born = 0;
         buildBars();
+        buildGraphs();
       } else if (b.dataset.snap) {
         settings.snap = b.dataset.snap;
       } else if (b.dataset.parts) {
@@ -656,5 +822,11 @@
   layout();
   buildBars();
   showSettings();
+  // the graphs sit further down the page than this script
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', buildGraphs);
+  } else {
+    buildGraphs();
+  }
   requestAnimationFrame(frame);
 })();

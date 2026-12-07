@@ -14,6 +14,11 @@ fretboard. Your finger touches the string there, and only some of its
 harmonics keep ringing, just as on a guitar, a violin or any string
 instrument.
 
+The thick white line is the string. Each thin coloured line is one of its
+harmonics, in the colour of its bar below, and the white string's swing is
+all the coloured swings added together. Under the bars are the frets to
+press for each harmonic.
+
 ```{=html}
 <div id="hv-tool" class="hv-tool">
   <div class="hv-string"><canvas aria-label="A guitar string over a fretboard. Tap the body to pluck it; hold a fret to touch the string there." role="img"></canvas></div>
@@ -66,7 +71,7 @@ instrument.
 .hv-tool .hv-pluck:active { transform: translateY(3px); box-shadow: 0 1px 0 #8a5d33; }
 .hv-bars {
   display: grid;
-  grid-template-columns: repeat(12, 1fr);
+  grid-template-columns: repeat(12, minmax(0, 1fr));
   gap: 0.3rem;
   margin-top: 1rem;
   padding: 0.6rem 0.5rem 0.4rem;
@@ -132,14 +137,46 @@ instrument.
   text-overflow: clip;
 }
 .hv-band-0 { border-color: #d9c6aa; }
+.hv-caption { margin-top: 0.7rem; font-size: 0.85rem; font-weight: 600; color: #6b4a2b; text-align: center; }
+.hv-frets { display: flex; flex-direction: column; align-items: center; gap: 0.25rem; padding-top: 0.25rem; }
+.hv-tool .hv-fret {
+  width: 2.1rem;
+  height: 2.1rem;
+  padding: 0;
+  border: 2px solid #6b4226;
+  border-radius: 50%;
+  background: #efe4cc;
+  color: #3b2314;
+  font-size: 0.85rem;
+  font-weight: 800;
+  line-height: 1;
+}
+.hv-tool .hv-fret.is-open { width: auto; min-width: 2.1rem; padding: 0 0.3rem; border-radius: 1rem; font-size: 0.7rem; }
+.hv-tool .hv-fret:active { background: #6b4226; color: #fff; }
 .hv-band-2 { border-color: #8a5d33; }
 .hv-band-3 { border-color: #5a3a1e; }
 .hv-label { font-weight: 600; margin-right: 0.25rem; min-width: 9rem; }
+.hv-graph { max-width: 40rem; margin: 0.5rem auto 1rem; padding: 0.6rem 0.6rem 0.2rem; background: #fdf3e3; border-radius: 0.8rem; }
+.hv-graph svg { display: block; width: 100%; height: auto; font-family: system-ui, -apple-system, sans-serif; }
+.hv-graph-note { margin: 0.2rem 0 0; font-size: 0.85rem; color: #6b4a2b; text-align: center; }
+.hv-shapes { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 0.7rem; margin: 0.5rem 0 1rem; }
+.hv-shape { margin: 0; padding: 0.5rem 0.6rem 0.4rem; background: #fdf3e3; border-radius: 0.8rem; }
+.hv-shape figcaption { font-size: 0.95rem; color: #3b2314; }
+.hv-shape svg { display: block; width: 100%; height: auto; margin: 0.3rem 0; }
+.hv-shape p { margin: 0; font-size: 0.85rem; color: #6b4a2b; }
+.hv-chip { display: inline-block; padding: 0 0.35rem; border-radius: 0.4rem; font-weight: 800; }
+.hv-chip sub { font-size: 0.65em; }
 @media (max-width: 575.98px) {
   .hv-string canvas { height: 10rem; }
   .hv-bars { gap: 0.1rem; padding: 0.5rem 0.2rem 0.3rem; }
   .hv-name { font-size: 0.9rem; }
   .hv-step, .hv-band { font-size: 0.62rem; }
+  .hv-shapes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.4rem; }
+  .hv-shape { padding: 0.4rem 0.4rem 0.3rem; }
+  .hv-shape figcaption { font-size: 0.8rem; }
+  .hv-shape p { font-size: 0.72rem; }
+  .hv-tool .hv-fret { width: 1.5rem; height: 1.5rem; border-width: 1.5px; font-size: 0.68rem; }
+  .hv-tool .hv-fret.is-open { min-width: 0; width: 100%; padding: 0; font-size: 0.5rem; }
   .hv-band { margin: 0.1rem 0.05rem 0; padding: 0.1rem 0 0; white-space: normal; overflow: visible; line-height: 1.15; }
   .hv-well { height: 5rem; width: 80%; }
   .hv-label { flex-basis: 100%; }
@@ -236,10 +273,11 @@ more, and 8 to 12 three octaves up and more. Each band starts on a
 harmonic twice the number of the one before: doubling a harmonic's number
 always takes it up an octave.
 
-A finger over fret 12 sits at the middle of the string. Harmonics 1, 3, 5
-and the other odd ones swing hardest there, so the finger stops them and
-their bars drop. Harmonics 2, 4, 6 and the other even ones are still at the
-middle, so the finger does not stop them and they keep ringing.
+The circles at the bottom are the frets to press for each harmonic, the
+same numbers as under the fretboard. Tapping one plucks the string with a
+finger on that fret for a moment. Some harmonics have more than one fret:
+harmonic 3 rings from fret 7 or fret 19, a third or two thirds of the way
+along the string.
 
 Harmonics 7 and 11 fall between the keys of a piano. The small number
 under them says how far off the nearest note they are, in cents, a
@@ -249,3 +287,84 @@ The sound is made from the same harmonics as the bars, at their real
 pitches, so what you hear is what you see. The higher harmonics fade
 sooner, as on a real guitar, which is why a pluck starts bright and ends
 mellow.
+
+## What a Pluck Is Made Of
+
+A finger or a pick pulls the string into a bent shape and lets go. That
+shape is many harmonics added together, so a plucked string plays all of
+its harmonics at once: the open string's frequency, 82 vibrations a second
+on a low E, and every whole-number multiple of it, 165, 247, 330 and up.
+The graph shows the frequencies in one press of **Pluck**, each as tall as
+its bar would be just after the pluck. They are evenly spaced, one
+open-string frequency apart.
+
+```{=html}
+<div class="hv-graph" id="hv-spectrum-open"></div>
+```
+
+Where the string is plucked sets how loud each harmonic starts. **Pluck**
+plucks near the bridge, which starts every harmonic up to the 12th and
+gives the bright sound of a guitar played there. A pluck right on one of
+a harmonic's still points does not start that harmonic at all.
+
+## The Shape of Each Harmonic
+
+Each harmonic swings in its own shape, a wave with a whole number of
+humps between the nut and the bridge: harmonic 1 has one hump, harmonic 2
+two, and harmonic 12 twelve. Between the humps are still points, the white
+dots, where that harmonic never moves. Each graph shows a harmonic at its
+widest swing up and, paler, down. The brown part is the fretboard, with its
+frets, and the frets listed under each graph are the ones over a still
+point.
+
+```{=html}
+<div class="hv-shapes" id="hv-shapes"></div>
+```
+
+The more humps, the faster a harmonic swings: harmonic 3 goes back and
+forth three times for each time harmonic 1 does, so it sounds three times
+the frequency.
+
+## What the Finger Does
+
+A finger laid lightly on the string pushes back on whatever moves under
+it. Every harmonic that swings at that spot rubs against the finger and
+loses its swing within a fraction of a second. A harmonic with a still
+point under the finger crosses zero there and never moves, so the finger
+does not slow it, and it keeps ringing.
+
+Fret 12 is the middle of the string. Harmonics 1, 3, 5 and the other odd
+ones have a hump there, swinging their widest, so the finger stops them.
+Harmonics 2, 4, 6 and the other even ones have a still point there, so they
+keep ringing, and the lowest of them, harmonic 2, is the note you hear, an
+octave up. This graph is the same pluck a third of a second after a finger
+touches fret 12:
+
+```{=html}
+<div class="hv-graph" id="hv-spectrum-12"></div>
+<p class="hv-graph-note">The grey dashed lines are the harmonics the finger stopped.</p>
+```
+
+Fret 7 is a third of the way along. Harmonics 3, 6, 9 and 12 have still
+points there, so they ring, and the note is harmonic 3, an octave and a
+fifth up. Lifting the finger changes nothing after that: the harmonics it
+stopped are gone, and the ones still ringing never touched it.
+
+## Harmonics in Music Around the World
+
+Strings and pipes, from a guitar or a violin to a flute, an organ or a
+voice, make every note out of these same whole-number harmonics. The
+octave, the fifth and the major third, the steps western music builds its
+chords from, are harmonics 2, 3 and 5 brought down into one octave: an E
+major chord sits inside every low E on a guitar, as the bars show. Strings
+and pipes in other music have the same harmonics: a sitar from India, an
+erhu from China and a shakuhachi flute from Japan make whole-number
+harmonics too.
+
+Bells, gongs, metal bars and drums are different. They are not thin
+strings or narrow columns of air, so their overtones do not come at whole
+multiples of the lowest one. A church bell's strongest overtones include a
+minor third instead of a major one. The gamelan orchestras of Indonesia are
+mostly gongs and metal bars, and they play in scales, slendro and pelog,
+whose steps do not match a piano's. One idea is that each musical tradition
+chose the steps that sound best with the overtones of its own instruments.
