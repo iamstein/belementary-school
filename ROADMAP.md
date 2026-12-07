@@ -9,8 +9,8 @@ something was settled.
 
 Free music games for anyone, with no ads, no account and no data collected;
 the name is bells plus elementary school. They teach pitch, note reading and
-rhythm, and give two instruments to play and record. The site is the product today; an iPhone app
-in the App Store is the goal, worked on from time to time.
+rhythm, and give two instruments to play and record. The website is the
+product, and it runs on a phone as it is; an iPhone app is on hold.
 
 The seven games, the tuner, and six harmonics tools with an overview:
 
@@ -34,6 +34,10 @@ The seven games, the tuner, and six harmonics tools with an overview:
 
 ## Status
 
+- **2026-12-07, the iPhone app on hold.** Andy put the app on hold and
+  chose three things to build next: a metronome, an interval exercise and
+  Why Chords Sound Good. Next Steps now lists those, and the app's steps
+  moved to their own section.
 - **2026-12-07, the Exercises menu.** At Andy's request the navbar's Quiz
   menu is now called Exercises; it still holds Pitch, Note and Rhythm.
 - **2026-12-07, Harmonics Overview, tap to strike, and the navbar.** A new
@@ -345,34 +349,41 @@ The seven games, the tuner, and six harmonics tools with an overview:
 
 In order. Each is small enough for one sitting.
 
-1. ~~**Point the domain at the site.**~~ Done 2026-12-05: four `A` records
-   for `@` to GitHub Pages and `www` to `iamstein.github.io` at GoDaddy, the
-   custom domain set in Pages, HTTPS enforced. The domain is verified at
-   <https://github.com/settings/pages> through a `TXT` record at GoDaddy
-   named `_github-pages-challenge-iamstein`, which stops another repository
-   claiming it; leave that record in place.
-2. ~~**Retire the TrinityMetrics copy.**~~ Done 2026-12-05.
-3. **Finish the name checks.** Search "Belementary" at
-   <https://tmsearch.uspto.gov> and in the App Store on a phone. Consider also
-   registering bellementary.com, the likely misspelling.
-4. **Make it a home-screen app.** A web app manifest, icons, and a service
-   worker that stores the pages, scripts and the 3.4 MB of sounds, so the games
-   install from Safari's Share menu and work offline. Free, and the App Store
-   version needs the same offline bundle.
-5. **Try it as a real iPhone app for free.** Wrap the site with Capacitor and
-   install from Xcode with a free Apple ID; the app lasts 7 days per install.
-   Enough to see whether it feels like an app before paying.
-6. **Join the Apple Developer Program** ($99 a year), if step 5 is worth it.
-7. **Automate builds.** A GitHub Actions workflow on a macOS runner builds the
-   app and uploads it to TestFlight on each push that changes the games, with
-   the App Store Connect API key as a repository secret. Releases are then
-   submitted from the App Store Connect app on a phone.
-8. **Write the store listing.** Name *Belementary School*, a subtitle such as
-   *Music for Kids: Pitch & Rhythm*, screenshots, age rating, and a privacy
-   policy and support page on belementaryschool.com; `about.qmd` may do for
-   both.
+1. **Metronome** (Tools). Beats a minute, beats in a bar with the first
+   accented, and the drum, wood block and tone sounds Rhythm Quiz uses,
+   timed on the audio clock so it does not drift.
+2. **Interval exercise** (Exercises). Two bells ring, one after the other or
+   together, and the child names the step between them, building on Pitch
+   Quiz's relative mode.
+3. **Why Chords Sound Good** (Harmonics). Two notes and both sets of
+   harmonics on one chart: an octave or a fifth lines many of them up, a
+   half step or a tritone leaves them clashing, and the beating can be
+   heard.
+4. **Finish the name check.** Search "Belementary" at
+   <https://tmsearch.uspto.gov>. Consider also registering bellementary.com,
+   the likely misspelling.
+
+Done: the domain points at the site (2026-12-05, four `A` records for `@` to
+GitHub Pages and `www` to `iamstein.github.io` at GoDaddy, HTTPS enforced;
+the domain is verified at <https://github.com/settings/pages> through a
+`TXT` record at GoDaddy named `_github-pages-challenge-iamstein`, which stops
+another repository claiming it, so leave that record in place), and the
+TrinityMetrics copy is retired (2026-12-05).
+
+### On Hold: the iPhone App
+
+Put on hold on 2026-12-07; see Decisions Made. The steps, if it comes back:
+a home-screen web app (manifest, icons, a service worker storing the pages
+and the 3.4 MB of sounds, to install from Safari's Share menu and work
+offline); a free trial wrapped with Capacitor and installed from Xcode with
+a free Apple ID; the Apple Developer Program at $99 a year; a GitHub Actions
+build on a macOS runner uploading to TestFlight; and a store listing, with
+the name, a subtitle such as *Music for Kids: Pitch & Rhythm*, screenshots,
+an age rating, and `about.qmd` as the privacy policy and support page.
 
 ## Open Decisions
+
+These three matter only if the iPhone app comes back.
 
 - **Seller name.** An individual developer account shows Andy's legal name as
   the seller. Only an organization account, which needs a free D-U-N-S number,
@@ -386,14 +397,19 @@ In order. Each is small enough for one sitting.
 
 ## Decisions Made
 
+- **The iPhone app is on hold** (2026-12-07). Everything works on the
+  website, and the website runs on a phone, so there is no strong reason
+  for an app. Andy tries each page on a phone as it is built.
+- **High or Low waits** (2026-12-07). Too basic for Andy and Andy's daughter
+  for now; it stays in Ideas for Later.
 - **Built for one child first** (2026-12-05). What gets made next is what
   Andy's own child will play. Ideas aimed at other audiences wait.
 - **The tuner stays as it is** (2026-12-06). Dedicated tuner apps, and
   clip-on tuners that sense the string's vibration, will beat a web page
   built in a day, so the tuner is kept as a free, ad-free option without
   further work for now. Andy may return to it; see Ideas for Later.
-- **No physics explainers** (2026-12-05; the Harmonic Visualizer is the
-  exception Andy asked for on 2026-12-07). Chrome Music Lab and PhET already
+- **No physics explainers** (2026-12-05; the harmonics pages, and Why
+  Chords Sound Good, are the exceptions Andy asked for on 2026-12-07). Chrome Music Lab and PhET already
   cover string modes, building a sound from harmonics, spectra and Fourier
   series, free and without ads, so the site links to them. Considered
   and dropped: string modes (built as `sound/string-modes.qmd`, kept hidden),
@@ -494,7 +510,7 @@ sound rather than words. Agreed as worth doing on 2026-12-05.
   is learning to read music, and a lit bell would allow playing without
   reading the notes. Read and Play, which lights the note on the staff
   rather than the bell, was built instead.
-- **High or low.** Two bells ring; tap the higher. The faces hint at first
+- **High or low.** Too basic for now (2026-12-07). Two bells ring; tap the higher. The faces hint at first
   (babies high, grandpas low), then go, and the notes move closer together.
 - **Same or different.** Two short tunes; tap match or no match, then which
   note changed.
