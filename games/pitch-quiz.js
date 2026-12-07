@@ -497,7 +497,11 @@
   var START_LEVEL = 4; // the white keys, C to high C, around middle C
   var settings = { notes: LEVELS[START_LEVEL - 1].notes.slice(),
                    octaves: LEVELS[START_LEVEL - 1].octaves.slice(),
-                   tonic: 'scale' };  // the Play C and Play scale buttons: 'off', 'c' or 'scale'
+                   tonic: 'scale',   // the Play C and Play scale buttons: 'off', 'c' or 'scale'
+                   swing: 'on' };    // whether a bell swings when it rings
+  // the swing is kept on this device; the other settings start fresh each visit
+  var STORE = 'pitch-quiz-1';
+  try { if ((JSON.parse(localStorage.getItem(STORE)) || {}).swing === 'off') { settings.swing = 'off'; } } catch (e) { /* private mode */ }
   var state;
   var PRAISE = ['Yes!', 'Nice!', 'You got it!', 'Great!', 'Right!', 'Super!'];
 
@@ -510,6 +514,7 @@
     tonic: root.querySelector('.pq-tonic'),
     scale: root.querySelector('.pq-scale'),
     tonicButtons: opts.querySelector('.pq-tonic-buttons'),
+    swingButtons: opts.querySelector('.pq-swing-buttons'),
     bells: root.querySelector('.pq-bells'),
     status: root.querySelector('.pq-status'),
     review: root.querySelector('.pq-review'),
@@ -564,6 +569,9 @@
     }).join('');
     el.tonicButtons.querySelectorAll('[data-tonic]').forEach(function (b) {
       b.setAttribute('aria-pressed', String(b.dataset.tonic === settings.tonic));
+    });
+    el.swingButtons.querySelectorAll('[data-swing]').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.dataset.swing === settings.swing));
     });
     el.tonic.hidden = settings.tonic === 'off';
     el.scale.hidden = settings.tonic !== 'scale';
@@ -711,6 +719,7 @@
 
   function swing(node) {
     node.classList.remove('is-ringing');
+    if (settings.swing === 'off') { return; }
     void node.offsetWidth; // restart the animation
     node.classList.add('is-ringing');
   }
@@ -845,6 +854,12 @@
     else if (b === el.listen) { listen(); }
     else if (b === el.tonic) { tonic(); }
     else if (b === el.scale) { scale(); }
+    else if (b.dataset.swing) {
+      settings.swing = b.dataset.swing;
+      try { localStorage.setItem(STORE, JSON.stringify({ swing: settings.swing })); } catch (err) { /* private mode */ }
+      if (settings.swing === 'off') { root.querySelectorAll('.is-ringing').forEach(function (n) { n.classList.remove('is-ringing'); }); }
+      drawSettings();
+    }
     else if (b.dataset.tonic) { settings.tonic = b.dataset.tonic; if (settings.tonic !== 'scale') { hush(); } drawSettings(); }
     else if (b === el.again) { newGame(); }
     else if (b.dataset.level) { setLevel(Number(b.dataset.level)); }

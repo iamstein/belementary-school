@@ -280,6 +280,13 @@ resources:
       <button type="button" data-tonic="scale" aria-pressed="true">C and scale</button>
     </span>
   </div>
+  <div class="pq-row" role="group" aria-label="Animation">
+    <span class="pq-label">Animation</span>
+    <span class="pq-swing-buttons">
+      <button type="button" data-swing="on" aria-pressed="true">On</button>
+      <button type="button" data-swing="off" aria-pressed="false">Off</button>
+    </span>
+  </div>
   <p class="pq-range"></p>
 </div>
 <script src="phone-audio.js"></script>
@@ -312,6 +319,8 @@ resources:
   plays C and the S key plays the scale. Hear C starts on C and scale, for
   someone new to music; Off hides both buttons, for practising perfect
   pitch.
+- **Animation** sets whether a bell swings when it rings. It starts on, and
+  the game remembers Off on this device.
 
 C and high C are different notes when one octave is on: C4 and C5. With more
 than one octave on, the high C of one octave is the C of the next, so either C

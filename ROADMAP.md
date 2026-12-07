@@ -37,6 +37,10 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
+- **2026-12-07, Pitch Quiz can stop the bells swinging.** At Andy's
+  request Settings has an Animation row, On or Off, starting On. Off stops
+  the swing when a bell rings; it is kept on the device under
+  `pitch-quiz-1`, though the game's other settings still start fresh.
 - **2026-12-07, a shorter footer.** At Andy's request the footer no
   longer says "free, no ads, no data collected"; the About page still
   says so, under No Ads, No Account, No Data Collected.
