@@ -37,6 +37,9 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
+- **2026-12-07, a rainbow for each section.** At Andy's request each
+  section of the home page starts its rainbow again from red, so the
+  colours are the same from section to section.
 - **2026-12-07, Chord Player.** Andy asked for a Play page for playing
   chords, one button per chord, and was unsure how to give higher and
   lower chords and other bass notes. The answer follows GarageBand's chord
