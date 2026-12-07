@@ -37,6 +37,12 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
+- **2026-12-07, the marimba bar is drawn with its arch.** At Andy's
+  request the bar at the top of Marimba Harmonics is shaped like a real
+  marimba bar: a flat top, full depth near the ends and a long arch
+  carved up under the middle, as in the pictures further down the page.
+  The arch bends with the bar as it rings, and the cords start at its
+  underside. The plain bar stays a straight block.
 - **2026-12-07, Mute on the struck and plucked harmonics pages.** At
   Andy's request String, Marimba, Drum, Gong and Bell Harmonics have a
   **Mute** button beside Pluck or Strike: a whole hand laid on the

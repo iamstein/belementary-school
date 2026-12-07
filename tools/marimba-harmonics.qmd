@@ -12,7 +12,7 @@ resources:
 
 Press **Strike** to hit the bar, or tap the bar while it is quiet to hit it
 right where you tap. Then press one of the numbered marks above it. You are looking at a marimba bar from the side, hanging on a cord at the
-two dark holes. The thick bar is every partial added together, and each
+two dark holes, with the arch carved under its middle that tunes it. The thick bar is every partial added together, and each
 thin coloured line is one partial, in the colour of its bar below. A finger
 on a mark leaves ringing only the partials that are still there.
 **Mute** stops the whole bar at once, like a hand laid on it.

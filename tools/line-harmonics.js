@@ -468,11 +468,23 @@
     }
   }
 
+  /* How deep a marimba bar is along its length, as a share of its ends:
+     full depth near each end, then an arch carved up into the underside,
+     leaving the middle under two fifths as deep, as in the pictures
+     further down the page. */
+  function depth(s) {
+    var u = Math.min(1, Math.max(0, (Math.min(s, 1 - s) - 0.12) / 0.38));
+    var lift = Math.sin(u * Math.PI / 2);
+    return 1 - 0.62 * lift * lift;
+  }
+
   /* The bar: seen from the side, bending, hung on cords through the two
      points where its lowest partial is still. */
   function drawBar(t) {
-    var c = c2, sw = swings(t), steps = 160, px = H * 0.4, thick = Math.max(12, H * 0.08);
+    var c = c2, sw = swings(t), steps = 160, px = H * 0.4;
     var marimba = settings.bar === 'marimba';
+    // a marimba bar is cut deeper, so the arch under it shows
+    var thick = Math.max(12, H * 0.08) * (marimba ? 1.7 : 1), top = thick * 0.4;
     function yAt(s, only) {
       var y = 0;
       for (var k = 0; k < N; k++) { if (only == null || only === k) { y += sw[k] * P[k].shape(s); } }
@@ -481,7 +493,7 @@
     // a resonator tube under a marimba bar
     if (marimba) {
       c.fillStyle = '#b8bcc4';
-      c.fillRect(xOf(0.5) - thick * 0.9, midY + thick * 1.4, thick * 1.8, H * 0.95 - midY - thick * 1.4);
+      c.fillRect(xOf(0.5) - thick * 0.55, midY + thick * 1.1, thick * 1.1, H * 0.95 - midY - thick * 1.1);
     }
     // the cord's posts
     var cords = zeros(P[0].shape);
@@ -489,7 +501,7 @@
     c.lineWidth = 3;
     cords.forEach(function (x) {
       c.beginPath();
-      c.moveTo(xOf(x), midY);
+      c.moveTo(xOf(x), midY - top + thick * (marimba ? depth(x) : 1));
       c.lineTo(xOf(x), H * 0.95);
       c.stroke();
     });
@@ -511,27 +523,31 @@
         c.globalAlpha = 1;
       }
     }
-    // the bar itself, as a thick band along its middle line
-    c.lineCap = 'butt';
+    // the bar itself: a flat top, bending with the partials, and under it
+    // the full depth of the bar, or a marimba bar's arch
     c.lineJoin = 'round';
     c.beginPath();
     for (var q = 0; q <= steps; q++) {
       var sq = q / steps;
-      if (q === 0) { c.moveTo(xOf(sq), yAt(sq)); } else { c.lineTo(xOf(sq), yAt(sq)); }
+      if (q === 0) { c.moveTo(xOf(sq), yAt(sq) - top); } else { c.lineTo(xOf(sq), yAt(sq) - top); }
     }
-    c.strokeStyle = marimba ? '#7a4a22' : '#6b7079';
-    c.lineWidth = thick + 3;
-    c.stroke();
-    c.strokeStyle = marimba ? '#c98a4b' : '#c9ccd1';
-    c.lineWidth = thick;
+    for (var u = steps; u >= 0; u--) {
+      var su = u / steps;
+      c.lineTo(xOf(su), yAt(su) - top + thick * (marimba ? depth(su) : 1));
+    }
+    c.closePath();
+    c.fillStyle = marimba ? '#c98a4b' : '#c9ccd1';
     c.globalAlpha = 0.92;
-    c.stroke();
+    c.fill();
     c.globalAlpha = 1;
-    // the cord holes
+    c.strokeStyle = marimba ? '#7a4a22' : '#6b7079';
+    c.lineWidth = 2;
+    c.stroke();
+    // the cord holes, through the bar near its top
     c.fillStyle = '#3b2314';
     cords.forEach(function (x) {
       c.beginPath();
-      c.arc(xOf(x), yAt(x), Math.max(2.5, thick * 0.18), 0, 2 * Math.PI);
+      c.arc(xOf(x), yAt(x) - top + thick * 0.3, Math.max(2.5, Math.min(5, thick * 0.12)), 0, 2 * Math.PI);
       c.fill();
     });
     // where the mallet hits, for a moment
@@ -540,7 +556,7 @@
       c.globalAlpha = 1 - since / 0.5;
       c.fillStyle = '#f5b51f';
       c.beginPath();
-      c.arc(xOf(sx), yAt(sx) - thick, 8 + 16 * since, 0, 2 * Math.PI);
+      c.arc(xOf(sx), yAt(sx) - top - 12, 8 + 16 * since, 0, 2 * Math.PI);
       c.fill();
       c.globalAlpha = 1;
     }
@@ -551,7 +567,7 @@
       c.strokeStyle = '#a86b4a';
       c.lineWidth = 2;
       c.beginPath();
-      c.ellipse(xOf(finger), yAt(finger) - thick * 0.9, 9, 14, 0, 0, 2 * Math.PI);
+      c.ellipse(xOf(finger), yAt(finger) - top - 12, 9, 14, 0, 0, 2 * Math.PI);
       c.fill();
       c.stroke();
     }
