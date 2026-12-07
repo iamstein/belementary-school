@@ -159,21 +159,15 @@ def scene():
         p.append(f'<line x1="{nx + 10.5}" x2="{nx + 10.5}" y1="{ny - 2}" y2="{ny - 44}" stroke="#f4f1e8" stroke-width="2.4"/>')
         p.append(f'<text x="{nx}" y="{by + bh - 22}" text-anchor="middle" font-size="34" font-family="Chalkduster, sans-serif" fill="{col}">{n}</text>')
 
-    # A clock on the wall, and a rainbow of bunting.
+    # A clock on the wall at eleven o'clock in the morning.
     cx, cy = 1112, 92
     p.append(f'<circle cx="{cx}" cy="{cy}" r="46" fill="#fff" stroke="#e0352b" stroke-width="7"/>')
     for k in range(12):
         a = k * math.pi / 6
         p.append(f'<circle cx="{cx + 36 * math.sin(a):.1f}" cy="{cy - 36 * math.cos(a):.1f}" r="2.6" fill="{INK}"/>')
     p.append(f'<path d="M{cx} {cy} L{cx} {cy - 28}" stroke="{INK}" stroke-width="4" stroke-linecap="round"/>'
-             f'<path d="M{cx} {cy} L{cx + 20} {cy + 8}" stroke="{INK}" stroke-width="5" stroke-linecap="round"/>'
+             f'<path d="M{cx} {cy} L{cx - 10.8:.1f} {cy - 18.7:.1f}" stroke="{INK}" stroke-width="5" stroke-linecap="round"/>'
              f'<circle cx="{cx}" cy="{cy}" r="4" fill="{INK}"/>')
-    flags = [COLORS[i] for i in (0, 2, 4, 5, 7, 8, 9, 11)]
-    p.append('<path d="M1040 172 Q1115 196 1190 172" stroke="#8a5a2f" stroke-width="2" fill="none"/>')
-    for k, col in enumerate(flags[:6]):
-        fx = 1046 + k * 25
-        fy = 172 + 24 * (1 - ((fx - 1115) / 75) ** 2) * 0.98
-        p.append(f'<path d="M{fx - 10} {fy - 3} L{fx + 10} {fy + 1} L{fx - 1} {fy + 26} Z" fill="{col}"/>')
 
     # The teacher: a grandma bell with glasses, singing, her pointer on the C.
     t_col, ts, tx, ty = COLORS[8], 2.4, 0, 330
