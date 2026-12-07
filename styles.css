@@ -62,3 +62,6 @@
 .home-tiles a.tile-blue   { --gb: #2b7fc4; --gb-tint: #dfeefa; }
 .home-tiles a.tile-purple { --gb: #5a4fcf; --gb-tint: #e8e6fa; }
 .home-tiles a.tile-violet { --gb: #a24bb0; --gb-tint: #f4e3f6; }
+/* Past violet the rainbow turns back toward red through pink, so the
+   tiles on the home page run in rainbow order from first to last. */
+.home-tiles a.tile-pink   { --gb: #d6407f; --gb-tint: #fce4ee; }
