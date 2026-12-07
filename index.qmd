@@ -46,7 +46,11 @@ screen. On a phone the picture moves to the foot of the page instead. -->
 ::: {.home-tiles}
 [[🎯]{.tile-pic} [Tuner]{.tile-name} [Tune a guitar or ukulele]{.tile-note}](tools/tuner.qmd){.tile-pink}
 
-[[🎻]{.tile-pic} [Harmonic Visualizer]{.tile-name} [Pluck a string and see its harmonics]{.tile-note}](tools/harmonics.qmd){.tile-red}
+[[🎻]{.tile-pic} [String Harmonics]{.tile-name} [Pluck a string and see its harmonics]{.tile-note}](tools/string-harmonics.qmd){.tile-red}
+
+[[🛎️]{.tile-pic} [Bell Harmonics]{.tile-name} [Ring a bell and see how it bends]{.tile-note}](tools/bell-harmonics.qmd){.tile-orange}
+
+[[🪙]{.tile-pic} [Gong Harmonics]{.tile-name} [Strike a gong and see its patterns]{.tile-note}](tools/gong-harmonics.qmd){.tile-yellow}
 :::
 
 ```{=html}

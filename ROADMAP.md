@@ -12,7 +12,7 @@ the name is bells plus elementary school. They teach pitch, note reading and
 rhythm, and give two instruments to play and record. The site is the product today; an iPhone app
 in the App Store is the goal, worked on from time to time.
 
-The seven games, and two tools:
+The seven games, and four tools:
 
 | Game | What it does |
 |---|---|
@@ -24,10 +24,31 @@ The seven games, and two tools:
 | Bells | 3 shelves of C to C, C4 to C7 (from C2 to C5 up to C5 to C8), grandparents to babies; record, save, send |
 | Piano | Recorded grand piano, 1 to 3 octaves, pedal, one note at a time or several; record, save, send |
 | Tuner (Tools) | Listens through the microphone; guitar, ukulele (high or low G) and baritone ukulele; tap a string to hear it |
-| Harmonic Visualizer (Tools) | One guitar string over a fretboard: pluck it, touch a fret to play a harmonic, see each harmonic's loudness in bell colours |
+| String Harmonics (Tools) | One guitar string over a fretboard: pluck it, touch a fret to play a harmonic, see each harmonic's loudness in bell colours |
+| Bell Harmonics (Tools) | A church bell seen from below: strike it, touch its rim to keep some partials, see how each bends the rim |
+| Gong Harmonics (Tools) | A flat gong: strike it, touch it anywhere, see each partial's pattern of still lines and rings |
 
 ## Status
 
+- **2026-12-07, Bell Harmonics and Gong Harmonics.** The Harmonic
+  Visualizer is now String Harmonics, at `tools/string-harmonics.html`;
+  the old address redirects there. Two pages share
+  `tools/round-harmonics.js` and `.css`, with the same model as the
+  string: a strike starts each partial by how much it moves where it is
+  struck, each fades at its own rate, and a finger fades whatever moves
+  under it. The bell is seen from below, its rim bending into 2 to 6 bumps,
+  with the nine partials of a well-tuned church bell (hum, prime, tierce,
+  quint, nominal, deciem, undeciem, duodeciem, upper octave) on a C5
+  prime; numbered marks on the rim keep the partials with that many bumps.
+  Only the rim is modelled, so the still rings up a bell's side are
+  described, not simulated. The gong is a flat plate seen from the front,
+  shaded lighter and darker as it moves, with nine partials at a free
+  plate's ratios (1, 1.73, 2.33, 3.91, 4.11, 6.30, 6.71, 7.34, 8.94) on C3;
+  the shapes are Bessel functions with still rings at roughly a free
+  plate's places. Each page has cards of every partial's shape and a
+  graph of its partials against a string's harmonics. The partials,
+  ratios and ring positions are from memory of the bell and plate
+  acoustics literature and want checking against a source.
 - **2026-12-07, harmonics over the fret, at true size.** Andy found it
   confusing that the guitar's dots sit between the frets while harmonics
   ring over the fret wires. The dots stay where a guitar has them, and the

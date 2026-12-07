@@ -1,0 +1,118 @@
+/* Bell Harmonics and Gong Harmonics: the picture, the bars of partials
+   and the graphs, in the same look as String Harmonics. */
+.rh-tool {
+  max-width: 52rem;
+  margin: 1rem auto 1.5rem;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+.rh-tool button {
+  font: inherit;
+  border: 2px solid #b9844f;
+  background: #fff;
+  color: #6b4a2b;
+  border-radius: 0.6rem;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.rh-tool button[aria-pressed="true"] { background: #b9844f; color: #fff; }
+.rh-picture canvas {
+  display: block;
+  width: 100%;
+  height: 20rem;
+  border-radius: 0.8rem;
+  background: #fdf3e3;
+  touch-action: none;
+  cursor: pointer;
+}
+.rh-status { min-height: 1.6rem; margin: 0.6rem 0 0.3rem; text-align: center; font-size: 1.15rem; color: #3b2314; }
+.rh-status b { font-size: 1.3rem; padding: 0 0.45rem; border-radius: 0.5rem; }
+.rh-controls { display: flex; justify-content: center; }
+.rh-tool .rh-strike {
+  min-height: 3rem;
+  padding: 0 2.2rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  background: #b9844f;
+  color: #fff;
+  box-shadow: 0 4px 0 #8a5d33;
+}
+.rh-tool .rh-strike:active { transform: translateY(3px); box-shadow: 0 1px 0 #8a5d33; }
+.rh-bars {
+  display: grid;
+  gap: 0.3rem;
+  margin-top: 1rem;
+  padding: 0.6rem 0.5rem 0.5rem;
+  background: #fdf3e3;
+  border-radius: 0.8rem;
+}
+.rh-tool .rh-bar {
+  --hv: #e0352b;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  min-width: 0;
+  padding: 0.2rem 0 0.1rem;
+  border: none;
+  background: none;
+}
+.rh-num { min-height: 2rem; font-size: 0.75rem; font-weight: 700; color: #8a6a4a; text-align: center; line-height: 1.1; hyphens: manual; display: flex; align-items: flex-end; }
+.hv-well {
+  position: relative;
+  width: 70%;
+  max-width: 2.2rem;
+  height: 6.5rem;
+  border-radius: 0.4rem;
+  background: #efe2cc;
+  overflow: hidden;
+}
+.hv-fill { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: var(--hv); border-radius: 0.4rem 0.4rem 0 0; }
+.rh-bar.is-ringing .hv-well { box-shadow: 0 0 0 3px var(--hv); }
+.hv-name {
+  min-width: 80%;
+  padding: 0.05rem 0.15rem;
+  border-radius: 0.45rem;
+  background: var(--hv);
+  color: var(--hv-ink, #fff);
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+}
+.hv-name sub { font-size: 0.6em; font-weight: 700; }
+.hv-step { min-height: 1rem; font-size: 0.8rem; font-weight: 700; color: #5a3a1e; line-height: 1.2; white-space: nowrap; }
+.hv-off { min-height: 0.8rem; font-size: 0.65rem; color: #8a6a4a; line-height: 1; }
+.hv-caption { margin-top: 0.7rem; font-size: 0.85rem; font-weight: 600; color: #6b4a2b; text-align: center; }
+.hv-frets { display: flex; flex-direction: column; align-items: center; gap: 0.25rem; padding-top: 0.25rem; }
+.rh-tool .hv-fret { width: 2.1rem; height: 2.1rem; padding: 0; border-radius: 50%; font-size: 0.95rem; font-weight: 800; line-height: 1; }
+.hv-graph { max-width: 40rem; margin: 0.5rem auto 1rem; padding: 0.6rem 0.6rem 0.2rem; background: #fdf3e3; border-radius: 0.8rem; }
+.hv-graph svg { display: block; width: 100%; height: auto; font-family: system-ui, -apple-system, sans-serif; }
+.hv-graph-note { margin: 0.2rem 0 0; font-size: 0.85rem; color: #6b4a2b; text-align: center; }
+.hv-shapes { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 0.7rem; margin: 0.5rem 0 1rem; }
+.hv-shape { margin: 0; padding: 0.5rem 0.6rem 0.4rem; background: #fdf3e3; border-radius: 0.8rem; }
+.hv-shape figcaption { font-size: 0.95rem; color: #3b2314; }
+.hv-shape svg, .hv-shape canvas { display: block; width: 70%; max-width: 9rem; height: auto; margin: 0.4rem auto; }
+.hv-shape p { margin: 0; font-size: 0.85rem; color: #6b4a2b; }
+.hv-chip { display: inline-block; padding: 0 0.35rem; border-radius: 0.4rem; font-weight: 800; }
+.hv-chip sub { font-size: 0.65em; }
+.rh-settings { display: grid; gap: 0.5rem; margin-top: 0.5rem; }
+.rh-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; }
+.rh-row button { min-height: 2.6rem; padding: 0 0.8rem; }
+.rh-label { font-weight: 600; margin-right: 0.25rem; min-width: 9rem; }
+@media (max-width: 575.98px) {
+  .rh-picture canvas { height: 17rem; }
+  .rh-bars { gap: 0.1rem; padding: 0.5rem 0.2rem 0.4rem; }
+  .rh-num { font-size: 0.55rem; }
+  .hv-name { font-size: 0.85rem; }
+  .hv-step { font-size: 0.6rem; }
+  .hv-well { height: 5rem; width: 80%; }
+  .rh-tool .hv-fret { width: 1.6rem; height: 1.6rem; font-size: 0.75rem; }
+  .hv-shapes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.4rem; }
+  .hv-shape { padding: 0.4rem 0.4rem 0.3rem; }
+  .hv-shape figcaption { font-size: 0.8rem; }
+  .hv-shape p { font-size: 0.72rem; }
+  .rh-label { flex-basis: 100%; }
+}

@@ -1,8 +1,10 @@
 ---
-title: "Harmonic Visualizer"
+title: "String Harmonics"
 toc: false
+aliases:
+  - harmonics.html
 resources:
-  - harmonics.js
+  - string-harmonics.js
 ---
 
 ::: {.back-link}
@@ -221,7 +223,7 @@ press for each harmonic.
   </div>
 </div>
 <script src="../games/phone-audio.js"></script>
-<script src="harmonics.js"></script>
+<script src="string-harmonics.js"></script>
 ```
 
 - **String** picks one of a guitar's six strings, from the thickest, E~2~,
@@ -362,8 +364,14 @@ stopped are gone, and the ones still ringing never touched it.
 
 ## Harmonics in Music Around the World
 
-Strings and pipes, from a guitar or a violin to a flute, an organ or a
-voice, make every note out of these same whole-number harmonics. The
+Strings and pipes make every note out of these same whole-number
+harmonics. A pipe here is a tube of air: the air inside a flute, a
+clarinet, a trumpet or an organ pipe swings back and forth along the tube,
+in humps much like a string's. A voice works the same way. The vocal folds
+in the throat open and close the same way over and over, and anything that
+repeats exactly makes only whole-number harmonics; the throat and mouth are
+a tube that makes some of those harmonics louder than others, which is how
+an "ee" and an "oo" on the same note sound different. The
 octave, the fifth and the major third, the steps western music builds its
 chords from, are harmonics 2, 3 and 5 brought down into one octave: an E
 major chord sits inside every low E on a guitar, as the bars show. Strings

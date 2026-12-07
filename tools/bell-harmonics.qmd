@@ -1,0 +1,141 @@
+---
+title: "Bell Harmonics"
+toc: false
+resources:
+  - round-harmonics.js
+  - round-harmonics.css
+---
+
+::: {.back-link}
+[← Belementary School](../index.qmd)
+:::
+
+Press **Strike** to ring the bell, then press one of the numbered marks
+around its rim. You are looking up into the bell from underneath: the dark
+middle is the inside of the bell, and the bronze ring is its rim. The thick
+rim is every partial added together, and each thin coloured ring is one
+partial, in the colour of its bar below. A finger on a mark leaves ringing
+only the partials whose rim is still there.
+
+```{=html}
+<link rel="stylesheet" href="round-harmonics.css">
+<div id="rh-tool" class="rh-tool" data-instrument="bell">
+  <div class="rh-picture"><canvas aria-label="A bell seen from below. Tap inside it to strike it; hold a mark on its rim to touch it there." role="img"></canvas></div>
+  <p class="rh-status" role="status" aria-live="polite"></p>
+  <div class="rh-controls"><button type="button" class="rh-strike">Strike</button></div>
+  <div class="rh-bars" role="group" aria-label="The bell's partials, as loud as they are now"></div>
+</div>
+```
+
+## Settings
+
+```{=html}
+<div id="rh-options" class="rh-tool rh-settings">
+  <div class="rh-row" role="group" aria-label="Partials on the rim">
+    <span class="rh-label">Partials on the rim</span>
+    <button type="button" data-parts="show">Show</button>
+    <button type="button" data-parts="hide">Hide</button>
+  </div>
+  <div class="rh-row" role="group" aria-label="Sound">
+    <span class="rh-label">Sound</span>
+    <button type="button" data-sound="on">On</button>
+    <button type="button" data-sound="off">Off</button>
+  </div>
+</div>
+<script src="../games/phone-audio.js"></script>
+<script src="round-harmonics.js"></script>
+```
+
+- **Partials on the rim** draws each loud partial's own rim as a thin ring
+  in its colour, under the thick rim that adds them all up.
+- The tool remembers these settings on this device.
+
+## How a Bell Rings
+
+A string swings in humps along its length. A bell is a bronze cup, and it
+rings by bending: the rim squeezes into an oval one way, then the other
+way, over and over. That is the **hum**, the lowest sound a bell makes.
+Other partials bend the rim into three bumps, four, five or six, all at the
+same time and each at its own speed. The picture is in slow motion and drawn
+larger than a real bell bends, by the same amount everywhere, so a partial
+that fades or is stopped shrinks in the picture just as much.
+
+Tap inside the bell or press **Strike**, and the clapper, the brown ball on
+the left, hits the rim. A strike starts every partial at once, each bent
+outward where the clapper hits.
+
+## A Church Bell's Partials
+
+The sounds a bell makes are called **partials**, not harmonics, because
+they do not all fall at whole-number multiples of one note. Bell founders
+have named the strongest ones. This bell is tuned the way many church bells
+have been tuned since about 1900, by shaving metal from inside the bell, and
+its prime is C~5~:
+
+| Partial | Times the prime | Note | How far above the prime |
+|---|---|---|---|
+| Hum | 0.5 | C~4~ | An octave below |
+| Prime | 1 | C~5~ | The same note |
+| Tierce | 1.2 | E♭~5~ (D♯ on the bells) | A minor third |
+| Quint | 1.5 | G~5~ | A fifth |
+| Nominal | 2 | C~6~ | An octave |
+| Deciem | 2.5 | E~6~ | An octave and a third |
+| Undeciem | 2.67 | F~6~ | An octave and a fourth |
+| Duodeciem | 3 | G~6~ | An octave and a fifth |
+| Upper octave | 4 | C~7~ | Two octaves |
+
+The **tierce** is what makes a bell sound like a bell. A string has a
+major third among its harmonics, as the E major chord inside a low E
+shows; a church bell has a minor third, a little sad, right above its
+prime. Real bells are a few cents off these numbers, each in its own way.
+
+The note people say a church bell plays, its **strike note**, is usually
+the prime. The ear makes it out mostly from the nominal, the duodeciem and
+the upper octave, which sit at 2, 3 and 4 times the prime, just like
+harmonics 2, 3 and 4 of a string. The ear hears the note they have in
+common even after the prime itself has faded. The hum lasts longest: listen
+for it after the rest has died away.
+
+The grey dashed lines in this graph are the harmonics of a string tuned to
+the bell's hum, and the coloured lines are the bell's partials. Most of
+the partials sit on a string harmonic; the tierce and the undeciem do not.
+
+```{=html}
+<div class="hv-graph" id="rh-compare"></div>
+```
+
+## The Shape of Each Partial
+
+Each card shows one partial's rim at its widest bend out and, paler, in,
+seen from below as in the picture. The white dots are the points on the
+rim that stay still. A bell also has still rings running around its side,
+from the rim up toward the top; the picture shows only the rim, so the
+hum and the prime, which bend the rim the same way, differ only in their
+rings: the prime has one and the hum none.
+
+```{=html}
+<div class="hv-shapes" id="rh-shapes"></div>
+```
+
+## What a Finger on the Rim Does
+
+A finger on the rim works as it does on a string. Every partial that moves
+under the finger rubs against it and fades within a fraction of a second;
+a partial that is still there keeps ringing. The numbered marks are the
+spots, measured from the clapper, where the partials with that many bumps
+are still:
+
+- **Mark 2** leaves the hum, the prime and the undeciem, which bend the rim
+  into an oval, and the upper octave as well, since its rim is still at
+  every point where theirs is.
+- **Mark 3** leaves the tierce and the quint, a minor third and a fifth.
+- **Mark 4** leaves the nominal and the deciem.
+- **Mark 5** leaves the duodeciem, and **Mark 6** the upper octave.
+
+A real bell ringer stops a bell with a whole hand, which stops everything.
+Touching one spot lightly, as here, is how a guitarist plays a harmonic;
+on a real bell the still rings up its side would matter too, which this
+page leaves out.
+
+Handbells are tuned another way: their second partial is a twelfth above
+the first, three times its frequency, so a handbell has no minor third.

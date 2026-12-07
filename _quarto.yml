@@ -52,8 +52,12 @@ website:
         menu:
           - href: tools/tuner.qmd
             text: Tuner
-          - href: tools/harmonics.qmd
-            text: Harmonic Visualizer
+          - href: tools/string-harmonics.qmd
+            text: String Harmonics
+          - href: tools/bell-harmonics.qmd
+            text: Bell Harmonics
+          - href: tools/gong-harmonics.qmd
+            text: Gong Harmonics
     right:
       - href: explore.qmd
         text: More

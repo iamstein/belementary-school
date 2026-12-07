@@ -1,4 +1,4 @@
-/* Harmonic Visualizer: one guitar string over a fretboard. Plucking it
+/* String Harmonics: one guitar string over a fretboard. Plucking it
    starts its first 24 harmonics at once, each at the size the pluck gives
    it, and the picture shows them added together in slow motion. A finger
    held lightly on the string damps every harmonic that moves at that

@@ -1,0 +1,110 @@
+---
+title: "Gong Harmonics"
+toc: false
+resources:
+  - round-harmonics.js
+  - round-harmonics.css
+---
+
+::: {.back-link}
+[← Belementary School](../index.qmd)
+:::
+
+Press **Strike** to hit the gong, then press anywhere on its face. You are
+looking straight at a flat bronze gong. Where the metal moves toward you it
+turns lighter, and where it moves away it turns darker. The pattern is every
+partial added together, and the bars below show how loud each one is. A
+finger on the gong leaves ringing only the partials that are still where it
+touches.
+
+```{=html}
+<link rel="stylesheet" href="round-harmonics.css">
+<div id="rh-tool" class="rh-tool" data-instrument="gong">
+  <div class="rh-picture"><canvas aria-label="A flat gong. Hold anywhere on it to touch it there." role="img"></canvas></div>
+  <p class="rh-status" role="status" aria-live="polite"></p>
+  <div class="rh-controls"><button type="button" class="rh-strike">Strike</button></div>
+  <div class="rh-bars" role="group" aria-label="The gong's partials, as loud as they are now"></div>
+</div>
+```
+
+## Settings
+
+```{=html}
+<div id="rh-options" class="rh-tool rh-settings">
+  <div class="rh-row" role="group" aria-label="Strike">
+    <span class="rh-label">Strike</span>
+    <button type="button" data-spot="edge">Off centre</button>
+    <button type="button" data-spot="centre">Centre</button>
+  </div>
+  <div class="rh-row" role="group" aria-label="Sound">
+    <span class="rh-label">Sound</span>
+    <button type="button" data-sound="on">On</button>
+    <button type="button" data-sound="off">Off</button>
+  </div>
+</div>
+<script src="../games/phone-audio.js"></script>
+<script src="round-harmonics.js"></script>
+```
+
+- **Strike** sets where the mallet hits, at the dashed circle: part way
+  out from the middle, or right in the middle.
+- The tool remembers these settings on this device.
+
+## How a Gong Rings
+
+A gong is a round plate of bronze. Struck, it bends in patterns across its
+whole face, all at the same time and each at its own speed. Some patterns
+have **still lines** straight across the gong, some have **still rings**
+around its middle, and some have both. The metal on either side of a still
+line or ring moves the opposite way: one side lighter while the other is
+darker. The picture is in slow motion and drawn at one scale, so a partial
+that fades or is stopped shrinks in the picture just as much.
+
+In 1787 Ernst Chladni sprinkled sand on metal plates and played them with a
+violin bow. The sand bounced off the moving parts and gathered on the still
+lines, drawing each pattern. The cards below show them that way, with the
+still lines in white.
+
+```{=html}
+<div class="hv-shapes" id="rh-shapes"></div>
+```
+
+## A Gong's Partials
+
+The partials of a flat gong come at uneven steps, and none of them falls on
+a whole-number multiple of the lowest. The second is 1.73
+times the lowest, the third 2.33, the fourth 3.91 and the fifth 4.11. Many
+fall between the keys of a piano, as the cents under the bars show. That is
+why a flat gong has no clear note: it sounds like a crash or a shimmer more
+than a tune.
+
+The grey dashed lines in this graph are the harmonics of a string tuned to
+the gong's lowest partial, and the coloured lines are the gong's partials:
+
+```{=html}
+<div class="hv-graph" id="rh-compare"></div>
+```
+
+## Where You Strike and Where You Touch
+
+A strike starts each partial by as much as the metal moves where the
+mallet lands. Struck in the very middle, only partials 2 and 8 start, the
+ones with still rings and no still lines, since every still line crosses
+the middle. Try **Strike: Centre** and watch the pattern stay round.
+
+A finger works the other way. It stops every partial that moves under it
+and leaves the ones that are still there. A finger in the middle stops
+partials 2 and 8 and leaves all the others, since the middle sits on all of
+their still lines.
+
+## Real Gongs
+
+The partials on this page are those of a flat round plate, so they are
+close to a flat gong such as a Chinese tam-tam.
+Real gongs do more than this page shows. A tam-tam struck hard sounds
+louder for a moment after the strike, as the ringing spreads from the low
+partials into high ones, and some Chinese opera gongs slide up or down in
+pitch as they ring. The gongs of a gamelan from Java or Bali, and the
+kulintang gongs of the Philippines, have a bump, a **boss**, in the middle
+and a deep rim. The boss gathers the ringing into a few strong partials,
+so those gongs play clear notes and can be tuned to a scale.
