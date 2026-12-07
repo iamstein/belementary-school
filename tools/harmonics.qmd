@@ -1,0 +1,220 @@
+---
+title: "Harmonic Visualizer"
+toc: false
+resources:
+  - harmonics.js
+---
+
+::: {.back-link}
+[← Belementary School](../index.qmd)
+:::
+
+```{=html}
+<div id="hv-tool" class="hv-tool">
+  <div class="hv-string"><canvas aria-label="A guitar string over a fretboard. Tap the body to pluck it; hold a fret to touch the string there." role="img"></canvas></div>
+  <p class="hv-status" role="status" aria-live="polite"></p>
+  <div class="hv-controls">
+    <button type="button" class="hv-pluck">Pluck</button>
+  </div>
+  <div class="hv-bars" role="group" aria-label="Harmonics, as loud as they are now"></div>
+</div>
+
+<style>
+.hv-tool {
+  max-width: 52rem;
+  margin: 1rem auto 1.5rem;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+.hv-tool button {
+  font: inherit;
+  border: 2px solid #b9844f;
+  background: #fff;
+  color: #6b4a2b;
+  border-radius: 0.6rem;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.hv-tool button[aria-pressed="true"] { background: #b9844f; color: #fff; }
+.hv-string canvas {
+  display: block;
+  width: 100%;
+  height: 12rem;
+  border-radius: 0.8rem;
+  background: #fdf3e3;
+  touch-action: none;
+  cursor: pointer;
+}
+.hv-status { min-height: 1.6rem; margin: 0.6rem 0 0.3rem; text-align: center; font-size: 1.15rem; color: #3b2314; }
+.hv-status b { font-size: 1.3rem; padding: 0 0.45rem; border-radius: 0.5rem; }
+.hv-controls { display: flex; justify-content: center; }
+.hv-tool .hv-pluck {
+  min-height: 3rem;
+  padding: 0 2.2rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  background: #b9844f;
+  color: #fff;
+  box-shadow: 0 4px 0 #8a5d33;
+}
+.hv-tool .hv-pluck:active { transform: translateY(3px); box-shadow: 0 1px 0 #8a5d33; }
+.hv-bars {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 0.3rem;
+  margin-top: 1rem;
+  padding: 0.6rem 0.5rem 0.4rem;
+  background: #fdf3e3;
+  border-radius: 0.8rem;
+}
+.hv-tool .hv-bar {
+  --hv: #e0352b;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  min-width: 0;
+  padding: 0.2rem 0 0.1rem;
+  border: none;
+  background: none;
+}
+.hv-num { font-size: 0.8rem; font-weight: 700; color: #8a6a4a; }
+.hv-well {
+  position: relative;
+  width: 70%;
+  max-width: 2.2rem;
+  height: 6.5rem;
+  border-radius: 0.4rem;
+  background: #efe2cc;
+  overflow: hidden;
+}
+.hv-fill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 0;
+  background: var(--hv);
+  border-radius: 0.4rem 0.4rem 0 0;
+}
+.hv-bar.is-ringing .hv-well { box-shadow: 0 0 0 3px var(--hv); }
+.hv-name {
+  min-width: 80%;
+  padding: 0.05rem 0.15rem;
+  border-radius: 0.45rem;
+  background: var(--hv);
+  color: var(--hv-ink, #fff);
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+}
+.hv-name sub { font-size: 0.6em; font-weight: 700; }
+.hv-off { min-height: 0.9rem; font-size: 0.65rem; color: #8a6a4a; line-height: 1; }
+.hv-label { font-weight: 600; margin-right: 0.25rem; min-width: 9rem; }
+@media (max-width: 575.98px) {
+  .hv-string canvas { height: 10rem; }
+  .hv-bars { gap: 0.1rem; padding: 0.5rem 0.2rem 0.3rem; }
+  .hv-name { font-size: 0.9rem; }
+  .hv-well { height: 5rem; width: 80%; }
+  .hv-label { flex-basis: 100%; }
+}
+
+.hv-settings { display: grid; gap: 0.5rem; margin-top: 0.5rem; }
+.hv-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; }
+.hv-row button { min-height: 2.6rem; padding: 0 0.8rem; }
+.hv-row button sub { font-size: 0.65em; }
+</style>
+```
+
+## Settings
+
+```{=html}
+<div id="hv-options" class="hv-tool hv-settings">
+  <div class="hv-row" role="group" aria-label="String">
+    <span class="hv-label">String</span>
+    <button type="button" data-string="E2">E<sub>2</sub></button>
+    <button type="button" data-string="A2">A<sub>2</sub></button>
+    <button type="button" data-string="D3">D<sub>3</sub></button>
+    <button type="button" data-string="G3">G<sub>3</sub></button>
+    <button type="button" data-string="B3">B<sub>3</sub></button>
+    <button type="button" data-string="E4">E<sub>4</sub></button>
+  </div>
+  <div class="hv-row" role="group" aria-label="Finger">
+    <span class="hv-label">Finger</span>
+    <button type="button" data-snap="frets">Over a fret</button>
+    <button type="button" data-snap="anywhere">Anywhere</button>
+  </div>
+  <div class="hv-row" role="group" aria-label="Harmonics on the string">
+    <span class="hv-label">Harmonics on the string</span>
+    <button type="button" data-parts="show">Show</button>
+    <button type="button" data-parts="hide">Hide</button>
+  </div>
+  <div class="hv-row" role="group" aria-label="Sound">
+    <span class="hv-label">Sound</span>
+    <button type="button" data-sound="on">On</button>
+    <button type="button" data-sound="off">Off</button>
+  </div>
+</div>
+<script src="../games/phone-audio.js"></script>
+<script src="harmonics.js"></script>
+```
+
+- **String** picks one of a guitar's six strings, from the thickest, E~2~,
+  to the thinnest, E~4~.
+- **Finger** puts the finger over the nearest fret, right on a harmonic's
+  still point if one is beside the fret, as guitarists play harmonics; or
+  right where you touch, which needs care to hit a harmonic exactly.
+- **Harmonics on the string** draws each loud harmonic's own shape on the
+  string in its bell colour, under the white string that adds them all up.
+- The tool remembers these settings on this device.
+
+## How to Play Harmonics
+
+Tap the body of the guitar, to the right of the fretboard, or press
+**Pluck** or the space bar. The string swings in slow motion: a real low E
+string goes back and forth 82 times a second, far too fast to see.
+
+While it rings, press and hold over the **12th fret**, the one with two
+dots. The finger touches the string without pressing it down. The string
+now swings in two halves, with a still point under the finger, and the
+note jumps up an octave. Let go and it keeps ringing. This is a
+**harmonic**, and guitarists play them the same way.
+
+Other frets give other harmonics:
+
+| Hold over | String splits into | Note |
+|---|---|---|
+| Fret 12 | 2 parts | An octave up |
+| Fret 7 or 19 | 3 parts | An octave and a fifth up |
+| Fret 5 or 24 | 4 parts | Two octaves up |
+| Fret 4 or 9 | 5 parts | Two octaves and a major third up |
+
+Over most other places the string goes quiet, or keeps only a faint high
+harmonic, since few harmonics have a still point there. On a phone, one finger can hold a fret while another taps the
+body to pluck.
+
+## What the Bars Show
+
+A plucked string makes many notes at once. The lowest is the note of the
+string, harmonic 1. Harmonic 2 swings twice as fast and sounds an octave
+higher, harmonic 3 three times as fast, and so on. Each bar shows how loud
+one harmonic is right now, in the colour of the bell with the same name,
+so the harmonics of a low E make E, E, B, E, G♯, B: an E major chord. Tap a
+bar to hear its harmonic alone.
+
+A finger over fret 12 sits at the middle of the string. Harmonics 1, 3, 5
+and the other odd ones swing hardest there, so the finger stops them and
+their bars drop. Harmonics 2, 4, 6 and the other even ones are still at the
+middle, so the finger does not stop them and they keep ringing.
+
+Harmonics 7 and 11 fall between the keys of a piano. The small number
+under them says how far off the nearest note they are, in cents, a
+hundredth of a half step.
+
+The sound is made from the same harmonics as the bars, at their real
+pitches, so what you hear is what you see. The higher harmonics fade
+sooner, as on a real guitar, which is why a pluck starts bright and ends
+mellow.

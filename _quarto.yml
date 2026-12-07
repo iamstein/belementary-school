@@ -52,6 +52,8 @@ website:
         menu:
           - href: tools/tuner.qmd
             text: Tuner
+          - href: tools/harmonics.qmd
+            text: Harmonic Visualizer
     right:
       - href: explore.qmd
         text: More

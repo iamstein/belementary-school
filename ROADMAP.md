@@ -12,7 +12,7 @@ the name is bells plus elementary school. They teach pitch, note reading and
 rhythm, and give two instruments to play and record. The site is the product today; an iPhone app
 in the App Store is the goal, worked on from time to time.
 
-The seven games, and one tool:
+The seven games, and two tools:
 
 | Game | What it does |
 |---|---|
@@ -24,9 +24,26 @@ The seven games, and one tool:
 | Bells | 3 shelves of C to C, C4 to C7 (from C2 to C5 up to C5 to C8), grandparents to babies; record, save, send |
 | Piano | Recorded grand piano, 1 to 3 octaves, pedal, one note at a time or several; record, save, send |
 | Tuner (Tools) | Listens through the microphone; guitar, ukulele (high or low G) and baritone ukulele; tap a string to hear it |
+| Harmonic Visualizer (Tools) | One guitar string over a fretboard: pluck it, touch a fret to play a harmonic, see each harmonic's loudness in bell colours |
 
 ## Status
 
+- **2026-12-07, a Harmonic Visualizer.** Andy asked for one guitar string
+  to pluck and watch in slow motion, with a finger to put on a fret so the
+  string rings at a harmonic, the harmonics shown in bell colours by
+  loudness, and the sound to hear. `tools/harmonics.qmd` does this with the
+  first 24 harmonics of the string, any of the six guitar strings. Each
+  fades at its own rate, faster the higher it is, and a finger held on the
+  string fades each one by how much it moves under the finger, so only
+  harmonics with a still point there keep ringing. Over a fret the finger
+  moves to a harmonic's still point if one lies within 0.9% of the string,
+  as guitarists touch it: frets 12, 7, 19, 5, 24, 4, 9 and 16 give
+  harmonics 2 to 5, a few others a faint high one, and the rest stop the
+  string. The sound is one sine wave per harmonic at its real pitch,
+  fading as the picture does; tapping a bar plays that harmonic alone.
+  Under the white string, each loud harmonic's own shape is drawn in its
+  colour, a setting that starts on. Tested in headless Chrome with mouse
+  and two-finger touch; the sound has not been heard on a phone.
 - **2026-12-07, holding notes in Rhythm Quiz.** Andy asked whether the game
   could tell when a child holds a whole note down for the full bar. It
   always let a hold pass, since only where a tap starts counted. A Hold
@@ -265,7 +282,8 @@ In order. Each is small enough for one sitting.
   clip-on tuners that sense the string's vibration, will beat a web page
   built in a day, so the tuner is kept as a free, ad-free option without
   further work for now. Andy may return to it; see Ideas for Later.
-- **No physics explainers** (2026-12-05). Chrome Music Lab and PhET already
+- **No physics explainers** (2026-12-05; the Harmonic Visualizer is the
+  exception Andy asked for on 2026-12-07). Chrome Music Lab and PhET already
   cover string modes, building a sound from harmonics, spectra and Fourier
   series, free and without ads, so the site links to them. Considered
   and dropped: string modes (built as `sound/string-modes.qmd`, kept hidden),
@@ -319,6 +337,9 @@ data.
   tolerance in `tolerance()` in `games/rhythm-quiz.js`.
 - **Bells on a phone.** The bells come out about 38 pixels wide; enlarge them
   if they prove fiddly.
+- **The Harmonic Visualizer on a phone.** Check that the sound plays,
+  that one finger can hold a fret while another plucks, and that the frets
+  above 12 are not too close together to hit.
 - **The tuner with a real instrument.** Tested only with synthetic tones and
   the site's guitar samples. Andy found the first version clearly worse than
   tuner apps; the second has not been tried.
