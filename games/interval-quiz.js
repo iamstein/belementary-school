@@ -15,17 +15,17 @@
   /* The steps, by how many half steps they span. Each carries the colour
      of the note it reaches from C, as on the bells, so a fifth is G's teal
      and an octave C's red; and a song whose tune starts with that step
-     going up. */
+     going up, and one going down where a well-known one does. */
   var STEPS = {
-    1:  { name: 'Half step',     song: 'Jaws' },
-    2:  { name: 'Whole step',    song: 'Frère Jacques' },
-    3:  { name: 'Minor third',   song: 'Greensleeves' },
-    4:  { name: 'Major third',   song: 'When the Saints' },
-    5:  { name: 'Fourth',        song: 'Here Comes the Bride' },
+    1:  { name: 'Half step',     song: 'Jaws', down: 'Für Elise' },
+    2:  { name: 'Whole step',    song: 'Frère Jacques', down: 'Mary Had a Little Lamb' },
+    3:  { name: 'Minor third',   song: 'Greensleeves', down: 'This Old Man' },
+    4:  { name: 'Major third',   song: 'When the Saints', down: 'Beethoven\'s Fifth' },
+    5:  { name: 'Fourth',        song: 'Here Comes the Bride', down: 'Eine kleine Nachtmusik' },
     6:  { name: 'Tritone',       song: 'Maria, from West Side Story' },
-    7:  { name: 'Fifth',         song: 'Twinkle Twinkle' },
+    7:  { name: 'Fifth',         song: 'Twinkle Twinkle', down: 'The Flintstones' },
     8:  { name: 'Minor sixth',   song: 'The Entertainer, from its third note' },
-    9:  { name: 'Major sixth',   song: 'My Bonnie' },
+    9:  { name: 'Major sixth',   song: 'My Bonnie', down: 'Nobody Knows the Trouble I\'ve Seen' },
     10: { name: 'Minor seventh', song: 'Somewhere, from West Side Story' },
     11: { name: 'Major seventh', song: 'Take On Me, the chorus' },
     12: { name: 'Octave',        song: 'Somewhere Over the Rainbow' }
@@ -176,12 +176,20 @@
     return 1.05 / (l + 0.05) >= (l + 0.05) / 0.0625 ? '#fff' : '#2a1a0e';
   }
 
+  /* The song for a step the way this round's notes go: going down, the
+     song going down, if there is a well-known one; going up or together,
+     the song going up. */
+  function songFor(semis) {
+    var st = STEPS[semis];
+    return state.round && state.round.dir === 'down' ? st.down || '' : st.song;
+  }
+
   function drawChoices() {
     el.choices.innerHTML = LEVELS[settings.level - 1].steps.map(function (s, i) {
-      var st = STEPS[s];
+      var st = STEPS[s], song = songFor(s);
       return '<button type="button" class="iq-choice" data-semis="' + s + '" style="--iq:' + st.color + ';--iq-on:' + ink(st.color) + '">' +
         '<b>' + st.name + '</b><span class="iq-half">' + s + ' half step' + (s === 1 ? '' : 's') + '</span>' +
-        (settings.songs === 'on' ? '<span class="iq-song">' + st.song + '</span>' : '') +
+        (settings.songs === 'on' && song ? '<span class="iq-song">' + song + '</span>' : '') +
         '<span class="iq-key" aria-hidden="true">' + (i + 1 < 10 ? i + 1 : i + 1 === 10 ? 0 : '') + '</span></button>';
     }).join('');
   }
@@ -257,6 +265,7 @@
     state.missed = [];
     state.over = false;
     state.heard = false;
+    drawChoices();
     if (sound) {
       state.heard = true;
       play(state.round);
@@ -300,7 +309,7 @@
       state.log.push({ semis: r.semis, star: false });
       state.over = true;
       say('It was ' + aStep(r.semis) + ', ' + r.semis + ' half step' + (r.semis === 1 ? '' : 's') +
-        (settings.songs === 'on' ? ', the start of ' + st.song : '') + '. Listen once more.');
+        (settings.songs === 'on' && songFor(r.semis) ? ', the start of ' + songFor(r.semis) : '') + '. Listen once more.');
       play(r);
       draw();
       moveOn(3400);

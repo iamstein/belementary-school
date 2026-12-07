@@ -37,6 +37,14 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
+- **2026-12-07, Interval Quiz songs follow the notes.** At Andy's request
+  the song hints go the way the two notes go. Going down: Für Elise (half
+  step), Mary Had a Little Lamb (whole step), This Old Man (minor third),
+  Beethoven's Fifth (major third), Eine kleine Nachtmusik (fourth), The
+  Flintstones (fifth) and Nobody Knows the Trouble I've Seen (major sixth);
+  the tritone, minor sixth, both sevenths and the octave have no
+  well-known song going down and show none. Together, the going-up songs
+  show. With Any of these, the buttons change with each pair.
 - **2026-12-07, Interval Quiz chimes and moves on.** At Andy's request a
   right answer rings a chime, two small made-up bells a fourth apart
   (G6 then C7), and the next pair plays by itself 1.6 seconds later; after

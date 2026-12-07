@@ -167,7 +167,11 @@ resources:
 - **Sound** plays the notes on the piano or on the bells. The bells ring an
   octave higher, as real bells do.
 - **Song hints** puts a song under each step whose tune starts with that
-  step going up, such as *Twinkle Twinkle* for a fifth.
+  step, going the same way as the two notes: going up, *Twinkle Twinkle*
+  for a fifth; going down, *The Flintstones*. Going down, a step with no
+  well-known song shows none. When the notes ring together, the songs are
+  the ones going up, since singing the start of one is the easiest way to
+  hear the step. With Any of these, the songs change with each pair.
 - The game remembers these settings on this device. Changing the level or
   the notes starts a new game.
 
