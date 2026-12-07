@@ -37,6 +37,13 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
+- **2026-12-07, Back and Next in Interval Quiz.** At Andy's request, to
+  hear a pair again after the game has moved on: **Back**, beside Listen,
+  holds the game, goes to the pair before and plays it with its answer
+  showing (the first press right after an answer shows that pair, before
+  the game moves on), and **Next** comes forward again, carrying on with
+  the game from the last pair. The arrow keys do the same. Looking back
+  changes no stars.
 - **2026-12-07, a bigger picture on the home page.** At Andy's request
   the classroom picture beside the title grew from 18rem to 24rem wide,
   never more than 45% of the row, so the title keeps one line down to the

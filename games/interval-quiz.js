@@ -91,6 +91,8 @@
     ask: root.querySelector('.iq-ask'),
     notes: root.querySelector('.iq-notes'),
     listen: root.querySelector('.iq-listen'),
+    back: root.querySelector('.iq-back'),
+    forward: root.querySelector('.iq-forward'),
     choices: root.querySelector('.iq-choices'),
     status: root.querySelector('.iq-status'),
     review: root.querySelector('.iq-review'),
@@ -180,9 +182,14 @@
      song going down, if there is a well-known one; going up or together,
      the song going up. */
   function songFor(semis) {
-    var st = STEPS[semis];
-    return state.round && state.round.dir === 'down' ? st.down || '' : st.song;
+    var st = STEPS[semis], r = shown();
+    return r && r.dir === 'down' ? st.down || '' : st.song;
   }
+
+  /* Back and Next look at pairs already answered: state.view is the one
+     shown, counting from 0, or null for the game itself. */
+  function viewing() { return state.view != null; }
+  function shown() { return viewing() ? state.past[state.view].round : state.round; }
 
   function drawChoices() {
     el.choices.innerHTML = LEVELS[settings.level - 1].steps.map(function (s, i) {
@@ -202,27 +209,32 @@
     el.stars.innerHTML = stars;
     var got = state.marks.reduce(function (a, b) { return a + b; }, 0);
     el.stars.setAttribute('aria-label', got + ' of ' + ROUNDS + ' stars');
-    el.count.textContent = state.done ? '' : 'Step ' + (state.at + 1) + ' of ' + ROUNDS;
+    var looking = viewing(), done = state.done && !looking, over = looking || state.over;
+    el.count.textContent = looking ? 'Back at step ' + (state.view + 1) + ' of ' + ROUNDS :
+      state.done ? '' : 'Step ' + (state.at + 1) + ' of ' + ROUNDS;
     var tries = '';
-    for (var t = 0; t < SHOW_ANSWER_AFTER && !state.done; t++) {
+    for (var t = 0; t < SHOW_ANSWER_AFTER && !state.done && !looking; t++) {
       tries += '<span class="iq-try' + (t < state.wrong ? ' is-used' : '') + '"></span>';
     }
     el.tries.innerHTML = tries;
-    var r = state.round;
-    el.ask.textContent = state.done ? '' : r.dir === 'together' ? 'Two notes together' :
+    var r = shown(), missed = looking ? state.past[state.view].missed : state.missed;
+    el.ask.textContent = done ? '' : r.dir === 'together' ? 'Two notes together' :
       'Two notes, going ' + r.dir;
-    el.notes.innerHTML = state.over && !state.done ? noteHtml(r.dir === 'down' ? r.first : r.first) +
+    el.notes.innerHTML = over && !done ? noteHtml(r.first) +
       '<span class="iq-arrow">' + (r.dir === 'together' ? '+' : r.dir === 'up' ? '↗' : '↘') + '</span>' + noteHtml(r.second) : '';
-    el.listen.hidden = state.done;
-    el.listen.textContent = state.heard ? '🔁 Again' : '▶ Listen';
+    el.listen.hidden = done;
+    el.listen.textContent = state.heard || looking ? '🔁 Again' : '▶ Listen';
+    el.back.hidden = !state.past.length;
+    el.back.disabled = state.view === 0;
+    el.forward.hidden = !looking;
     root.querySelectorAll('.iq-choice').forEach(function (b) {
       var s = Number(b.dataset.semis);
-      b.classList.toggle('is-wrong', state.missed.indexOf(s) >= 0);
-      b.classList.toggle('is-right', state.over && s === r.semis);
-      b.disabled = state.done || state.over;
+      b.classList.toggle('is-wrong', missed.indexOf(s) >= 0);
+      b.classList.toggle('is-right', over && s === r.semis);
+      b.disabled = done || over;
     });
-    el.review.hidden = !state.done;
-    if (state.done) { el.review.innerHTML = review(); }
+    el.review.hidden = !done;
+    if (done) { el.review.innerHTML = review(); }
   }
 
   /* The end of a game: each step heard, and how often it was named on the
@@ -253,7 +265,7 @@
     clearTimeout(advance);
     advance = null;
     hush();
-    state = { at: 0, marks: [], log: [], done: false, last: null };
+    state = { at: 0, marks: [], log: [], done: false, last: null, past: [], view: null };
     drawChoices();
     newRound(false);
   }
@@ -277,6 +289,7 @@
   }
 
   function listen() {
+    if (viewing()) { play(shown()); return; }
     if (state.done) { return; }
     state.heard = true;
     play(state.round);
@@ -292,6 +305,7 @@
       var star = starsFor(state.wrong);
       state.marks.push(star);
       state.log.push({ semis: r.semis, star: star === 1 });
+      state.past.push({ round: r, missed: state.missed.slice() });
       state.over = true;
       say((star ? PRAISE[Math.floor(Math.random() * PRAISE.length)] : 'You got it! No star for that one.') +
         ' ' + nameOf(r.first) + (r.dir === 'together' ? ' with ' : ' to ') + nameOf(r.second) + ' is ' +
@@ -307,6 +321,7 @@
     if (state.wrong >= SHOW_ANSWER_AFTER) {
       state.marks.push(0);
       state.log.push({ semis: r.semis, star: false });
+      state.past.push({ round: r, missed: state.missed.slice() });
       state.over = true;
       say('It was ' + aStep(r.semis) + ', ' + r.semis + ' half step' + (r.semis === 1 ? '' : 's') +
         (settings.songs === 'on' && songFor(r.semis) ? ', the start of ' + songFor(r.semis) : '') + '. Listen once more.');
@@ -321,23 +336,61 @@
   }
 
   function next() {
-    if (!state.over) { return; }
+    if (!state.over || viewing()) { return; }
     state.at += 1;
     if (state.at >= ROUNDS) {
       hush();
       state.done = true;
       var got = state.marks.reduce(function (a, b) { return a + b; }, 0);
-      say('You got ' + got + ' star' + (got === 1 ? '' : 's') + ' of ' + ROUNDS + '. Press New game to play again.');
+      state.ending = 'You got ' + got + ' star' + (got === 1 ? '' : 's') + ' of ' + ROUNDS + '. Press New game to play again.';
+      say(state.ending);
       draw();
       return;
     }
     newRound(true);
   }
 
+  /* Back: holds the game where it is and plays the pair before, with its
+     answer showing; the first press after a right answer shows that pair,
+     before the game moves on. It changes no stars. */
+  function back() {
+    if (!state.past.length) { return; }
+    clearTimeout(advance);
+    advance = null;
+    state.view = viewing() ? Math.max(0, state.view - 1) : state.past.length - 1;
+    showPast();
+  }
+  /* Next: on to the pair after, and from the last one back to the game,
+     which carries on where it was. */
+  function forward() {
+    if (!viewing()) { return; }
+    if (state.view < state.past.length - 1) { state.view += 1; showPast(); return; }
+    state.view = null;
+    drawChoices();
+    if (state.done) { hush(); say(state.ending); draw(); }
+    else if (state.over) { next(); }
+    else {
+      if (state.heard) { play(state.round); }
+      say(state.heard ? 'What step is that?' : 'Press Listen to hear two notes, then pick the step between them.');
+      draw();
+    }
+  }
+  function showPast() {
+    var r = shown();
+    play(r);
+    drawChoices();
+    say(nameOf(r.first) + (r.dir === 'together' ? ' with ' : ' to ') + nameOf(r.second) + ' is ' +
+      aStep(r.semis) + ', ' + r.semis + ' half step' + (r.semis === 1 ? '' : 's') +
+      (settings.songs === 'on' && songFor(r.semis) ? ', the start of ' + songFor(r.semis) : '') + '.');
+    draw();
+  }
+
   root.addEventListener('click', function (e) {
     var b = e.target.closest('button');
     if (!b || b.disabled) { return; }
     if (b === el.listen) { listen(); }
+    else if (b === el.back) { back(); }
+    else if (b === el.forward) { forward(); }
     else if (b === el.again) { newGame(); }
     else if (b.dataset.semis) { guess(Number(b.dataset.semis)); }
   });
@@ -349,6 +402,8 @@
     if (e.target.closest && e.target.closest('input, textarea, select')) { return; }
     var steps = LEVELS[settings.level - 1].steps;
     if (e.code === 'Space' || e.code === 'KeyL') { e.preventDefault(); listen(); }
+    else if (e.code === 'ArrowLeft') { e.preventDefault(); back(); }
+    else if (e.code === 'ArrowRight') { e.preventDefault(); forward(); }
     else if (/^Digit[0-9]$/.test(e.code)) {
       var n = Number(e.code.slice(5)), i = n === 0 ? 9 : n - 1;
       if (i < steps.length) { guess(steps[i]); }

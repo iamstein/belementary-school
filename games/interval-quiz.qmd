@@ -24,7 +24,9 @@ resources:
     <p class="iq-ask"></p>
     <p class="iq-notes" aria-live="polite"></p>
     <div class="iq-controls">
+      <button type="button" class="iq-back" hidden>◀ Back</button>
       <button type="button" class="iq-listen">▶ Listen</button>
+      <button type="button" class="iq-forward" hidden>Next ▶</button>
     </div>
     <p class="iq-status" role="status" aria-live="polite"></p>
     <div class="iq-choices" role="group" aria-label="Steps"></div>
@@ -89,6 +91,8 @@ resources:
   min-height: 3.2rem; padding: 0 1.8rem; font-size: 1.3rem; font-weight: 700; white-space: nowrap;
   background: var(--iq-accent); color: #fff; box-shadow: 0 4px 0 #a8500f;
 }
+.iq-game .iq-back, .iq-game .iq-forward { min-height: 3.2rem; padding: 0 1rem; font-weight: 700; white-space: nowrap; }
+.iq-game .iq-back:disabled { opacity: 0.4; cursor: default; }
 .iq-status { min-height: 3rem; margin: 0.6rem 0; font-size: 1.1rem; color: #3b2314; }
 .iq-choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: 0.5rem; }
 .iq-game .iq-choice {
@@ -191,12 +195,17 @@ A game is 15 steps, with three tries at each:
 - A right answer after a miss earns no star.
 - After three wrong tries the game shows the answer, plays it again, and
   then moves on.
+- **Back** goes to the pair before and plays it again, with its answer
+  showing, so a pair the game moved on from can be heard once more. Press
+  it again to go further back, and **Next** to come forward; from the
+  last pair, Next carries on with the game. Looking back changes no
+  stars.
 
 After each answer the two notes are shown in their bell colours. At the end, the game lists each
 step it asked for and how often you named it on the first try.
 
-On a computer, Space or L listens, and the number keys pick the steps in
-order.
+On a computer, Space or L listens, the number keys pick the steps in
+order, and the left and right arrows are Back and Next.
 
 ## How to Hear a Step
 
