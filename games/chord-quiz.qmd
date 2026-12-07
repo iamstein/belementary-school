@@ -5,6 +5,7 @@ resources:
   - phone-audio.js
   - music-toys.js
   - chord-quiz.js
+  - chord-songs.js
   - sounds/piano/**
 ---
 
@@ -31,6 +32,7 @@ resources:
   <div class="cq-actions">
     <button type="button" class="cq-new">New game</button>
   </div>
+  <div class="cq-uke" aria-live="polite" hidden></div>
 </div>
 
 <style>
@@ -99,6 +101,13 @@ resources:
 .cq-game .cq-chord:disabled, .cq-game .cq-option:disabled { cursor: default; }
 .cq-actions { display: flex; justify-content: center; margin-top: 0.8rem; }
 .cq-actions button { min-height: 2.8rem; padding: 0 1.4rem; }
+.cq-uke { margin-top: 1rem; padding: 0.7rem 1rem; border: 2px solid #b9e3df; border-radius: 0.8rem; background: #fff; user-select: text; -webkit-user-select: text; }
+.cq-uke-head { margin: 0 0 0.3rem; }
+.cq-uke-list { margin: 0 0 0.4rem; padding-left: 1.2rem; columns: 2 14rem; }
+.cq-uke-list li { break-inside: avoid; }
+.cq-uke-by { color: #6a7f7d; font-size: 0.9em; }
+#cq-uke-all .cq-uke-prog { margin-bottom: 0.6rem; }
+#cq-uke-all h3 { font-size: 1.15rem; margin-top: 1.2rem; }
 .cq-settings { display: grid; gap: 0.5rem; margin-top: 0.5rem; }
 .cq-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; }
 .cq-row button { min-height: 2.6rem; padding: 0 0.8rem; }
@@ -135,6 +144,7 @@ resources:
 </div>
 <script src="phone-audio.js"></script>
 <script src="music-toys.js"></script>
+<script src="chord-songs.js"></script>
 <script src="chord-quiz.js"></script>
 ```
 
@@ -205,3 +215,16 @@ The piano is the [Salamander Grand Piano](https://archive.org/details/Salamander
 recorded by Alexander Holm and licensed
 [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), as in
 [Piano](piano.qmd).
+
+## Songs on Uke Skywalker
+
+Once a progression is answered, songs from the
+[Uke Skywalker](https://ukeskywalker.com) songbook that use it appear under
+the game, with links to their song sheets. The full list is below, songs
+from the kids' songbook first. Each song sheet is in the song's own key,
+so the letters may differ from the ones here, but the numbers are the same:
+1 5 6m 4 in G is G, D, Em, C.
+
+```{=html}
+<div id="cq-uke-all"></div>
+```

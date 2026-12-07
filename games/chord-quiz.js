@@ -137,7 +137,8 @@
     undo: root.querySelector('.cq-undo'),
     choices: root.querySelector('.cq-choices'),
     status: root.querySelector('.cq-status'),
-    again: root.querySelector('.cq-new')
+    again: root.querySelector('.cq-new'),
+    uke: document.querySelector('.cq-uke')
   };
   var PRAISE = ['Yes!', 'Nice!', 'You got it!', 'Great!', 'Right!', 'Super!'];
   var state;
@@ -279,6 +280,41 @@
 
   function say(text) { el.status.textContent = text; }
 
+  /* ----- Songs on Uke Skywalker ----- */
+
+  var UKE = window.ChordSongs || {};
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function songLinks(p, most) {
+    return '<ul class="cq-uke-list">' + (UKE[p] || []).slice(0, most).map(function (s) {
+      return '<li><a href="' + esc(s.u) + '" target="_blank" rel="noopener">' + esc(s.t) + '</a>' +
+        (s.a ? ' <span class="cq-uke-by">' + esc(s.a) + '</span>' : '') + '</li>';
+    }).join('') + '</ul>';
+  }
+  /* Under the game, once a progression is answered: songs to play with it.
+     It stays while the next progression is played, until that one is
+     answered too. */
+  function showSongs(p) {
+    if (!el.uke) { return; }
+    if (!UKE[p] || !UKE[p].length) { el.uke.hidden = true; return; }
+    el.uke.innerHTML = '<p class="cq-uke-head">Songs on Uke Skywalker with <b>' + esc(progText(p)) + '</b></p>' + songLinks(p, 6);
+    el.uke.hidden = false;
+  }
+  /* At the foot of the page: every progression of every level, with its
+     songs. That part of the page comes after this script, so it is drawn
+     once the whole page is there. */
+  function drawAllSongs() {
+    var all = document.getElementById('cq-uke-all');
+    if (!all) { return; }
+    var seen = {};
+    all.innerHTML = LEVELS.map(function (l, i) {
+      var rows = l.progs.filter(function (p) { var fresh = !seen[p] && UKE[p] && UKE[p].length; seen[p] = true; return fresh; });
+      if (!rows.length) { return ''; }
+      return '<h3>Level ' + (i + 1) + ': ' + esc(l.name) + '</h3>' + rows.map(function (p) {
+        return '<div class="cq-uke-prog"><p class="cq-uke-head"><b>' + esc(progText(p)) + '</b></p>' + songLinks(p, 8) + '</div>';
+      }).join('');
+    }).join('');
+  }
+
   /* ----- Playing ----- */
 
   function newGame() {
@@ -352,6 +388,7 @@
       hush();
       chime();
       draw();
+      showSongs(state.prog);
       moveOn(2200);
       return;
     }
@@ -363,6 +400,7 @@
       say('It was ' + progText(state.prog) + songWords(state.prog) + '. Listen once more.');
       playProg(state.prog);
       draw();
+      showSongs(state.prog);
       moveOn(state.prog.split(' ').length * GAP + 1800);
       return;
     }
@@ -445,5 +483,6 @@
   });
 
   drawSettings();
+  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', drawAllSongs); } else { drawAllSongs(); }
   newGame();
 })();

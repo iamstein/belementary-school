@@ -37,6 +37,18 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
+- **2026-12-07, Chord Quiz links to Uke Skywalker.** At Andy's request,
+  once a progression is answered the quiz lists Uke Skywalker songs that
+  use it, linked to their song sheets, and the foot of the page lists every
+  progression with its songs. `_scripts/chord-songs.py` reads the song
+  sheets in the ukeskywalker repository beside this one, turns each song's
+  chords into numbers from its key (a minor key counts from its relative
+  major; sevenths count as the plain chord), and writes
+  `games/chord-songs.js`. Songs from the kids' songbook come first, then
+  those using only the progression's chords, then those where it is most
+  of the song. Andy's songs with family are credited to Andy alone, and
+  titles that name family are left out. Run the script again when songs
+  are added to Uke Skywalker.
 - **2026-12-07, Chord Quiz.** Andy asked for a chord progression quiz.
   The piano plays two, three or four chords in C, always starting on C,
   each with a bass note and moving smoothly to the next, and the child
