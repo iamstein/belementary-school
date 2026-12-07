@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"><title>Church bell</title>
+<defs>
+<linearGradient id="bronze" x1="0" x2="1"><stop offset="0" stop-color="#8a5a1e"/><stop offset="0.22" stop-color="#e8bd62"/><stop offset="0.5" stop-color="#c8913a"/><stop offset="1" stop-color="#6e4515"/></linearGradient>
+<linearGradient id="beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a5432"/><stop offset="1" stop-color="#5a3018"/></linearGradient>
+</defs>
+<rect x="10" y="2" width="44" height="6" rx="1.5" fill="url(#beam)" stroke="#3b1f0e" stroke-width="1"/>
+<path d="M27 8 v3 M37 8 v3" stroke="#3b2a1a" stroke-width="2.2" stroke-linecap="round"/>
+<ellipse cx="32" cy="58" rx="4" ry="4" fill="#4a3418" stroke="#2a1d0c" stroke-width="1"/>
+<path d="M22 16 Q22 10 32 10 Q42 10 42 16 C43 28 44 37 50 45 Q54.5 50 56.5 53 Q32 57.5 7.5 53 Q9.5 50 14 45 C20 37 21 28 22 16 Z" fill="url(#bronze)" stroke="#5a3810" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M21.6 20 Q32 22 42.4 20" fill="none" stroke="#6e4515" stroke-width="1.1"/>
+<path d="M21.3 23 Q32 25 42.7 23" fill="none" stroke="#6e4515" stroke-width="0.8"/>
+<path d="M12.6 47 Q32 51.5 51.4 47" fill="none" stroke="#6e4515" stroke-width="1.1"/>
+<path d="M25 15 C24.6 26 23 36 17 45" fill="none" stroke="#fff" stroke-opacity="0.35" stroke-width="2.2" stroke-linecap="round"/>
+</svg>

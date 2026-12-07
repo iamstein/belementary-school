@@ -37,6 +37,14 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
+- **2026-12-07, drawings for the Marimba and Bell tiles.** There is no
+  marimba emoji, and the wood log did not say marimba, so the tile has a
+  drawing (`images/marimba-tile.svg`): wooden bars seen from above, long to
+  short, with the cord through their still points, no tubes and no
+  mallets, as Andy chose after trying them. The Bell tile's desk bell
+  became a drawn church bell (`images/bell-tile.svg`), since 🔔 is the
+  Bells tile's. A drawing sits in the tile as an image the height of an
+  emoji (`.tile-pic img` in `styles.css`).
 - **2026-12-07, Chord Player in every key.** At Andy's request the key
   setting lists all twelve keys. Each chord's letter is counted up the
   scale from the key's, so the names are spelled as in that key: A♭ in E♭,

@@ -53,6 +53,8 @@
 .home-tiles a:hover,
 .home-tiles a:focus-visible { background: #fff; transform: translateY(-3px); }
 .home-tiles .tile-pic { font-size: 3.4rem; line-height: 1.1; }
+/* A drawing in place of an emoji, the height of one. */
+.home-tiles .tile-pic img { height: 3.6rem; width: auto; vertical-align: top; margin: 0.1rem 0 0; }
 .home-tiles .tile-name { font-weight: 700; font-size: 1.2rem; margin-top: 0.4rem; }
 .home-tiles .tile-note { font-size: 0.85rem; color: #555; margin-top: 0.2rem; line-height: 1.3; }
 .home-tiles a.tile-orange { --gb: #e8741c; --gb-tint: #fdecdb; }

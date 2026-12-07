@@ -64,13 +64,13 @@ screen. On a phone the picture moves to the foot of the page instead. -->
 
 [[🪈]{.tile-pic} [Pipe]{.tile-name} [Blow a pipe and see its air move]{.tile-note}](tools/pipe-harmonics.qmd){.tile-yellow}
 
-[[🪵]{.tile-pic} [Marimba]{.tile-name} [Strike a bar and see it bend]{.tile-note}](tools/marimba-harmonics.qmd){.tile-green}
+[[<img src="images/marimba-tile.svg" alt="">]{.tile-pic} [Marimba]{.tile-name} [Strike a bar and see it bend]{.tile-note}](tools/marimba-harmonics.qmd){.tile-green}
 
 [[🪘]{.tile-pic} [Drum]{.tile-name} [Hit a drum and see its patterns]{.tile-note}](tools/drum-harmonics.qmd){.tile-teal}
 
 [[🪙]{.tile-pic} [Gong]{.tile-name} [Strike a gong and see its patterns]{.tile-note}](tools/gong-harmonics.qmd){.tile-blue}
 
-[[🛎️]{.tile-pic} [Bell]{.tile-name} [Ring a bell and see how it bends]{.tile-note}](tools/bell-harmonics.qmd){.tile-purple}
+[[<img src="images/bell-tile.svg" alt="">]{.tile-pic} [Bell]{.tile-name} [Ring a bell and see how it bends]{.tile-note}](tools/bell-harmonics.qmd){.tile-purple}
 
 [[🤝]{.tile-pic} [Chords]{.tile-name} [Why some notes sound good together]{.tile-note}](tools/chords.qmd){.tile-violet}
 :::
