@@ -96,9 +96,29 @@ places where the air is never squeezed as white dots.
 <div class="hv-shapes hv-shapes-wide" id="rh-shapes"></div>
 ```
 
+## How Finger Holes Change the Note
+
+A recorder or a flute plays its tune with finger holes, and those work
+differently from the holes on this page. With every hole covered, the air
+vibrates along the whole tube and plays the lowest note. Lift the finger
+nearest the bottom and the air escapes to the room through that hole. A
+finger hole is wide, nearly as wide as the tube, so the air acts as if the
+tube ended there. A shorter tube plays a higher note: half the length plays
+an octave higher. Lift the next finger up and the tube is shorter again.
+All the harmonics move up together, so the note changes but the mix of
+harmonics stays much the same.
+
+The holes on this page are small and leave the tube its full length. Each
+one only stops the air being squeezed at one spot, which picks out some of
+the harmonics the tube already has, as the next section explains. A guitar
+string has the same two kinds of touch. Pressing the string down onto a
+fret makes it shorter and plays a new note, like a finger hole. Touching
+it lightly over a fret, as on [String Harmonics](string-harmonics.qmd),
+leaves only some of its harmonics, like the holes here.
+
 ## What an Open Hole Does
 
-A hole in the side of the tube lets the air out to the room there, so the
+A small hole in the side of the tube lets the air out to the room there, so the
 air cannot be squeezed at that spot, just as at an open end. Every
 harmonic that squeezes the air at the hole is stopped, and every harmonic
 that never squeezes it there keeps sounding. On the open pipe, the hole
@@ -107,8 +127,10 @@ octave. On the closed pipe, the hole a third of the way along leaves
 harmonics 3, 9 and 15, an octave and a fifth up.
 
 Real instruments use this. A clarinet's **register key** opens a small hole
-near the top, and the clarinet jumps up an octave and a fifth, to harmonic
-3. An oboe's and a saxophone's **octave keys** do the same and jump an
+near the top, and the clarinet jumps up an octave and a fifth, to
+harmonic 3. So a clarinet uses both kinds of hole: its finger holes set how long the
+tube is, and the register key picks which harmonic of that length sounds.
+An oboe's and a saxophone's **octave keys** do the same and jump an
 octave. A flute player needs no hole: blowing faster, narrower air makes
 the flute jump to a higher harmonic. A bugle has no keys at all, and every
 note it plays is a harmonic of its tube. The holes on this page sit right
