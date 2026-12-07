@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"><title>Gong</title>
+<defs>
+<radialGradient id="disc" cx="0.4" cy="0.38" r="0.7"><stop offset="0" stop-color="#f2cf78"/><stop offset="0.55" stop-color="#c9923a"/><stop offset="1" stop-color="#8a5a1e"/></radialGradient>
+<radialGradient id="boss" cx="0.4" cy="0.35" r="0.7"><stop offset="0" stop-color="#fbe3a0"/><stop offset="1" stop-color="#a8702a"/></radialGradient>
+<linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a3a22"/><stop offset="1" stop-color="#5e2414"/></linearGradient>
+</defs>
+<rect x="5" y="6" width="4.2" height="54" rx="1.2" fill="url(#wood)" stroke="#3b140a" stroke-width="0.9"/>
+<rect x="54.8" y="6" width="4.2" height="54" rx="1.2" fill="url(#wood)" stroke="#3b140a" stroke-width="0.9"/>
+<rect x="2" y="59" width="10" height="3" rx="1.2" fill="#5e2414"/>
+<rect x="52" y="59" width="10" height="3" rx="1.2" fill="#5e2414"/>
+<path d="M1.5 5 Q4 8.5 8 7 L56 7 Q60 8.5 62.5 5 L61 10.5 L3 10.5 Z" fill="url(#wood)" stroke="#3b140a" stroke-width="0.9" stroke-linejoin="round"/>
+<path d="M25 10.5 L27.5 19 M39 10.5 L36.5 19" stroke="#3b2a1a" stroke-width="1.3" stroke-linecap="round"/>
+<circle cx="32" cy="37" r="19.5" fill="url(#disc)" stroke="#5a3810" stroke-width="1.3"/>
+<circle cx="32" cy="37" r="17" fill="none" stroke="#7a4f1a" stroke-opacity="0.55" stroke-width="1"/>
+<circle cx="32" cy="37" r="12.5" fill="none" stroke="#7a4f1a" stroke-opacity="0.3" stroke-width="0.7"/>
+<circle cx="32" cy="37" r="9" fill="none" stroke="#7a4f1a" stroke-opacity="0.3" stroke-width="0.7"/>
+<circle cx="32" cy="37" r="5.2" fill="url(#boss)" stroke="#6e4515" stroke-width="1"/>
+<path d="M19 29 A15 15 0 0 1 27 22.5" fill="none" stroke="#fff" stroke-opacity="0.45" stroke-width="1.8" stroke-linecap="round"/>
+</svg>

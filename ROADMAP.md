@@ -43,7 +43,8 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
   short, with the cord through their still points, no tubes and no
   mallets, as Andy chose after trying them. The Bell tile's desk bell
   became a drawn church bell (`images/bell-tile.svg`), since 🔔 is the
-  Bells tile's. A drawing sits in the tile as an image the height of an
+  Bells tile's, and the Gong tile's coin a drawn gong hanging in its frame
+  (`images/gong-tile.svg`). A drawing sits in the tile as an image the height of an
   emoji (`.tile-pic img` in `styles.css`).
 - **2026-12-07, Chord Player in every key.** At Andy's request the key
   setting lists all twelve keys. Each chord's letter is counted up the
