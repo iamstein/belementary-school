@@ -16,14 +16,15 @@ rim. You are looking up into the bell from underneath: the dark
 middle is the inside of the bell, and the bronze ring is its rim. The thick
 rim is every partial added together, and each thin coloured ring is one
 partial, in the colour of its bar below. A finger on a mark leaves ringing
-only the partials whose rim is still there.
+only the partials whose rim is still there. **Mute** stops the whole bell
+at once, like a hand laid on it.
 
 ```{=html}
 <link rel="stylesheet" href="round-harmonics.css">
 <div id="rh-tool" class="rh-tool" data-instrument="bell">
   <div class="rh-picture"><canvas aria-label="A bell seen from below. Tap inside it, or anywhere while it is quiet, to strike it; hold a mark on its rim to touch it there." role="img"></canvas></div>
   <p class="rh-status" role="status" aria-live="polite"></p>
-  <div class="rh-controls"><button type="button" class="rh-strike">Strike</button></div>
+  <div class="rh-controls"><button type="button" class="rh-strike">Strike</button><button type="button" class="rh-mute">Mute</button></div>
   <div class="rh-bars" role="group" aria-label="The bell's partials, as loud as they are now"></div>
 </div>
 ```

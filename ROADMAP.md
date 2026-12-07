@@ -37,6 +37,13 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
+- **2026-12-07, Mute on the struck and plucked harmonics pages.** At
+  Andy's request String, Marimba, Drum, Gong and Bell Harmonics have a
+  **Mute** button beside Pluck or Strike: a whole hand laid on the
+  instrument, which adds a fast fade (25 a second) to every partial, so
+  the picture and the sound die away in about a quarter of a second,
+  until the next strike. The status line then says "Muted." The pipe,
+  which is blown and stops when Blow is pressed again, has none.
 - **2026-12-07, drawings for the Marimba and Bell tiles.** There is no
   marimba emoji, and the wood log did not say marimba, so the tile has a
   drawing (`images/marimba-tile.svg`): wooden bars seen from above, long to

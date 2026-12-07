@@ -18,6 +18,7 @@
   var DAMP = 400;        // how fast a finger stills what moves under it, per second
   var HOLE = 4000;       // the same for an open hole in the pipe, which leaks far more
   var MIN_TOUCH = 0.25;  // a quick tap still touches this long, in seconds
+  var MUTE = 25;         // how fast Mute, a whole hand, stills everything, per second
   var LEVEL = 0.16;      // loudness of a partial of size 1
   var STORE = 'line-harmonics-1';
 
@@ -128,6 +129,7 @@
   var barsBox = root.querySelector('.rh-bars');
   var status = root.querySelector('.rh-status');
   var actButton = root.querySelector('.rh-strike');
+  var muteButton = root.querySelector('.rh-mute');
   var options = document.getElementById('rh-options');
 
   var saved = {};
@@ -144,7 +146,7 @@
   }
 
   var INST, P, N, MARKS;
-  var size = [], target = [], rate = [], at = 0, born = 0, finger = null, blowing = false;
+  var size = [], target = [], rate = [], at = 0, born = 0, finger = null, blowing = false, muted = false;
 
   function choose() {
     INST = KIND === 'pipe' ? pipe(settings.pipe) : bar(settings.bar);
@@ -172,7 +174,7 @@
   }
   function retune() {
     for (var k = 0; k < N; k++) {
-      var natural = 1 / P[k].tau, r = natural;
+      var natural = 1 / P[k].tau, r = natural + (muted ? MUTE : 0);
       if (finger != null) { var s = P[k].shape(finger); r += (INST.blown ? HOLE : DAMP) * s * s; }
       rate[k] = r;
       target[k] = INST.blown && blowing ? P[k].w * natural / r : 0;
@@ -272,6 +274,7 @@
       return;
     }
     var x = spot != null ? spot : strikeAt();
+    muted = false;
     for (var k = 0; k < N; k++) { size[k] = P[k].w * P[k].shape(x); }
     at = t;
     born = t;
@@ -279,6 +282,16 @@
     strikeSpot = x;
     retune();
     soundStart(t);
+  }
+
+  /* Mute: a whole hand on the bar, which stills every partial in a
+     quarter of a second, until the next strike. */
+  function mute() {
+    var t = now();
+    settle(t);
+    muted = true;
+    retune();
+    soundFollow(t);
   }
 
   function showAct() {
@@ -654,7 +667,7 @@
     var text;
     if (total < 0.004 || best < 0) {
       text = INST.blown ? (blowing ? 'The hole stops every harmonic here.' : 'Press Blow to blow into the pipe.') :
-        (born > 0 && finger != null ? 'The finger stopped the bar.' : 'Tap the bar anywhere, or press Strike, to hit it.');
+        (born > 0 && muted ? 'Muted.' : born > 0 && finger != null ? 'The finger stopped the bar.' : 'Tap the bar anywhere, or press Strike, to hit it.');
     } else {
       var k2 = INST.blown ? low : best, p = P[k2], h = p.note;
       text = (INST.blown ? 'Sounding: ' : 'Loudest now: ') + '<b style="background:' + h.color + ';color:' + letterOn(h.color) + '">' +
@@ -815,6 +828,7 @@
   canvas.addEventListener('pointercancel', lift);
 
   actButton.addEventListener('click', function () { act(); });
+  if (muteButton) { muteButton.addEventListener('click', mute); }
   document.addEventListener('keydown', function (e) {
     if (e.code === 'Space' && !e.repeat && !/^(INPUT|TEXTAREA|BUTTON)$/.test(e.target.tagName)) {
       e.preventDefault();

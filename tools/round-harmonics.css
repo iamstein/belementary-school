@@ -28,7 +28,7 @@
 }
 .rh-status { min-height: 1.6rem; margin: 0.6rem 0 0.3rem; text-align: center; font-size: 1.15rem; color: #3b2314; }
 .rh-status b { font-size: 1.3rem; padding: 0 0.45rem; border-radius: 0.5rem; }
-.rh-controls { display: flex; justify-content: center; }
+.rh-controls { display: flex; justify-content: center; gap: 0.8rem; }
 .rh-tool .rh-strike {
   min-height: 3rem;
   padding: 0 2.2rem;
@@ -39,6 +39,7 @@
   box-shadow: 0 4px 0 #8a5d33;
 }
 .rh-tool .rh-strike:active { transform: translateY(3px); box-shadow: 0 1px 0 #8a5d33; }
+.rh-tool .rh-mute { min-height: 3rem; padding: 0 1.6rem; font-size: 1.25rem; font-weight: 700; }
 .rh-bars {
   display: grid;
   gap: 0.3rem;

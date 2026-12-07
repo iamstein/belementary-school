@@ -38,7 +38,8 @@ watch the publish run. Andy can revert.
   compares them; the tiles and menu items name just the instrument so each
   name fits on one line. On every one but the pipe, a touch while the
   instrument is quiet strikes or plucks it at that spot, and a touch while
-  it rings is a finger; the pipe is only blown with Blow.
+  it rings is a finger, and a Mute button stills it; the pipe is only
+  blown with Blow.
 - The navbar has an Exercises menu (Pitch, Note, Rhythm, Interval, Chord), Read and Play, Pitch
   Slider, the Play menu, Tuner, Metronome and the Harmonics menu.
 - A right answer on the first try earns a star, and a right answer after a

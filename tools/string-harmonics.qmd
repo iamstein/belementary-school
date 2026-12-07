@@ -18,6 +18,7 @@ harmonics keep ringing, just as on a guitar, a violin or any string
 instrument. The number above a coloured fret is the harmonic you will
 hear. The white dots are where a guitar has them, between the frets, to
 help you find your place; a harmonic is played over the fret itself.
+**Mute** stops the whole string at once, like a hand laid on it.
 
 The thick white line is the string. Each thin coloured line is one of its
 harmonics, in the colour of its bar below, and the white string's swing is
@@ -30,6 +31,7 @@ press for each harmonic.
   <p class="hv-status" role="status" aria-live="polite"></p>
   <div class="hv-controls">
     <button type="button" class="hv-pluck">Pluck</button>
+    <button type="button" class="hv-mute">Mute</button>
   </div>
   <div class="hv-bars" role="group" aria-label="Harmonics, as loud as they are now"></div>
 </div>
@@ -63,7 +65,7 @@ press for each harmonic.
 }
 .hv-status { min-height: 1.6rem; margin: 0.6rem 0 0.3rem; text-align: center; font-size: 1.15rem; color: #3b2314; }
 .hv-status b { font-size: 1.3rem; padding: 0 0.45rem; border-radius: 0.5rem; }
-.hv-controls { display: flex; justify-content: center; }
+.hv-controls { display: flex; justify-content: center; gap: 0.8rem; }
 .hv-tool .hv-pluck {
   min-height: 3rem;
   padding: 0 2.2rem;
@@ -74,6 +76,7 @@ press for each harmonic.
   box-shadow: 0 4px 0 #8a5d33;
 }
 .hv-tool .hv-pluck:active { transform: translateY(3px); box-shadow: 0 1px 0 #8a5d33; }
+.hv-tool .hv-mute { min-height: 3rem; padding: 0 1.6rem; font-size: 1.25rem; font-weight: 700; }
 .hv-bars {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));

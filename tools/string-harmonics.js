@@ -20,6 +20,7 @@
   var SLOW = 0.45;       // turns a second for harmonic 1 on screen: slow motion
   var LEVEL = 0.07;      // loudness of one unit of harmonic
   var FINGER_DAMP = 400; // how fast a finger stills a harmonic that moves under it, per second
+  var MUTE = 25;         // how fast Mute, a whole hand, stills every harmonic, per second
   var DEFAULT_PLUCK = 0.93;   // where no harmonic up to the 12th comes out faint
   var STORE = 'harmonics-1';
 
@@ -140,6 +141,7 @@
   var barsBox = root.querySelector('.hv-bars');
   var status = root.querySelector('.hv-status');
   var pluckButton = root.querySelector('.hv-pluck');
+  var muteButton = root.querySelector('.hv-mute');
 
   var saved = {};
   try { saved = JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { saved = {}; }
@@ -265,7 +267,8 @@
     for (var k = 0; k < N; k++) { size[k] = sizes[k]; }
     at = t;
     born = t;
-    for (var j = 0; j < N; j++) { rate[j] = fadeRate(j + 1, finger); }
+    muted = false;
+    for (var j = 0; j < N; j++) { rate[j] = rateNow(j); }
     soundPluck();
     pluckAt = p;
     pluckFlash = t;
@@ -276,7 +279,19 @@
     var t = now();
     settle(t);
     finger = q;
-    for (var k = 0; k < N; k++) { rate[k] = fadeRate(k + 1, finger); }
+    for (var k = 0; k < N; k++) { rate[k] = rateNow(k); }
+    soundFades(t);
+  }
+
+  /* Mute: a whole hand on the string, which stills every harmonic in a
+     quarter of a second, until the next pluck. */
+  var muted = false;
+  function rateNow(k) { return fadeRate(k + 1, finger) + (muted ? MUTE : 0); }
+  function mute() {
+    var t = now();
+    settle(t);
+    muted = true;
+    for (var k = 0; k < N; k++) { rate[k] = rateNow(k); }
     soundFades(t);
   }
 
@@ -592,7 +607,7 @@
     }
     var text;
     if (total < LEVEL * 0.006 || low < 0) {
-      text = born > 0 && finger != null ? 'The finger stopped the string.' :
+      text = born > 0 && muted ? 'Muted.' : born > 0 && finger != null ? 'The finger stopped the string.' :
         'Tap the string anywhere, or press Pluck, to pluck it.';
     } else {
       var h = harmonicNote(m, low + 1);
@@ -802,6 +817,7 @@
   canvas.addEventListener('pointercancel', lift);
 
   pluckButton.addEventListener('click', function () { pluck(DEFAULT_PLUCK); });
+  muteButton.addEventListener('click', mute);
   document.addEventListener('keydown', function (e) {
     if (e.code === 'Space' && !e.repeat && !/^(INPUT|TEXTAREA|BUTTON)$/.test(e.target.tagName)) {
       e.preventDefault();

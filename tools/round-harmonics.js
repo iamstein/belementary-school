@@ -19,6 +19,7 @@
   var SLOW = 0.45;       // turns a second on screen for a partial at ratio 1: slow motion
   var DAMP = 400;        // how fast a finger stills a partial that moves under it, per second
   var MIN_TOUCH = 0.25;  // a quick tap still touches the metal this long, in seconds
+  var MUTE = 25;         // how fast Mute, a whole hand, stills everything, per second
   var LEVEL = 0.16;      // loudness of a partial of size 1
   var STORE = 'round-harmonics-1';
 
@@ -157,6 +158,7 @@
   var barsBox = root.querySelector('.rh-bars');
   var status = root.querySelector('.rh-status');
   var strikeButton = root.querySelector('.rh-strike');
+  var muteButton = root.querySelector('.rh-mute');
   var options = document.getElementById('rh-options');
 
   // the strike sizes add up to 1, so the picture's scale is the same for both
@@ -194,7 +196,7 @@
     return FACE ? p.radial(r) * around : around;
   }
 
-  var size = [], rate = [], at = 0, born = 0, finger = null;
+  var size = [], rate = [], at = 0, born = 0, finger = null, muted = false;
   for (var i = 0; i < N; i++) { size.push(0); rate.push(1 / P[i].tau); }
 
   function now() { return performance.now() / 1000; }
@@ -204,7 +206,7 @@
     at = t;
   }
   function fadeRate(k) {
-    var r = 1 / P[k].tau;
+    var r = 1 / P[k].tau + (muted ? MUTE : 0);
     if (finger) {
       var s = shapeAt(k, finger.r, finger.angle);
       r += DAMP * s * s;
@@ -321,6 +323,7 @@
 
   function strike() {
     var t = now();
+    muted = false;
     for (var k = 0; k < N; k++) {
       size[k] = P[k].w * (FACE ? P[k].radial(strikeR) : 1);
       rate[k] = fadeRate(k);
@@ -336,6 +339,16 @@
     var t = now();
     settle(t);
     finger = f;
+    for (var k = 0; k < N; k++) { rate[k] = fadeRate(k); }
+    soundFades(t);
+  }
+
+  /* Mute: a whole hand on the instrument, which stills every partial in
+     a quarter of a second, until the next strike. */
+  function mute() {
+    var t = now();
+    settle(t);
+    muted = true;
     for (var k = 0; k < N; k++) { rate[k] = fadeRate(k); }
     soundFades(t);
   }
@@ -696,7 +709,7 @@
     }
     var text;
     if (total < 0.002 || best < 0) {
-      text = born > 0 && finger ? 'The finger stopped the ' + KIND + '.' :
+      text = born > 0 && muted ? 'Muted.' : born > 0 && finger ? 'The finger stopped the ' + KIND + '.' :
         (KIND === 'bell' ? 'Tap the bell, or press Strike, to ring it.' : 'Tap the ' + KIND + ' anywhere, or press Strike, to strike it.');
     } else {
       var p = P[best], h = p.note;
@@ -900,6 +913,7 @@
   canvas.addEventListener('pointercancel', lift);
 
   strikeButton.addEventListener('click', function () { setSpot(); strike(); });
+  if (muteButton) { muteButton.addEventListener('click', mute); }
   document.addEventListener('keydown', function (e) {
     if (e.code === 'Space' && !e.repeat && !/^(INPUT|TEXTAREA|BUTTON)$/.test(e.target.tagName)) {
       e.preventDefault();
