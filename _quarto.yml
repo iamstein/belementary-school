@@ -38,6 +38,8 @@ website:
             text: Note
           - href: games/rhythm-quiz.qmd
             text: Rhythm
+          - href: games/interval-quiz.qmd
+            text: Interval
       - href: games/read-and-play.qmd
         text: Read and Play
       - href: games/pitch-slider.qmd

@@ -12,13 +12,14 @@ the name is bells plus elementary school. They teach pitch, note reading and
 rhythm, and give two instruments to play and record. The website is the
 product, and it runs on a phone as it is; an iPhone app is on hold.
 
-The seven games, the tuner and metronome, and six harmonics tools with an overview:
+The eight games, the tuner and metronome, and six harmonics tools with an overview:
 
 | Game | What it does |
 |---|---|
 | Pitch Quiz | A bell rings, the child names it; 8 levels, perfect-pitch practice, or relative with Play C and Play scale; bells an octave above the written note |
 | Note Quiz | A whole note on treble or bass staff, the child names it, against a clock |
 | Rhythm Quiz | Hear It, Tap It, Echo, Fill the Bar, or a mix; drum, wood block or tone |
+| Interval Quiz | Two notes ring, going up, going down or together; the child names the step between them, from a fifth and octave at level 1 to all twelve at level 6, with a song hint under each step; piano or bells |
 | Read and Play | A song on the staff, one note lit; the child taps its bell |
 | Pitch Slider | The game names a note; the child slides to it by ear and presses Go; half steps, quarter steps or smooth |
 | Bells | 3 shelves of C to C, C4 to C7 (from C2 to C5 up to C5 to C8), grandparents to babies; record, save, send |
@@ -35,6 +36,17 @@ The seven games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
+- **2026-12-07, Interval Quiz.** `games/interval-quiz.qmd` and `.js`, a
+  tile after Rhythm Quiz (every later tile moved one colour along) and
+  Interval in the Exercises menu. 15 steps a game, three tries each, a
+  star for the first try. It plays through `MusicToys.play` from
+  `music-toys.js`, so it shares the piano and celesta recordings and their
+  tuning with Bells, Piano and Pitch Slider. Each step's button carries the
+  bell colour of the note it reaches from C, so a fifth is G's teal, as on
+  the harmonics pages, and a song whose tune starts with that step going
+  up; the songs are named, never played. A wrong answer says whether the
+  step is wider or narrower. Played through a whole game in Chrome at
+  desktop and phone widths.
 - **2026-12-07, Metronome.** `tools/metronome.qmd` and `.js`, a tile after
   the Tuner (the Harmonics tiles each moved one colour along) and its own
   navbar link after Tuner. Each tick is booked on the sound engine's clock
@@ -362,7 +374,7 @@ In order. Each is small enough for one sitting.
 1. ~~**Metronome** (Tools).~~ Done 2026-12-07. Beats a minute, beats in a bar with the first
    accented, and the drum, wood block and tone sounds Rhythm Quiz uses,
    timed on the audio clock so it does not drift.
-2. **Interval exercise** (Exercises). Two bells ring, one after the other or
+2. ~~**Interval exercise** (Exercises).~~ Done 2026-12-07, as Interval Quiz. Two bells ring, one after the other or
    together, and the child names the step between them, building on Pitch
    Quiz's relative mode.
 3. **Why Chords Sound Good** (Harmonics). Two notes and both sets of

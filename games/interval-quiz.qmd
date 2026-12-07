@@ -1,0 +1,219 @@
+---
+title: "Interval Quiz"
+toc: false
+resources:
+  - phone-audio.js
+  - music-toys.js
+  - interval-quiz.js
+  - sounds/piano/**
+  - sounds/bells/**
+---
+
+::: {.back-link}
+[← Belementary School](../index.qmd)
+:::
+
+```{=html}
+<div id="iq-game" class="iq-game">
+  <div class="iq-board">
+    <div class="iq-stars" role="img"></div>
+    <div class="iq-meta">
+      <span class="iq-count"></span>
+      <span class="iq-tries" aria-hidden="true"></span>
+    </div>
+    <p class="iq-ask"></p>
+    <p class="iq-notes" aria-live="polite"></p>
+    <div class="iq-controls">
+      <button type="button" class="iq-listen">▶ Listen</button>
+      <button type="button" class="iq-next" hidden>Next step ▶</button>
+    </div>
+    <p class="iq-status" role="status" aria-live="polite"></p>
+    <div class="iq-choices" role="group" aria-label="Steps"></div>
+    <p class="iq-review" hidden></p>
+  </div>
+  <div class="iq-actions">
+    <button type="button" class="iq-new">New game</button>
+  </div>
+</div>
+
+<style>
+.iq-game {
+  --iq-ink: #7a3e12;
+  --iq-accent: #e8741c;
+  max-width: 46rem;
+  margin: 1.5rem auto;
+  font-size: 1.1rem;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+.iq-game button {
+  font: inherit;
+  border: 2px solid var(--iq-accent);
+  background: #fff;
+  color: var(--iq-ink);
+  border-radius: 0.6rem;
+  cursor: pointer;
+}
+.iq-game button[hidden] { display: none; }
+.iq-game button[aria-pressed="true"] { background: var(--iq-accent); color: #fff; }
+.iq-board {
+  background: linear-gradient(#fdecdb, #fff8f1);
+  border-radius: 1rem;
+  padding: 0.75rem 0.75rem 1rem;
+  text-align: center;
+}
+.iq-stars {
+  display: grid;
+  grid-template-columns: repeat(15, 1fr);
+  justify-items: center;
+  max-width: 24rem;
+  margin: 0 auto;
+  background: rgba(255, 255, 255, 0.85);
+  border-radius: 0.8rem;
+  padding: 0.3rem 0.4rem;
+}
+.iq-slot { font-size: clamp(1rem, 4.5vw, 1.4rem); line-height: 1; color: #e3d6c8; }
+.iq-slot.is-full { color: #f5b301; }
+.iq-meta { display: flex; justify-content: center; align-items: center; gap: 1rem; margin-top: 0.4rem;
+  font-size: 0.95rem; color: #3b2314; min-height: 1.4rem; }
+.iq-tries { display: inline-flex; gap: 0.3rem; }
+.iq-try { width: 0.8rem; height: 0.8rem; border-radius: 50%; background: #6cb33f; }
+.iq-try.is-used { background: #fff; box-shadow: inset 0 0 0 2px #c0392b; }
+.iq-ask { margin: 0.8rem 0 0.2rem; font-size: 1.4rem; font-weight: 700; color: #3b2314; min-height: 1.8rem; }
+.iq-notes { min-height: 2.6rem; margin: 0.2rem 0; display: flex; justify-content: center; align-items: center; gap: 0.6rem; }
+.iq-note { display: inline-block; padding: 0.15rem 0.6rem; border-radius: 0.5rem; font-size: 1.5rem; font-weight: 800; }
+.iq-note sub { font-size: 0.6em; }
+.iq-arrow { font-size: 1.6rem; font-weight: 800; color: #6b4a2b; }
+.iq-controls { display: flex; justify-content: center; gap: 0.6rem; margin: 0.3rem 0; }
+.iq-game .iq-listen, .iq-game .iq-next {
+  min-height: 3.2rem; padding: 0 1.8rem; font-size: 1.3rem; font-weight: 700; white-space: nowrap;
+  background: var(--iq-accent); color: #fff; box-shadow: 0 4px 0 #a8500f;
+}
+.iq-game .iq-next { background: #fff; color: var(--iq-ink); }
+.iq-status { min-height: 3rem; margin: 0.6rem 0; font-size: 1.1rem; color: #3b2314; }
+.iq-choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: 0.5rem; }
+.iq-game .iq-choice {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-height: 4.6rem; padding: 0.45rem 0.4rem; border: 3px solid var(--iq); border-left-width: 0.7rem;
+  line-height: 1.2;
+}
+.iq-choice b { font-size: 1.1rem; }
+.iq-half { font-size: 0.8rem; color: #6b4a2b; }
+.iq-song { font-size: 0.8rem; font-style: italic; color: #6b4a2b; margin-top: 0.15rem; }
+.iq-key { position: absolute; top: 0.2rem; right: 0.35rem; font-size: 0.7rem; color: #b39a80; }
+.iq-game .iq-choice.is-wrong { opacity: 0.4; }
+.iq-game .iq-choice.is-right { background: var(--iq); color: var(--iq-on); opacity: 1; }
+.iq-game .iq-choice.is-right .iq-half, .iq-game .iq-choice.is-right .iq-song { color: inherit; }
+.iq-game .iq-choice:disabled { cursor: default; }
+.iq-review { margin: 1rem 0 0; font-size: 1rem; color: #3b2314; }
+.iq-actions { display: flex; justify-content: center; margin-top: 0.8rem; }
+.iq-actions button { min-height: 2.8rem; padding: 0 1.4rem; }
+.iq-settings { display: grid; gap: 0.5rem; margin-top: 0.5rem; }
+.iq-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; }
+.iq-row button { min-height: 2.6rem; padding: 0 0.8rem; }
+.iq-label { font-weight: 600; margin-right: 0.25rem; min-width: 6.5rem; }
+.iq-level-buttons { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+@media (max-width: 575.98px) {
+  .iq-choices { grid-template-columns: 1fr 1fr; }
+  .iq-label { flex-basis: 100%; }
+  .iq-key { display: none; }
+  .iq-game .iq-listen, .iq-game .iq-next { padding: 0 1rem; font-size: 1.15rem; }
+}
+</style>
+```
+
+## Settings
+
+```{=html}
+<div id="iq-options" class="iq-game iq-settings">
+  <div class="iq-row" role="group" aria-label="Level">
+    <span class="iq-label">Level</span>
+    <div class="iq-level-buttons"></div>
+  </div>
+  <div class="iq-row" role="group" aria-label="Notes">
+    <span class="iq-label">Notes</span>
+    <button type="button" data-direction="up">Going up</button>
+    <button type="button" data-direction="down">Going down</button>
+    <button type="button" data-direction="together">Together</button>
+    <button type="button" data-direction="any">Any of these</button>
+  </div>
+  <div class="iq-row" role="group" aria-label="Sound">
+    <span class="iq-label">Sound</span>
+    <button type="button" data-sound="piano">Piano</button>
+    <button type="button" data-sound="bells">Bells</button>
+  </div>
+  <div class="iq-row" role="group" aria-label="Song hints">
+    <span class="iq-label">Song hints</span>
+    <button type="button" data-songs="on">On</button>
+    <button type="button" data-songs="off">Off</button>
+  </div>
+</div>
+<script src="phone-audio.js"></script>
+<script src="music-toys.js"></script>
+<script src="interval-quiz.js"></script>
+```
+
+- **Level** sets which steps the game asks for. Each level adds to the one
+  before:
+  1. The fifth and the octave, the two easiest to tell apart.
+  2. The major third as well.
+  3. The whole step and the fourth as well.
+  4. Every step from C up the major scale: a whole step, a major third, a
+     fourth, a fifth, a major sixth, a major seventh and an octave.
+  5. The minor third as well.
+  6. All twelve, from a half step to an octave.
+- **Notes** sets how the two notes ring: the second higher than the first,
+  the second lower, both at once, or any of the three. Going up is the
+  easiest, and together the hardest.
+- **Sound** plays the notes on the piano or on the bells. The bells ring an
+  octave higher, as real bells do.
+- **Song hints** puts a song under each step whose tune starts with that
+  step going up, such as *Twinkle Twinkle* for a fifth.
+- The game remembers these settings on this device. Changing the level or
+  the notes starts a new game.
+
+## How a Game Goes
+
+Press **Listen** to hear two notes, then press the step between them. A
+step is how far apart two notes are, counted in half steps: from one key
+on the piano to the very next, black or white, is a half step.
+
+A game is 15 steps, with three tries at each:
+
+- A right answer on the first try earns a star.
+- A wrong answer says whether the real step is wider or narrower, and
+  greys out the one you picked. **Again** plays the two notes once more.
+- A right answer after a miss earns no star.
+- After three wrong tries the game shows the answer and plays it again.
+
+After each answer the two notes are shown in their bell colours.
+**Next step** plays the next pair at once. At the end, the game lists each
+step it asked for and how often you named it on the first try.
+
+On a computer, Space or L listens, the number keys pick the steps in order,
+and Enter moves to the next step.
+
+## How to Hear a Step
+
+The easiest way is to sing the start of a song you know. If the two notes
+sound like the start of *Twinkle Twinkle*, it is a fifth; if they sound
+like *Here Comes the Bride*, a fourth; if like *Somewhere Over the
+Rainbow*, an octave. Each step also has a sound of its own:
+
+- **Octave**: the two notes sound like the same note, one high and one low.
+- **Fifth**: open and strong, the sound of a guitar's power chord.
+- **Fourth**: open too, but less settled than a fifth.
+- **Major third**: bright and happy.
+- **Minor third**: softer and a little sad.
+- **Half step and whole step**: close together, like walking up a scale.
+- **Tritone**: tense, as if it wants to move somewhere else.
+
+The steps that sound smooth are the ones whose harmonics line up; see the
+[Harmonics Overview](../tools/harmonics-overview.qmd) for why.
+
+The piano is the [Salamander Grand Piano](https://archive.org/details/SalamanderGrandPianoV3),
+recorded by Alexander Holm and licensed
+[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), as in
+[Piano](piano.qmd). The bells are a recorded celesta, as in
+[Pitch Quiz](pitch-quiz.qmd).
