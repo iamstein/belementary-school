@@ -1,0 +1,207 @@
+---
+title: "Chord Quiz"
+toc: false
+resources:
+  - phone-audio.js
+  - music-toys.js
+  - chord-quiz.js
+  - sounds/piano/**
+---
+
+::: {.back-link}
+[← Belementary School](../index.qmd)
+:::
+
+```{=html}
+<div id="cq-game" class="cq-game">
+  <div class="cq-board">
+    <div class="cq-stars" role="img"></div>
+    <div class="cq-meta">
+      <span class="cq-count"></span>
+      <span class="cq-tries" aria-hidden="true"></span>
+    </div>
+    <div class="cq-slots" aria-live="polite"></div>
+    <div class="cq-controls">
+      <button type="button" class="cq-listen">▶ Listen</button>
+      <button type="button" class="cq-undo" aria-label="Take back the last chord">⌫ Back</button>
+    </div>
+    <p class="cq-status" role="status" aria-live="polite"></p>
+    <div class="cq-choices" role="group" aria-label="Chords"></div>
+  </div>
+  <div class="cq-actions">
+    <button type="button" class="cq-new">New game</button>
+  </div>
+</div>
+
+<style>
+.cq-game {
+  --cq-ink: #0f5f5a;
+  --cq-accent: #1fa39a;
+  max-width: 46rem;
+  margin: 1.5rem auto;
+  font-size: 1.1rem;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+.cq-game button {
+  font: inherit;
+  border: 2px solid var(--cq-accent);
+  background: #fff;
+  color: var(--cq-ink);
+  border-radius: 0.6rem;
+  cursor: pointer;
+}
+.cq-game button[hidden] { display: none; }
+.cq-game button[aria-pressed="true"] { background: var(--cq-accent); color: #fff; }
+.cq-board { background: linear-gradient(#dcf3f1, #f3fbfa); border-radius: 1rem; padding: 0.75rem 0.75rem 1rem; text-align: center; }
+.cq-stars {
+  display: grid; grid-template-columns: repeat(10, 1fr); justify-items: center;
+  max-width: 18rem; margin: 0 auto; background: rgba(255, 255, 255, 0.85); border-radius: 0.8rem; padding: 0.3rem 0.4rem;
+}
+.cq-slot-star { font-size: clamp(1.1rem, 5vw, 1.5rem); line-height: 1; color: #cfdedc; }
+.cq-slot-star.is-full { color: #f5b301; }
+.cq-meta { display: flex; justify-content: center; align-items: center; gap: 1rem; margin-top: 0.4rem; font-size: 0.95rem; color: #1d3a38; min-height: 1.4rem; }
+.cq-tries { display: inline-flex; gap: 0.3rem; }
+.cq-try { width: 0.8rem; height: 0.8rem; border-radius: 50%; background: #6cb33f; }
+.cq-try.is-used { background: #fff; box-shadow: inset 0 0 0 2px #c0392b; }
+.cq-slots { display: flex; justify-content: center; align-items: center; gap: 0.35rem; margin: 0.9rem 0 0.6rem; min-height: 4.4rem; flex-wrap: wrap; }
+.cq-box, .cq-mini {
+  display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+  background: var(--cq); color: var(--cq-on); border-radius: 0.6rem; line-height: 1.1;
+}
+.cq-box { min-width: 3.8rem; min-height: 4.2rem; padding: 0.2rem 0.4rem; }
+.cq-box b { font-size: 1.6rem; }
+.cq-box span, .cq-chord span, .cq-mini span { font-size: 0.85rem; font-weight: 700; opacity: 0.85; }
+.cq-box.is-empty { background: #fff; color: #8fb3b0; border: 2px dashed #8fb3b0; font-size: 1.6rem; font-weight: 800; }
+.cq-dash { color: #5d7f7c; font-weight: 800; }
+.cq-controls { display: flex; justify-content: center; gap: 0.6rem; margin: 0.3rem 0; }
+.cq-game .cq-listen {
+  min-height: 3.2rem; padding: 0 1.8rem; font-size: 1.3rem; font-weight: 700; white-space: nowrap;
+  background: var(--cq-accent); color: #fff; box-shadow: 0 4px 0 #157069;
+}
+.cq-game .cq-undo { min-height: 3.2rem; padding: 0 1.1rem; font-weight: 700; }
+.cq-game .cq-undo:disabled { opacity: 0.4; cursor: default; }
+.cq-status { min-height: 3rem; margin: 0.6rem 0; font-size: 1.1rem; color: #1d3a38; }
+.cq-choices.is-build { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.2rem, 1fr)); gap: 0.5rem; }
+.cq-game .cq-chord {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-height: 4.6rem; background: var(--cq); color: var(--cq-on); border: 3px solid rgba(0, 0, 0, 0.15); line-height: 1.15;
+}
+.cq-chord b { font-size: 1.6rem; }
+.cq-choices.is-list { display: grid; gap: 0.5rem; }
+.cq-game .cq-option { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.3rem; padding: 0.5rem; min-height: 4rem; }
+.cq-mini { min-width: 2.9rem; min-height: 2.9rem; padding: 0.1rem 0.3rem; }
+.cq-mini b { font-size: 1.15rem; }
+.cq-song { flex-basis: 100%; font-size: 0.85rem; font-style: italic; color: #3d5e5b; }
+.cq-game .cq-option.is-wrong { opacity: 0.4; }
+.cq-game .cq-option.is-right { background: #fff6c9; border-color: #f5b301; opacity: 1; }
+.cq-game .cq-chord:disabled, .cq-game .cq-option:disabled { cursor: default; }
+.cq-actions { display: flex; justify-content: center; margin-top: 0.8rem; }
+.cq-actions button { min-height: 2.8rem; padding: 0 1.4rem; }
+.cq-settings { display: grid; gap: 0.5rem; margin-top: 0.5rem; }
+.cq-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; }
+.cq-row button { min-height: 2.6rem; padding: 0 0.8rem; }
+.cq-label { font-weight: 600; margin-right: 0.25rem; min-width: 6.5rem; }
+.cq-level-buttons { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+@media (max-width: 575.98px) {
+  .cq-label { flex-basis: 100%; }
+  .cq-slots { gap: 0.15rem; flex-wrap: nowrap; }
+  .cq-box { min-width: 2.8rem; min-height: 3.8rem; padding: 0.2rem 0.2rem; }
+  .cq-box b { font-size: 1.3rem; }
+  .cq-game .cq-listen { padding: 0 1rem; font-size: 1.15rem; }
+}
+</style>
+```
+
+## Settings
+
+```{=html}
+<div id="cq-options" class="cq-game cq-settings">
+  <div class="cq-row" role="group" aria-label="Level">
+    <span class="cq-label">Level</span>
+    <div class="cq-level-buttons"></div>
+  </div>
+  <div class="cq-row" role="group" aria-label="Answer">
+    <span class="cq-label">Answer</span>
+    <button type="button" data-answer="build">Chord by chord</button>
+    <button type="button" data-answer="list">Pick from a list</button>
+  </div>
+  <div class="cq-row" role="group" aria-label="Song hints">
+    <span class="cq-label">Song hints</span>
+    <button type="button" data-songs="on">On</button>
+    <button type="button" data-songs="off">Off</button>
+  </div>
+</div>
+<script src="phone-audio.js"></script>
+<script src="music-toys.js"></script>
+<script src="chord-quiz.js"></script>
+```
+
+- **Level** sets how many chords a progression has and which chords it
+  uses. Each level adds to the one before, and the most common
+  progressions come up most often:
+  1. Two chords: C, then F or G.
+  2. Three chords from C, F and G.
+  3. Four chords from C, F and G.
+  4. Am as well, for the two most common progressions in pop music.
+  5. Dm as well.
+  6. Em and B♭ as well.
+- **Answer** sets how to answer. **Chord by chord** gives a button for each
+  chord: press them in the order you heard them, and each one plays as you
+  press it. **⌫ Back** takes the last one back. **Pick from a list** shows
+  three or four progressions to choose from.
+- **Song hints** shows a well-known song under each progression in the
+  list, where there is one, and names it once you have answered.
+- The game remembers these settings on this device. Changing the level or
+  the way to answer starts a new game.
+
+## How a Game Goes
+
+Press **Listen** and the piano plays a chord progression: two, three or
+four chords, one after the other, each with a low note under it. Every
+progression starts on C, the home chord, so the first chord is filled in
+for you. Enter the rest.
+
+A game is 10 progressions, with three tries at each:
+
+- A right answer rings a chime, shows the progression and its song, and
+  the next progression plays by itself.
+- A right answer on the first try earns a star, and a right answer after a
+  miss earns none.
+- Chord by chord, a wrong answer says which chords were right, and you
+  enter it again from the second chord.
+- After three wrong tries the game shows the answer, plays it again, and
+  moves on.
+
+On a computer, Space or L listens, the number keys enter chords by their
+numbers (7 for B♭), and Backspace takes the last one back.
+
+## Chords as Numbers
+
+Each chord has a letter name and a number. The number counts up the scale
+from the home chord: in C, the chords built on C, D, E, F, G and A are 1,
+2, 3, 4, 5 and 6. An **m** means a minor chord, which sounds darker than a
+major one, so Am is 6m. B♭ is ♭7, a half step below the 7th note of the
+scale. Writing chords this way is the **Nashville Number System**, which
+session musicians in Nashville use so that a band can play a song in any
+key from the same chart. Music books often write the numbers as Roman
+numerals instead, I, IV, V and vi, which mean the same thing.
+
+The numbers are what make progressions easy to hear again. 1, 5, 6m, 4 is
+C, G, Am, F in C, but G, D, Em, C in G, and it sounds the same in both:
+the chords of *Let It Be*, and of a great many other songs.
+
+## How to Hear the Chords
+
+- **1**, the home chord, sounds finished: a song can stop there.
+- **5** sounds as if it wants to go home to 1. Many songs end 5, 1.
+- **4** sounds like a step away from home, softer than 5, as in the
+  "A-men" at the end of a hymn, 4, 1.
+- **6m** is the sad-sounding cousin of 1: it shares two of its notes.
+- **2m** often leads to 5, and 2m, 5, 1 is the most common ending in jazz.
+
+The piano is the [Salamander Grand Piano](https://archive.org/details/SalamanderGrandPianoV3),
+recorded by Alexander Holm and licensed
+[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), as in
+[Piano](piano.qmd).

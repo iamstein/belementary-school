@@ -37,6 +37,18 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
+- **2026-12-07, Chord Quiz.** Andy asked for a chord progression quiz.
+  The piano plays two, three or four chords in C, always starting on C,
+  each with a bass note and moving smoothly to the next, and the child
+  enters them chord by chord or picks the progression from a list. Chords
+  are named as letters and as Nashville numbers (C 1, F 4, G 5, Am 6m):
+  Andy finds plain numbers easier than Roman numerals. Six levels go from
+  two chords (1 4, 1 5) to four chords with Dm, Em and B♭, the most common
+  progressions coming up most often. Song hints, written from memory: Let
+  It Be (1 5 6m 4), Heart and Soul and Stand By Me (1 6m 4 5), La Bamba,
+  Twist and Shout, Bad Moon Rising, Blue Moon, Pachelbel's Canon, Hey
+  Jude's ending, Amazing Grace, Tom Dooley, Skip to My Lou, Twinkle
+  Twinkle. A right answer chimes and moves on, as in Interval Quiz.
 - **2026-12-07, Interval Quiz songs follow the notes.** At Andy's request
   the song hints go the way the two notes go. Going down: Für Elise (half
   step), Mary Had a Little Lamb (whole step), This Old Man (minor third),

@@ -40,6 +40,8 @@ website:
             text: Rhythm
           - href: games/interval-quiz.qmd
             text: Interval
+          - href: games/chord-quiz.qmd
+            text: Chord
       - href: games/read-and-play.qmd
         text: Read and Play
       - href: games/pitch-slider.qmd
