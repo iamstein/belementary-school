@@ -299,7 +299,7 @@
     midY = H * 0.46;
     boardTop = midY - H * 0.3;
     boardBottom = midY + H * 0.3;
-    ampPx = (boardBottom - midY) * 0.95;
+    ampPx = H * 0.4;
   }
 
   function xOf(s) { return x0 + s * (x1 - x0); }
@@ -340,16 +340,32 @@
       dotBetween(k, midY - (midY - boardTop) * 0.55);
       dotBetween(k, midY + (boardBottom - midY) * 0.55);
     });
-    // frets
-    c.strokeStyle = '#c9ccd1';
-    c.lineWidth = 2;
+    // frets, the ones where a harmonic rings in its colour
     for (var k = 1; k <= FRETS; k++) {
-      var x = xOf(fretAt(k));
+      var x = xOf(fretAt(k)), mark = markAt[k];
+      c.strokeStyle = mark ? mark.color : '#c9ccd1';
+      c.lineWidth = mark ? 4 : 2;
       c.beginPath();
       c.moveTo(x, boardTop);
       c.lineTo(x, boardBottom);
       c.stroke();
     }
+    // the harmonic's number above each coloured fret, where there is room
+    var mr = Math.max(6, Math.min(10, boardTop * 0.36, W / 48)), placed = [];
+    c.font = '800 ' + Math.round(mr * 1.3) + 'px system-ui, sans-serif';
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    MARKS.forEach(function (m) {
+      var mx = xOf(fretAt(m.fret));
+      if (placed.some(function (p) { return Math.abs(p - mx) < 2 * mr + 2; })) { return; }
+      placed.push(mx);
+      c.fillStyle = m.color;
+      c.beginPath();
+      c.arc(mx, boardTop - mr - 2, mr, 0, 2 * Math.PI);
+      c.fill();
+      c.fillStyle = letterOn(m.color);
+      c.fillText(String(m.n), mx, boardTop - mr - 1.5);
+    });
     // fret numbers under the board, where the dots are
     c.fillStyle = '#6b4a2b';
     c.font = '600 ' + Math.max(10, Math.min(13, H * 0.075)) + 'px system-ui, sans-serif';
@@ -374,14 +390,10 @@
     return y;
   }
 
-  /* How tall the swing is drawn: its real size to the power 0.35, so a
-     harmonic that rings smaller than the pluck still shows clearly and a
-     fading string still shrinks. */
-  function swingScale(t) {
-    var p = 0;
-    for (var k = 0; k < N; k++) { p += Math.abs(sizeNow(k, t)); }
-    return p > 1e-6 ? ampPx * Math.pow(p, -0.65) : 0;
-  }
+  /* How tall the swing is drawn: always in proportion to its real size,
+     so a finger that stills part of the string makes the picture smaller
+     by just as much. A pluck's peak reaches near the top of the picture. */
+  function swingScale() { return ampPx; }
 
   function drawString(t) {
     var c = ctx2d;
@@ -452,7 +464,24 @@
 
   var bars = [];
 
+  /* The frets where harmonics 2 to 6 ring, each in its harmonic's colour:
+     fret 12 for harmonic 2, frets 7 and 19 for harmonic 3, and so on. */
+  var MARKS = [], markAt = {};
+  function buildMarks() {
+    var m = STRINGS[settings.string];
+    MARKS = [];
+    markAt = {};
+    for (var n = 2; n <= 6; n++) {
+      fretsFor(n).forEach(function (k) {
+        var mark = { n: n, fret: k, color: harmonicNote(m, n).color };
+        MARKS.push(mark);
+        markAt[k] = mark;
+      });
+    }
+  }
+
   function buildBars() {
+    buildMarks();
     barsBox.innerHTML = '';
     bars = [];
     var m = STRINGS[settings.string];
@@ -706,13 +735,16 @@
 
   /* ---------- Taps ---------- */
 
-  /* A touch anywhere in a fret's space, the dot included, counts as that
-     fret, the wire on the space's bridge side, as a guitarist counts
-     frets. */
+  /* A touch counts as the fret wire on the bridge side of its space, as a
+     guitarist counts frets, so a dot counts as its fret; a touch just past
+     a wire counts as that wire. */
   function fingerAt(s) {
     if (settings.snap === 'anywhere') { return Math.max(0.005, Math.min(FRETBOARD_END, s)); }
     var k = 1;
     while (k < FRETS && fretAt(k) < s) { k++; }
+    // the first quarter of a space, just past a wire, still counts as that wire
+    var into = (s - fretAt(k - 1)) / (fretAt(k) - fretAt(k - 1));
+    if (into < 0.25 && k > 1) { k--; }
     return touchNear(k);
   }
 

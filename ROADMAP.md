@@ -28,6 +28,18 @@ The seven games, and two tools:
 
 ## Status
 
+- **2026-12-07, harmonics over the fret, at true size.** Andy found it
+  confusing that the guitar's dots sit between the frets while harmonics
+  ring over the fret wires. The dots stay where a guitar has them, and the
+  frets where harmonics 2 to 6 ring are now coloured in the harmonic's
+  bell colour, with its number above; the page says to press a coloured
+  fret. A press counts as the wire on the bridge side of its space, as
+  before, and the first quarter of the next space also counts as that
+  wire. The string is now drawn at one scale throughout, so a finger on
+  fret 12 shrinks the swing to the size of harmonic 2, about a third of
+  the pluck, where before each swing was enlarged to stay visible; the
+  picture uses the full height to keep small harmonics in sight. Only
+  the speed is slowed.
 - **2026-12-07, the Harmonic Visualizer explains itself.** The white
   string is drawn thick and the coloured harmonics thin, and the opening
   paragraph says the white string's swing is the coloured swings added

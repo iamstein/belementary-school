@@ -9,10 +9,12 @@ resources:
 [← Belementary School](../index.qmd)
 :::
 
-Press **Pluck** to pluck the string, then press any circle on the
-fretboard. Your finger touches the string there, and only some of its
+Press **Pluck** to pluck the string, then press one of the coloured frets.
+Your finger touches the string over that fret, and only some of its
 harmonics keep ringing, just as on a guitar, a violin or any string
-instrument.
+instrument. The number above a coloured fret is the harmonic you will
+hear. The white dots are where a guitar has them, between the frets, to
+help you find your place; a harmonic is played over the fret itself.
 
 The thick white line is the string. Each thin coloured line is one of its
 harmonics, in the colour of its bar below, and the white string's swing is
@@ -224,10 +226,11 @@ press for each harmonic.
 
 - **String** picks one of a guitar's six strings, from the thickest, E~2~,
   to the thinnest, E~4~.
-- **Finger** puts the finger over the fret whose space you touch, the
-  wire on the space's bridge side, right on a harmonic's still point if
-  one is beside the fret, as guitarists play harmonics. **Anywhere** puts
-  it right where you touch, which needs care to hit a harmonic exactly.
+- **Finger** puts the finger over the nearest fret, right on a harmonic's
+  still point if one is beside the fret, as guitarists play harmonics. A
+  press on a dot counts as the fret just after it, as a guitarist counts
+  frets. **Anywhere** puts it right where you touch, which needs care to
+  hit a harmonic exactly.
 - **Harmonics on the string** draws each loud harmonic's own shape on the
   string in its bell colour, under the white string that adds them all up.
 - The tool remembers these settings on this device.
@@ -236,10 +239,15 @@ press for each harmonic.
 
 Tap the body of the guitar, to the right of the fretboard, or press
 **Pluck** or the space bar. The string swings in slow motion: a real low E
-string goes back and forth 82 times a second, far too fast to see.
+string goes back and forth 82 times a second, far too fast to see. Only the
+speed is changed. The swing is drawn larger than a real string's, by the
+same amount everywhere, so when a finger stills part of the string the
+picture shrinks by just as much, and the fading happens as fast as on a
+real guitar.
 
-While it rings, press the **12th fret**, the space with two dots. The
-finger touches the string without pressing it down. The string now swings
+While it rings, press the **12th fret**, the yellow one just after the
+two dots. The finger touches the string right over the fret, without
+pressing it down. The string now swings
 in two halves, with a still point under the finger, and the note jumps up
 an octave. Let go and it keeps ringing. This is a
 **harmonic**, and guitarists play them the same way.
@@ -274,7 +282,9 @@ harmonic twice the number of the one before: doubling a harmonic's number
 always takes it up an octave.
 
 The circles at the bottom are the frets to press for each harmonic, the
-same numbers as under the fretboard. Tapping one plucks the string with a
+same numbers as under the fretboard. Harmonics 2 to 6 have their frets
+coloured on the fretboard; the higher ones are fainter, so their frets are
+left plain. Tapping one plucks the string with a
 finger on that fret for a moment. Some harmonics have more than one fret:
 harmonic 3 rings from fret 7 or fret 19, a third or two thirds of the way
 along the string.
