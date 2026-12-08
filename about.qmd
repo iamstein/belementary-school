@@ -33,6 +33,8 @@ ukulele.
 - The code is free under the MIT License, on
   [GitHub](https://github.com/iamstein/belementary-school).
 
-## Questions and Problems
+## Questions, Problems and Ideas
 
-Email andy.stein [at] gmail [dot] com.
+To ask a question, report a problem or suggest an improvement, please
+[open an issue on GitHub](https://github.com/iamstein/belementary-school/issues).
+You can also email andy.stein [at] gmail [dot] com.

@@ -37,6 +37,10 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
+- **2026-12-08, About sends questions to GitHub issues first.** At Andy's
+  request, the About page's last section, now Questions, Problems and
+  Ideas, asks people to open an issue on GitHub for a question, a problem
+  or an improvement, and gives the email address after it.
 - **2026-12-08, a top note on Chord Player.** Andy asked for a treble or
   melody note on top of each strip, above the ▲ part, to go with the bass
   note at the bottom. The new white top part plays the chord's root alone,
