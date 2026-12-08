@@ -24,6 +24,7 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 | Pitch Slider | The game names a note; the child slides to it by ear and presses Go; half steps, quarter steps or smooth |
 | Bells | 3 shelves of C to C, C4 to C7 (from C2 to C5 up to C5 to C8), grandparents to babies; record, save, send |
 | Piano | Recorded grand piano, 1 to 3 octaves, pedal, one note at a time or several; record, save, send |
+| Improv (Play) | A band loops chords, bass and a beat from a well-known progression or a song with its tune; you play melody, chords or bass on a pad whose ringed keys fit the chord now; record a pass snapped to the nearest 16th, tap a bar to change its chord, and find chords for a recorded tune |
 | Tuner (Tools) | Listens through the microphone; guitar, ukulele (high or low G) and baritone ukulele; tap a string to hear it |
 | Why Chords Sound Good (Harmonics) | Two notes held together, the upper one moved by step buttons or a slider; a chart joins their matching harmonics in gold and clashing ones in red, and a curve shows how rough every step of the octave is; piano or pure tuning, with harmonics or pure tones |
 | Metronome (Tools) | 30 to 240 beats a minute with the Italian tempo name; 1 to 6 beats in a bar, the first accented; beats split in 2, 3 or 4; click, drum or wood block; tap to set the tempo |
@@ -37,6 +38,37 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
+- **2026-12-08, Improv.** Andy asked for an improv page under Play: give
+  it a chord progression, a bass line or a melody, and play a melody,
+  chords or a bass line over it, perhaps recording and snapping to the
+  nearest sixteenth note. The design:
+  - A band loops 1 to 16 bars, one or two chords a bar: chords (held, on
+    the beat, strummed or picked), a bass (long notes, root and fifth, or
+    walking) and a beat (drum and wood block, or wood block), at 60 to 132
+    beats a minute, straight or swung.
+  - Start from eight progressions (four chords, fifties, three chords,
+    two chords, minor, twelve-bar blues, the canon, two-five-one) or four
+    songs that bring their tune: Twinkle Twinkle, Mary Had a Little Lamb,
+    Ode to Joy and Hot Cross Buns. Tap a bar in the loop to change its
+    chord; the next bar is picked after each choice.
+  - You play melody, chords or bass on a pad, and the band leaves that
+    part out. The melody pad has the five pentatonic notes (or all seven)
+    in two octaves; the keys of the chord sounding now are ringed and its
+    root dotted.
+  - Record takes one pass of the loop, after a one-bar count-in if
+    stopped or from the next bar if playing, snapped to sixteenths,
+    eighths, beats or not at all, replacing the part or adding to it.
+    The band then plays the recording in place of its own part, with
+    Undo. Recorded chords become the loop's chords; Find chords fits
+    chords to a recorded tune or bass line, a half bar at a time, keeping
+    1, 4 and 5 ahead and changing only where the notes ask (checked on
+    the four songs: it finds their chords, all but one half bar of
+    Twinkle).
+  - Songs from Uke Skywalker with the loop's chords are listed under it,
+    as in Chord Quiz. Everything is remembered on the device.
+  - MusicToys can now start and stop notes at a set time on the engine's
+    clock, which the band needs, and play the guitar, trumpet and flute.
+  - Ideas not done yet: sending a loop as a link, 3/4 time, more songs.
 - **2026-12-08, About sends questions to GitHub issues first.** At Andy's
   request, the About page's last section, now Questions, Problems and
   Ideas, asks people to open an issue on GitHub for a question, a problem

@@ -1,0 +1,333 @@
+---
+title: "Improv"
+toc: false
+resources:
+  - phone-audio.js
+  - music-toys.js
+  - chord-songs.js
+  - improv.js
+  - sounds/**
+---
+
+::: {.back-link}
+[← Belementary School](../index.qmd)
+:::
+
+```{=html}
+<div id="im-app" class="im-app">
+  <div class="im-top">
+    <label class="im-start"><span>Start from</span>
+      <select class="im-preset" aria-label="Start from"></select></label>
+    <span class="im-keyname"></span>
+  </div>
+  <div class="im-transport">
+    <button type="button" class="im-go" data-go="play">▶ Play</button>
+    <button type="button" class="im-go im-rec" data-go="record">● Record</button>
+    <button type="button" class="im-go im-undo" data-go="undo" hidden>Undo</button>
+    <span class="im-status" aria-live="polite"></span>
+    <span class="im-now" aria-hidden="true"></span>
+  </div>
+  <div class="im-sheet"></div>
+  <div class="im-edit" hidden></div>
+  <div class="im-band" role="group" aria-label="What the band plays"></div>
+  <div class="im-you" role="group" aria-label="What you play">
+    <span class="im-label">You play</span>
+    <button type="button" data-pad="melody">Melody</button>
+    <button type="button" data-pad="chords">Chords</button>
+    <button type="button" data-pad="bass">Bass</button>
+  </div>
+  <div class="im-pad"></div>
+  <p class="im-songs"></p>
+</div>
+
+<style>
+.im-app {
+  max-width: 46rem; margin: 1rem auto; padding: 0.6rem; border-radius: 1rem;
+  background: #eef7ef; color: #1f3d26;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.im-top { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
+.im-start { display: flex; align-items: center; gap: 0.4rem; margin: 0; font-weight: 600; flex: 1; min-width: 0; }
+.im-start > span { white-space: nowrap; }
+.im-start select { font: inherit; padding: 0.3rem 0.4rem; border: 2px solid #3fae57; border-radius: 0.5rem; background: #fff; flex: 0 1 17rem; min-width: 0; }
+.im-keyname { font-weight: 700; color: #2c6b3a; white-space: nowrap; }
+.im-transport { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin: 0.55rem 0 0.4rem; }
+.im-go {
+  min-height: 2.8rem; padding: 0 1rem; font: inherit; font-weight: 700; border: 0; border-radius: 0.7rem;
+  background: #3fae57; color: #fff; cursor: pointer;
+}
+.im-go[aria-pressed="true"] { background: #1f5d30; }
+.im-rec { background: #fff; color: #c0392b; box-shadow: inset 0 0 0 2px #e0352b; }
+.im-rec.is-on { background: #e0352b; color: #fff; animation: im-pulse 1s ease-in-out infinite; }
+.im-undo { background: #fff; color: #2c6b3a; box-shadow: inset 0 0 0 2px #3fae57; font-weight: 600; }
+@keyframes im-pulse { 50% { opacity: 0.7; } }
+.im-status { font-weight: 600; min-width: 8rem; }
+.im-now { margin-left: auto; font-size: 1.7rem; font-weight: 800; min-width: 3rem; text-align: right; line-height: 1; }
+.im-sheet svg { display: block; width: 100%; height: auto; }
+.im-bar { fill: #fff; stroke: #c9dccb; stroke-width: 1; }
+.im-beat { stroke: #edf2ed; stroke-width: 1; }
+.im-chord { cursor: pointer; }
+.im-chord text { font: 700 13.5px system-ui, sans-serif; text-anchor: middle; pointer-events: none; }
+.im-chord.is-editing rect { stroke: #1f3d26; stroke-width: 2.5; }
+.im-chord.is-dim { opacity: 0.45; }
+.im-note.is-band { opacity: 0.45; }
+.im-note.is-fresh { stroke: #1f3d26; stroke-width: 0.6; }
+.im-note.is-dim { opacity: 0.2; }
+.im-head { stroke: #1f3d26; stroke-width: 1.6; }
+.im-edit { margin: 0.4rem 0; padding: 0.5rem; background: #fff; border-radius: 0.7rem; box-shadow: 0 0 0 2px #3fae57; }
+.im-edit-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem; }
+.im-edit-chords { display: grid; grid-template-columns: repeat(8, 1fr); gap: 0.25rem; }
+.im-edit-chords button {
+  display: flex; flex-direction: column; align-items: center; padding: 0.35rem 0; font: inherit; border: 0; border-radius: 0.5rem;
+  background: var(--k); color: var(--k-on); cursor: pointer; line-height: 1.1;
+}
+.im-edit-chords button.im-none { background: #e9e4dc; color: #5b5145; }
+.im-edit-chords button[aria-pressed="true"] { box-shadow: 0 0 0 3px #1f3d26; }
+.im-edit-chords b { font-size: 1.05rem; }
+.im-edit-chords span { font-size: 0.7rem; opacity: 0.85; }
+.im-edit-more { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.4rem; }
+.im-small {
+  min-height: 2.3rem; padding: 0 0.7rem; font: inherit; font-size: 0.9rem; border: 2px solid #3fae57; border-radius: 0.55rem;
+  background: #fff; color: #1f5d30; cursor: pointer;
+}
+.im-small:disabled { opacity: 0.4; cursor: default; }
+.im-band, .im-you { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; margin: 0.45rem 0; }
+.im-label { font-weight: 700; min-width: 4.6rem; }
+.im-chip { display: inline-flex; align-items: stretch; }
+.im-chip-on {
+  display: flex; flex-direction: column; align-items: flex-start; min-height: 2.6rem; padding: 0.2rem 0.6rem; font: inherit;
+  border: 2px solid #3fae57; border-radius: 0.55rem; background: #fff; color: #7a8a7d; cursor: pointer; line-height: 1.15;
+}
+.im-chip-on b { font-size: 0.95rem; }
+.im-chip-on span { font-size: 0.75rem; }
+.im-chip-on[aria-pressed="true"] { background: #3fae57; color: #fff; }
+.im-chip-x {
+  margin-left: -2px; padding: 0 0.45rem; font: inherit; font-size: 1.1rem; border: 2px solid #3fae57;
+  border-radius: 0 0.55rem 0.55rem 0; background: #fff; color: #1f5d30; cursor: pointer;
+}
+.im-chip:has(.im-chip-x) .im-chip-on { border-radius: 0.55rem 0 0 0.55rem; }
+.im-you button {
+  min-height: 2.6rem; padding: 0 0.9rem; font: inherit; border: 2px solid #3fae57; border-radius: 0.55rem;
+  background: #fff; color: #1f5d30; cursor: pointer;
+}
+.im-you button[aria-pressed="true"] { background: #3fae57; color: #fff; font-weight: 700; }
+.im-pad { display: grid; gap: 0.3rem; padding: 0.35rem; background: #fff; border-radius: 0.8rem; touch-action: none; }
+.im-row { display: grid; grid-template-columns: repeat(var(--n, 7), 1fr); gap: 0.3rem; }
+.im-key {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  height: 4.6rem; padding: 0; font: inherit; border: 0; border-radius: 0.6rem; cursor: pointer; touch-action: none;
+  background: var(--k); color: var(--k-on); line-height: 1.1;
+}
+.im-pad-chords .im-key { height: 7rem; }
+.im-key b { font-size: 1.25rem; }
+.im-key span { font-size: 0.8rem; font-weight: 700; opacity: 0.85; }
+.im-key kbd {
+  position: absolute; right: 0.25rem; bottom: 0.15rem; font-size: 0.65rem; background: none; color: inherit;
+  opacity: 0.6; padding: 0; box-shadow: none;
+}
+/* The notes of the chord playing now are ringed, and its root has a dot. */
+.im-key.is-fit { box-shadow: inset 0 0 0 4px #fff, 0 0 0 3px #1f3d26; }
+.im-key.is-root::after {
+  content: ""; position: absolute; top: 0.35rem; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: currentColor;
+}
+.im-key.is-on { filter: brightness(0.72); }
+.im-songs { margin: 0.5rem 0.2rem 0; font-size: 0.9rem; }
+.im-songs:empty { display: none; }
+@media (hover: none), (max-width: 575.98px) { .im-key kbd { display: none; } }
+@media (max-width: 575.98px) {
+  .im-app { padding: 0.4rem; }
+  .im-key { height: 4.2rem; }
+  .im-key b { font-size: 1rem; }
+  .im-pad-chords .im-key { height: 6rem; }
+  .im-pad-chords .im-key span { font-size: 0.7rem; }
+  .im-edit-chords { grid-template-columns: repeat(4, 1fr); }
+  .im-label { min-width: 0; }
+  .im-go { padding: 0 0.75rem; }
+}
+@media (prefers-reduced-motion: reduce) { .im-rec.is-on { animation: none; } }
+.im-settings { display: grid; gap: 0.5rem; margin-top: 0.5rem; }
+.im-settings .im-srow { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; }
+.im-settings button {
+  min-height: 2.6rem; padding: 0 0.8rem; font: inherit; border: 2px solid #3fae57; background: #fff;
+  color: #1f5d30; border-radius: 0.6rem; cursor: pointer;
+}
+.im-settings button[aria-pressed="true"] { background: #3fae57; color: #fff; }
+.im-slabel { font-weight: 600; margin-right: 0.25rem; min-width: 7.5rem; }
+@media (max-width: 575.98px) { .im-slabel { flex-basis: 100%; } }
+</style>
+```
+
+## Settings
+
+```{=html}
+<div id="im-options" class="im-settings">
+  <div class="im-srow" role="group" aria-label="Key">
+    <span class="im-slabel">Key</span>
+    <button type="button" data-key="C">C</button>
+    <button type="button" data-key="Db">D♭</button>
+    <button type="button" data-key="D">D</button>
+    <button type="button" data-key="Eb">E♭</button>
+    <button type="button" data-key="E">E</button>
+    <button type="button" data-key="F">F</button>
+    <button type="button" data-key="F#">F♯</button>
+    <button type="button" data-key="G">G</button>
+    <button type="button" data-key="Ab">A♭</button>
+    <button type="button" data-key="A">A</button>
+    <button type="button" data-key="Bb">B♭</button>
+    <button type="button" data-key="B">B</button>
+  </div>
+  <div class="im-srow" role="group" aria-label="Beats a minute">
+    <span class="im-slabel">Beats a minute</span>
+    <button type="button" data-tempo="60">60</button>
+    <button type="button" data-tempo="72">72</button>
+    <button type="button" data-tempo="84">84</button>
+    <button type="button" data-tempo="96">96</button>
+    <button type="button" data-tempo="108">108</button>
+    <button type="button" data-tempo="120">120</button>
+    <button type="button" data-tempo="132">132</button>
+  </div>
+  <div class="im-srow" role="group" aria-label="Feel">
+    <span class="im-slabel">Feel</span>
+    <button type="button" data-feel="straight">Straight</button>
+    <button type="button" data-feel="swing">Swing</button>
+  </div>
+  <div class="im-srow" role="group" aria-label="The band's chords">
+    <span class="im-slabel">Band's chords</span>
+    <button type="button" data-chords="held">Held</button>
+    <button type="button" data-chords="beats">On the beat</button>
+    <button type="button" data-chords="strum">Strummed</button>
+    <button type="button" data-chords="picked">Picked</button>
+  </div>
+  <div class="im-srow" role="group" aria-label="The band's bass">
+    <span class="im-slabel">Band's bass</span>
+    <button type="button" data-bass="held">Long notes</button>
+    <button type="button" data-bass="fifth">Root and fifth</button>
+    <button type="button" data-bass="walk">Walking</button>
+  </div>
+  <div class="im-srow" role="group" aria-label="Beat">
+    <span class="im-slabel">Beat</span>
+    <button type="button" data-beat="drum">Drum and wood block</button>
+    <button type="button" data-beat="click">Wood block</button>
+  </div>
+  <div class="im-srow" role="group" aria-label="Melody notes">
+    <span class="im-slabel">Melody notes</span>
+    <button type="button" data-notes="five">Five that always fit</button>
+    <button type="button" data-notes="seven">All seven</button>
+  </div>
+  <div class="im-srow" role="group" aria-label="Snap recordings to">
+    <span class="im-slabel">Snap to</span>
+    <button type="button" data-snap="1">Sixteenth notes</button>
+    <button type="button" data-snap="2">Eighth notes</button>
+    <button type="button" data-snap="4">Beats</button>
+    <button type="button" data-snap="0">Don't snap</button>
+  </div>
+  <div class="im-srow" role="group" aria-label="Recording">
+    <span class="im-slabel">Recording</span>
+    <button type="button" data-record="replace">Replaces the part</button>
+    <button type="button" data-record="add">Adds to it</button>
+  </div>
+  <div class="im-srow" role="group" aria-label="Melody sound">
+    <span class="im-slabel">Melody sound</span>
+    <button type="button" data-melodysound="bells">Bells</button>
+    <button type="button" data-melodysound="piano">Piano</button>
+    <button type="button" data-melodysound="flute">Flute</button>
+    <button type="button" data-melodysound="trumpet">Trumpet</button>
+    <button type="button" data-melodysound="guitar">Guitar</button>
+  </div>
+  <div class="im-srow" role="group" aria-label="Chords sound">
+    <span class="im-slabel">Chords sound</span>
+    <button type="button" data-chordsound="piano">Piano</button>
+    <button type="button" data-chordsound="guitar">Guitar</button>
+    <button type="button" data-chordsound="bells">Bells</button>
+  </div>
+  <div class="im-srow" role="group" aria-label="Bass sound">
+    <span class="im-slabel">Bass sound</span>
+    <button type="button" data-basssound="piano">Piano</button>
+    <button type="button" data-basssound="guitar">Guitar</button>
+  </div>
+</div>
+<script src="phone-audio.js"></script>
+<script src="music-toys.js"></script>
+<script src="chord-songs.js"></script>
+<script src="improv.js"></script>
+```
+
+- **Key** moves everything, the chords, the pad and anything recorded,
+  into any of the twelve keys.
+- **Beats a minute** sets how fast the band plays. It can change while
+  the band plays.
+- **Feel** plays eighth notes evenly, or swung, long and short, as in
+  blues and jazz. The blues starts out swung.
+- **Band's chords** and **Band's bass** set how the band plays the
+  chords and the bass when you have not recorded your own.
+- **Beat** is a drum on beats 1 and 3 with a wood block on 2 and 4, or a
+  wood block on every beat.
+- **Melody notes** gives the melody pad five notes of the key, the
+  pentatonic scale, which sound good over every chord the band plays, or
+  all seven.
+- **Snap to** moves each note you record to the nearest sixteenth note,
+  eighth note or beat, so it lands in time. Don't snap keeps it as you
+  played it.
+- **Recording** sets whether a new recording takes the place of the old
+  one or is added on top of it.
+- **Melody sound**, **Chords sound** and **Bass sound** pick the
+  instrument for each part.
+- Improv remembers these settings, the chords and your recordings on this
+  device.
+
+## How to Play
+
+Press **Play** and the band plays the loop over and over: chords, a bass
+line and a beat. Play along on the pad at the bottom. Choose what you play
+under **You play**: a melody, chords or a bass line. The band leaves that
+part out for you.
+
+- **The loop** shows each bar as a box, with the chord on top, the melody
+  in the middle and the bass at the bottom, each note in its bell colour.
+  A line moves through it as it plays.
+- **The ringed keys** on the pad are the notes of the chord playing now,
+  and the dot marks the chord's own note, its root. They sound the most
+  settled, but any note can be played: a note outside the chord that
+  moves on to a ringed one sounds good too.
+- **Start from** gives the band a well-known set of chords, or a song with
+  its tune. Twinkle Twinkle, Mary Had a Little Lamb, Ode to Joy and Hot
+  Cross Buns come with their tunes, so you can play chords or a bass line
+  under the tune.
+- **Tap a chord** in the loop to change it. Pick a new chord from the
+  key's seven, or none. The next bar is chosen after each pick, so a
+  whole set of chords can be put in one tap after another. Two chords in
+  this bar splits the bar in half, and bars can be added or taken out, up
+  to 16.
+- **Record** records one time through the loop on the pad. If the band is
+  stopped it counts one bar in first; if it is playing, recording starts
+  at the next bar. Each note is moved to the nearest sixteenth note. From
+  then on the band plays your recording in place of its own part, and
+  Undo takes it back.
+- **Recorded chords** set the chords of the loop: each bar takes the chord
+  that sounds longest in it, a chord lasting until the next one is
+  played.
+- **Find chords** works out chords for a recorded tune or bass line,
+  choosing for each half bar the chord that holds most of its notes, and
+  changing chord only where the tune needs it.
+- **Band** turns each of the band's parts on or off, and × clears a
+  recording.
+
+On a computer the space bar starts and stops the band. On the melody and
+bass pads A to K play the lower row and Q to I the upper one; on the
+chords pad 1 to 7 play the seven chords.
+
+## Improvising
+
+Improvising is making up music as you play it. Jazz players do it over the
+chords of a song, blues players over the twelve-bar blues, and rock
+guitarists in their solos. A good way to start:
+
+- Play only the ringed notes, one each bar, and hold it.
+- Then play a short tune of three or four notes, and play it again a bar
+  later, a little changed.
+- Leave gaps. A rest lets the band be heard, and makes the next note
+  stand out.
+- End a run of notes on a ringed note, and most of all on the dot.
+
+To make up a song, start from a set of chords, record a bass line, record
+a tune over it, and turn the band's chords off to hear just the two.

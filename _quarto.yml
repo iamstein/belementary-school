@@ -54,6 +54,8 @@ website:
             text: Piano
           - href: games/chord-player.qmd
             text: Chord Player
+          - href: games/improv.qmd
+            text: Improv
           - href: "https://ukeskywalker.com"
             text: Uke Skywalker
       - text: Tools

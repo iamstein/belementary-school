@@ -47,13 +47,16 @@
      go on to C8. A note between two recordings plays the nearest one a
      little faster or slower. */
   var LOWEST = 33, STEP = 3;
-  var HIGHEST = { bells: 108, piano: 96 };
+  var HIGHEST = { bells: 108, piano: 96, guitar: 96, trumpet: 96, flute: 96 };
   var SHARP_NAMES = ['C', 'Cs', 'D', 'Ds', 'E', 'F', 'Fs', 'G', 'Gs', 'A', 'As', 'B'];
   var TUNING = {
     bells: [10, 8, 5, 7, 8, 5, 2, 0, -1, -14, -11, 4, 2, 1, 1, 0, 0, 10, 11, 3, 3, 7, 6, 6, 6, 6],
-    piano: [6, 4, 3, 0, 5, -3, 4, 1, 6, 5, 8, 3, 7, 10, 13, 5, 9, 9, 12, 15, 13, 24]
+    piano: [6, 4, 3, 0, 5, -3, 4, 1, 6, 5, 8, 3, 7, 10, 13, 5, 9, 9, 12, 15, 13, 24],
+    guitar: [4, 4, 4, 3, 4, 4, 0, 7, 5, 4, 0, 0, 1, 0, -1, 1, 1, 1, 0, 0, 1, 1],
+    trumpet: [-19, -17, -15, -13, -9, -7, -5, -3, -2, -1, -1, -1, -1, 3, 3, 2, 1, 4, 2, 0, 1, 1],
+    flute: [2, -2, -3, 0, 3, 5, 7, 7, 8, 9, 8, 3, -3, 6, 6, 0, 2, 5, -1, -1, 0, 1]
   };
-  var LEVEL = { bells: 1.6, piano: 0.75 };
+  var LEVEL = { bells: 1.6, piano: 0.75, guitar: 1.5, trumpet: 1.3, flute: 0.85 };
 
   var audio = null;
 
@@ -100,26 +103,32 @@
     for (var g = LOWEST; g <= HIGHEST[inst]; g += STEP) { buffer(a, inst, g); }
   }
 
-  /* Starts a note and returns a voice that stop() can fade out. */
-  function startNote(inst, midi) {
+  /* Starts a note and returns a voice that stop() can fade out. `when`, a
+     time on the engine's clock, starts it later, as Improv's band does;
+     `level` makes it louder or softer than 1. */
+  function startNote(inst, midi, when, level) {
     var a = getAudio();
     if (!a) { return null; }
     var g = nearest(inst, midi);
-    var voice = { stopped: false, gain: null, src: null, inst: inst, g: g };
+    var voice = { stopped: false, gain: null, src: null, inst: inst, g: g, endAt: null, release: 0.3,
+      level: LEVEL[inst] * (level || 1) };
     buffer(a, inst, g).then(function (buf) {
-      if (voice.stopped) { return; }
       var ctx = a.ctx;
       var now = ctx.currentTime + 0.01;
+      var t0 = when ? Math.max(when, now) : now;
+      if (voice.endAt !== null && voice.endAt <= t0) { return; }
       var src = ctx.createBufferSource();
       var gain = ctx.createGain();
       src.buffer = buf;
       src.playbackRate.value = rate(inst, g, voice.midi || midi);
-      gain.gain.value = LEVEL[inst];
+      gain.gain.value = voice.level;
       src.connect(gain);
       gain.connect(a.out);
-      src.start(now);
+      src.start(t0);
       voice.src = src;
       voice.gain = gain;
+      voice.t0 = t0;
+      if (voice.endAt !== null) { fade(voice); }
     }, function () {});
     preload(a, inst);
     return voice;
@@ -144,15 +153,30 @@
     return true;
   }
 
-  function stopNote(voice) {
-    if (!voice || voice.stopped) { return; }
+  /* Fades a voice out: now, or at `when` on the engine's clock, over
+     `release` seconds (0.3 if left out). A voice already set to stop
+     sooner is left alone. */
+  function stopNote(voice, when, release) {
+    if (!voice) { return; }
+    var t = when || 0;
+    if (voice.endAt !== null && voice.endAt <= t) { return; }
     voice.stopped = true;
-    if (!voice.gain) { return; }
-    var t = voice.gain.context.currentTime;
-    voice.gain.gain.cancelScheduledValues(t);
-    voice.gain.gain.setValueAtTime(voice.gain.gain.value, t);
-    voice.gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
-    voice.src.stop(t + 0.35);
+    voice.endAt = t;
+    if (release) { voice.release = release; }
+    if (voice.gain) { fade(voice); }
+  }
+
+  function fade(voice) {
+    var ctx = voice.gain.context, g = voice.gain.gain;
+    var now = ctx.currentTime;
+    var end = Math.max(voice.endAt, now);
+    // a note told to stop before its start never sounds
+    if (end < voice.t0) { voice.src.stop(); return; }
+    var t = Math.max(end, voice.t0 || 0);
+    g.cancelScheduledValues(t);
+    g.setValueAtTime(t > now ? voice.level : g.value, t);
+    g.exponentialRampToValueAtTime(0.0001, t + voice.release);
+    voice.src.stop(t + voice.release + 0.05);
   }
 
   /* ---------- The computer keyboard ---------- */
@@ -467,5 +491,11 @@
      note, for a game that needs the sound alone, and bend() and stop()
      slide or end a note that play() started. A note may fall between two
      semitones, as 69.5 for a quarter step above A4. */
-  window.MusicToys = { start: start, play: startNote, bend: bendNote, stop: stopNote };
+  /* audio() gives the engine and the output every note goes to, for a
+     page that plays recordings of its own, and load() fetches every
+     recording of one instrument ahead of time. */
+  window.MusicToys = {
+    start: start, play: startNote, bend: bendNote, stop: stopNote, audio: getAudio,
+    load: function (inst) { var a = getAudio(); if (a) { preload(a, inst); } }
+  };
 })();
