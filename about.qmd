@@ -3,9 +3,9 @@ title: "About"
 toc: false
 ---
 
-Belementary School is a set of free music games for hearing pitch, reading
-notes and keeping rhythm. The name is bells plus elementary
-school.
+Belementary School is a set of free music exercises, tools, and tutorials
+for hearing pitch, reading notes, keeping rhythm, and learning about cool
+music concepts. The name is "bell" plus "elementary school."
 
 ## No Ads, No Account, No Data Collected
 

@@ -67,8 +67,7 @@ on a mark leaves ringing only the partials that are still there.
 ```
 
 - **Bar** picks a marimba, xylophone, vibraphone or glockenspiel bar, each
-  carved as in the pictures further down, for the whole page; the same
-  buttons sit above each graph. The marimba and vibraphone bars
+  carved as in the pictures further down. The marimba and vibraphone bars
   ring C4, and the xylophone and glockenspiel bars, which play higher, C5.
 - **Mallet** sets where the bar is struck: in the middle, where players
   usually strike, near one end, or right over a cord.
@@ -82,18 +81,17 @@ middle going one way while the two ends go the other, with two still points
 between, about a fifth of the way in from each end. The bar hangs on a cord
 through holes at exactly those two points, so the cord does not stop the
 lowest partial. On a glockenspiel bar the ends swing the most; on a marimba
-bar, thinned under its middle, the middle does. The pictures below are
-drawn at one scale, for the bar picked with the buttons above them, which
-change the bar for the whole page, as Bar under Settings does.
+bar, thinned under its middle, the middle does.
+
+Below, each row is one partial and each column one kind of bar, drawn with
+its own arch and bent as far as it goes, with a faint copy bent the other
+way and white dots where it is still. A vibraphone bar bends just as a
+marimba bar does, so the two share a column. Above each picture is the
+partial's frequency, as so many times the lowest, and the note it would be
+if the lowest were a C.
 
 ```{=html}
-<div class="rh-tool rh-row lh-bar-pick" role="group" aria-label="Bar, for the whole page">
-  <button type="button" data-bar="marimba">Marimba</button>
-  <button type="button" data-bar="xylophone">Xylophone</button>
-  <button type="button" data-bar="vibraphone">Vibraphone</button>
-  <button type="button" data-bar="glockenspiel">Glockenspiel</button>
-</div>
-<div class="hv-shapes hv-shapes-wide" id="rh-shapes"></div>
+<div class="lh-grid" id="lh-grid"></div>
 ```
 
 ## Four Kinds of Bar
@@ -131,7 +129,13 @@ is what tunes each one.
 .lh-bar-card figcaption { color: #3b2314; }
 .lh-bar-card svg { display: block; width: 100%; height: auto; margin: 0.5rem 0 0.3rem; }
 .lh-bar-card p { margin: 0; font-size: 0.9rem; color: #6b4a2b; line-height: 1.35; }
-.lh-bar-pick { margin: 0.6rem 0 0.4rem; }
+.lh-grid { display: grid; grid-template-columns: 1.4rem repeat(3, minmax(0, 1fr)); gap: 0.45rem; align-items: center; margin: 0.6rem 0 1.2rem; }
+.lh-grid-head { font-size: 0.9rem; color: #3b2314; text-align: center; line-height: 1.2; align-self: end; }
+.lh-grid-row { font-size: 1.1rem; color: #3b2314; text-align: center; }
+.lh-grid-cell { margin: 0; padding: 0.3rem 0.35rem 0.15rem; background: #fdf3e3; border-radius: 0.6rem; }
+.lh-grid-cell figcaption { font-size: 0.85rem; color: #6b4a2b; text-align: center; }
+.lh-grid-cell svg { display: block; width: 100%; height: auto; }
+@media (max-width: 480px) { .lh-grid { gap: 0.25rem; } .lh-grid-cell { padding: 0.2rem 0.15rem 0.1rem; } .lh-grid-head { font-size: 0.78rem; } }
 .lh-same-key { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.95rem; color: #6b4a2b; }
 .lh-same-key span { display: inline-block; width: 2rem; margin-left: 0.6rem; }
 .lh-same-key span:first-child { margin-left: 0; }
@@ -150,14 +154,8 @@ up, and its third at 6, two octaves and a fifth up. A vibraphone's metal
 bars are carved like a marimba's.
 
 ```{=html}
-<div class="rh-tool rh-row lh-bar-pick" role="group" aria-label="Bar, for the whole page">
-  <button type="button" data-bar="marimba">Marimba</button>
-  <button type="button" data-bar="xylophone">Xylophone</button>
-  <button type="button" data-bar="vibraphone">Vibraphone</button>
-  <button type="button" data-bar="glockenspiel">Glockenspiel</button>
-</div>
-<div class="hv-graph" id="rh-compare"></div>
-<p class="hv-graph-note">Grey dashed lines: a string's harmonics.</p>
+<div class="hv-graph" id="lh-chart"></div>
+<p class="hv-graph-note">Grey dashed lines: a string's harmonics. Each dot is coloured as the note it would be if the lowest partial were a C.</p>
 ```
 
 Under each marimba, xylophone and vibraphone bar hangs a tube, closed at
@@ -176,15 +174,8 @@ long way but changes their shapes only a little from the glockenspiel's.
 The marimba's deep arch changes them the most: its thin middle bends like a
 hinge, so in partial 1 the middle swings further than the ends, and the
 still points move out toward the ends, from 0.22 of the way in to 0.19.
-The bar picked with the buttons is drawn bold.
 
 ```{=html}
-<div class="rh-tool rh-row lh-bar-pick" role="group" aria-label="Bar, for the whole page">
-  <button type="button" data-bar="marimba">Marimba</button>
-  <button type="button" data-bar="xylophone">Xylophone</button>
-  <button type="button" data-bar="vibraphone">Vibraphone</button>
-  <button type="button" data-bar="glockenspiel">Glockenspiel</button>
-</div>
 <p class="lh-same-key"><span style="border-top: 3px dashed #6b7079"></span>Glockenspiel
   <span style="border-top: 3px solid #e8622a"></span>Xylophone
   <span style="border-top: 3px solid #7a4a22"></span>Marimba and vibraphone</p>

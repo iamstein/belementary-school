@@ -37,13 +37,22 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
-- **2026-12-08, a Bar switch above every graph on Bar Harmonics.** At
-  Andy's request each graph (the partials' shapes, the partials against a
-  string's harmonics, and Which Bars Bend the Same Way) has the four Bar
-  buttons above it. They are one switch for the whole page: any of them,
-  or Bar under Settings, changes the bar in the tool and in every graph
-  at once. Which Bars Bend the Same Way keeps all three sets of shapes and
-  draws the picked bar's bold, the vibraphone sharing the marimba's.
+- **2026-12-08, About says exercises, tools and tutorials.** At Andy's
+  request the About page now opens: Belementary School is a set of free
+  music exercises, tools, and tutorials for hearing pitch, reading notes,
+  keeping rhythm, and learning about cool music concepts. The name is
+  "bell" plus "elementary school."
+- **2026-12-08, Bar Harmonics shows every bar at once.** Andy tried a Bar
+  switch above each graph and asked instead to see the bars side by side,
+  to compare them. The partials' shapes are now a grid, a row for each of
+  the four partials and a column for the glockenspiel, the xylophone, and
+  the marimba and vibraphone together (they bend alike), each cell the
+  bar itself with its arch, bent into that partial with its still points
+  marked. The partials chart has a row for each of the same three, on one
+  scale against the whole numbers, as on the Harmonics Overview. Which
+  Bars Bend the Same Way still lays the three sets of shapes over each
+  other. Bar under Settings is again only for the tool at the top; the
+  switches above the graphs, live for a few minutes, are gone.
 - **2026-12-08, Marimba Harmonics is now Bar Harmonics.** At Andy's
   request, now that it has four kinds of bar, the page is titled Bar
   Harmonics, and its tile, navbar item and Harmonics Overview card say

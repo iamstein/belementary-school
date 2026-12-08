@@ -775,10 +775,106 @@
 
   function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
 
+  /* ---------- The bars side by side, on the Bar Harmonics page ---------- */
+
+  /* The three kinds of bar that bend differently. A vibraphone bar is
+     carved in the marimba's proportions, so it shares the marimba's
+     column and row. */
+  var KINDS = [
+    { model: 'glockenspiel', name: 'Glockenspiel', fill: '#c9ccd1', edge: '#6b7079', line: '#6b7079', dash: '6 5' },
+    { model: 'xylophone', name: 'Xylophone', fill: '#d39a5c', edge: '#7a4a22', line: '#e8622a', dash: '' },
+    { model: 'marimba', name: 'Marimba and vibraphone', fill: '#c98a4b', edge: '#7a4a22', line: '#7a4a22', dash: '' }
+  ];
+  function noteAt(ratio) { return noteOf(60 + 12 * Math.log(ratio) / Math.LN2); }
+
+  /* One cell of the grid: the bar itself, its arch and all, bent into
+     one partial's shape at its widest, a faint copy bent the other way,
+     and white dots where it is still. */
+  function bentSvg(kind, k) {
+    var m = SHAPES[kind.model], f = sampled(m.shapes[k]), deep = arch(kind.model);
+    var a = 6, b = 194, mid = 36, amp = 17, thick = 13, steps = 100;
+    var xs = function (u) { return (a + u * (b - a)).toFixed(1); };
+    function outline(sign) {
+      var top = '', under = '';
+      for (var i = 0; i <= steps; i++) {
+        var u = i / steps, y = mid - sign * amp * f(u) - thick * 0.4;
+        top += (i ? 'L' : 'M') + xs(u) + ' ' + y.toFixed(1);
+      }
+      for (var j = steps; j >= 0; j--) {
+        var v = j / steps, y2 = mid - sign * amp * f(v) - thick * 0.4 + thick * deep(v);
+        under += 'L' + xs(v) + ' ' + y2.toFixed(1);
+      }
+      return top + under + 'Z';
+    }
+    var out = '<line x1="' + a + '" y1="' + mid + '" x2="' + b + '" y2="' + mid + '" stroke="#6b4a2b" stroke-width="0.8" stroke-dasharray="3 3"/>';
+    out += '<path d="' + outline(-1) + '" fill="' + kind.fill + '" opacity="0.28"/>';
+    out += '<path d="' + outline(1) + '" fill="' + kind.fill + '" stroke="' + kind.edge + '" stroke-width="1.2" stroke-linejoin="round"/>';
+    zeros(f).forEach(function (x) {
+      out += '<circle cx="' + xs(x) + '" cy="' + (mid - thick * 0.4 + thick * deep(x) / 2).toFixed(1) +
+        '" r="3.4" fill="#fff" stroke="#3b2314" stroke-width="1.2"/>';
+    });
+    return '<svg viewBox="0 0 200 72" role="img" aria-label="' + kind.name + ' bar, partial ' + (k + 1) +
+      ', still at ' + plural(zeros(f).length, 'point', 'points') + '">' + out + '</svg>';
+  }
+
+  function chipHtml(h) {
+    return '<span class="hv-chip" style="background:' + h.color + ';color:' + letterOn(h.color) + '">' + h.name + '</span>';
+  }
+
+  /* Every partial of every kind of bar: a row for each partial, a column
+     for each kind of bar. */
+  function buildGrid() {
+    var box = document.getElementById('lh-grid');
+    if (!box || !SHAPES) { return; }
+    var html = '<span></span>' + KINDS.map(function (kind) {
+      return '<b class="lh-grid-head">' + kind.name + '</b>';
+    }).join('');
+    for (var k = 0; k < 4; k++) {
+      html += '<b class="lh-grid-row">' + (k + 1) + '</b>';
+      KINDS.forEach(function (kind) {
+        var r = SHAPES[kind.model].ratios[k];
+        html += '<figure class="lh-grid-cell"><figcaption>×' + ratioText(r) + ' ' + chipHtml(noteAt(r)) +
+          '</figcaption>' + bentSvg(kind, k) + '</figure>';
+      });
+    }
+    box.innerHTML = html;
+  }
+
+  /* Every kind of bar's partials on one chart, a row each, against a
+     string's harmonics on the whole numbers. */
+  function buildChart() {
+    var box = document.getElementById('lh-chart');
+    if (!box || !SHAPES) { return; }
+    var left = 112, right = 588, top = 30, gap = 46, most = 18.6;
+    var base = top + gap * (KINDS.length - 1) + 26;
+    var xOfR = function (q) { return left + (q - 0.4) / (most - 0.4) * (right - left); };
+    var out = '';
+    for (var n = 1; n <= 18; n++) {
+      var x = xOfR(n);
+      out += '<line x1="' + x + '" y1="' + (top - 18) + '" x2="' + x + '" y2="' + base + '" stroke="#9a8a74" stroke-width="1.5" stroke-dasharray="3 4"/>';
+      out += '<text x="' + x + '" y="' + (base + 18) + '" text-anchor="middle" font-size="14" fill="#6b4a2b">' + n + '</text>';
+    }
+    out += '<line x1="' + left + '" y1="' + base + '" x2="' + right + '" y2="' + base + '" stroke="#6b4a2b" stroke-width="2"/>';
+    KINDS.forEach(function (kind, i) {
+      var y = top + gap * i, words = kind.name === 'Marimba and vibraphone' ? ['Marimba and', 'vibraphone'] : [kind.name];
+      out += '<line x1="' + xOfR(1) + '" y1="' + y + '" x2="' + right + '" y2="' + y + '" stroke="#d9c6aa" stroke-width="2"/>';
+      words.forEach(function (w, j) {
+        out += '<text x="' + (left - 14) + '" y="' + (y + 5 + (j - (words.length - 1) / 2) * 17) +
+          '" text-anchor="end" font-size="15" font-weight="700" fill="#3b2314">' + w + '</text>';
+      });
+      SHAPES[kind.model].ratios.forEach(function (r) {
+        var h = noteAt(r), cx = xOfR(r);
+        out += '<circle cx="' + cx.toFixed(1) + '" cy="' + y + '" r="12" fill="' + h.color + '" stroke="#3b2314" stroke-width="1.2"/>';
+        out += '<text x="' + cx.toFixed(1) + '" y="' + (y + 4.5) + '" text-anchor="middle" font-size="13" font-weight="800" fill="' +
+          letterOn(h.color) + '">' + h.name + '</text>';
+      });
+    });
+    out += '<text x="' + ((left + right) / 2) + '" y="' + (base + 40) + '" text-anchor="middle" font-size="15" fill="#6b4a2b">times the frequency of the lowest partial</text>';
+    box.innerHTML = '<svg viewBox="0 0 600 ' + (base + 50) + '" role="img" aria-label="Each kind of bar\'s partials on one scale, against a string\'s harmonics">' + out + '</svg>';
+  }
+
   /* Which bars bend alike: for each partial, the glockenspiel's,
-     xylophone's and marimba's shapes on one picture. The vibraphone's is
-     the marimba's. */
-  var SAME = [['glockenspiel', '#6b7079', '6 5'], ['xylophone', '#e8622a', ''], ['marimba', '#7a4a22', '']];
+     xylophone's and marimba's shapes on one picture. */
   function buildSame() {
     var box = document.getElementById('lh-same');
     if (!box || !SHAPES) { return; }
@@ -786,16 +882,14 @@
     for (var k = 0; k < 4; k++) {
       var a = 8, b = 292, mid = 42, amp = 30, out = '';
       out += '<line x1="' + a + '" y1="' + mid + '" x2="' + b + '" y2="' + mid + '" stroke="#6b4a2b" stroke-width="1" stroke-dasharray="3 3"/>';
-      var picked = BARS[settings.bar] ? BARS[settings.bar].model : 'marimba';
-      SAME.slice().sort(function (x, y) { return (x[0] === picked) - (y[0] === picked); }).forEach(function (s) {
-        var f = sampled(SHAPES[s[0]].shapes[k]), d = '', mine = s[0] === picked;
+      KINDS.forEach(function (s) {
+        var f = sampled(SHAPES[s.model].shapes[k]), d = '';
         for (var i = 0; i <= 120; i++) {
           var u = i / 120;
           d += (i ? 'L' : 'M') + (a + u * (b - a)).toFixed(1) + ' ' + (mid - amp * f(u)).toFixed(1);
         }
-        out += '<path d="' + d + '" fill="none" stroke="' + s[1] + '" stroke-width="' + (mine ? 4.5 : 2.5) + '"' +
-          (mine ? '' : ' opacity="0.4"') +
-          (s[2] ? ' stroke-dasharray="' + s[2] + '"' : '') + ' stroke-linecap="round"/>';
+        out += '<path d="' + d + '" fill="none" stroke="' + s.line + '" stroke-width="3"' +
+          (s.dash ? ' stroke-dasharray="' + s.dash + '"' : '') + ' stroke-linecap="round"/>';
       });
       html += '<figure class="hv-shape hv-shape-wide"><figcaption><b>Partial ' + (k + 1) + '</b></figcaption>' +
         '<svg viewBox="0 0 300 84" role="img" aria-label="Partial ' + (k + 1) + ' of a glockenspiel, xylophone and marimba bar">' +
@@ -805,6 +899,7 @@
   }
 
   function buildGraphs() {
+    if (KIND === 'bar') { buildGrid(); buildChart(); buildSame(); return; }
     var cmp = document.getElementById('rh-compare');
     if (cmp) { cmp.innerHTML = compareSvg(); }
     var box = document.getElementById('rh-shapes');
@@ -891,10 +986,7 @@
 
   /* ---------- Settings ---------- */
 
-  /* The settings, and the Bar buttons above each graph further down the
-     page, which pick the bar for the whole page as Settings does. Those
-     come after this script in the page, so they are looked for each time. */
-  var PICKERS = '#rh-options button, .lh-bar-pick button';
+  var PICKERS = '#rh-options button';
   function showSettings() {
     document.querySelectorAll(PICKERS).forEach(function (b) {
       ['pipe', 'bar', 'spot', 'parts', 'sound'].forEach(function (key) {
@@ -914,8 +1006,7 @@
         finger = null;
         choose();
         buildBars();
-        buildGraphs();
-        buildSame();
+        if (KIND === 'pipe') { buildGraphs(); }
         showAct();
       }
       if (key === 'sound' && audio) {
@@ -942,10 +1033,9 @@
   showSettings();
   showAct();
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function () { buildGraphs(); buildSame(); showSettings(); });
+    document.addEventListener('DOMContentLoaded', buildGraphs);
   } else {
     buildGraphs();
-    buildSame();
   }
   requestAnimationFrame(frame);
 })();
