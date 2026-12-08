@@ -37,17 +37,18 @@ resources:
   display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.35rem;
   touch-action: none; background: #eef6f5; border-radius: 1rem; padding: 0.4rem;
 }
-.cp-strip { display: grid; grid-template-rows: 3.6rem 6rem 3.6rem 3.4rem; gap: 3px; }
+.cp-strip { display: grid; grid-template-rows: 3.4rem 3.6rem 6rem 3.6rem 3.4rem; gap: 3px; }
 .cp-part {
   position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
   border: 0; margin: 0; padding: 0; font: inherit; cursor: pointer; line-height: 1.1;
   background: var(--cp); color: var(--cp-on); touch-action: none;
 }
-.cp-high { border-radius: 0.7rem 0.7rem 0 0; filter: brightness(1.12) saturate(0.85); }
+.cp-high { filter: brightness(1.12) saturate(0.85); }
+.cp-top { border-radius: 0.7rem 0.7rem 0 0; background: #fff; color: #1d3a38; box-shadow: inset 0 0 0 3px var(--cp); }
 .cp-low { filter: brightness(0.9); }
 .cp-bass { border-radius: 0 0 0.7rem 0.7rem; background: #fff; color: #1d3a38; box-shadow: inset 0 0 0 3px var(--cp); }
 .cp-part b { font-size: 1.5rem; }
-.cp-bass b { font-size: 1.05rem; }
+.cp-bass b, .cp-top b { font-size: 1.05rem; }
 .cp-part i { font-style: normal; font-size: 0.75rem; opacity: 0.45; }
 .cp-part span { font-size: 0.8rem; font-weight: 700; opacity: 0.85; }
 .cp-part kbd {
@@ -55,13 +56,13 @@ resources:
   opacity: 0.6; padding: 0; box-shadow: none;
 }
 .cp-part.is-on { filter: brightness(0.7); }
-.cp-bass.is-on { background: var(--cp); color: var(--cp-on); filter: none; }
+.cp-bass.is-on, .cp-top.is-on { background: var(--cp); color: var(--cp-on); filter: none; }
 @media (hover: none), (max-width: 575.98px) { .cp-part kbd { display: none; } }
 @media (max-width: 575.98px) {
   .cp-strips { gap: 0.2rem; padding: 0.25rem; }
-  .cp-strip { grid-template-rows: 4rem 6.5rem 4rem 3.6rem; }
+  .cp-strip { grid-template-rows: 3.6rem 4rem 6.5rem 4rem 3.6rem; }
   .cp-part b { font-size: 1.15rem; }
-  .cp-bass b { font-size: 0.95rem; }
+  .cp-bass b, .cp-top b { font-size: 0.95rem; }
   .cp-part span { font-size: 0.7rem; }
 }
 .cp-settings { display: grid; gap: 0.5rem; margin-top: 0.5rem; }
@@ -140,15 +141,21 @@ number, as in [Chord Quiz](chord-quiz.qmd): in C, 1 is C, 4 is F, 5 is G
 and 6m is Am. Touch a strip to play its chord, and hold it as long as the
 chord should last. Several fingers can play at once.
 
+- **The white part at the top** plays one note alone, high up, for a
+  melody: the chord's own note, the one it is named for. Across the seven
+  strips the top notes climb the key's scale from its home note, with the
+  last a half step low, as in the ♭7 chord. Hold a chord with one finger
+  and play a tune on the top notes with another.
 - **The big middle part** plays the chord around middle C.
-- **The part above it** plays the same chord an octave higher, and **the
-  part below** an octave lower.
+- **The part above it**, marked ▲, plays the same chord an octave higher,
+  and **the part below**, marked ▼, an octave lower.
 - **The white part at the bottom** plays the chord's bass note on its own.
 - **Slide a finger** up or down a strip, or across to another strip, and
   the chord changes as the finger moves.
 
-On a computer the keys 1 to 7 play the middle parts, Q to U the high
-parts, A to J the low parts, and Z to M the bass notes.
+On a computer the keys 1 to 7 play the middle parts, Shift with 1 to 7
+the top notes, Q to U the high parts, A to J the low parts, and Z to M the
+bass notes.
 
 ## Chords Over Other Bass Notes
 

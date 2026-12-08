@@ -37,6 +37,15 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
+- **2026-12-08, a top note on Chord Player.** Andy asked for a treble or
+  melody note on top of each strip, above the ▲ part, to go with the bass
+  note at the bottom. The new white top part plays the chord's root alone,
+  counted up from the key's home note, which sits between F♯4 and F5, so
+  across the strips the top notes climb the key's scale (with ♭7 for the
+  seventh) where a tune is sung. It adds no bass note and does not stop a
+  ringing chord, so one finger can hold a chord while another plays a
+  tune on top. On a computer it is Shift with 1 to 7; keys are now read by
+  where they are on the keyboard, so Shift does not change them.
 - **2026-12-08, Why Chords Sound Good links to Music and Measure Theory.**
   At Andy's request the end of Why Some Steps Sound Smooth links to the
   3Blue1Brown video, on its page at 3blue1brown.com, which starts from

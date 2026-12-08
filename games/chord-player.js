@@ -1,7 +1,7 @@
 /* Chord Player: one strip for each chord in a key, as in GarageBand's
-   chord strips and the Omnichord. The top three parts of a strip play the
-   chord high, in the middle and low; the bottom part plays its bass note
-   alone. Holding one strip's bass and playing another strip's chord plays
+   chord strips and the Omnichord. The top part of a strip plays its root
+   alone, high, for a melody; the next three play the chord high, in the
+   middle and low; the bottom part plays its bass note alone. Holding one strip's bass and playing another strip's chord plays
    a chord over a different bass note, as an accordion's bass and chord
    buttons do. The rules are in the pure functions at the top, which load
    in Node; the rest plays through MusicToys. */
@@ -25,7 +25,8 @@
   var COLORS = ['#e0352b', '#ec5f2a', '#f08c25', '#f5b301', '#f2d91c', '#8cc63f',
                 '#3fae57', '#1fa39a', '#2f86c9', '#6c4fb5', '#a24bb0', '#d6418a'];
   /* Where each part of a strip plays: the chord's three notes within the
-     octave from this note up, or the bass note within the octave below C3. */
+     octave from this note up, or the bass note within the octave below C3.
+     The top note is placed by the key instead: see notesFor. */
   var PARTS = { high: 72, mid: 60, low: 48, bass: 36 };
 
   /* A note's name from its letter, and the sharp or flat that brings that
@@ -43,7 +44,7 @@
   function chordIn(c, key) {
     var root = (KEYS[key] + c.at) % 12;
     return {
-      n: c.n, number: c.n === 'b7' ? '♭7' : c.n, root: root,
+      n: c.n, number: c.n === 'b7' ? '♭7' : c.n, root: root, at: c.at,
       note: noteName(c, key),
       name: noteName(c, key) + (c.minor ? 'm' : ''),
       pcs: [root, (root + (c.minor ? 3 : 4)) % 12, (root + 7) % 12],
@@ -55,6 +56,13 @@
      chord's notes in the octave starting at that part's note, which gives
      whichever inversion falls there, so neighbouring chords move little. */
   function notesFor(ch, part) {
+    /* The top note is the chord's root alone, counted up from the key's
+       home note, which sits between F♯4 and F5, so across the strips the
+       top notes climb the key's scale in the range a tune is sung in. */
+    if (part === 'top') {
+      var home = (ch.root - ch.at + 12) % 12;
+      return [(home <= 5 ? 72 : 60) + home + ch.at];
+    }
     var lo = PARTS[part];
     if (part === 'bass') { return [lo + ((ch.root - lo % 12) + 12) % 12]; }
     return ch.pcs.map(function (pc) { return lo + ((pc - lo % 12) + 12) % 12; }).sort(function (a, b) { return a - b; });
@@ -94,7 +102,8 @@
     return 1.05 / (l + 0.05) >= (l + 0.05) / 0.0625 ? '#fff' : '#2a1a0e';
   }
 
-  var KEYS_ROW = { high: 'QWERTYU', mid: '1234567', low: 'ASDFGHJ', bass: 'ZXCVBNM' };
+  /* The computer keys for each part; the top notes are Shift with 1 to 7. */
+  var KEYS_ROW = { top: '1234567', high: 'QWERTYU', mid: '1234567', low: 'ASDFGHJ', bass: 'ZXCVBNM' };
   function drawStrips() {
     chords = CHORDS.map(function (c) { return chordIn(c, settings.key); });
     strips.innerHTML = chords.map(function (ch, i) {
@@ -103,10 +112,12 @@
         return '<button type="button" class="cp-part cp-' + p + '" data-i="' + i + '" data-part="' + p + '"' +
           ' aria-label="' + ch.name + ', ' + label + '">' +
           (p === 'mid' ? '<b>' + ch.name + '</b><span>' + ch.number + '</span>' : p === 'bass' ? '<b>' + ch.note + '</b><span>bass</span>' :
+            p === 'top' ? '<b>' + ch.note + '</b><span>top</span>' :
             '<i aria-hidden="true">' + (p === 'high' ? '▲' : '▼') + '</i>') +
-          '<kbd aria-hidden="true">' + KEYS_ROW[p].charAt(i) + '</kbd></button>';
+          '<kbd aria-hidden="true">' + (p === 'top' ? '⇧' : '') + KEYS_ROW[p].charAt(i) + '</kbd></button>';
       };
-      return '<div class="cp-strip"' + style + '>' + part('high', 'high') + part('mid', 'middle') + part('low', 'low') + part('bass', 'bass note') + '</div>';
+      return '<div class="cp-strip"' + style + '>' + part('top', 'top note') + part('high', 'high') + part('mid', 'middle') +
+        part('low', 'low') + part('bass', 'bass note') + '</div>';
     }).join('');
   }
 
@@ -127,9 +138,10 @@
     var ch = chords[i];
     if (!ch) { return; }
     var notes = notesFor(ch, part);
+    var single = part === 'bass' || part === 'top';
     // a chord's own bass note, unless a bass is held to go under it instead
-    if (part !== 'bass' && settings.bass === 'with' && !bassHeld(id)) { notes = notesFor(ch, 'bass').concat(notes); }
-    if (settings.ring === 'ring' && part !== 'bass') { stopVoices(ringing); ringing = []; }
+    if (!single && settings.bass === 'with' && !bassHeld(id)) { notes = notesFor(ch, 'bass').concat(notes); }
+    if (settings.ring === 'ring' && !single) { stopVoices(ringing); ringing = []; }
     var h = { i: i, part: part, voices: [], timers: [] };
     held[id] = h;
     notes.forEach(function (m, k) {
@@ -151,15 +163,15 @@
   }
 
   /* The name of what is playing: a chord over another strip's bass is
-     written chord/bass, as C/G. */
+     written chord/bass, as C/G. A top note on its own is named by itself. */
   function show() {
-    var chord = null, bass = null;
+    var chord = null, bass = null, top = null;
     Object.keys(held).forEach(function (k) {
       var h = held[k];
-      if (h.part === 'bass') { bass = chords[h.i]; } else { chord = chords[h.i]; }
+      if (h.part === 'bass') { bass = chords[h.i]; } else if (h.part === 'top') { top = chords[h.i]; } else { chord = chords[h.i]; }
     });
     var text = chord ? chord.name + (bass && bass.root !== chord.root ? '/' + bass.note : '') :
-      bass ? bass.note + ' bass' : '';
+      bass ? bass.note + ' bass' : top ? top.note : '';
     shown.textContent = text || ' ';
     root.querySelectorAll('.cp-part').forEach(function (b) {
       var on = Object.keys(held).some(function (k) { return held[k].i === +b.dataset.i && held[k].part === b.dataset.part; });
@@ -197,16 +209,21 @@
   });
   strips.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 
+  /* Keys are found by where they are on the keyboard, e.code, so Shift
+     with 1 still reads as the 1 key and plays the top note. */
   document.addEventListener('keydown', function (e) {
     if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) { return; }
     if (e.target.closest && e.target.closest('input, textarea, select')) { return; }
-    var k = e.key.toUpperCase();
+    var m = /^(?:Digit|Key)(.)$/.exec(e.code || '');
+    if (!m) { return; }
     Object.keys(KEYS_ROW).forEach(function (part) {
-      var i = KEYS_ROW[part].indexOf(k);
-      if (i >= 0 && k.length === 1) { e.preventDefault(); start('k' + k, i, part); }
+      var digit = part === 'top' || part === 'mid';
+      if (digit && (part === 'top') !== e.shiftKey) { return; }
+      var i = KEYS_ROW[part].indexOf(m[1]);
+      if (i >= 0) { e.preventDefault(); start('k' + e.code, i, part); }
     });
   });
-  document.addEventListener('keyup', function (e) { end('k' + e.key.toUpperCase()); });
+  document.addEventListener('keyup', function (e) { end('k' + e.code); });
   // nothing stays stuck down when the page is left
   window.addEventListener('blur', function () { Object.keys(held).forEach(end); });
 
