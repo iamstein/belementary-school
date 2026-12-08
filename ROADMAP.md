@@ -40,7 +40,8 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 - **2026-12-08, About says exercises, tools and tutorials.** At Andy's
   request the About page now opens: Belementary School is a set of free
   music exercises, tools, and tutorials for hearing pitch, reading notes,
-  keeping rhythm, and learning about cool music concepts. The name is
+  keeping rhythm, and learning music concepts (at first "learning about
+  cool music concepts", shortened at Andy's request). The name is
   "bell" plus "elementary school."
 - **2026-12-08, Bar Harmonics shows every bar at once.** Andy tried a Bar
   switch above each graph and asked instead to see the bars side by side,

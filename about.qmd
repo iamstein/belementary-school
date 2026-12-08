@@ -4,7 +4,7 @@ toc: false
 ---
 
 Belementary School is a set of free music exercises, tools, and tutorials
-for hearing pitch, reading notes, keeping rhythm, and learning about cool
+for hearing pitch, reading notes, keeping rhythm, and learning
 music concepts. The name is "bell" plus "elementary school."
 
 ## No Ads, No Account, No Data Collected
