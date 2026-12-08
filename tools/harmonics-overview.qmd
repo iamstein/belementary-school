@@ -28,9 +28,9 @@ play it, hear it and stop some of its partials.
     <canvas data-kind="pipe" aria-hidden="true"></canvas>
     <b>Pipe</b><span>The air inside a tube slides back and forth along it</span>
   </a>
-  <a class="ho-card" href="marimba-harmonics.html">
+  <a class="ho-card" href="bar-harmonics.html">
     <canvas data-kind="bar" aria-hidden="true"></canvas>
-    <b>Marimba</b><span>A bar bends along its length, free at both ends</span>
+    <b>Bar</b><span>A bar bends along its length, free at both ends</span>
   </a>
   <a class="ho-card" href="drum-harmonics.html">
     <canvas data-kind="drum" aria-hidden="true"></canvas>
@@ -71,9 +71,9 @@ lowest one.
 | [String](string-harmonics.qmd) | A string, along its length | Both ends | 1, 2, 3, 4, 5, 6 | Yes | A clear note |
 | [Pipe](pipe-harmonics.qmd), open at both ends | The air in a tube | Neither end | 1, 2, 3, 4, 5, 6 | Yes | A clear note, like a flute |
 | [Pipe](pipe-harmonics.qmd), closed at one end | The air in a tube | The closed end | 1, 3, 5, 7, 9, 11 | Odd ones only | A hollow note, like a clarinet |
-| [Marimba bar](marimba-harmonics.qmd) | A carved wooden bar | Nowhere; it hangs on cords | 1, 4, 10 | Yes, from the carving | A soft, clear note |
-| [Xylophone bar](marimba-harmonics.qmd) | A wooden bar with a shallow arch | Nowhere; it hangs on cords | 1, 3, 6 | Yes, from the carving | A sharp, bright note |
-| [Glockenspiel bar](marimba-harmonics.qmd) | A flat steel bar | Nowhere | 1, 2.76, 5.40, 8.93 | No | A bright clink |
+| [Marimba bar](bar-harmonics.qmd) | A carved wooden bar | Nowhere; it hangs on cords | 1, 4, 10 | Yes, from the carving | A soft, clear note |
+| [Xylophone bar](bar-harmonics.qmd) | A wooden bar with a shallow arch | Nowhere; it hangs on cords | 1, 3, 6 | Yes, from the carving | A sharp, bright note |
+| [Glockenspiel bar](bar-harmonics.qmd) | A flat steel bar | Nowhere | 1, 2.76, 5.40, 8.93 | No | A bright clink |
 | [Drum](drum-harmonics.qmd) | A skin, across its surface | Its rim | 1, 1.59, 2.14, 2.30, 2.65, 2.92 | No | A thump, high or low |
 | [Gong](gong-harmonics.qmd) | A metal plate, across its surface | Nowhere; it hangs by cords | 1, 1.73, 2.33, 3.91, 4.11, 6.30 | No | A shimmer with no clear note |
 | [Bell](bell-harmonics.qmd) | A metal cup, around its rim | Its top, where it hangs | 1, 2, 2.4, 3, 4, 5 | Mostly, from careful shaping | A note with a minor third in it |

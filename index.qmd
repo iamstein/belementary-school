@@ -64,7 +64,7 @@ screen. On a phone the picture moves to the foot of the page instead. -->
 
 [[🪈]{.tile-pic} [Pipe]{.tile-name} [Blow a pipe and see its air move]{.tile-note}](tools/pipe-harmonics.qmd){.tile-yellow}
 
-[[<img src="images/marimba-tile.svg" alt="">]{.tile-pic} [Marimba]{.tile-name} [Strike a bar and see it bend]{.tile-note}](tools/marimba-harmonics.qmd){.tile-green}
+[[<img src="images/marimba-tile.svg" alt="">]{.tile-pic} [Bar]{.tile-name} [Strike a bar and see it bend]{.tile-note}](tools/bar-harmonics.qmd){.tile-green}
 
 [[🪘]{.tile-pic} [Drum]{.tile-name} [Hit a drum and see its patterns]{.tile-note}](tools/drum-harmonics.qmd){.tile-teal}
 

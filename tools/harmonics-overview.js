@@ -24,7 +24,7 @@
   }
 
   /* A free bar's shape: a marimba bar's, worked out in bar-shapes.js as on
-     the Marimba Harmonics page, or a plain bar's if that file is missing. */
+     the Bar Harmonics page, or a plain bar's if that file is missing. */
   function barShape(beta) {
     var sigma = (Math.cosh(beta) - Math.cos(beta)) / (Math.sinh(beta) - Math.sin(beta));
     var f = function (x) { var b = beta * x; return Math.cosh(b) + Math.cos(b) - sigma * (Math.sinh(b) + Math.sin(b)); };

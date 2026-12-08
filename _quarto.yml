@@ -70,8 +70,8 @@ website:
             text: String
           - href: tools/pipe-harmonics.qmd
             text: Pipe
-          - href: tools/marimba-harmonics.qmd
-            text: Marimba
+          - href: tools/bar-harmonics.qmd
+            text: Bar
           - href: tools/drum-harmonics.qmd
             text: Drum
           - href: tools/gong-harmonics.qmd

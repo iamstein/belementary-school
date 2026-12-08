@@ -117,7 +117,7 @@
   .hv-shape p { font-size: 0.72rem; }
   .rh-label { flex-basis: 100%; }
 }
-/* Pipe and Marimba Harmonics: wider cards, for shapes along a line. */
+/* Pipe and Bar Harmonics: wider cards, for shapes along a line. */
 .hv-shapes-wide { grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); }
 .hv-shape-wide svg { width: 100%; max-width: none; }
 .rh-picture-line canvas { height: 15rem; }

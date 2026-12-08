@@ -1,4 +1,4 @@
-/* Pipe Harmonics and Marimba Harmonics: a tube of air and a bar, each seen
+/* Pipe Harmonics and Bar Harmonics: a tube of air and a bar, each seen
    from the side. They share the model String Harmonics uses: each partial
    has a size that fades at its own rate, and a finger, or an open hole,
    fades whatever moves where it is, so a partial that is still there keeps

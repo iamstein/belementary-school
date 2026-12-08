@@ -30,13 +30,18 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 | Harmonics Overview (Harmonics) | A moving picture of each instrument's wave linking to its page, a table comparing them, and one chart of every instrument's partials |
 | String Harmonics (Harmonics) | One guitar string over a fretboard: pluck it, touch a fret to play a harmonic, see each harmonic's loudness in bell colours |
 | Pipe Harmonics (Harmonics) | A tube of air, open like a flute or closed like a clarinet: blow it, open a hole to keep some harmonics, see the air squeezed |
-| Marimba Harmonics (Harmonics) | A marimba, xylophone, vibraphone or glockenspiel bar from the side: strike it, touch a mark to keep a partial, see the bar bend in its own shapes |
+| Bar Harmonics (Harmonics) | A marimba, xylophone, vibraphone or glockenspiel bar from the side: strike it, touch a mark to keep a partial, see the bar bend in its own shapes |
 | Drum Harmonics (Harmonics) | A drumhead from above: strike it, touch it anywhere, see each partial's pattern, with the rim always still |
 | Gong Harmonics (Harmonics) | A flat gong: strike it, touch it anywhere, see each partial's pattern of still lines and rings |
 | Bell Harmonics (Harmonics) | A church bell seen from below: strike it, touch its rim to keep some partials, see how each bends the rim |
 
 ## Status
 
+- **2026-12-08, Marimba Harmonics is now Bar Harmonics.** At Andy's
+  request, now that it has four kinds of bar, the page is titled Bar
+  Harmonics, and its tile, navbar item and Harmonics Overview card say
+  Bar. The page moved to `tools/bar-harmonics.qmd`, and the old address,
+  `tools/marimba-harmonics.html`, redirects to it.
 - **2026-12-08, four bars on Marimba Harmonics, each bending in its own
   shapes.** Andy asked for a glockenspiel bar, which bars share their
   shapes, and the other bars in the tool at the top. Bar under Settings

@@ -1,6 +1,8 @@
 ---
-title: "Marimba Harmonics"
+title: "Bar Harmonics"
 toc: false
+aliases:
+  - marimba-harmonics.html
 resources:
   - bar-shapes.js
   - line-harmonics.js

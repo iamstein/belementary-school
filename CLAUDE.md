@@ -30,7 +30,7 @@ watch the publish run. Andy can revert.
   picture, on the home page and `explore.qmd` together.
 - Then the game itself, with no paragraph above it; then `## Settings`, with
   the controls in their own `#xx-options` block; then the instructions.
-  The six harmonics tools (String, Pipe, Marimba, Drum, Gong and Bell
+  The six harmonics tools (String, Pipe, Bar, Drum, Gong and Bell
   Harmonics), and Why Chords Sound Good, are the exception: Andy asked for a short paragraph above each
   saying what to press. They have their own Harmonics section on the home
   page and Harmonics menu in the navbar, both opening with the Harmonics
