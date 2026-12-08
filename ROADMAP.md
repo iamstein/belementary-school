@@ -30,13 +30,36 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 | Harmonics Overview (Harmonics) | A moving picture of each instrument's wave linking to its page, a table comparing them, and one chart of every instrument's partials |
 | String Harmonics (Harmonics) | One guitar string over a fretboard: pluck it, touch a fret to play a harmonic, see each harmonic's loudness in bell colours |
 | Pipe Harmonics (Harmonics) | A tube of air, open like a flute or closed like a clarinet: blow it, open a hole to keep some harmonics, see the air squeezed |
-| Marimba Harmonics (Harmonics) | A marimba bar or a plain bar from the side: strike it, touch a mark to keep a partial, see the bar bend |
+| Marimba Harmonics (Harmonics) | A marimba, xylophone, vibraphone or glockenspiel bar from the side: strike it, touch a mark to keep a partial, see the bar bend in its own shapes |
 | Drum Harmonics (Harmonics) | A drumhead from above: strike it, touch it anywhere, see each partial's pattern, with the rim always still |
 | Gong Harmonics (Harmonics) | A flat gong: strike it, touch it anywhere, see each partial's pattern of still lines and rings |
 | Bell Harmonics (Harmonics) | A church bell seen from below: strike it, touch its rim to keep some partials, see how each bends the rim |
 
 ## Status
 
+- **2026-12-08, four bars on Marimba Harmonics, each bending in its own
+  shapes.** Andy asked for a glockenspiel bar, which bars share their
+  shapes, and the other bars in the tool at the top. Bar under Settings
+  now picks Marimba, Xylophone, Vibraphone or Glockenspiel (the old Plain
+  bar, kept as Glockenspiel for anyone who had it saved). Each has four
+  partials, its own ring time and colours, a resonator tube under all but
+  the glockenspiel, and a pitch it might play: C4 for marimba and
+  vibraphone, C5 for xylophone and glockenspiel. The carved bars' shapes
+  were drawn as the plain bar's until now; `_scripts/bar-shapes.py` now
+  works them out with finite elements for a bar whose arch is
+  1 − cut·(1 − (|s − ½|/half)³), choosing half and cut to give the
+  marimba 1, 4, 10 (arch over the middle 64%, the middle a third as deep)
+  and the xylophone 1, 3, 6 (a short arch, 15% deep), and writes
+  `tools/bar-shapes.js`. Shapes depend only on the arch's proportions, so
+  every plain bar shares the glockenspiel's, a vibraphone bar shares the
+  marimba's, the xylophone's differ only a little from the
+  glockenspiel's, and the marimba's differ most: its middle swings more
+  than its ends, and its cords move out from 0.224 to 0.186 of the way
+  in. A new section, Which Bars Bend the Same Way, overlays the three
+  sets of shapes. The side-view cards are drawn from the same arches, and
+  the Harmonics Overview's table and chart list the xylophone and
+  glockenspiel bars, its marimba picture now bending in the marimba's
+  own shapes.
 - **2026-12-07, Back and Next in Interval Quiz.** At Andy's request, to
   hear a pair again after the game has moved on: **Back**, beside Listen,
   holds the game, goes to the pair before and plays it with its answer

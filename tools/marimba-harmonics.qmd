@@ -2,6 +2,7 @@
 title: "Marimba Harmonics"
 toc: false
 resources:
+  - bar-shapes.js
   - line-harmonics.js
   - round-harmonics.css
 ---
@@ -11,8 +12,11 @@ resources:
 :::
 
 Press **Strike** to hit the bar, or tap the bar while it is quiet to hit it
-right where you tap. Then press one of the numbered marks above it. You are looking at a marimba bar from the side, hanging on a cord at the
-two dark holes, with the arch carved under its middle that tunes it. The thick bar is every partial added together, and each
+right where you tap. Then press one of the numbered marks above it. You are
+looking at a bar from the side, hanging on a cord at the two dark holes,
+with the arch carved under its middle that tunes it. **Bar**, under
+Settings, changes it to a xylophone, vibraphone or glockenspiel bar. The
+thick bar is every partial added together, and each
 thin coloured line is one partial, in the colour of its bar below. A finger
 on a mark leaves ringing only the partials that are still there.
 **Mute** stops the whole bar at once, like a hand laid on it.
@@ -20,7 +24,7 @@ on a mark leaves ringing only the partials that are still there.
 ```{=html}
 <link rel="stylesheet" href="round-harmonics.css">
 <div id="lh-tool" class="rh-tool" data-instrument="bar">
-  <div class="rh-picture rh-picture-line"><canvas aria-label="A marimba bar seen from the side. Hold a mark to touch the bar there." role="img"></canvas></div>
+  <div class="rh-picture rh-picture-line"><canvas aria-label="A bar seen from the side. Hold a mark to touch the bar there." role="img"></canvas></div>
   <p class="rh-status" role="status" aria-live="polite"></p>
   <div class="rh-controls"><button type="button" class="rh-strike">Strike</button><button type="button" class="rh-mute">Mute</button></div>
   <div class="rh-bars" role="group" aria-label="The bar's partials, as loud as they are now"></div>
@@ -33,8 +37,10 @@ on a mark leaves ringing only the partials that are still there.
 <div id="rh-options" class="rh-tool rh-settings">
   <div class="rh-row" role="group" aria-label="Bar">
     <span class="rh-label">Bar</span>
-    <button type="button" data-bar="marimba">Marimba bar</button>
-    <button type="button" data-bar="plain">Plain bar</button>
+    <button type="button" data-bar="marimba">Marimba</button>
+    <button type="button" data-bar="xylophone">Xylophone</button>
+    <button type="button" data-bar="vibraphone">Vibraphone</button>
+    <button type="button" data-bar="glockenspiel">Glockenspiel</button>
   </div>
   <div class="rh-row" role="group" aria-label="Mallet">
     <span class="rh-label">Mallet</span>
@@ -54,11 +60,13 @@ on a mark leaves ringing only the partials that are still there.
   </div>
 </div>
 <script src="../games/phone-audio.js"></script>
+<script src="bar-shapes.js"></script>
 <script src="line-harmonics.js"></script>
 ```
 
-- **Bar** picks a marimba bar, carved so its partials fit, or a plain bar
-  of the same length, flat on the bottom.
+- **Bar** picks a marimba, xylophone, vibraphone or glockenspiel bar, each
+  carved as in the pictures further down. The marimba and vibraphone bars
+  ring C4, and the xylophone and glockenspiel bars, which play higher, C5.
 - **Mallet** sets where the bar is struck: in the middle, where players
   usually strike, near one end, or right over a cord.
 - **Partials on the bar** draws each loud partial's own shape in its colour.
@@ -66,44 +74,45 @@ on a mark leaves ringing only the partials that are still there.
 
 ## How a Bar Rings
 
-A bar is free at both ends, so its ends swing the most. Its lowest
-partial bows the whole bar, the middle going one way while the two ends go
-the other, with two still points between, about a fifth of the way in from
-each end. A marimba bar hangs on a cord through holes at exactly those two
-points, so the cord does not stop the lowest partial. The picture is in
-slow motion and drawn at one scale.
+A bar is free at both ends. Its lowest partial bows the whole bar, the
+middle going one way while the two ends go the other, with two still points
+between, about a fifth of the way in from each end. The bar hangs on a cord
+through holes at exactly those two points, so the cord does not stop the
+lowest partial. On a glockenspiel bar the ends swing the most; on a marimba
+bar, thinned under its middle, the middle does. These pictures are for the
+bar picked under Settings, in slow motion and drawn at one scale.
 
 ```{=html}
 <div class="hv-shapes hv-shapes-wide" id="rh-shapes"></div>
 ```
 
-## Plain Bars and Tuned Bars
+## Four Kinds of Bar
 
 Each picture is a bar seen from the side, at the same length, with the
-dark dots where the cord passes through. The carving under the middle is
-what tunes each one.
+dark dots where the cord passes through. The arch carved under the middle
+is what tunes each one.
 
 ```{=html}
 <div class="lh-bar-cards">
   <figure class="lh-bar-card">
-    <figcaption><b>Plain bar</b>, a glockenspiel's steel bar</figcaption>
-    <svg viewBox="0 0 300 42" role="img" aria-label="A plain bar, flat underneath"><path d="M10 14 L290 14 L290 30 L290.0 30.0 L288.0 30.0 L286.0 30.0 L284.0 30.0 L282.0 30.0 L280.0 30.0 L278.0 30.0 L276.0 30.0 L274.0 30.0 L272.0 30.0 L270.0 30.0 L268.0 30.0 L266.0 30.0 L264.0 30.0 L262.0 30.0 L260.0 30.0 L258.0 30.0 L256.0 30.0 L254.0 30.0 L252.0 30.0 L250.0 30.0 L248.0 30.0 L246.0 30.0 L244.0 30.0 L242.0 30.0 L240.0 30.0 L238.0 30.0 L236.0 30.0 L234.0 30.0 L232.0 30.0 L230.0 30.0 L228.0 30.0 L226.0 30.0 L224.0 30.0 L222.0 30.0 L220.0 30.0 L218.0 30.0 L216.0 30.0 L214.0 30.0 L212.0 30.0 L210.0 30.0 L208.0 30.0 L206.0 30.0 L204.0 30.0 L202.0 30.0 L200.0 30.0 L198.0 30.0 L196.0 30.0 L194.0 30.0 L192.0 30.0 L190.0 30.0 L188.0 30.0 L186.0 30.0 L184.0 30.0 L182.0 30.0 L180.0 30.0 L178.0 30.0 L176.0 30.0 L174.0 30.0 L172.0 30.0 L170.0 30.0 L168.0 30.0 L166.0 30.0 L164.0 30.0 L162.0 30.0 L160.0 30.0 L158.0 30.0 L156.0 30.0 L154.0 30.0 L152.0 30.0 L150.0 30.0 L148.0 30.0 L146.0 30.0 L144.0 30.0 L142.0 30.0 L140.0 30.0 L138.0 30.0 L136.0 30.0 L134.0 30.0 L132.0 30.0 L130.0 30.0 L128.0 30.0 L126.0 30.0 L124.0 30.0 L122.0 30.0 L120.0 30.0 L118.0 30.0 L116.0 30.0 L114.0 30.0 L112.0 30.0 L110.0 30.0 L108.0 30.0 L106.0 30.0 L104.0 30.0 L102.0 30.0 L100.0 30.0 L98.0 30.0 L96.0 30.0 L94.0 30.0 L92.0 30.0 L90.0 30.0 L88.0 30.0 L86.0 30.0 L84.0 30.0 L82.0 30.0 L80.0 30.0 L78.0 30.0 L76.0 30.0 L74.0 30.0 L72.0 30.0 L70.0 30.0 L68.0 30.0 L66.0 30.0 L64.0 30.0 L62.0 30.0 L60.0 30.0 L58.0 30.0 L56.0 30.0 L54.0 30.0 L52.0 30.0 L50.0 30.0 L48.0 30.0 L46.0 30.0 L44.0 30.0 L42.0 30.0 L40.0 30.0 L38.0 30.0 L36.0 30.0 L34.0 30.0 L32.0 30.0 L30.0 30.0 L28.0 30.0 L26.0 30.0 L24.0 30.0 L22.0 30.0 L20.0 30.0 L18.0 30.0 L16.0 30.0 L14.0 30.0 L12.0 30.0 L10.0 30.0 Z" fill="#c9ccd1" stroke="#6b7079" stroke-width="1.5" stroke-linejoin="round"/><circle cx="72.7" cy="19.6" r="2.6" fill="#3b2314"/><circle cx="227.3" cy="19.6" r="2.6" fill="#3b2314"/></svg>
-    <p>Flat on the bottom. Partials at 1, 2.76 and 5.40 times the lowest: a bright clink.</p>
-  </figure>
-  <figure class="lh-bar-card">
-    <figcaption><b>Marimba bar</b>, rosewood</figcaption>
-    <svg viewBox="0 0 300 52" role="img" aria-label="A marimba bar, with a long deep arch carved underneath"><path d="M10 14 L290 14 L290 40 L290.0 40.0 L288.0 40.0 L286.0 40.0 L284.0 40.0 L282.0 40.0 L280.0 40.0 L278.0 40.0 L276.0 40.0 L274.0 40.0 L272.0 40.0 L270.0 40.0 L268.0 40.0 L266.0 40.0 L264.0 40.0 L262.0 40.0 L260.0 40.0 L258.0 40.0 L256.0 40.0 L254.0 39.9 L252.0 39.8 L250.0 39.6 L248.0 39.4 L246.0 39.2 L244.0 38.9 L242.0 38.7 L240.0 38.4 L238.0 38.0 L236.0 37.7 L234.0 37.3 L232.0 37.0 L230.0 36.6 L228.0 36.2 L226.0 35.8 L224.0 35.3 L222.0 34.9 L220.0 34.5 L218.0 34.0 L216.0 33.6 L214.0 33.1 L212.0 32.7 L210.0 32.3 L208.0 31.8 L206.0 31.4 L204.0 30.9 L202.0 30.5 L200.0 30.0 L198.0 29.6 L196.0 29.2 L194.0 28.8 L192.0 28.4 L190.0 28.0 L188.0 27.6 L186.0 27.3 L184.0 26.9 L182.0 26.6 L180.0 26.3 L178.0 26.0 L176.0 25.7 L174.0 25.5 L172.0 25.2 L170.0 25.0 L168.0 24.8 L166.0 24.6 L164.0 24.4 L162.0 24.3 L160.0 24.2 L158.0 24.1 L156.0 24.0 L154.0 23.9 L152.0 23.9 L150.0 23.9 L148.0 23.9 L146.0 23.9 L144.0 24.0 L142.0 24.1 L140.0 24.2 L138.0 24.3 L136.0 24.4 L134.0 24.6 L132.0 24.8 L130.0 25.0 L128.0 25.2 L126.0 25.5 L124.0 25.7 L122.0 26.0 L120.0 26.3 L118.0 26.6 L116.0 26.9 L114.0 27.3 L112.0 27.6 L110.0 28.0 L108.0 28.4 L106.0 28.8 L104.0 29.2 L102.0 29.6 L100.0 30.0 L98.0 30.5 L96.0 30.9 L94.0 31.4 L92.0 31.8 L90.0 32.3 L88.0 32.7 L86.0 33.1 L84.0 33.6 L82.0 34.0 L80.0 34.5 L78.0 34.9 L76.0 35.3 L74.0 35.8 L72.0 36.2 L70.0 36.6 L68.0 37.0 L66.0 37.3 L64.0 37.7 L62.0 38.0 L60.0 38.4 L58.0 38.7 L56.0 38.9 L54.0 39.2 L52.0 39.4 L50.0 39.6 L48.0 39.8 L46.0 39.9 L44.0 40.0 L42.0 40.0 L40.0 40.0 L38.0 40.0 L36.0 40.0 L34.0 40.0 L32.0 40.0 L30.0 40.0 L28.0 40.0 L26.0 40.0 L24.0 40.0 L22.0 40.0 L20.0 40.0 L18.0 40.0 L16.0 40.0 L14.0 40.0 L12.0 40.0 L10.0 40.0 Z" fill="#c98a4b" stroke="#7a4a22" stroke-width="1.5" stroke-linejoin="round"/><circle cx="72.7" cy="23.1" r="2.6" fill="#3b2314"/><circle cx="227.3" cy="23.1" r="2.6" fill="#3b2314"/></svg>
-    <p>A long, deep arch under the middle. Partials at 1, 4 and about 10: two octaves, then three octaves and a third.</p>
+    <figcaption><b>Glockenspiel bar</b>, steel</figcaption>
+    <svg viewBox="0 0 300 42" role="img" aria-label="A glockenspiel bar, flat underneath"><path d="M10 14 L290 14 L290 30.0 L288 30.0 L286 30.0 L284 30.0 L282 30.0 L280 30.0 L278 30.0 L276 30.0 L274 30.0 L272 30.0 L270 30.0 L268 30.0 L266 30.0 L264 30.0 L262 30.0 L260 30.0 L258 30.0 L256 30.0 L254 30.0 L252 30.0 L250 30.0 L248 30.0 L246 30.0 L244 30.0 L242 30.0 L240 30.0 L238 30.0 L236 30.0 L234 30.0 L232 30.0 L230 30.0 L228 30.0 L226 30.0 L224 30.0 L222 30.0 L220 30.0 L218 30.0 L216 30.0 L214 30.0 L212 30.0 L210 30.0 L208 30.0 L206 30.0 L204 30.0 L202 30.0 L200 30.0 L198 30.0 L196 30.0 L194 30.0 L192 30.0 L190 30.0 L188 30.0 L186 30.0 L184 30.0 L182 30.0 L180 30.0 L178 30.0 L176 30.0 L174 30.0 L172 30.0 L170 30.0 L168 30.0 L166 30.0 L164 30.0 L162 30.0 L160 30.0 L158 30.0 L156 30.0 L154 30.0 L152 30.0 L150 30.0 L148 30.0 L146 30.0 L144 30.0 L142 30.0 L140 30.0 L138 30.0 L136 30.0 L134 30.0 L132 30.0 L130 30.0 L128 30.0 L126 30.0 L124 30.0 L122 30.0 L120 30.0 L118 30.0 L116 30.0 L114 30.0 L112 30.0 L110 30.0 L108 30.0 L106 30.0 L104 30.0 L102 30.0 L100 30.0 L98 30.0 L96 30.0 L94 30.0 L92 30.0 L90 30.0 L88 30.0 L86 30.0 L84 30.0 L82 30.0 L80 30.0 L78 30.0 L76 30.0 L74 30.0 L72 30.0 L70 30.0 L68 30.0 L66 30.0 L64 30.0 L62 30.0 L60 30.0 L58 30.0 L56 30.0 L54 30.0 L52 30.0 L50 30.0 L48 30.0 L46 30.0 L44 30.0 L42 30.0 L40 30.0 L38 30.0 L36 30.0 L34 30.0 L32 30.0 L30 30.0 L28 30.0 L26 30.0 L24 30.0 L22 30.0 L20 30.0 L18 30.0 L16 30.0 L14 30.0 L12 30.0 L10 30.0 Z" fill="#c9ccd1" stroke="#6b7079" stroke-width="1.5" stroke-linejoin="round"/><circle cx="72.8" cy="19.6" r="2.6" fill="#3b2314"/><circle cx="227.2" cy="19.6" r="2.6" fill="#3b2314"/></svg>
+    <p>A plain bar, flat on the bottom. Partials at 1, 2.76 and 5.40 times the lowest: a bright clink that rings a long time.</p>
   </figure>
   <figure class="lh-bar-card">
     <figcaption><b>Xylophone bar</b>, rosewood</figcaption>
-    <svg viewBox="0 0 300 52" role="img" aria-label="A xylophone bar, with a short shallow arch carved underneath"><path d="M10 14 L290 14 L290 40 L290.0 40.0 L288.0 40.0 L286.0 40.0 L284.0 40.0 L282.0 40.0 L280.0 40.0 L278.0 40.0 L276.0 40.0 L274.0 40.0 L272.0 40.0 L270.0 40.0 L268.0 40.0 L266.0 40.0 L264.0 40.0 L262.0 40.0 L260.0 40.0 L258.0 40.0 L256.0 40.0 L254.0 40.0 L252.0 40.0 L250.0 40.0 L248.0 40.0 L246.0 40.0 L244.0 40.0 L242.0 40.0 L240.0 40.0 L238.0 40.0 L236.0 40.0 L234.0 40.0 L232.0 40.0 L230.0 40.0 L228.0 40.0 L226.0 40.0 L224.0 40.0 L222.0 40.0 L220.0 40.0 L218.0 39.9 L216.0 39.8 L214.0 39.6 L212.0 39.3 L210.0 39.1 L208.0 38.7 L206.0 38.4 L204.0 38.0 L202.0 37.7 L200.0 37.3 L198.0 36.9 L196.0 36.4 L194.0 36.0 L192.0 35.6 L190.0 35.1 L188.0 34.7 L186.0 34.2 L184.0 33.8 L182.0 33.4 L180.0 33.0 L178.0 32.6 L176.0 32.2 L174.0 31.9 L172.0 31.5 L170.0 31.2 L168.0 30.9 L166.0 30.6 L164.0 30.4 L162.0 30.2 L160.0 30.0 L158.0 29.9 L156.0 29.8 L154.0 29.7 L152.0 29.6 L150.0 29.6 L148.0 29.6 L146.0 29.7 L144.0 29.8 L142.0 29.9 L140.0 30.0 L138.0 30.2 L136.0 30.4 L134.0 30.6 L132.0 30.9 L130.0 31.2 L128.0 31.5 L126.0 31.9 L124.0 32.2 L122.0 32.6 L120.0 33.0 L118.0 33.4 L116.0 33.8 L114.0 34.2 L112.0 34.7 L110.0 35.1 L108.0 35.6 L106.0 36.0 L104.0 36.4 L102.0 36.9 L100.0 37.3 L98.0 37.7 L96.0 38.0 L94.0 38.4 L92.0 38.7 L90.0 39.1 L88.0 39.3 L86.0 39.6 L84.0 39.8 L82.0 39.9 L80.0 40.0 L78.0 40.0 L76.0 40.0 L74.0 40.0 L72.0 40.0 L70.0 40.0 L68.0 40.0 L66.0 40.0 L64.0 40.0 L62.0 40.0 L60.0 40.0 L58.0 40.0 L56.0 40.0 L54.0 40.0 L52.0 40.0 L50.0 40.0 L48.0 40.0 L46.0 40.0 L44.0 40.0 L42.0 40.0 L40.0 40.0 L38.0 40.0 L36.0 40.0 L34.0 40.0 L32.0 40.0 L30.0 40.0 L28.0 40.0 L26.0 40.0 L24.0 40.0 L22.0 40.0 L20.0 40.0 L18.0 40.0 L16.0 40.0 L14.0 40.0 L12.0 40.0 L10.0 40.0 Z" fill="#d39a5c" stroke="#7a4a22" stroke-width="1.5" stroke-linejoin="round"/><circle cx="72.7" cy="23.1" r="2.6" fill="#3b2314"/><circle cx="227.3" cy="23.1" r="2.6" fill="#3b2314"/></svg>
-    <p>A shorter, shallower arch. Partials at 1 and 3: an octave and a fifth, which gives a xylophone its sharp, bright sound.</p>
+    <svg viewBox="0 0 300 52" role="img" aria-label="A xylophone bar, with a short shallow arch carved underneath"><path d="M10 14 L290 14 L290 40.0 L288 40.0 L286 40.0 L284 40.0 L282 40.0 L280 40.0 L278 40.0 L276 40.0 L274 40.0 L272 40.0 L270 40.0 L268 40.0 L266 40.0 L264 40.0 L262 40.0 L260 40.0 L258 40.0 L256 40.0 L254 40.0 L252 40.0 L250 40.0 L248 40.0 L246 40.0 L244 40.0 L242 40.0 L240 40.0 L238 40.0 L236 40.0 L234 40.0 L232 40.0 L230 40.0 L228 40.0 L226 40.0 L224 40.0 L222 40.0 L220 40.0 L218 40.0 L216 40.0 L214 39.7 L212 39.4 L210 39.1 L208 38.8 L206 38.5 L204 38.3 L202 38.0 L200 37.8 L198 37.6 L196 37.4 L194 37.3 L192 37.1 L190 37.0 L188 36.9 L186 36.7 L184 36.6 L182 36.5 L180 36.5 L178 36.4 L176 36.3 L174 36.3 L172 36.2 L170 36.2 L168 36.2 L166 36.2 L164 36.1 L162 36.1 L160 36.1 L158 36.1 L156 36.1 L154 36.1 L152 36.1 L150 36.1 L148 36.1 L146 36.1 L144 36.1 L142 36.1 L140 36.1 L138 36.1 L136 36.1 L134 36.2 L132 36.2 L130 36.2 L128 36.2 L126 36.3 L124 36.3 L122 36.4 L120 36.5 L118 36.5 L116 36.6 L114 36.7 L112 36.9 L110 37.0 L108 37.1 L106 37.3 L104 37.4 L102 37.6 L100 37.8 L98 38.0 L96 38.3 L94 38.5 L92 38.8 L90 39.1 L88 39.4 L86 39.7 L84 40.0 L82 40.0 L80 40.0 L78 40.0 L76 40.0 L74 40.0 L72 40.0 L70 40.0 L68 40.0 L66 40.0 L64 40.0 L62 40.0 L60 40.0 L58 40.0 L56 40.0 L54 40.0 L52 40.0 L50 40.0 L48 40.0 L46 40.0 L44 40.0 L42 40.0 L40 40.0 L38 40.0 L36 40.0 L34 40.0 L32 40.0 L30 40.0 L28 40.0 L26 40.0 L24 40.0 L22 40.0 L20 40.0 L18 40.0 L16 40.0 L14 40.0 L12 40.0 L10 40.0 Z" fill="#d39a5c" stroke="#7a4a22" stroke-width="1.5" stroke-linejoin="round"/><circle cx="72.0" cy="23.1" r="2.6" fill="#3b2314"/><circle cx="228.0" cy="23.1" r="2.6" fill="#3b2314"/></svg>
+    <p>A short, shallow arch. Partials at 1, 3 and 6: an octave and a fifth, then two octaves and a fifth, which give a xylophone its sharp, bright sound.</p>
+  </figure>
+  <figure class="lh-bar-card">
+    <figcaption><b>Marimba bar</b>, rosewood</figcaption>
+    <svg viewBox="0 0 300 52" role="img" aria-label="A marimba bar, with a long deep arch carved underneath"><path d="M10 14 L290 14 L290 40.0 L288 40.0 L286 40.0 L284 40.0 L282 40.0 L280 40.0 L278 40.0 L276 40.0 L274 40.0 L272 40.0 L270 40.0 L268 40.0 L266 40.0 L264 40.0 L262 40.0 L260 40.0 L258 40.0 L256 40.0 L254 40.0 L252 40.0 L250 40.0 L248 40.0 L246 40.0 L244 40.0 L242 40.0 L240 40.0 L238 39.1 L236 38.0 L234 36.9 L232 35.9 L230 35.0 L228 34.0 L226 33.2 L224 32.4 L222 31.6 L220 30.8 L218 30.2 L216 29.5 L214 28.9 L212 28.3 L210 27.8 L208 27.2 L206 26.8 L204 26.3 L202 25.9 L200 25.5 L198 25.2 L196 24.9 L194 24.6 L192 24.3 L190 24.1 L188 23.8 L186 23.6 L184 23.5 L182 23.3 L180 23.2 L178 23.0 L176 22.9 L174 22.8 L172 22.8 L170 22.7 L168 22.6 L166 22.6 L164 22.6 L162 22.5 L160 22.5 L158 22.5 L156 22.5 L154 22.5 L152 22.5 L150 22.5 L148 22.5 L146 22.5 L144 22.5 L142 22.5 L140 22.5 L138 22.5 L136 22.6 L134 22.6 L132 22.6 L130 22.7 L128 22.8 L126 22.8 L124 22.9 L122 23.0 L120 23.2 L118 23.3 L116 23.5 L114 23.6 L112 23.8 L110 24.1 L108 24.3 L106 24.6 L104 24.9 L102 25.2 L100 25.5 L98 25.9 L96 26.3 L94 26.8 L92 27.2 L90 27.8 L88 28.3 L86 28.9 L84 29.5 L82 30.2 L80 30.8 L78 31.6 L76 32.4 L74 33.2 L72 34.0 L70 35.0 L68 35.9 L66 36.9 L64 38.0 L62 39.1 L60 40.0 L58 40.0 L56 40.0 L54 40.0 L52 40.0 L50 40.0 L48 40.0 L46 40.0 L44 40.0 L42 40.0 L40 40.0 L38 40.0 L36 40.0 L34 40.0 L32 40.0 L30 40.0 L28 40.0 L26 40.0 L24 40.0 L22 40.0 L20 40.0 L18 40.0 L16 40.0 L14 40.0 L12 40.0 L10 40.0 Z" fill="#c98a4b" stroke="#7a4a22" stroke-width="1.5" stroke-linejoin="round"/><circle cx="62.0" cy="23.1" r="2.6" fill="#3b2314"/><circle cx="238.0" cy="23.1" r="2.6" fill="#3b2314"/></svg>
+    <p>A long, deep arch, leaving the middle a third as deep as the ends. Partials at 1, 4 and 10: two octaves, then three octaves and a third.</p>
   </figure>
   <figure class="lh-bar-card">
     <figcaption><b>Vibraphone bar</b>, aluminium</figcaption>
-    <svg viewBox="0 0 300 46" role="img" aria-label="A vibraphone bar, metal, with a long arch underneath"><path d="M10 14 L290 14 L290 34 L290.0 34.0 L288.0 34.0 L286.0 34.0 L284.0 34.0 L282.0 34.0 L280.0 34.0 L278.0 34.0 L276.0 34.0 L274.0 34.0 L272.0 34.0 L270.0 34.0 L268.0 34.0 L266.0 34.0 L264.0 34.0 L262.0 34.0 L260.0 34.0 L258.0 34.0 L256.0 34.0 L254.0 33.9 L252.0 33.9 L250.0 33.7 L248.0 33.6 L246.0 33.5 L244.0 33.3 L242.0 33.1 L240.0 32.9 L238.0 32.7 L236.0 32.4 L234.0 32.2 L232.0 31.9 L230.0 31.7 L228.0 31.4 L226.0 31.1 L224.0 30.8 L222.0 30.5 L220.0 30.2 L218.0 29.9 L216.0 29.6 L214.0 29.3 L212.0 29.0 L210.0 28.7 L208.0 28.4 L206.0 28.1 L204.0 27.8 L202.0 27.5 L200.0 27.2 L198.0 26.9 L196.0 26.6 L194.0 26.4 L192.0 26.1 L190.0 25.8 L188.0 25.6 L186.0 25.3 L184.0 25.1 L182.0 24.9 L180.0 24.6 L178.0 24.4 L176.0 24.3 L174.0 24.1 L172.0 23.9 L170.0 23.8 L168.0 23.6 L166.0 23.5 L164.0 23.4 L162.0 23.3 L160.0 23.2 L158.0 23.1 L156.0 23.1 L154.0 23.0 L152.0 23.0 L150.0 23.0 L148.0 23.0 L146.0 23.0 L144.0 23.1 L142.0 23.1 L140.0 23.2 L138.0 23.3 L136.0 23.4 L134.0 23.5 L132.0 23.6 L130.0 23.8 L128.0 23.9 L126.0 24.1 L124.0 24.3 L122.0 24.4 L120.0 24.6 L118.0 24.9 L116.0 25.1 L114.0 25.3 L112.0 25.6 L110.0 25.8 L108.0 26.1 L106.0 26.4 L104.0 26.6 L102.0 26.9 L100.0 27.2 L98.0 27.5 L96.0 27.8 L94.0 28.1 L92.0 28.4 L90.0 28.7 L88.0 29.0 L86.0 29.3 L84.0 29.6 L82.0 29.9 L80.0 30.2 L78.0 30.5 L76.0 30.8 L74.0 31.1 L72.0 31.4 L70.0 31.7 L68.0 31.9 L66.0 32.2 L64.0 32.4 L62.0 32.7 L60.0 32.9 L58.0 33.1 L56.0 33.3 L54.0 33.5 L52.0 33.6 L50.0 33.7 L48.0 33.9 L46.0 33.9 L44.0 34.0 L42.0 34.0 L40.0 34.0 L38.0 34.0 L36.0 34.0 L34.0 34.0 L32.0 34.0 L30.0 34.0 L28.0 34.0 L26.0 34.0 L24.0 34.0 L22.0 34.0 L20.0 34.0 L18.0 34.0 L16.0 34.0 L14.0 34.0 L12.0 34.0 L10.0 34.0 Z" fill="#dfe2e6" stroke="#7d838c" stroke-width="1.5" stroke-linejoin="round"/><circle cx="72.7" cy="21.0" r="2.6" fill="#3b2314"/><circle cx="227.3" cy="21.0" r="2.6" fill="#3b2314"/></svg>
-    <p>Arched like a marimba bar, but metal, so it rings for many seconds. Partials at 1 and 4.</p>
+    <svg viewBox="0 0 300 46" role="img" aria-label="A vibraphone bar, metal, with the marimba bar's arch underneath"><path d="M10 14 L290 14 L290 34.0 L288 34.0 L286 34.0 L284 34.0 L282 34.0 L280 34.0 L278 34.0 L276 34.0 L274 34.0 L272 34.0 L270 34.0 L268 34.0 L266 34.0 L264 34.0 L262 34.0 L260 34.0 L258 34.0 L256 34.0 L254 34.0 L252 34.0 L250 34.0 L248 34.0 L246 34.0 L244 34.0 L242 34.0 L240 34.0 L238 33.3 L236 32.4 L234 31.6 L232 30.9 L230 30.1 L228 29.4 L226 28.8 L224 28.1 L222 27.5 L220 27.0 L218 26.4 L216 25.9 L214 25.4 L212 25.0 L210 24.6 L208 24.2 L206 23.8 L204 23.5 L202 23.2 L200 22.9 L198 22.6 L196 22.4 L194 22.1 L192 21.9 L190 21.7 L188 21.6 L186 21.4 L184 21.3 L182 21.2 L180 21.0 L178 21.0 L176 20.9 L174 20.8 L172 20.7 L170 20.7 L168 20.6 L166 20.6 L164 20.6 L162 20.6 L160 20.6 L158 20.5 L156 20.5 L154 20.5 L152 20.5 L150 20.5 L148 20.5 L146 20.5 L144 20.5 L142 20.5 L140 20.6 L138 20.6 L136 20.6 L134 20.6 L132 20.6 L130 20.7 L128 20.7 L126 20.8 L124 20.9 L122 21.0 L120 21.0 L118 21.2 L116 21.3 L114 21.4 L112 21.6 L110 21.7 L108 21.9 L106 22.1 L104 22.4 L102 22.6 L100 22.9 L98 23.2 L96 23.5 L94 23.8 L92 24.2 L90 24.6 L88 25.0 L86 25.4 L84 25.9 L82 26.4 L80 27.0 L78 27.5 L76 28.1 L74 28.8 L72 29.4 L70 30.1 L68 30.9 L66 31.6 L64 32.4 L62 33.3 L60 34.0 L58 34.0 L56 34.0 L54 34.0 L52 34.0 L50 34.0 L48 34.0 L46 34.0 L44 34.0 L42 34.0 L40 34.0 L38 34.0 L36 34.0 L34 34.0 L32 34.0 L30 34.0 L28 34.0 L26 34.0 L24 34.0 L22 34.0 L20 34.0 L18 34.0 L16 34.0 L14 34.0 L12 34.0 L10 34.0 Z" fill="#dfe2e6" stroke="#7d838c" stroke-width="1.5" stroke-linejoin="round"/><circle cx="62.0" cy="21.0" r="2.6" fill="#3b2314"/><circle cx="238.0" cy="21.0" r="2.6" fill="#3b2314"/></svg>
+    <p>A thinner metal bar with the marimba bar's arch, so it rings for many seconds. Partials at 1, 4 and 10, like a marimba bar.</p>
   </figure>
 </div>
 <style>
@@ -112,28 +121,56 @@ what tunes each one.
 .lh-bar-card figcaption { color: #3b2314; }
 .lh-bar-card svg { display: block; width: 100%; height: auto; margin: 0.5rem 0 0.3rem; }
 .lh-bar-card p { margin: 0; font-size: 0.9rem; color: #6b4a2b; line-height: 1.35; }
+.lh-same-key { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.95rem; color: #6b4a2b; }
+.lh-same-key span { display: inline-block; width: 2rem; margin-left: 0.6rem; }
+.lh-same-key span:first-child { margin-left: 0; }
 </style>
 ```
 
 A plain bar's partials come at 1, 2.76, 5.40 and 8.93 times the lowest,
-none of them on a string's harmonics, which gives a plain metal bar, such as
-a glockenspiel's, its bright, clinking sound. Marimba makers carve an arch
-out of the underside of each wooden bar, thinning its middle. That pulls
-the second partial down to 4 times the lowest, two octaves up, and the
-third to about 10 times, three octaves and a third up. Both land on string
-harmonics, so the bar rings a clear note. A xylophone bar is carved the
-other way, with its second partial at 3 times the lowest, an octave and a
-fifth up, and a vibraphone's metal bars are tuned like a marimba's. On this
-page the carved bar's shapes are drawn as the plain bar's.
+none of them on a string's harmonics, which gives a glockenspiel its
+bright, clinking sound. Marimba makers carve a long, deep arch out of the
+underside of each wooden bar, thinning its middle. That pulls the second
+partial down to 4 times the lowest, two octaves up, and the third to 10
+times, three octaves and a third up. Both land on string harmonics, so the
+bar rings a clear note. A xylophone bar has a shorter, shallower arch,
+which puts its second partial at 3 times the lowest, an octave and a fifth
+up, and its third at 6, two octaves and a fifth up. A vibraphone's metal
+bars are carved like a marimba's.
 
 ```{=html}
 <div class="hv-graph" id="rh-compare"></div>
-<p class="hv-graph-note">Grey dashed lines: a string's harmonics. Switch Bar above to compare the plain bar.</p>
+<p class="hv-graph-note">Grey dashed lines: a string's harmonics. Switch Bar above to compare the other bars.</p>
 ```
 
-Under each marimba bar hangs a tube, closed at the bottom: a closed pipe,
-like the one on the Pipe Harmonics page, cut to ring at the bar's lowest
-note, so that note sounds loud and long.
+Under each marimba, xylophone and vibraphone bar hangs a tube, closed at
+the bottom: a closed pipe, like the one on the Pipe Harmonics page, cut to
+ring at the bar's lowest note, so that note sounds loud and long. A
+glockenspiel has none.
+
+## Which Bars Bend the Same Way
+
+How a bar bends depends only on the shape of its arch, not on how long the
+bar is, how thick it is or what it is made of. So every glockenspiel bar,
+and any plain bar of wood or metal, bends in exactly the same shapes, and a
+vibraphone bar, carved in the same proportions as a marimba bar, bends just
+as a marimba bar does. The xylophone's shallow arch moves its partials a
+long way but changes their shapes only a little from the glockenspiel's.
+The marimba's deep arch changes them the most: its thin middle bends like a
+hinge, so in partial 1 the middle swings further than the ends, and the
+still points move out toward the ends, from 0.22 of the way in to 0.19.
+
+```{=html}
+<p class="lh-same-key"><span style="border-top: 3px dashed #6b7079"></span>Glockenspiel
+  <span style="border-top: 3px solid #e8622a"></span>Xylophone
+  <span style="border-top: 3px solid #7a4a22"></span>Marimba and vibraphone</p>
+<div class="hv-shapes hv-shapes-wide" id="lh-same"></div>
+```
+
+These shapes come from working out how a bar with each arch bends, with
+the arches chosen to give each instrument's partials. Makers carve each bar
+a little differently, so a real bar comes close to its shapes here but not
+exactly.
 
 ## Where You Strike and Where You Touch
 
@@ -145,4 +182,5 @@ at all, so the bar's own note is missing and the sound is thin.
 
 A finger stops every partial that moves under it. The marks show where a
 finger leaves some ringing: mark 1, over a cord, keeps the lowest partial;
-mark 2, in the middle, keeps partial 2; and mark 3 keeps partial 3.
+mark 2, in the middle, keeps partial 2; mark 3 keeps partial 3; and mark 4
+keeps partial 4.

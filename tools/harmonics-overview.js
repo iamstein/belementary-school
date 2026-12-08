@@ -23,7 +23,8 @@
     return sum;
   }
 
-  /* A free bar's shape, as on the Marimba Harmonics page. */
+  /* A free bar's shape: a marimba bar's, worked out in bar-shapes.js as on
+     the Marimba Harmonics page, or a plain bar's if that file is missing. */
   function barShape(beta) {
     var sigma = (Math.cosh(beta) - Math.cos(beta)) / (Math.sinh(beta) - Math.sin(beta));
     var f = function (x) { var b = beta * x; return Math.cosh(b) + Math.cos(b) - sigma * (Math.sinh(b) + Math.sin(b)); };
@@ -31,7 +32,24 @@
     for (var i = 0; i <= 200; i++) { most = Math.max(most, Math.abs(f(i / 200))); }
     return function (x) { return f(x) / most; };
   }
-  var BAR1 = barShape(4.7300), BAR2 = barShape(7.8532);
+  function sampled(list) {
+    var last = list.length - 1;
+    return function (x) {
+      var i = Math.max(0, Math.min(last, x * last)), j = Math.min(last - 1, Math.floor(i)), f = i - j;
+      return list[j] * (1 - f) + list[j + 1] * f;
+    };
+  }
+  var MARIMBA = typeof BAR_SHAPES !== 'undefined' ? BAR_SHAPES.marimba : null;
+  var BAR1 = MARIMBA ? sampled(MARIMBA.shapes[0]) : barShape(4.7300);
+  var BAR2 = MARIMBA ? sampled(MARIMBA.shapes[1]) : barShape(7.8532);
+  var CORDS = [0.224, 0.776];
+  if (MARIMBA) {
+    CORDS = [];
+    for (var ci = 1; ci < MARIMBA.shapes[0].length; ci++) {
+      var ca = MARIMBA.shapes[0][ci - 1], cb = MARIMBA.shapes[0][ci];
+      if (ca * cb < 0) { CORDS.push((ci - 1 + ca / (ca - cb)) / (MARIMBA.shapes[0].length - 1)); }
+    }
+  }
 
   function noteColor(ratio) {
     var steps = Math.round(12 * Math.log(ratio) / Math.LN2);
@@ -96,7 +114,7 @@
       var f = function (s) { return 0.75 * a * BAR1(s) + 0.25 * b * BAR2(s); };
       c.strokeStyle = '#8a6a4a';
       c.lineWidth = 2;
-      [0.224, 0.776].forEach(function (s) {
+      CORDS.forEach(function (s) {
         c.beginPath();
         c.moveTo(x0 + s * (x1 - x0), y0);
         c.lineTo(x0 + s * (x1 - x0), H * 0.95);
@@ -222,7 +240,8 @@
     ['Open pipe', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]],
     ['Closed pipe', [1, 3, 5, 7, 9]],
     ['Marimba bar', [1, 4, 10]],
-    ['Plain bar', [1, 2.76, 5.4, 8.93]],
+    ['Xylophone bar', [1, 3, 6]],
+    ['Glockenspiel', [1, 2.76, 5.4, 8.93]],
     ['Bell', [1, 2, 2.4, 3, 4, 5, 5.33, 6, 8]],
     ['Drum', [1, 1.59, 2.14, 2.3, 2.65, 2.92, 3.16, 3.5, 3.6]],
     ['Gong', [1, 1.73, 2.33, 3.91, 4.11, 6.3, 6.71, 7.34, 8.94]]

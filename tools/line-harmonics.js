@@ -7,8 +7,9 @@
 
    The pipe is blown, not struck: while Blow is on, each harmonic grows
    toward a steady size and holds it, and an open hole lowers that size for
-   every harmonic that squeezes the air where the hole is. The marimba bar
-   is struck and rings down, as the string does.
+   every harmonic that squeezes the air where the hole is. The bars, of a
+   glockenspiel, a xylophone, a marimba and a vibraphone, are struck and
+   ring down, as the string does.
 
    The page says which with data-instrument on #lh-tool. */
 (function () {
@@ -51,31 +52,43 @@
     return { base: open ? 60 : 48, partials: list, blown: true };
   }
 
-  /* A bar free at both ends, like a marimba bar before it is tuned. Its
-     shapes are the free bar's, with βL = 4.730, 7.853, 10.996 and 14.137,
-     and its partials sit at the squares of those, 1, 2.76, 5.40 and 8.93
-     times the lowest. A marimba bar is carved thinner under its middle,
-     which pulls its second partial down to 4 times the first and its third
-     to 10; the shapes are drawn as for the plain bar. */
-  var BETA = [4.7300, 7.8532, 10.9956, 14.1372];
-  function barShape(beta) {
-    var sigma = (Math.cosh(beta) - Math.cos(beta)) / (Math.sinh(beta) - Math.sin(beta));
-    var f = function (x) {
-      var b = beta * x;
-      return Math.cosh(b) + Math.cos(b) - sigma * (Math.sinh(b) + Math.sin(b));
+  /* A bar free at both ends, with an arch carved under its middle that
+     tunes it: none on a glockenspiel, a short shallow one on a xylophone
+     (partials at 1, 3 and 6) and a long deep one on a marimba or a
+     vibraphone (1, 4 and 10). How a bar bends depends only on the shape of
+     its arch, not on its length, its thickness or what it is made of, so a
+     vibraphone bar, metal but carved in the marimba's proportions, bends
+     as a marimba bar does. The shapes and partials come from
+     _scripts/bar-shapes.py, by way of bar-shapes.js. */
+  var SHAPES = typeof BAR_SHAPES !== 'undefined' ? BAR_SHAPES :
+    (typeof require === 'function' ? require('./bar-shapes.js') : null);
+  var BARS = {
+    glockenspiel: { model: 'glockenspiel', base: 72, taus: [4, 2, 1.2, 0.8], thick: 1, fill: '#c9ccd1', edge: '#6b7079', tube: false },
+    xylophone: { model: 'xylophone', base: 72, taus: [0.7, 0.3, 0.16, 0.1], thick: 1.5, fill: '#d39a5c', edge: '#7a4a22', tube: true },
+    marimba: { model: 'marimba', base: 60, taus: [1.6, 0.5, 0.25, 0.15], thick: 1.7, fill: '#c98a4b', edge: '#7a4a22', tube: true },
+    vibraphone: { model: 'marimba', base: 60, taus: [6, 1.5, 0.6, 0.3], thick: 1.2, fill: '#dfe2e6', edge: '#7d838c', tube: true }
+  };
+  function sampled(list) {
+    var last = list.length - 1;
+    return function (x) {
+      var i = Math.max(0, Math.min(last, x * last)), j = Math.min(last - 1, Math.floor(i)), f = i - j;
+      return list[j] * (1 - f) + list[j + 1] * f;
     };
-    var most = 0;
-    for (var i = 0; i <= 400; i++) { most = Math.max(most, Math.abs(f(i / 400))); }
-    return function (x) { return f(x) / most; };
+  }
+  /* How deep the bar is at s, as a share of its depth at the ends. */
+  function arch(model) {
+    var m = SHAPES[model];
+    return function (s) {
+      var d = Math.abs(s - 0.5);
+      return d < m.half ? 1 - m.cut * (1 - Math.pow(d / m.half, 3)) : 1;
+    };
   }
   function bar(kind) {
-    var marimba = kind === 'marimba';
-    var ratios = marimba ? [1, 4, 10] : BETA.map(function (b) { return Math.round(b * b / (BETA[0] * BETA[0]) * 100) / 100; });
-    var taus = marimba ? [1.6, 0.5, 0.25] : [4, 2, 1.2, 0.8];
+    var b = BARS[kind] || BARS.marimba, m = SHAPES[b.model];
     return {
-      base: 60,
-      partials: ratios.map(function (r, k) {
-        return { n: k + 1, ratio: r, tau: taus[k], w: 1 / (k + 1), shape: barShape(BETA[k]) };
+      base: b.base, look: b, depth: arch(b.model),
+      partials: m.ratios.map(function (r, k) {
+        return { n: k + 1, ratio: r, tau: b.taus[k], w: 1 / (k + 1), shape: sampled(m.shapes[k]) };
       })
     };
   }
@@ -118,7 +131,7 @@
   }
 
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { pipe: pipe, bar: bar, zeros: zeros, marksFor: marksFor };
+    module.exports = { pipe: pipe, bar: bar, BARS: BARS, zeros: zeros, marksFor: marksFor };
   }
   if (typeof document === 'undefined') { return; }
 
@@ -136,7 +149,7 @@
   try { saved = JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { saved = {}; }
   var settings = {
     pipe: saved.pipe === 'closed' ? 'closed' : 'open',
-    bar: saved.bar === 'plain' ? 'plain' : 'marimba',
+    bar: saved.bar === 'plain' ? 'glockenspiel' : BARS[saved.bar] ? saved.bar : 'marimba',
     spot: { middle: 1, end: 1, cord: 1 }[saved.spot] ? saved.spot : 'middle',
     parts: saved.parts === 'hide' ? 'hide' : 'show',
     sound: saved.sound === 'off' ? 'off' : 'on'
@@ -468,30 +481,19 @@
     }
   }
 
-  /* How deep a marimba bar is along its length, as a share of its ends:
-     full depth near each end, then an arch carved up into the underside,
-     leaving the middle under two fifths as deep, as in the pictures
-     further down the page. */
-  function depth(s) {
-    var u = Math.min(1, Math.max(0, (Math.min(s, 1 - s) - 0.12) / 0.38));
-    var lift = Math.sin(u * Math.PI / 2);
-    return 1 - 0.62 * lift * lift;
-  }
-
   /* The bar: seen from the side, bending, hung on cords through the two
-     points where its lowest partial is still. */
+     points where its lowest partial is still, with its arch carved under
+     it. */
   function drawBar(t) {
-    var c = c2, sw = swings(t), steps = 160, px = H * 0.4;
-    var marimba = settings.bar === 'marimba';
-    // a marimba bar is cut deeper, so the arch under it shows
-    var thick = Math.max(12, H * 0.08) * (marimba ? 1.7 : 1), top = thick * 0.4;
+    var c = c2, sw = swings(t), steps = 160, px = H * 0.4, look = INST.look, depth = INST.depth;
+    var thick = Math.max(12, H * 0.08) * look.thick, top = thick * 0.4;
     function yAt(s, only) {
       var y = 0;
       for (var k = 0; k < N; k++) { if (only == null || only === k) { y += sw[k] * P[k].shape(s); } }
       return midY - px * y;
     }
-    // a resonator tube under a marimba bar
-    if (marimba) {
+    // a resonator tube under every bar but the glockenspiel's
+    if (look.tube) {
       c.fillStyle = '#b8bcc4';
       c.fillRect(xOf(0.5) - thick * 0.55, midY + thick * 1.1, thick * 1.1, H * 0.95 - midY - thick * 1.1);
     }
@@ -501,7 +503,7 @@
     c.lineWidth = 3;
     cords.forEach(function (x) {
       c.beginPath();
-      c.moveTo(xOf(x), midY - top + thick * (marimba ? depth(x) : 1));
+      c.moveTo(xOf(x), midY - top + thick * depth(x));
       c.lineTo(xOf(x), H * 0.95);
       c.stroke();
     });
@@ -524,7 +526,7 @@
       }
     }
     // the bar itself: a flat top, bending with the partials, and under it
-    // the full depth of the bar, or a marimba bar's arch
+    // its arch
     c.lineJoin = 'round';
     c.beginPath();
     for (var q = 0; q <= steps; q++) {
@@ -533,14 +535,14 @@
     }
     for (var u = steps; u >= 0; u--) {
       var su = u / steps;
-      c.lineTo(xOf(su), yAt(su) - top + thick * (marimba ? depth(su) : 1));
+      c.lineTo(xOf(su), yAt(su) - top + thick * depth(su));
     }
     c.closePath();
-    c.fillStyle = marimba ? '#c98a4b' : '#c9ccd1';
+    c.fillStyle = look.fill;
     c.globalAlpha = 0.92;
     c.fill();
     c.globalAlpha = 1;
-    c.strokeStyle = marimba ? '#7a4a22' : '#6b7079';
+    c.strokeStyle = look.edge;
     c.lineWidth = 2;
     c.stroke();
     // the cord holes, through the bar near its top
@@ -577,6 +579,12 @@
 
   var bars = [];
 
+  /* A ratio within a hair of a whole number, as the carving aims for, is
+     written as the whole number. */
+  function ratioText(r) {
+    return Math.abs(r - Math.round(r)) < 0.03 ? String(Math.round(r)) : r.toFixed(2);
+  }
+
   function buildBars() {
     barsBox.innerHTML = '';
     barsBox.style.gridTemplateColumns = 'repeat(' + N + ', minmax(0, 1fr))';
@@ -594,7 +602,7 @@
       b.innerHTML = '<span class="rh-num">' + p.n + '</span>' +
         '<span class="hv-well"><span class="hv-fill"></span></span>' +
         '<span class="hv-name">' + h.name + '<sub>' + h.octave + '</sub></span>' +
-        '<span class="hv-step">×' + p.ratio + '</span>' +
+        '<span class="hv-step">×' + ratioText(p.ratio) + '</span>' +
         '<span class="hv-off">' + offBy + '</span>';
       b.addEventListener('click', function () {
         soundOne(k);
@@ -767,6 +775,33 @@
 
   function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
 
+  /* Which bars bend alike: for each partial, the glockenspiel's,
+     xylophone's and marimba's shapes on one picture. The vibraphone's is
+     the marimba's. */
+  var SAME = [['glockenspiel', '#6b7079', '6 5'], ['xylophone', '#e8622a', ''], ['marimba', '#7a4a22', '']];
+  function buildSame() {
+    var box = document.getElementById('lh-same');
+    if (!box || !SHAPES) { return; }
+    var html = '';
+    for (var k = 0; k < 4; k++) {
+      var a = 8, b = 292, mid = 42, amp = 30, out = '';
+      out += '<line x1="' + a + '" y1="' + mid + '" x2="' + b + '" y2="' + mid + '" stroke="#6b4a2b" stroke-width="1" stroke-dasharray="3 3"/>';
+      SAME.forEach(function (s) {
+        var f = sampled(SHAPES[s[0]].shapes[k]), d = '';
+        for (var i = 0; i <= 120; i++) {
+          var u = i / 120;
+          d += (i ? 'L' : 'M') + (a + u * (b - a)).toFixed(1) + ' ' + (mid - amp * f(u)).toFixed(1);
+        }
+        out += '<path d="' + d + '" fill="none" stroke="' + s[1] + '" stroke-width="3"' +
+          (s[2] ? ' stroke-dasharray="' + s[2] + '"' : '') + ' stroke-linecap="round"/>';
+      });
+      html += '<figure class="hv-shape hv-shape-wide"><figcaption><b>Partial ' + (k + 1) + '</b></figcaption>' +
+        '<svg viewBox="0 0 300 84" role="img" aria-label="Partial ' + (k + 1) + ' of a glockenspiel, xylophone and marimba bar">' +
+        out + '</svg></figure>';
+    }
+    box.innerHTML = html;
+  }
+
   function buildGraphs() {
     var cmp = document.getElementById('rh-compare');
     if (cmp) { cmp.innerHTML = compareSvg(); }
@@ -901,9 +936,10 @@
   showSettings();
   showAct();
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', buildGraphs);
+    document.addEventListener('DOMContentLoaded', function () { buildGraphs(); buildSame(); });
   } else {
     buildGraphs();
+    buildSame();
   }
   requestAnimationFrame(frame);
 })();
