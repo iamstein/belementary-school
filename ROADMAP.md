@@ -37,6 +37,12 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
+- **2026-12-08, Why Chords Sound Good links to Music and Measure Theory.**
+  At Andy's request the end of Why Some Steps Sound Smooth links to the
+  3Blue1Brown video, on its page at 3blue1brown.com, which starts from
+  why simple ratios sound good and moves on to a puzzle about fractions.
+  It is the one 3Blue1Brown video about music; his Fourier transform
+  video uses sound as its example but treats it as a signal.
 - **2026-12-08, About says exercises, tools and tutorials.** At Andy's
   request the About page now opens: Belementary School is a set of free
   music exercises, tools, and tutorials for hearing pitch, reading notes,
