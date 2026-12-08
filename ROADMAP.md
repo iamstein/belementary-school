@@ -37,6 +37,13 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
+- **2026-12-08, a Bar switch above every graph on Bar Harmonics.** At
+  Andy's request each graph (the partials' shapes, the partials against a
+  string's harmonics, and Which Bars Bend the Same Way) has the four Bar
+  buttons above it. They are one switch for the whole page: any of them,
+  or Bar under Settings, changes the bar in the tool and in every graph
+  at once. Which Bars Bend the Same Way keeps all three sets of shapes and
+  draws the picked bar's bold, the vibraphone sharing the marimba's.
 - **2026-12-08, Marimba Harmonics is now Bar Harmonics.** At Andy's
   request, now that it has four kinds of bar, the page is titled Bar
   Harmonics, and its tile, navbar item and Harmonics Overview card say

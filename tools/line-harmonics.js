@@ -786,13 +786,15 @@
     for (var k = 0; k < 4; k++) {
       var a = 8, b = 292, mid = 42, amp = 30, out = '';
       out += '<line x1="' + a + '" y1="' + mid + '" x2="' + b + '" y2="' + mid + '" stroke="#6b4a2b" stroke-width="1" stroke-dasharray="3 3"/>';
-      SAME.forEach(function (s) {
-        var f = sampled(SHAPES[s[0]].shapes[k]), d = '';
+      var picked = BARS[settings.bar] ? BARS[settings.bar].model : 'marimba';
+      SAME.slice().sort(function (x, y) { return (x[0] === picked) - (y[0] === picked); }).forEach(function (s) {
+        var f = sampled(SHAPES[s[0]].shapes[k]), d = '', mine = s[0] === picked;
         for (var i = 0; i <= 120; i++) {
           var u = i / 120;
           d += (i ? 'L' : 'M') + (a + u * (b - a)).toFixed(1) + ' ' + (mid - amp * f(u)).toFixed(1);
         }
-        out += '<path d="' + d + '" fill="none" stroke="' + s[1] + '" stroke-width="3"' +
+        out += '<path d="' + d + '" fill="none" stroke="' + s[1] + '" stroke-width="' + (mine ? 4.5 : 2.5) + '"' +
+          (mine ? '' : ' opacity="0.4"') +
           (s[2] ? ' stroke-dasharray="' + s[2] + '"' : '') + ' stroke-linecap="round"/>';
       });
       html += '<figure class="hv-shape hv-shape-wide"><figcaption><b>Partial ' + (k + 1) + '</b></figcaption>' +
@@ -889,17 +891,20 @@
 
   /* ---------- Settings ---------- */
 
+  /* The settings, and the Bar buttons above each graph further down the
+     page, which pick the bar for the whole page as Settings does. Those
+     come after this script in the page, so they are looked for each time. */
+  var PICKERS = '#rh-options button, .lh-bar-pick button';
   function showSettings() {
-    if (!options) { return; }
-    ['pipe', 'bar', 'spot', 'parts', 'sound'].forEach(function (key) {
-      options.querySelectorAll('[data-' + key + ']').forEach(function (b) {
-        b.setAttribute('aria-pressed', String(b.dataset[key] === settings[key]));
+    document.querySelectorAll(PICKERS).forEach(function (b) {
+      ['pipe', 'bar', 'spot', 'parts', 'sound'].forEach(function (key) {
+        if (b.dataset[key]) { b.setAttribute('aria-pressed', String(b.dataset[key] === settings[key])); }
       });
     });
   }
-  if (options) {
-    options.addEventListener('click', function (e) {
-      var b = e.target.closest('button');
+  (function () {
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest(PICKERS);
       if (!b) { return; }
       var key = ['pipe', 'bar', 'spot', 'parts', 'sound'].filter(function (k) { return b.dataset[k]; })[0];
       if (!key) { return; }
@@ -910,6 +915,7 @@
         choose();
         buildBars();
         buildGraphs();
+        buildSame();
         showAct();
       }
       if (key === 'sound' && audio) {
@@ -918,7 +924,7 @@
       save();
       showSettings();
     });
-  }
+  })();
 
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) {
@@ -936,7 +942,7 @@
   showSettings();
   showAct();
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function () { buildGraphs(); buildSame(); });
+    document.addEventListener('DOMContentLoaded', function () { buildGraphs(); buildSame(); showSettings(); });
   } else {
     buildGraphs();
     buildSame();
