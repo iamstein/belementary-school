@@ -38,6 +38,16 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
+- **2026-12-09, Pitch Quiz keeps scores and can clear the ear.** Andy,
+  playing level 4 with Hear C off, noticed he was naming notes by their
+  step from the one before. Every finished game's score is now kept in the
+  browser on this device (localStorage, sent nowhere), and the last 15 with
+  the same notes and octaves show in small print under New game, newest
+  first; each score's tooltip gives the date, Hear C setting and
+  instrument. A new Clear the ear setting, off to start with and
+  remembered on the device, plays six random notes over three octaves and
+  a pause before each new note, so the last note is hard to hold on to.
+  A guide to go up a level: about 27 of 30 for three games running.
 - **2026-12-09, notes spelled by convention on the harmonics pages.**
   Andy asked for the usual sharp-or-flat convention. String, Pipe, Bar,
   Drum, Gong and Bell Harmonics now spell each harmonic or partial by its

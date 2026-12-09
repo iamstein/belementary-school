@@ -498,10 +498,37 @@
   var settings = { notes: LEVELS[START_LEVEL - 1].notes.slice(),
                    octaves: LEVELS[START_LEVEL - 1].octaves.slice(),
                    tonic: 'scale',   // the Play C and Play scale buttons: 'off', 'c' or 'scale'
-                   swing: 'on' };    // whether a bell swings when it rings
-  // the swing is kept on this device; the other settings start fresh each visit
+                   swing: 'on',      // whether a bell swings when it rings
+                   clear: 'off' };   // a jumble of notes before each new note, to clear the ear
+  // the swing and Clear the ear are kept on this device; the other
+  // settings start fresh each visit
   var STORE = 'pitch-quiz-1';
-  try { if ((JSON.parse(localStorage.getItem(STORE)) || {}).swing === 'off') { settings.swing = 'off'; } } catch (e) { /* private mode */ }
+  try {
+    var kept = JSON.parse(localStorage.getItem(STORE)) || {};
+    if (kept.swing === 'off') { settings.swing = 'off'; }
+    if (kept.clear === 'on') { settings.clear = 'on'; }
+  } catch (e) { /* private mode */ }
+  function keep() {
+    try { localStorage.setItem(STORE, JSON.stringify({ swing: settings.swing, clear: settings.clear })); } catch (err) { /* private mode */ }
+  }
+
+  /* Every finished game's score, kept in this browser on this device and
+     sent nowhere: when, which notes and octaves, the stars, and the help
+     and sound it was played with. The newest are shown under New game. */
+  var SCORES = 'pitch-quiz-scores-1';
+  var MAX_SCORES = 500;
+  var SHOW_SCORES = 15;
+  function mixKey() { return sorted(settings.notes).join(',') + '|' + sorted(settings.octaves).join(','); }
+  function loadScores() {
+    try { var list = JSON.parse(localStorage.getItem(SCORES)); return Array.isArray(list) ? list : []; } catch (e) { return []; }
+  }
+  function saveScore(stars, length) {
+    var list = loadScores();
+    list.push({ at: Date.now(), mix: mixKey(), stars: stars, of: length,
+                hearC: settings.tonic, clear: settings.clear, instrument: instrument });
+    if (list.length > MAX_SCORES) { list = list.slice(list.length - MAX_SCORES); }
+    try { localStorage.setItem(SCORES, JSON.stringify(list)); } catch (e) { /* private mode */ }
+  }
   var state;
   var PRAISE = ['Yes!', 'Nice!', 'You got it!', 'Great!', 'Right!', 'Super!'];
 
@@ -519,6 +546,8 @@
     status: root.querySelector('.pq-status'),
     review: root.querySelector('.pq-review'),
     again: root.querySelector('.pq-new'),
+    history: root.querySelector('.pq-history'),
+    clearButtons: opts.querySelector('.pq-clear-buttons'),
     noteButtons: opts.querySelector('.pq-note-buttons'),
     octaveButtons: opts.querySelector('.pq-octave-buttons'),
     levelButtons: opts.querySelector('.pq-level-buttons'),
@@ -573,6 +602,9 @@
     el.swingButtons.querySelectorAll('[data-swing]').forEach(function (b) {
       b.setAttribute('aria-pressed', String(b.dataset.swing === settings.swing));
     });
+    el.clearButtons.querySelectorAll('[data-clear]').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.dataset.clear === settings.clear));
+    });
     el.tonic.hidden = settings.tonic === 'off';
     el.scale.hidden = settings.tonic !== 'scale';
     var level = levelOf(settings.notes, settings.octaves);
@@ -610,6 +642,30 @@
     drawBells();
     say('Press Listen to hear a note, then pick its bell.');
     draw();
+    drawHistory();
+  }
+
+  /* The last games played with these notes and octaves, newest first, in
+     small print under New game. Each score's tooltip says when it was and
+     how it was played. */
+  var HEAR_C_WORDS = { off: 'Hear C off', c: 'Hear C', scale: 'Hear C and scale' };
+  function drawHistory() {
+    if (!el.history) { return; }
+    var mix = mixKey();
+    var games = loadScores().filter(function (g) { return g.mix === mix; });
+    if (!games.length) { el.history.hidden = true; return; }
+    var level = levelOf(settings.notes, settings.octaves);
+    var shown = games.slice(-SHOW_SCORES).reverse();
+    el.history.innerHTML = (level ? 'Level ' + level : 'These notes') + ', newest first: ' +
+      shown.map(function (g) {
+        var ins = INSTRUMENTS.filter(function (i) { return i.id === g.instrument; })[0];
+        var tip = new Date(g.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) +
+          ', ' + (HEAR_C_WORDS[g.hearC] || '') + (ins ? ', ' + ins.name.toLowerCase() : '') +
+          (g.clear === 'on' ? ', ear cleared' : '');
+        return '<span title="' + tip + '">' + g.stars + '</span>';
+      }).join(' · ') +
+      (games.length > SHOW_SCORES ? ' (' + games.length + ' games in all)' : '');
+    el.history.hidden = false;
   }
 
   /* Each white bell's number is its step in the scale of C, so C is 1, G
@@ -727,6 +783,7 @@
   function listen() {
     if (state.done) { return; }
     hush();
+    state.clearing = false;
     ring(current().midi);
     swing(el.mystery);
     if (!state.heard) {
@@ -772,6 +829,7 @@
 
   function guess(pc) {
     if (state.done || state.revealed) { return; }
+    if (state.clearing) { return; }  // the new note has not rung yet
     hush();
     if (!state.heard) { listen(); return; }
     var note = current();
@@ -817,14 +875,36 @@
       if (state.at >= state.game.length) {
         state.done = true;
         var t = total();
+        saveScore(t, state.game.length);
+        drawHistory();
         say('You got ' + formatStars(t) + ' star' + (t === 1 ? '' : 's') + ' out of ' +
             state.game.length + '. Press New game to play again.');
         draw();
         return;
       }
       draw();
-      listen();
+      if (settings.clear === 'on') { clearEar(); } else { listen(); }
     }, NEXT_AFTER_MS);
+  }
+
+  /* Clear the ear: a quick jumble of random notes from all twelve, over
+     three octaves, then a pause, before a new note rings, so the last
+     note is hard to hold on to and each note is named on its own. Pressing
+     anything cuts it short, as with the scale. */
+  var CLEAR_NOTES = 6, CLEAR_STEP_MS = 120, CLEAR_GAP_MS = 900;
+  function clearEar() {
+    hush();
+    state.clearing = true;
+    say('Clearing your ear…');
+    var low = 48, last = -1;
+    for (var i = 0; i < CLEAR_NOTES; i++) {
+      var m;
+      do { m = low + Math.floor(Math.random() * 36); } while (m === last);
+      last = m;
+      (function (m, i) { scaleTimers.push(setTimeout(function () { ring(m); }, i * CLEAR_STEP_MS)); })(m, i);
+    }
+    scaleTimers.push(setTimeout(function () { scaleTimers = []; listen(); say('Which note is it?'); },
+      CLEAR_NOTES * CLEAR_STEP_MS + CLEAR_GAP_MS));
   }
 
   function setLevel(n) {
@@ -856,10 +936,11 @@
     else if (b === el.scale) { scale(); }
     else if (b.dataset.swing) {
       settings.swing = b.dataset.swing;
-      try { localStorage.setItem(STORE, JSON.stringify({ swing: settings.swing })); } catch (err) { /* private mode */ }
+      keep();
       if (settings.swing === 'off') { root.querySelectorAll('.is-ringing').forEach(function (n) { n.classList.remove('is-ringing'); }); }
       drawSettings();
     }
+    else if (b.dataset.clear) { settings.clear = b.dataset.clear; keep(); drawSettings(); }
     else if (b.dataset.tonic) { settings.tonic = b.dataset.tonic; if (settings.tonic !== 'scale') { hush(); } drawSettings(); }
     else if (b === el.again) { newGame(); }
     else if (b.dataset.level) { setLevel(Number(b.dataset.level)); }
