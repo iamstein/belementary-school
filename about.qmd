@@ -11,7 +11,8 @@ music concepts. The name is "bell" plus "elementary school."
 
 - No ads.
 - No account or sign-in.
-- No data collected. Settings and saved songs stay on your device.
+- No data collected. Settings, saved songs and scores are kept by your
+  browser on your device, and are never sent anywhere.
 - The tuner uses the microphone only while its Listen button is on. It
   works out the pitch inside the browser, and nothing is recorded or sent.
 
