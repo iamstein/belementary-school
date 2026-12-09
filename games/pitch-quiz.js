@@ -891,7 +891,7 @@
      three octaves, then a pause, before a new note rings, so the last
      note is hard to hold on to and each note is named on its own. Pressing
      anything cuts it short, as with the scale. */
-  var CLEAR_NOTES = 6, CLEAR_STEP_MS = 120, CLEAR_GAP_MS = 900;
+  var CLEAR_NOTES = 6, CLEAR_STEP_MS = 120, CLEAR_GAP_MS = 1500;
   function clearEar() {
     hush();
     state.clearing = true;
