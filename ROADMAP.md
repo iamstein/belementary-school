@@ -38,6 +38,14 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
+- **2026-12-09, String Harmonics tunes to any note.** Andy wondered
+  whether the page should allow any note or only the guitar's. It keeps
+  the six guitar strings and adds a Note row, C to B: a note a guitar
+  string has picks that string, and any other gives a string tuned to it
+  between C3 and B3, so C and F, which no open guitar string has, can be
+  compared. Why Chords Sound Good points to it. An idea not done yet: two
+  strings side by side, such as C and F, with their shared harmonics
+  joined.
 - **2026-12-09, scales from harmonics.** Andy asked how to work out each
   string harmonic's note, whether the fourth ever shows up, and for a
   section on how a scale relates to harmonics and chords. Why Chords Sound

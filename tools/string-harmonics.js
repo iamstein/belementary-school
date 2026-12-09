@@ -29,6 +29,21 @@
                 '#3fae5a', '#1fa39a', '#2b7fc4', '#6c4fb5', '#a24bb0', '#e0679f'];
   var NAMES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
   var STRINGS = { E2: 40, A2: 45, D3: 50, G3: 55, B3: 59, E4: 64 };
+  var GUITAR = ['E2', 'A2', 'D3', 'G3', 'B3', 'E4'];
+  /* A string tuned to a note no open guitar string has sits in the octave
+     from C3 to B3, around the guitar's middle strings. */
+  NAMES.forEach(function (name, pc) {
+    if (!GUITAR.some(function (g) { return STRINGS[g] % 12 === pc; })) { STRINGS[name + '3'] = 48 + pc; }
+  });
+
+  /* The string for note pc: a guitar string with that note if there is
+     one, keeping the one already chosen, such as the high E, or else a
+     string tuned to it. */
+  function stringFor(pc, current) {
+    if (STRINGS[current] % 12 === pc) { return current; }
+    var g = GUITAR.filter(function (k) { return STRINGS[k] % 12 === pc; })[0];
+    return g || NAMES[pc] + '3';
+  }
   var DOTS = [3, 5, 7, 9, 15, 17, 19, 21];
 
   /* ---------- The string, without a screen ---------- */
@@ -130,7 +145,7 @@
   }
 
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { fretAt: fretAt, touchNear: touchNear, fretsFor: fretsFor, interval: interval, pluckSizes: pluckSizes, fadeRate: fadeRate, harmonicNote: harmonicNote };
+    module.exports = { stringFor: stringFor, STRINGS: STRINGS, fretAt: fretAt, touchNear: touchNear, fretsFor: fretsFor, interval: interval, pluckSizes: pluckSizes, fadeRate: fadeRate, harmonicNote: harmonicNote };
   }
   if (typeof document === 'undefined') { return; }
 
@@ -832,6 +847,9 @@
     options.querySelectorAll('[data-string]').forEach(function (b) {
       b.setAttribute('aria-pressed', String(b.dataset.string === settings.string));
     });
+    options.querySelectorAll('[data-note]').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(Number(b.dataset.note) === STRINGS[settings.string] % 12));
+    });
     options.querySelectorAll('[data-snap]').forEach(function (b) {
       b.setAttribute('aria-pressed', String(b.dataset.snap === settings.snap));
     });
@@ -847,8 +865,8 @@
     options.addEventListener('click', function (e) {
       var b = e.target.closest('button');
       if (!b) { return; }
-      if (b.dataset.string) {
-        settings.string = b.dataset.string;
+      if (b.dataset.string || b.dataset.note) {
+        settings.string = b.dataset.string || stringFor(Number(b.dataset.note), settings.string);
         if (audio) { stopVoices(audio, audio.ctx.currentTime); }
         for (var k = 0; k < N; k++) { size[k] = 0; }
         born = 0;

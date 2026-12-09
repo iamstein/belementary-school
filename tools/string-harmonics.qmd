@@ -210,6 +210,21 @@ press for each harmonic.
     <button type="button" data-string="B3">B<sub>3</sub></button>
     <button type="button" data-string="E4">E<sub>4</sub></button>
   </div>
+  <div class="hv-row" role="group" aria-label="Note">
+    <span class="hv-label">Note</span>
+    <button type="button" data-note="0">C</button>
+    <button type="button" data-note="1">C♯</button>
+    <button type="button" data-note="2">D</button>
+    <button type="button" data-note="3">D♯</button>
+    <button type="button" data-note="4">E</button>
+    <button type="button" data-note="5">F</button>
+    <button type="button" data-note="6">F♯</button>
+    <button type="button" data-note="7">G</button>
+    <button type="button" data-note="8">G♯</button>
+    <button type="button" data-note="9">A</button>
+    <button type="button" data-note="10">A♯</button>
+    <button type="button" data-note="11">B</button>
+  </div>
   <div class="hv-row" role="group" aria-label="Finger">
     <span class="hv-label">Finger</span>
     <button type="button" data-snap="frets">Over a fret</button>
@@ -232,6 +247,11 @@ press for each harmonic.
 
 - **String** picks one of a guitar's six strings, from the thickest, E~2~,
   to the thinnest, E~4~.
+- **Note** tunes the string to any note. A note that a guitar string has
+  picks that string; any other note, such as C or F, gives a string tuned
+  to it, between C~3~ and B~3~, in the middle of a guitar's range. The
+  frets for each harmonic stay the same on every string; only the notes
+  change.
 - **Finger** puts the finger over the nearest fret, right on a harmonic's
   still point if one is beside the fret, as guitarists play harmonics. A
   press on a dot counts as the fret just after it, as a guitarist counts

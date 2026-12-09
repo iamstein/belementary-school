@@ -224,6 +224,12 @@ its importance. F is in the scale not as a harmonic of C but as the note
 whose own harmonics include C, so it gives the 4 chord, the one a fifth
 below home.
 
+Every note of the scale whose ratio has only 2s on the bottom, D, E, G and
+B, is a harmonic of C: harmonics 9, 5, 3 and 15. Only F and A, with a 3 on
+the bottom, never are, and both are harmonics of F. On
+[String Harmonics](string-harmonics.qmd), set **Note** to C and then to F
+to see each string's harmonics in the bars.
+
 Other scales are the same notes started somewhere else, or changed by a
 note or two. A minor is C major's notes started on A, and the minor
 pentatonic, A C D E G, is the major pentatonic's notes started on A. The
