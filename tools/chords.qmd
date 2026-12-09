@@ -133,6 +133,105 @@ starts from the same question, why a ratio like 3 to 2 sounds good and
 one with no small whole numbers does not, and follows it into a puzzle
 about fractions.
 
+## Which Note Each Harmonic Is
+
+Harmonic *n* of a note is *n* times its frequency. Doubling a frequency
+always goes up an octave, so to find which note a harmonic is, halve its
+number until it is between 1 and 2. What is left is the step above the
+note, as a ratio. Harmonic 3 becomes 3/2, a fifth; harmonic 5 becomes 5/4,
+a major third; harmonic 6 becomes 6/4, which is 3/2 again, another fifth;
+harmonic 7 becomes 7/4. For a count in half steps, harmonic *n* is
+12 × log₂ *n* half steps above the note: 19.02 for harmonic 3, an octave
+and a fifth, and 27.86 for harmonic 5, two octaves and a major third.
+
+| Harmonic | Step above the note | On C | Cents off the piano |
+|---|---|---|---|
+| 1, 2, 4, 8, 16 | 1, the note or an octave | C | 0 |
+| 3, 6, 12 | 3/2, a fifth | G | +2 |
+| 5, 10 | 5/4, a major third | E | −14 |
+| 7, 14 | 7/4, a low seventh | B♭ | −31 |
+| 9 | 9/8, a whole step | D | +4 |
+| 11 | 11/8, between a fourth and a tritone | F or F♯ | ±49 |
+| 13 | 13/8, between the two sixths | A♭ | +41 |
+| 15 | 15/8, a major seventh | B | −12 |
+
+A cent is a hundredth of a half step, and + means higher than the
+piano's note. Only odd harmonics bring new notes,
+since every even one is an octave of a lower harmonic. Harmonics 7, 11 and
+13 fall far enough between a piano's keys to sound out of tune against
+it.
+
+## Where the Fourth Comes From
+
+The fourth, 4/3, is never a harmonic of the note. A whole number halved
+again and again cannot come out as 4/3. Instead, the fourth is the fifth
+turned upside down: C's fourth is F, and C is the 3rd harmonic of F, so
+C is F's fifth.
+
+The fourth does appear in the harmonics, though, as the step between two
+of them. The steps between neighbouring harmonics get smaller as they go
+up:
+
+| Harmonics | Step | On C |
+|---|---|---|
+| 1 to 2 | Octave, 2/1 | C to C |
+| 2 to 3 | Fifth, 3/2 | C to G |
+| 3 to 4 | Fourth, 4/3 | G to C |
+| 4 to 5 | Major third, 5/4 | C to E |
+| 5 to 6 | Minor third, 6/5 | E to G |
+| 6 to 7 | A minor third smaller than a piano's, 7/6 | G to a low B♭ |
+| 7 to 8 | A whole step wider than a piano's, 8/7 | The low B♭ to C |
+| 8 to 9 | Whole step, 9/8 | C to D |
+
+So the fourth comes third in this list, before the thirds, between
+harmonics 3 and 4. The order is close to the order of the dips in the
+curve above, from the smoothest step to the roughest: the steps made of
+small numbers come first.
+
+## How a Scale Comes from Harmonics and Chords
+
+There are two ways to make a scale from these steps, and they give the
+same notes.
+
+The first is to go up a fifth at a time. From C, five notes, C, G, D, A
+and E, are the **major pentatonic** scale, C D E G A, once they are
+brought into one octave. Add the note a fifth below C, which is F, and the
+note a fifth above E, which is B, and the seven notes F C G D A E B are
+the **major scale**. Keep going and the fifths reach the five black keys,
+F♯, C♯, G♯, D♯ and A♯. But twelve pure fifths do not come back exactly to
+C: they overshoot by about a quarter of a half step. This is why a piano
+narrows each fifth a little, as the next section explains.
+
+The second is to put three major chords together. A major chord, C E G,
+is harmonics 4, 5 and 6 of C, and every pair of its notes lines up. The
+three major chords a fifth apart, F A C, C E G and G B D, are the 4, 1 and
+5 chords of the key of C, and between them they hold exactly the seven
+notes of the C major scale:
+
+| Note | Ratio to C | From the chord |
+|---|---|---|
+| C | 1 | C, and F |
+| D | 9/8 | G |
+| E | 5/4 | C |
+| F | 4/3 | F |
+| G | 3/2 | C, and G |
+| A | 5/3 | F |
+| B | 15/8 | G |
+
+This is why the 1, 4 and 5 chords can go under so many tunes: every note
+of the major scale is in one of them. It also shows where the fourth gets
+its importance. F is in the scale not as a harmonic of C but as the note
+whose own harmonics include C, so it gives the 4 chord, the one a fifth
+below home.
+
+Other scales are the same notes started somewhere else, or changed by a
+note or two. A minor is C major's notes started on A, and the minor
+pentatonic, A C D E G, is the major pentatonic's notes started on A. The
+[Improv](../games/improv.qmd) page compares nine scales to play over a
+band. The minor chord, A C E, has frequencies that go 10 to 12 to 15,
+larger numbers than the major chord's 4 to 5 to 6, which is one reason it
+sounds less settled.
+
 ## The Piano's Small Compromise
 
 A piano does not tune its fifths to exactly 3 to 2. If it did, its notes

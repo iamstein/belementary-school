@@ -300,6 +300,8 @@ along the string.
 Harmonics 7 and 11 fall between the keys of a piano. The small number
 under them says how far off the nearest note they are, in cents, a
 hundredth of a half step.
+[Why Chords Sound Good](chords.qmd#which-note-each-harmonic-is) works
+out which note each harmonic is, and how a scale comes from them.
 
 The sound is made from the same harmonics as the bars, at their real
 pitches, so what you hear is what you see. The higher harmonics fade

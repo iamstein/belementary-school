@@ -338,7 +338,9 @@ chords pad 1 to 7 play the seven chords.
 ## The Scales
 
 Each scale is a set of notes to make a tune from, named by its first note.
-Here they are in C, or starting on A for a minor key in C.
+Here they are in C, or starting on A for a minor key in C. [Why Chords
+Sound Good](../tools/chords.qmd#how-a-scale-comes-from-harmonics-and-chords)
+shows how the major scale comes from a note's harmonics.
 
 | Scale | Notes in C | Sounds | Over the band |
 |---|---|---|---|

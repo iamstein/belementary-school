@@ -38,6 +38,17 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
+- **2026-12-09, scales from harmonics.** Andy asked how to work out each
+  string harmonic's note, whether the fourth ever shows up, and for a
+  section on how a scale relates to harmonics and chords. Why Chords Sound
+  Good has three new sections: Which Note Each Harmonic Is (halve the
+  number until it is between 1 and 2; a table of harmonics up to 16 with
+  cents off the piano), Where the Fourth Comes From (never a harmonic,
+  but the step between harmonics 3 and 4, and the fifth upside down), and
+  How a Scale Comes from Harmonics and Chords (fifths stacked give the
+  pentatonic and major scales; the 4, 1 and 5 chords hold the major
+  scale's seven notes, with their pure ratios). String Harmonics and
+  Improv link to them.
 - **2026-12-08, Improv's scales.** Andy asked for minor pentatonic, full
   major and the minors as well as major pentatonic. Melody scale now has
   major and minor pentatonic, blues, major, natural, harmonic and melodic
