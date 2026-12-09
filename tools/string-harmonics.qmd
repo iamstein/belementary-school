@@ -215,14 +215,14 @@ press for each harmonic.
     <button type="button" data-note="0">C</button>
     <button type="button" data-note="1">C♯</button>
     <button type="button" data-note="2">D</button>
-    <button type="button" data-note="3">D♯</button>
+    <button type="button" data-note="3">E♭</button>
     <button type="button" data-note="4">E</button>
     <button type="button" data-note="5">F</button>
     <button type="button" data-note="6">F♯</button>
     <button type="button" data-note="7">G</button>
-    <button type="button" data-note="8">G♯</button>
+    <button type="button" data-note="8">A♭</button>
     <button type="button" data-note="9">A</button>
-    <button type="button" data-note="10">A♯</button>
+    <button type="button" data-note="10">B♭</button>
     <button type="button" data-note="11">B</button>
   </div>
   <div class="hv-row" role="group" aria-label="Finger">

@@ -9,7 +9,8 @@
 
   var COLORS = ['#e0352b', '#e8622a', '#f08c25', '#f5b51f', '#f2d91c', '#8cc63f',
                 '#3fae5a', '#1fa39a', '#2b7fc4', '#6c4fb5', '#a24bb0', '#e0679f'];
-  var NAMES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
+  /* Each step above C, spelled as music spells it: the ♭7th is B♭. */
+  var NAMES = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
   var SLOW = 0.35;   // turns a second for the lowest partial
   var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 

@@ -80,7 +80,7 @@ its prime is C~5~:
 |---|---|---|---|
 | Hum | 0.5 | C~4~ | An octave below |
 | Prime | 1 | C~5~ | The same note |
-| Tierce | 1.2 | E♭~5~ (D♯ on the bells) | A minor third |
+| Tierce | 1.2 | E♭~5~ | A minor third |
 | Quint | 1.5 | G~5~ | A fifth |
 | Nominal | 2 | C~6~ | An octave |
 | Deciem | 2.5 | E~6~ | An octave and a third |

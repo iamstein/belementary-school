@@ -25,7 +25,24 @@
 
   var COLORS = ['#e0352b', '#e8622a', '#f08c25', '#f5b51f', '#f2d91c', '#8cc63f',
                 '#3fae5a', '#1fa39a', '#2b7fc4', '#6c4fb5', '#a24bb0', '#e0679f'];
-  var NAMES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
+  /* A black key on its own goes by its commoner name. */
+  var NAMES = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
+  var LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
+  var NATURAL = [0, 2, 4, 5, 7, 9, 11];
+  var DEGREE = [0, 1, 1, 2, 2, 3, 3, 4, 5, 5, 6, 6];
+
+  /* The name of the note `steps` half steps above a root, spelled as the
+     step from the root, the way music spells it: a minor third above C is
+     E♭, not D♯, and above E it is G. A spelling that would need a double
+     sharp or flat falls back to the plain name. As in String Harmonics. */
+  function spellAbove(rootPc, steps) {
+    var root = NAMES[rootPc];
+    var letter = (LETTERS.indexOf(root[0]) + DEGREE[((steps % 12) + 12) % 12]) % 7;
+    var pc = (((rootPc + steps) % 12) + 12) % 12;
+    var acc = ((pc - NATURAL[letter]) % 12 + 18) % 12 - 6;
+    if (Math.abs(acc) > 1) { return { name: NAMES[pc], acc: pc - NATURAL[LETTERS.indexOf(NAMES[pc][0])] }; }
+    return { name: LETTERS[letter] + (acc > 0 ? '♯' : acc < 0 ? '♭' : ''), acc: acc };
+  }
 
   /* ---------- The instruments, without a screen ---------- */
 
@@ -122,11 +139,13 @@
     return marks.sort(function (a, b) { return a.x - b.x; });
   }
 
-  function noteOf(midi) {
+  /* The nearest note to `midi`, spelled by its step above `base`. */
+  function noteOf(midi, base) {
     var near = Math.round(midi);
+    var spelt = spellAbove(((base % 12) + 12) % 12, near - base);
     return {
-      midi: near, cents: Math.round((midi - near) * 100), name: NAMES[((near % 12) + 12) % 12],
-      octave: Math.floor(near / 12) - 1, color: COLORS[((near % 12) + 12) % 12]
+      midi: near, cents: Math.round((midi - near) * 100), name: spelt.name,
+      octave: Math.floor((near - spelt.acc) / 12) - 1, color: COLORS[((near % 12) + 12) % 12]
     };
   }
 
@@ -168,7 +187,7 @@
     var wSum = P.reduce(function (s, p) { return s + p.w; }, 0);
     P.forEach(function (p) {
       p.w /= wSum;
-      p.note = noteOf(INST.base + 12 * Math.log(p.ratio) / Math.LN2);
+      p.note = noteOf(INST.base + 12 * Math.log(p.ratio) / Math.LN2, INST.base);
     });
     MARKS = marksFor(INST);
     size = []; target = []; rate = [];
@@ -785,7 +804,7 @@
     { model: 'xylophone', name: 'Xylophone', fill: '#d39a5c', edge: '#7a4a22', line: '#e8622a', dash: '' },
     { model: 'marimba', name: 'Marimba and vibraphone', fill: '#c98a4b', edge: '#7a4a22', line: '#7a4a22', dash: '' }
   ];
-  function noteAt(ratio) { return noteOf(60 + 12 * Math.log(ratio) / Math.LN2); }
+  function noteAt(ratio) { return noteOf(60 + 12 * Math.log(ratio) / Math.LN2, 60); }
 
   /* One cell of the grid: the bar itself, its arch and all, bent into
      one partial's shape at its widest, a faint copy bent the other way,

@@ -38,6 +38,16 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
+- **2026-12-09, notes spelled by convention on the harmonics pages.**
+  Andy asked for the usual sharp-or-flat convention. String, Pipe, Bar,
+  Drum, Gong and Bell Harmonics now spell each harmonic or partial by its
+  step above the open string or lowest note: C's flat seventh is B♭, not
+  A♯, a bell's tierce is E♭, and a C♯ string's major third is E♯. A
+  spelling that would need a double sharp or flat falls back to the plain
+  name. A black key on its own, as in String Harmonics' Note row, goes by
+  its commoner name: C♯, E♭, F♯, A♭, B♭. The bell colours are unchanged,
+  one colour for both names; the Bells and the note games keep their
+  names.
 - **2026-12-09, String Harmonics tunes to any note.** Andy wondered
   whether the page should allow any note or only the guitar's. It keeps
   the six guitar strings and adds a Note row, C to B: a note a guitar

@@ -27,7 +27,26 @@
   /* The bells' colours, C to B, as in games/bells.js. */
   var COLORS = ['#e0352b', '#e8622a', '#f08c25', '#f5b51f', '#f2d91c', '#8cc63f',
                 '#3fae5a', '#1fa39a', '#2b7fc4', '#6c4fb5', '#a24bb0', '#e0679f'];
-  var NAMES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
+  /* A black key on its own goes by its commoner name. */
+  var NAMES = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
+  var LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
+  var NATURAL = [0, 2, 4, 5, 7, 9, 11];
+  /* The letter steps for each count of half steps: a ♭2nd is one letter
+     up, a ♯4th three, a ♭7th six, as STEP_SHORT names them. */
+  var DEGREE = [0, 1, 1, 2, 2, 3, 3, 4, 5, 5, 6, 6];
+
+  /* The name of the note `steps` half steps above a root, spelled as the
+     step from the root, the way music spells it: the ♭7th above C is B♭,
+     not A♯. A spelling that would need a double sharp or flat falls back
+     to the plain name. */
+  function spellAbove(rootPc, steps) {
+    var root = NAMES[rootPc];
+    var letter = (LETTERS.indexOf(root[0]) + DEGREE[((steps % 12) + 12) % 12]) % 7;
+    var pc = (rootPc + steps) % 12;
+    var acc = ((pc - NATURAL[letter]) % 12 + 18) % 12 - 6;
+    if (Math.abs(acc) > 1) { return { name: NAMES[pc], acc: pc - NATURAL[LETTERS.indexOf(NAMES[pc][0])] }; }
+    return { name: LETTERS[letter] + (acc > 0 ? '♯' : acc < 0 ? '♭' : ''), acc: acc };
+  }
   var STRINGS = { E2: 40, A2: 45, D3: 50, G3: 55, B3: 59, E4: 64 };
   var GUITAR = ['E2', 'A2', 'D3', 'G3', 'B3', 'E4'];
   /* A string tuned to a note no open guitar string has sits in the octave
@@ -105,11 +124,12 @@
   function harmonicNote(m, n) {
     var exact = m + 12 * Math.log(n) / Math.LN2;
     var near = Math.round(exact);
+    var spelt = spellAbove(m % 12, near - m);
     return {
       midi: near,
       cents: Math.round((exact - near) * 100),
-      name: NAMES[near % 12],
-      octave: Math.floor(near / 12) - 1,
+      name: spelt.name,
+      octave: Math.floor((near - spelt.acc) / 12) - 1,
       color: COLORS[near % 12]
     };
   }
