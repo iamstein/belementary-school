@@ -38,6 +38,18 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
+- **2026-12-08, Improv's scales.** Andy asked for minor pentatonic, full
+  major and the minors as well as major pentatonic. Melody scale now has
+  major and minor pentatonic, blues, major, natural, harmonic and melodic
+  minor, Dorian and Mixolydian, and Scale starts on picks the key's home
+  note or its 6, the relative minor (in C, C minor pentatonic for a bluesy
+  sound over major chords, or A minor pentatonic for a minor loop). A
+  loop that starts on 6m sets it to the 6 (swapping major pentatonic,
+  major and Mixolydian for minor pentatonic, natural minor and Dorian,
+  and back again for a loop on 1), and two minor loops were
+  added: 6m 5 4 5 and a twelve-bar minor blues (6m, 2m, 3m). The pad
+  names its scale, notes are spelled for the scale (G♭ in C blues, B♯ in
+  C♯ harmonic minor), and a table on the page compares the scales.
 - **2026-12-08, Improv.** Andy asked for an improv page under Play: give
   it a chord progression, a bass line or a melody, and play a melody,
   chords or a bass line over it, perhaps recording and snapping to the

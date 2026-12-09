@@ -30,15 +30,42 @@
   var LETTERS = 'CDEFGAB', NATURAL = [0, 2, 4, 5, 7, 9, 11];
   var COLORS = ['#e0352b', '#ec5f2a', '#f08c25', '#f5b301', '#f2d91c', '#8cc63f',
                 '#3fae57', '#1fa39a', '#2f86c9', '#6c4fb5', '#a24bb0', '#d6418a'];
-  /* The scale, as half steps above the home note: all seven notes, or the
-     five of the pentatonic scale, which fit over every chord in the key. */
+  /* The key's major scale, as half steps above its home note. */
   var SCALE = [0, 2, 4, 5, 7, 9, 11];
-  var FIVE = [0, 2, 4, 7, 9];
+  /* The scales the melody pad can play: half steps above the scale's own
+     first note, and how many letters up from it each note is named, so in
+     C the blues scale's fifth note is G♭, not F♯. */
+  var SCALES = {
+    majorpent: { name: 'major pentatonic', steps: [0, 2, 4, 7, 9], letters: [0, 1, 2, 4, 5] },
+    minorpent: { name: 'minor pentatonic', steps: [0, 3, 5, 7, 10], letters: [0, 2, 3, 4, 6] },
+    blues: { name: 'blues scale', steps: [0, 3, 5, 6, 7, 10], letters: [0, 2, 3, 4, 4, 6] },
+    major: { name: 'major', steps: [0, 2, 4, 5, 7, 9, 11] },
+    natural: { name: 'natural minor', steps: [0, 2, 3, 5, 7, 8, 10] },
+    harmonic: { name: 'harmonic minor', steps: [0, 2, 3, 5, 7, 8, 11] },
+    melodic: { name: 'melodic minor', steps: [0, 2, 3, 5, 7, 9, 11] },
+    dorian: { name: 'Dorian', steps: [0, 2, 3, 5, 7, 9, 10] },
+    mixolydian: { name: 'Mixolydian', steps: [0, 2, 4, 5, 7, 9, 10] }
+  };
+  /* A scale's notes in a key, starting on the key's home note ('1') or on
+     its 6, the home note of the minor key with the same notes ('6'): in C,
+     A. Gives the first note's pitch class and letter, and each note as
+     { up: half steps above the first, letter }. */
+  function scaleIn(key, id, on) {
+    var sc = SCALES[id];
+    var shift = on === '6' ? 5 : 0;
+    var letter = (LETTERS.indexOf(key.charAt(0)) + shift) % 7;
+    var pc = (KEYS[key] + (on === '6' ? 9 : 0)) % 12;
+    return {
+      pc: pc, letter: letter, name: spell(letter, pc) + ' ' + sc.name,
+      notes: sc.steps.map(function (st, k) { return { up: st, letter: (letter + (sc.letters ? sc.letters[k] : k)) % 7 }; })
+    };
+  }
 
   /* Where things sit. The melody pad starts on the key's home note between
      G3 and F♯4, the bass pad between E2 and D♯3, and the band's chords put
      each note within the octave from G3 up. */
-  function melodyHome(key) { return 55 + ((KEYS[key] - 7) + 12) % 12; }
+  function melodyHome(key) { return homeOf(KEYS[key]); }
+  function homeOf(pc) { return 55 + ((pc - 7) % 12 + 12) % 12; }
   function bassHome(key) { return 40 + ((KEYS[key] - 4) + 12) % 12; }
   var CHORD_LO = 55;
 
@@ -81,6 +108,8 @@
     { id: 'three', name: 'Three chords: 1 4 1 5', chords: '1 | 4 | 1 | 5' },
     { id: 'two', name: 'Two chords: 1 5', chords: '1 | 1 | 5 | 5' },
     { id: 'minor', name: 'Minor: 6m 4 1 5', chords: '6m | 4 | 1 | 5' },
+    { id: 'minorrock', name: 'Minor: 6m 5 4 5', chords: '6m | 5 | 4 | 5' },
+    { id: 'minorblues', name: 'Minor blues: 6m 2m 3m', chords: '6m | 6m | 6m | 6m | 2m | 2m | 6m | 6m | 3m | 2m | 6m | 3m', swing: true },
     { id: 'blues', name: 'Twelve-bar blues', chords: '1 | 1 | 1 | 1 | 4 | 4 | 1 | 1 | 5 | 4 | 1 | 5', swing: true },
     { id: 'canon', name: 'Canon: 1 5 6m 3m 4 1 4 5', chords: '1 5 | 6m 3m | 4 1 | 4 5', uke: '1 5 6m 3m' },
     { id: 'jazz', name: 'Jazz: 2m 5 1', chords: '2m | 5 | 1 | 1' },
@@ -359,7 +388,8 @@
     CHORDS: CHORDS, KEYS: KEYS, PRESETS: PRESETS, parseChords: parseChords, parseTune: parseTune, spans: spans,
     chordIn: chordIn, voicing: voicing, chordPart: chordPart, bassPart: bassPart, beatPart: beatPart,
     swung: swung, straight: straight, snapNote: snapNote, chordsFromTake: chordsFromTake, fitChords: fitChords,
-    progressionName: progressionName, melodyHome: melodyHome, bassHome: bassHome, degreeName: degreeName
+    progressionName: progressionName, melodyHome: melodyHome, bassHome: bassHome, degreeName: degreeName,
+    SCALES: SCALES, scaleIn: scaleIn, homeOf: homeOf
   };
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
 
@@ -382,7 +412,8 @@
     chords: pick(ss.chords, ['held', 'beats', 'strum', 'picked'], 'strum'),
     bass: pick(ss.bass, ['held', 'fifth', 'walk'], 'fifth'),
     beat: pick(ss.beat, ['drum', 'click'], 'drum'),
-    notes: pick(ss.notes, ['five', 'seven'], 'five'),
+    notes: pick({ five: 'majorpent', seven: 'major' }[ss.notes] || ss.notes, Object.keys(SCALES), 'majorpent'),
+    on: pick(ss.on, ['1', '6'], '1'),
     snap: pick(ss.snap, ['1', '2', '4', '0'], '1'),
     record: pick(ss.record, ['replace', 'add'], 'replace'),
     melodySound: pick(ss.melodySound, ['bells', 'piano', 'flute', 'trumpet', 'guitar'], 'bells'),
@@ -831,7 +862,8 @@
     presetSel.innerHTML = (state.preset === 'own' ? '<option value="own">Your own chords</option>' : '') +
       PRESETS.map(function (p) { return '<option value="' + p.id + '">' + esc(p.name) + '</option>'; }).join('');
     presetSel.value = state.preset;
-    $('.im-keyname').textContent = 'Key of ' + keyName(settings.key);
+    $('.im-keyname').textContent = 'Key of ' + keyName(settings.key) +
+      (settings.on === '6' ? ' · ' + scaleIn(settings.key, 'natural', '6').name.replace(' natural', '') : '');
   }
   presetSel.addEventListener('change', function () {
     var p = PRESETS.filter(function (x) { return x.id === presetSel.value; })[0];
@@ -852,6 +884,15 @@
     state.tune = !!p.tune;
     if (p.tune) { state.muted.melody = false; }
     retime(function () { settings.feel = p.swing ? 'swing' : 'straight'; });
+    // a loop that starts on the 6m chord is in the minor key, and its scales
+    // start there; the scale changes to the one with the same notes
+    var on = state.bars[0][0] === NUMBER['6m'] ? '6' : '1';
+    if (on !== settings.on) {
+      var swap = on === '6' ? { majorpent: 'minorpent', major: 'natural', mixolydian: 'dorian' } :
+        { minorpent: 'majorpent', natural: 'major', dorian: 'mixolydian' };
+      settings.notes = swap[settings.notes] || settings.notes;
+      settings.on = on;
+    }
     save();
     makePlan();
     drawAll();
@@ -955,10 +996,11 @@
   var pad = $('.im-pad');
   var ROW_KEYS = ['QWERTYUIO', 'ASDFGHJKL'];
   function padRows() {
-    var home = state.pad === 'bass' ? bassHome(settings.key) : melodyHome(settings.key);
-    var deg = state.pad === 'bass' || settings.notes === 'seven' ? [0, 1, 2, 3, 4, 5, 6] : [0, 1, 2, 4, 5];
+    var sc = state.pad === 'bass' ? scaleIn(settings.key, 'major', '1') : scaleIn(settings.key, settings.notes, settings.on);
+    var home = state.pad === 'bass' ? bassHome(settings.key) : homeOf(sc.pc);
+    var top = sc.notes.concat([{ up: 12, letter: sc.letter }]);
     return [12, 0].map(function (up) {
-      return deg.map(function (d) { return { m: home + up + SCALE[d], d: d }; }).concat([{ m: home + up + 12, d: 7 }]);
+      return top.map(function (n) { var m = home + up + n.up; return { m: m, name: spell(n.letter, m % 12) }; });
     });
   }
   function drawPad() {
@@ -973,12 +1015,14 @@
       pad.innerHTML = padRows().map(function (row, r) {
         return '<div class="im-row" style="--n:' + row.length + '">' + row.map(function (k, j) {
           var pc = k.m % 12;
-          var name = degreeName(settings.key, k.d);
+          var name = k.name;
           return '<button type="button" class="im-key" data-note="' + k.m + '" style="--k:' + COLORS[pc] + ';--k-on:' + ink(COLORS[pc]) + '"' +
             ' aria-label="' + name + '"><b>' + name + '</b><kbd aria-hidden="true">' + ROW_KEYS[r].charAt(j) + '</kbd></button>';
         }).join('') + '</div>';
       }).join('');
     }
+    var label = you.querySelector('.im-scale');
+    label.textContent = state.pad === 'melody' ? scaleIn(settings.key, settings.notes, settings.on).name : '';
     lightPad();
   }
 
@@ -1114,6 +1158,12 @@
 
   var NAMES = Object.keys(settings);
   function drawSettings() {
+    // the two places a scale can start, named in the key
+    opts.querySelectorAll('[data-on]').forEach(function (b) {
+      var at = b.dataset.on;
+      b.textContent = spell((LETTERS.indexOf(settings.key.charAt(0)) + (at === '6' ? 5 : 0)) % 7, (KEYS[settings.key] + (at === '6' ? 9 : 0)) % 12) +
+        (at === '6' ? ', the 6: minor key' : ', the 1: major key');
+    });
     NAMES.forEach(function (k) {
       opts.querySelectorAll('[data-' + k.toLowerCase() + ']').forEach(function (b) {
         b.setAttribute('aria-pressed', String(b.getAttribute('data-' + k.toLowerCase()) === settings[k]));

@@ -35,6 +35,7 @@ resources:
     <button type="button" data-pad="melody">Melody</button>
     <button type="button" data-pad="chords">Chords</button>
     <button type="button" data-pad="bass">Bass</button>
+    <span class="im-scale"></span>
   </div>
   <div class="im-pad"></div>
   <p class="im-songs"></p>
@@ -111,6 +112,7 @@ resources:
   background: #fff; color: #1f5d30; cursor: pointer;
 }
 .im-you button[aria-pressed="true"] { background: #3fae57; color: #fff; font-weight: 700; }
+.im-scale { margin-left: auto; font-weight: 600; color: #2c6b3a; }
 .im-pad { display: grid; gap: 0.3rem; padding: 0.35rem; background: #fff; border-radius: 0.8rem; touch-action: none; }
 .im-row { display: grid; grid-template-columns: repeat(var(--n, 7), 1fr); gap: 0.3rem; }
 .im-key {
@@ -209,10 +211,22 @@ resources:
     <button type="button" data-beat="drum">Drum and wood block</button>
     <button type="button" data-beat="click">Wood block</button>
   </div>
-  <div class="im-srow" role="group" aria-label="Melody notes">
-    <span class="im-slabel">Melody notes</span>
-    <button type="button" data-notes="five">Five that always fit</button>
-    <button type="button" data-notes="seven">All seven</button>
+  <div class="im-srow" role="group" aria-label="Melody scale">
+    <span class="im-slabel">Melody scale</span>
+    <button type="button" data-notes="majorpent">Major pentatonic</button>
+    <button type="button" data-notes="minorpent">Minor pentatonic</button>
+    <button type="button" data-notes="blues">Blues</button>
+    <button type="button" data-notes="major">Major</button>
+    <button type="button" data-notes="natural">Natural minor</button>
+    <button type="button" data-notes="harmonic">Harmonic minor</button>
+    <button type="button" data-notes="melodic">Melodic minor</button>
+    <button type="button" data-notes="dorian">Dorian</button>
+    <button type="button" data-notes="mixolydian">Mixolydian</button>
+  </div>
+  <div class="im-srow" role="group" aria-label="Scale starts on">
+    <span class="im-slabel">Scale starts on</span>
+    <button type="button" data-on="1">C, the 1: major key</button>
+    <button type="button" data-on="6">A, the 6: minor key</button>
   </div>
   <div class="im-srow" role="group" aria-label="Snap recordings to">
     <span class="im-slabel">Snap to</span>
@@ -262,9 +276,14 @@ resources:
   chords and the bass when you have not recorded your own.
 - **Beat** is a drum on beats 1 and 3 with a wood block on 2 and 4, or a
   wood block on every beat.
-- **Melody notes** gives the melody pad five notes of the key, the
-  pentatonic scale, which sound good over every chord the band plays, or
-  all seven.
+- **Melody scale** picks the notes on the melody pad, and **Scale starts
+  on** the note it starts from: the key's home note, or its 6, the home
+  note of the minor key that has the same notes (A for C, E for G). A
+  loop that starts on the 6m chord, as the Minor ones do, is in that
+  minor key, and picking it sets the scale to start on the 6, changing
+  major pentatonic to minor pentatonic and major to natural minor, which
+  have the same notes there. The name of the scale shows beside You
+  play. See [The Scales](#the-scales).
 - **Snap to** moves each note you record to the nearest sixteenth note,
   eighth note or beat, so it lands in time. Don't snap keeps it as you
   played it.
@@ -315,6 +334,30 @@ part out for you.
 On a computer the space bar starts and stops the band. On the melody and
 bass pads A to K play the lower row and Q to I the upper one; on the
 chords pad 1 to 7 play the seven chords.
+
+## The Scales
+
+Each scale is a set of notes to make a tune from, named by its first note.
+Here they are in C, or starting on A for a minor key in C.
+
+| Scale | Notes in C | Sounds | Over the band |
+|---|---|---|---|
+| Major pentatonic | C D E G A | Bright and open, as in many folk songs | Fits every chord, so nothing clashes |
+| Minor pentatonic | C E♭ F G B♭ | Bluesy, as in rock guitar solos | Rubs against the major chords on purpose; on A it is A C D E G, the same notes as C major pentatonic, and fits a minor loop |
+| Blues | C E♭ F G♭ G B♭ | The minor pentatonic with one more note, the "blue" G♭ between F and G | The twelve-bar blues |
+| Major | C D E F G A B | The scale most songs are made from | Fits a loop that starts on 1; F and B clash with some chords |
+| Natural minor | C D E♭ F G A♭ B♭ | Sad and dark | On A it is A B C D E F G, the same notes as C major, and fits a minor loop |
+| Harmonic minor | C D E♭ F G A♭ B | Natural minor with the 7th raised, a gap between the 6th and 7th that sounds Middle Eastern or classical | On A, G♯ pulls up to A |
+| Melodic minor | C D E♭ F G A B | Natural minor with the 6th and 7th raised, smooth going up, used in jazz | On A, F♯ and G♯ brighten the top |
+| Dorian | C D E♭ F G A B♭ | Minor with a bright 6th, as in funk, jazz and Celtic tunes | On A it is A B C D E F♯ G, C major's notes with F♯ for F |
+| Mixolydian | C D E F G A B♭ | Major with a low 7th, as in rock and folk | Fits the ♭7 chord, and the blues |
+
+Starting a scale on the key's home note, C, keeps the 1 chord as home;
+starting it on the 6, A, makes Am home, as in the Minor and Minor blues
+loops. A minor scale over a loop that starts on 1, such as C minor
+pentatonic over C, F and G, gives the bluesy sound of rock and blues
+players, who play it over major chords on purpose. The ringed keys still
+show the notes of each chord that are in the scale.
 
 ## Improvising
 
