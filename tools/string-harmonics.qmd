@@ -201,8 +201,8 @@ press for each harmonic.
 
 ```{=html}
 <div id="hv-options" class="hv-tool hv-settings">
-  <div class="hv-row" role="group" aria-label="String">
-    <span class="hv-label">String</span>
+  <div class="hv-row" role="group" aria-label="Guitar string">
+    <span class="hv-label">Guitar string</span>
     <button type="button" data-string="E2">E<sub>2</sub></button>
     <button type="button" data-string="A2">A<sub>2</sub></button>
     <button type="button" data-string="D3">D<sub>3</sub></button>
@@ -245,7 +245,7 @@ press for each harmonic.
 <script src="string-harmonics.js"></script>
 ```
 
-- **String** picks one of a guitar's six strings, from the thickest, E~2~,
+- **Guitar string** picks one of a guitar's six strings, from the thickest, E~2~,
   to the thinnest, E~4~.
 - **Note** tunes the string to any note. A note that a guitar string has
   picks that string; any other note, such as C or F, gives a string tuned
