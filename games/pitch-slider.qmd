@@ -316,7 +316,7 @@ resources:
   with no C to count from is perfect pitch.
 
 Changing a setting starts a new game, except Hear C, which only shows or
-hides its buttons.
+hides its buttons. The game remembers the settings on this device.
 
 ## How a Game Goes
 

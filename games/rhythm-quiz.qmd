@@ -237,7 +237,7 @@ resources:
   is held.
 
 Changing the level or the beats starts a new game. Speed, timing and holds
-apply at once.
+apply at once. The game remembers the settings on this device.
 
 | Level | Notes and rests |
 |---|---|

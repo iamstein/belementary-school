@@ -218,7 +218,8 @@ resources:
   Only the staffs in play show.
 - **Time** sets the clock to 1, 5 or 10 minutes, or **∞** for no clock.
 
-The game starts on the treble staff, out to one ledger line, for 1 minute.
+The game starts on the treble staff, out to one ledger line, for 1 minute,
+and then remembers the settings on this device.
 
 | Notes | Treble | Bass |
 |---|---|---|

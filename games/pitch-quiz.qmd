@@ -305,7 +305,7 @@ resources:
 
 - **Level** sets the notes and the octaves together, from C, G and high C up
   to all twelve over five octaves. Every level runs from C up to the C above
-  it. The game starts at level 4.
+  it. The game starts at level 4 the first time.
 - **Notes** turns each note on or off, and the bells show the ones that are
   on. At least two stay on. The bells sit where the keys of a piano would, so
   each keeps its place at every level: the natural notes along the bottom from
@@ -332,10 +332,9 @@ resources:
 - **Clear the ear** plays a quick jumble of random notes before each new
   note, then a pause. It makes the last note hard to hold on to, so each
   note has to be named on its own, as for perfect pitch, and not by its
-  step from the one before. It starts off, and the game remembers On on
-  this device.
-- **Animation** sets whether a bell swings when it rings. It starts on, and
-  the game remembers Off on this device.
+  step from the one before. It starts off.
+- **Animation** sets whether a bell swings when it rings. It starts on.
+- The game remembers all these settings on this device.
 
 C and high C are different notes when one octave is on: C4 and C5. With more
 than one octave on, the high C of one octave is the C of the next, so either C

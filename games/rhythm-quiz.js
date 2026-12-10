@@ -700,6 +700,22 @@
   var LENGTH = 10;
 
   var settings = { mode: 'hear', level: 2, beats: 4, bpm: 80, strict: false, sound: 'drum', hold: false };
+  /* The settings are kept on this device, and each saved one is used only
+     if it is still one of the choices. */
+  var STORE = 'rhythm-quiz-1';
+  (function () {
+    var saved = {};
+    try { saved = JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { saved = {}; }
+    var has = function (attr, v) { return !!opts.querySelector('[data-' + attr + '="' + v + '"]'); };
+    if (MODES.some(function (m) { return m.id === saved.mode; })) { settings.mode = saved.mode; }
+    if (LEVELS.some(function (l) { return l.n === saved.level; })) { settings.level = saved.level; }
+    if (has('beats', saved.beats)) { settings.beats = saved.beats; }
+    if (has('bpm', saved.bpm)) { settings.bpm = saved.bpm; }
+    if (typeof saved.strict === 'boolean') { settings.strict = saved.strict; }
+    if (has('sound', saved.sound)) { settings.sound = saved.sound; }
+    if (typeof saved.hold === 'boolean') { settings.hold = saved.hold; }
+  })();
+  function save() { try { localStorage.setItem(STORE, JSON.stringify(settings)); } catch (e) { /* private mode */ } }
   var state;
   var timers = [];
   var raf = null;
@@ -1229,29 +1245,36 @@
     if (!b || b === el.pad) { return; }
     if (b.dataset.mode) {
       settings.mode = b.dataset.mode;
+      save();
       newGame();
     } else if (b.dataset.choice !== undefined) {
       choose(Number(b.dataset.choice));
     } else if (b.dataset.level) {
       settings.level = Number(b.dataset.level);
+      save();
       drawLevels();
       newGame();
     } else if (b.dataset.beats) {
       settings.beats = Number(b.dataset.beats);
+      save();
       el.beats.innerHTML = '';
       drawLevels();
       newGame();
     } else if (b.dataset.bpm) {
       settings.bpm = Number(b.dataset.bpm);
+      save();
       drawLevels();
     } else if (b.dataset.strict) {
       settings.strict = b.dataset.strict === 'yes';
+      save();
       drawLevels();
     } else if (b.dataset.sound) {
       settings.sound = b.dataset.sound;
+      save();
       drawLevels();
     } else if (b.dataset.hold) {
       settings.hold = b.dataset.hold === 'yes';
+      save();
       drawLevels();
     } else if (b === el.go) {
       primary();

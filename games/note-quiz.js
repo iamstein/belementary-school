@@ -138,6 +138,22 @@
   /* seconds: the length of a game, or 0 for no clock, when the game runs
      until Stop is pressed. */
   var settings = { clefs: ['treble'], ranges: presetRanges('one'), seconds: 60 };
+  /* The settings are kept on this device, and each saved one is used only
+     if it still makes sense: a known clef, a range inside the clef's
+     limits, and a game length that is one of the choices. */
+  var STORE = 'note-quiz-1';
+  (function () {
+    var saved = {};
+    try { saved = JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { saved = {}; }
+    if (Array.isArray(saved.clefs) && saved.clefs.length &&
+        saved.clefs.every(function (c) { return CLEFS[c]; })) { settings.clefs = saved.clefs; }
+    if (saved.ranges && ['treble', 'bass'].every(function (c) {
+      var r = saved.ranges[c], lim = CLEFS[c].limits;
+      return Array.isArray(r) && r.length === 2 && r[0] >= lim[0] && r[1] <= lim[1] && r[0] <= r[1];
+    })) { settings.ranges = { treble: saved.ranges.treble.slice(), bass: saved.ranges.bass.slice() }; }
+    if (opts.querySelector('[data-seconds="' + saved.seconds + '"]')) { settings.seconds = saved.seconds; }
+  })();
+  function save() { try { localStorage.setItem(STORE, JSON.stringify(settings)); } catch (e) { /* private mode */ } }
   var state;
   var timer = null;
   var PRAISE = ['Yes!', 'Nice!', 'You got it!', 'Great!', 'Right!', 'Super!'];
@@ -416,20 +432,24 @@
     else if (b.dataset.clef) {
       settings.clefs = b.dataset.clef === 'both' ? ['treble', 'bass'] : [b.dataset.clef];
       pick('clef', b.dataset.clef);
+      save();
       drawRanges();
       reset();
     } else if (b.dataset.range) {
       settings.ranges = presetRanges(b.dataset.range);
+      save();
       drawRanges();
       reset();
     } else if (b.dataset.move) {
       var m = b.dataset.move.split(':');
       settings.ranges = moveRange(settings.ranges, m[0], Number(m[1]), Number(m[2]));
+      save();
       drawRanges();
       reset();
     } else if (b.dataset.seconds !== undefined) {
       settings.seconds = Number(b.dataset.seconds);
       pick('seconds', b.dataset.seconds);
+      save();
       reset();
     }
   }
@@ -453,6 +473,8 @@
     }
   });
 
+  pick('clef', settings.clefs.length > 1 ? 'both' : settings.clefs[0]);
+  pick('seconds', String(settings.seconds));
   drawKeys();
   drawRanges();
   reset();

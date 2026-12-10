@@ -38,6 +38,14 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
+- **2026-12-10, every exercise remembers its settings.** Andy found the
+  quizzes reset each visit. Chord, Interval, and Read and Play already
+  kept theirs; now Pitch Quiz (notes, octaves, Hear C, instrument, as well
+  as Animation and Clear the ear), Note Quiz (clef, ranges, time), Rhythm
+  (mode, level, beats, speed, timing, sound, holds) and Pitch Slider (note,
+  octave, steps, slider, tries, Hear C) do too, in local storage on the
+  device. A saved value is used only if it is still one of the choices, so
+  a later change to a page's settings cannot leave it stuck.
 - **2026-12-09, Pitch Quiz keeps scores and can clear the ear.** Andy,
   playing level 4 with Hear C off, noticed he was naming notes by their
   step from the one before. Every finished game's score is now kept in the

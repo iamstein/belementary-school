@@ -500,16 +500,28 @@
                    tonic: 'scale',   // the Play C and Play scale buttons: 'off', 'c' or 'scale'
                    swing: 'on',      // whether a bell swings when it rings
                    clear: 'off' };   // a jumble of notes before each new note, to clear the ear
-  // the swing and Clear the ear are kept on this device; the other
-  // settings start fresh each visit
+  /* Every setting is kept on this device, and each saved one is used only
+     if it is still one of the choices: at least two notes and one octave
+     from the lists, a known Hear C and a known instrument. */
   var STORE = 'pitch-quiz-1';
   try {
     var kept = JSON.parse(localStorage.getItem(STORE)) || {};
+    var within = function (list, all, least) {
+      return Array.isArray(list) && list.length >= least &&
+        list.every(function (x, i) { return all.indexOf(x) >= 0 && list.indexOf(x) === i; });
+    };
+    if (within(kept.notes, ALL, 2)) { settings.notes = kept.notes.slice(); }
+    if (within(kept.octaves, OCTAVES, 1)) { settings.octaves = kept.octaves.slice(); }
+    if (['off', 'c', 'scale'].indexOf(kept.tonic) >= 0) { settings.tonic = kept.tonic; }
+    if (INSTRUMENTS.some(function (i) { return i.id === kept.instrument; })) { instrument = kept.instrument; }
     if (kept.swing === 'off') { settings.swing = 'off'; }
     if (kept.clear === 'on') { settings.clear = 'on'; }
   } catch (e) { /* private mode */ }
   function keep() {
-    try { localStorage.setItem(STORE, JSON.stringify({ swing: settings.swing, clear: settings.clear })); } catch (err) { /* private mode */ }
+    try {
+      localStorage.setItem(STORE, JSON.stringify({ notes: settings.notes, octaves: settings.octaves,
+        tonic: settings.tonic, instrument: instrument, swing: settings.swing, clear: settings.clear }));
+    } catch (err) { /* private mode */ }
   }
 
   /* Every finished game's score, kept in this browser on this device and
@@ -628,6 +640,7 @@
 
   function newGame() {
     hush();
+    keep();
     state = {
       game: makeGame(settings.notes, settings.octaves, NOTES_PER_GAME),
       choices: sorted(settings.notes),
@@ -941,13 +954,14 @@
       drawSettings();
     }
     else if (b.dataset.clear) { settings.clear = b.dataset.clear; keep(); drawSettings(); }
-    else if (b.dataset.tonic) { settings.tonic = b.dataset.tonic; if (settings.tonic !== 'scale') { hush(); } drawSettings(); }
+    else if (b.dataset.tonic) { settings.tonic = b.dataset.tonic; keep(); if (settings.tonic !== 'scale') { hush(); } drawSettings(); }
     else if (b === el.again) { newGame(); }
     else if (b.dataset.level) { setLevel(Number(b.dataset.level)); }
     else if (b.dataset.instrument) {
       /* A new instrument keeps the game going, and rings the mystery note
          again on it if the note has been heard. */
       instrument = b.dataset.instrument;
+      keep();
       preload(instrument);
       drawSettings();
       if (state.heard && !state.done && !state.revealed) { listen(); }

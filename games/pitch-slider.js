@@ -90,6 +90,22 @@
      1 to 5, or 0 for no limit. */
   var settings = { steps: 'half', letter: 'white', number: '4', span: 12, tries: 3,
                    tonic: 'off' };  // the Play C and Play scale buttons: 'off', 'c' or 'scale'
+  /* The settings are kept on this device, and each saved one is used only
+     if it is still one of the choices. */
+  var STORE = 'pitch-slider-1';
+  (function () {
+    var saved = {};
+    try { saved = JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { saved = {}; }
+    var has = function (attr, v) { return !!opts.querySelector('[data-' + attr + '="' + v + '"]'); };
+    var option = function (cls, v) { return !!opts.querySelector('.' + cls + ' option[value="' + v + '"]'); };
+    if (has('steps', saved.steps)) { settings.steps = saved.steps; }
+    if (has('span', saved.span)) { settings.span = saved.span; }
+    if (has('tonic', saved.tonic)) { settings.tonic = saved.tonic; }
+    if (option('ps-letter', saved.letter)) { settings.letter = saved.letter; }
+    if (option('ps-number', saved.number)) { settings.number = saved.number; }
+    if (option('ps-tries-pick', saved.tries)) { settings.tries = saved.tries; }
+  })();
+  function save() { try { localStorage.setItem(STORE, JSON.stringify(settings)); } catch (e) { /* private mode */ } }
   var state;
   var PRAISE = ['Yes!', 'Nice!', 'You found it!', 'Great ears!', 'Right!', 'Super!'];
 
@@ -377,11 +393,13 @@
     else if (b.dataset.tonic) {
       // The buttons come and go without starting a new game.
       settings.tonic = b.dataset.tonic;
+      save();
       drawSettings();
       draw();
       return;
     }
     else { return; }
+    save();
     drawSettings();
     newGame();
   });
@@ -391,6 +409,7 @@
     else if (e.target.classList.contains('ps-number')) { settings.number = e.target.value; }
     else if (e.target.classList.contains('ps-tries-pick')) { settings.tries = Number(e.target.value); }
     else { return; }
+    save();
     newGame();
   });
 
