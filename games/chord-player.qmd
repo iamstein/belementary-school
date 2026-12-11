@@ -7,6 +7,7 @@ resources:
   - chord-player.js
   - sounds/piano/**
   - sounds/bells/**
+  - sounds/guitar/**
 ---
 
 ::: {.back-link}
@@ -100,6 +101,7 @@ resources:
     <span class="cp-label">Sound</span>
     <button type="button" data-sound="piano">Piano</button>
     <button type="button" data-sound="bells">Bells</button>
+    <button type="button" data-sound="guitar">Guitar</button>
   </div>
   <div class="cp-row" role="group" aria-label="Bass note">
     <span class="cp-label">Bass note</span>
@@ -125,7 +127,8 @@ resources:
 - **Key** sets which chords the strips play, in any of the twelve keys.
   C, G, D, A, E and F are the keys most ukulele and guitar song sheets are
   written in.
-- **Sound** is the piano or the bells.
+- **Sound** is the piano, the bells or a guitar. With the guitar, **Strum**
+  sounds most like the real thing.
 - **Bass note** sets whether every chord plays its own bass note under it,
   or only the bass row plays bass notes.
 - **Strum** plays the notes of a chord all at once, or one after another
@@ -180,4 +183,7 @@ chord at different heights and the bass note at the bottom.
 The piano is the [Salamander Grand Piano](https://archive.org/details/SalamanderGrandPianoV3),
 recorded by Alexander Holm and licensed
 [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), as in
-[Piano](piano.qmd).
+[Piano](piano.qmd). The bells (a celesta) and the nylon-string guitar are
+from the FluidR3 soundfont by Frank Wen, as split into single notes by
+[midi-js-soundfonts](https://github.com/gleitz/midi-js-soundfonts), also
+licensed CC BY 3.0.

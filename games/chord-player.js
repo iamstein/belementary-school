@@ -82,7 +82,7 @@
   try { saved = JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { saved = {}; }
   var settings = {
     key: KEYS[saved.key] !== undefined ? saved.key : 'C',
-    sound: saved.sound === 'bells' ? 'bells' : 'piano',
+    sound: ['bells', 'guitar'].indexOf(saved.sound) >= 0 ? saved.sound : 'piano',
     bass: saved.bass === 'own' ? 'own' : 'with',
     strum: saved.strum === 'strum' ? 'strum' : 'together',
     ring: saved.ring === 'ring' ? 'ring' : 'held'

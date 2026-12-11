@@ -38,6 +38,10 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
+- **2026-12-11, Chord Player has a guitar.** At Andy's request, Sound
+  offers Guitar beside Piano and Bells, using the nylon-string guitar
+  recordings Pitch Quiz and Improv already use, at written pitch. The
+  page credits the FluidR3 bells and guitar.
 - **2026-12-10, every exercise remembers its settings.** Andy found the
   quizzes reset each visit. Chord, Interval, and Read and Play already
   kept theirs; now Pitch Quiz (notes, octaves, Hear C, instrument, as well
