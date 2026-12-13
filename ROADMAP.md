@@ -38,6 +38,12 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
+- **2026-12-13, Bells can ring as another instrument.** At Andy's
+  request, a Sound setting on Bells: bells to start with, or piano,
+  guitar, trumpet or flute, as in Pitch Quiz. MusicToys takes an optional
+  o.sound for this, so recorded songs keep their place under the app's
+  name and play back in the chosen sound. Bells now remembers all its
+  settings (sound, octaves, sharps, names) on the device.
 - **2026-12-13, Chord Player plays minor keys.** At Andy's request, a
   Major or minor setting. A minor key's strips are 1m, 2°, ♭3, 4m, 5, ♭6
   and ♭7, counted from the minor home note (in A minor: Am, B°, C, Dm, E,

@@ -111,6 +111,14 @@ resources:
     <span class="bl-range">C4 to C7</span>
     <button type="button" data-move="1" aria-label="Higher">▶</button>
   </div>
+  <div class="bl-row-opt" role="group" aria-label="Sound">
+    <span class="bl-opt-label">Sound</span>
+    <button type="button" data-sound="bells" aria-pressed="true">Bells</button>
+    <button type="button" data-sound="piano" aria-pressed="false">Piano</button>
+    <button type="button" data-sound="guitar" aria-pressed="false">Guitar</button>
+    <button type="button" data-sound="trumpet" aria-pressed="false">Trumpet</button>
+    <button type="button" data-sound="flute" aria-pressed="false">Flute</button>
+  </div>
   <div class="bl-row-opt" role="group" aria-label="Sharps">
     <span class="bl-opt-label">Sharps</span>
     <button type="button" data-sharps="show" aria-pressed="true">Show</button>
@@ -138,6 +146,10 @@ resources:
   need.
 - **Names** shows or hides the letter on each bell. With the names hidden, the
   colours are still there to go by, and the ear has to do the rest.
+- **Sound** rings the bells as bells, or as a piano, guitar, trumpet or
+  flute, the same instruments as in [Pitch Quiz](pitch-quiz.qmd). A
+  recorded song plays back in whichever sound is chosen.
+- The page remembers these settings on this device.
 
 ## How to Play
 
@@ -157,8 +169,9 @@ sings the same note as the bottom C of the next:
 
 Each shelf is laid out like a piano: the white-key notes along the bottom and
 each sharp above, between its two neighbours. A bell has the same colour on
-every shelf, so the three Cs are all red. The sound is a recorded celesta, as
-in [Pitch Quiz](pitch-quiz.qmd).
+every shelf, so the three Cs are all red. The bells' sound is a recorded
+celesta, as in [Pitch Quiz](pitch-quiz.qmd), and **Sound** in the settings
+swaps it for another instrument.
 
 On a computer, two rows of letters play like a piano:
 

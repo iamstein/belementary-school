@@ -96,6 +96,25 @@
      highest C8, the top of a piano. */
   var shift = 1, LOWEST_SHIFT = -1, HIGHEST_SHIFT = 2;
 
+  /* The sound, bells to start with, or any instrument Pitch Quiz has. It
+     and the other settings are kept on this device. */
+  var SOUNDS = ['bells', 'piano', 'guitar', 'trumpet', 'flute'];
+  var sound = 'bells';
+  var STORE = 'bells-1';
+  try {
+    var saved = JSON.parse(localStorage.getItem(STORE)) || {};
+    if (SOUNDS.indexOf(saved.sound) >= 0) { sound = saved.sound; }
+    if (typeof saved.shift === 'number' && saved.shift >= LOWEST_SHIFT && saved.shift <= HIGHEST_SHIFT) { shift = saved.shift; }
+    if (typeof saved.sharps === 'boolean') { sharps = saved.sharps; }
+    var hideNames = saved.names === 'hide';
+  } catch (e) { /* private mode */ }
+  function save() {
+    try {
+      localStorage.setItem(STORE, JSON.stringify({ sound: sound, shift: shift, sharps: sharps,
+        names: root.classList.contains('hide-names') ? 'hide' : 'show' }));
+    } catch (e) { /* private mode */ }
+  }
+
   function draw() {
     keys.innerHTML = SHELVES.map(function (s) {
       var html = '<div class="bl-shelf is-' + s.group + '"><div class="bl-label">' + s.name + '</div>' +
@@ -132,16 +151,38 @@
 
   draw();
 
+  /* The settings buttons show what is chosen, saved or not. */
+  function drawOptions() {
+    if (!opts) { return; }
+    var pressed = { sound: sound, sharps: sharps ? 'show' : 'hide',
+                    names: root.classList.contains('hide-names') ? 'hide' : 'show' };
+    Object.keys(pressed).forEach(function (k) {
+      opts.querySelectorAll('[data-' + k + ']').forEach(function (x) {
+        x.setAttribute('aria-pressed', String(x.dataset[k] === pressed[k]));
+      });
+    });
+  }
+  root.classList.toggle('hide-names', !!hideNames);
+  drawOptions();
+
   /* Hiding the sharps takes their bells off the shelves altogether, so
      neither a tap nor a key can ring one; the other bells keep their
      places. */
   if (opts) {
     opts.addEventListener('click', function (e) {
-      var b = e.target.closest('[data-names], [data-sharps], [data-move]');
+      var b = e.target.closest('[data-names], [data-sharps], [data-move], [data-sound]');
       if (!b) { return; }
       if (b.dataset.move) {
         shift = Math.max(LOWEST_SHIFT, Math.min(HIGHEST_SHIFT, shift + Number(b.dataset.move)));
         draw();
+        save();
+        return;
+      }
+      if (b.dataset.sound) {
+        sound = b.dataset.sound;
+        window.MusicToys.load(sound);
+        drawOptions();
+        save();
         return;
       }
       if (b.dataset.names) {
@@ -150,15 +191,14 @@
         sharps = b.dataset.sharps === 'show';
         draw();
       }
-      var attr = b.dataset.names ? 'data-names' : 'data-sharps';
-      opts.querySelectorAll('[' + attr + ']').forEach(function (x) {
-        x.setAttribute('aria-pressed', String(x === b));
-      });
+      drawOptions();
+      save();
     });
   }
 
   window.MusicToys.start({
     app: 'bells',
+    sound: function () { return sound; },
     title: 'bells',
     keys: keys,
     recorder: root.querySelector('.bl-recorder'),

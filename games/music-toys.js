@@ -204,7 +204,9 @@
      o.hold       true if a key's note stops when it is let go
      o.single     function, true while only one note may sound at a time
      o.lowest     function giving the MIDI note of the lowest C shown
-     o.title      what the song is called when it is sent */
+     o.title      what the song is called when it is sent
+     o.sound      function giving the instrument to play, if not o.app:
+                  bells, piano, guitar, trumpet or flute */
   function start(o) {
     o.pedal = o.pedal || function () { return false; };
     o.single = o.single || function () { return false; };
@@ -242,7 +244,7 @@
 
     function press(id, midi, key) {
       if (o.single()) { cut(); } else if (held[id]) { release(id); }
-      var voice = startNote(o.app, midi);
+      var voice = startNote(o.sound ? o.sound() : o.app, midi);
       var r = null;
       if (rec.on) {
         r = [now() - rec.t0, midi, 0];
@@ -321,7 +323,7 @@
       getAudio();
       notes.forEach(function (n) {
         playing.push(setTimeout(function () {
-          var v = startNote(o.app, n[1]);
+          var v = startNote(o.sound ? o.sound() : o.app, n[1]);
           var k = keyFor(n[1], false);
           o.show(n[1], true, k);
           var len = n[2] ? n[2] * 10 : 250;
