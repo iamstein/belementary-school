@@ -97,6 +97,11 @@ resources:
     <button type="button" data-key="Bb">B♭</button>
     <button type="button" data-key="B">B</button>
   </div>
+  <div class="cp-row" role="group" aria-label="Major or minor">
+    <span class="cp-label">Major or minor</span>
+    <button type="button" data-mode="major">Major</button>
+    <button type="button" data-mode="minor">Minor</button>
+  </div>
   <div class="cp-row" role="group" aria-label="Sound">
     <span class="cp-label">Sound</span>
     <button type="button" data-sound="piano">Piano</button>
@@ -127,6 +132,10 @@ resources:
 - **Key** sets which chords the strips play, in any of the twelve keys.
   C, G, D, A, E and F are the keys most ukulele and guitar song sheets are
   written in.
+- **Major or minor** sets whether the key is major or minor, on the same
+  home note: C major or C minor. A minor key on a black key takes the name
+  music usually gives it, so the buttons read C♯, D♯ and G♯ in place of
+  D♭, E♭ and A♭.
 - **Sound** is the piano, the bells or a guitar. With the guitar, **Strum**
   sounds most like the real thing.
 - **Bass note** sets whether every chord plays its own bass note under it,
@@ -141,13 +150,16 @@ resources:
 
 Each strip is one chord of the key, named by its letters and by its
 number, as in [Chord Quiz](chord-quiz.qmd): in C, 1 is C, 4 is F, 5 is G
-and 6m is Am. Touch a strip to play its chord, and hold it as long as the
+and 6m is Am. In a minor key the numbers count from the minor home note,
+and the strips are 1m, 2°, ♭3, 4m, 5, ♭6 and ♭7: in A minor, Am, B°, C,
+Dm, E, F and G. Touch a strip to play its chord, and hold it as long as the
 chord should last. Several fingers can play at once.
 
 - **The white part at the top** plays one note alone, high up, for a
   melody: the chord's own note, the one it is named for. Across the seven
   strips the top notes climb the key's scale from its home note, with the
-  last a half step low, as in the ♭7 chord. Hold a chord with one finger
+  last a half step low in a major key, as in the ♭7 chord. In a minor key
+  they climb the natural minor scale. Hold a chord with one finger
   and play a tune on the top notes with another.
 - **The big middle part** plays the chord around middle C.
 - **The part above it**, marked ▲, plays the same chord an octave higher,
@@ -159,6 +171,25 @@ chord should last. Several fingers can play at once.
 On a computer the keys 1 to 7 play the middle parts, Shift with 1 to 7
 the top notes, Q to U the high parts, A to J the low parts, and Z to M the
 bass notes.
+
+## Minor Keys
+
+A minor key's chords are a major key's chords started from its 6m. A
+minor has the same seven notes as C major, so Am, C, Dm, F and G are in
+both; what changes is the home chord, Am, where the music comes to rest.
+Two of the strips differ from C major's chords:
+
+- **The 5 is major**, E and not Em. Its third, G♯, sits a half step
+  below home and leads up to it, so E pulls back to Am more strongly than
+  Em would. Most songs in a minor key play it this way. Em is still there
+  in C major, as its 3m.
+- **The 2 is diminished**, B° in A minor, the chord built on the scale's
+  2nd: B, D and F. Its notes are each a minor third apart, which gives it a
+  tense sound that wants to move on, usually to the 5.
+
+Common minor progressions to try in A minor: Am, F, C, G (1m, ♭6, ♭3,
+♭7); Am, Dm, E, Am (1m, 4m, 5, 1m); and Am, G, F, E (1m, ♭7, ♭6, 5), the
+descending bass of many flamenco and rock songs.
 
 ## Chords Over Other Bass Notes
 

@@ -38,6 +38,13 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
+- **2026-12-13, Chord Player plays minor keys.** At Andy's request, a
+  Major or minor setting. A minor key's strips are 1m, 2°, ♭3, 4m, 5, ♭6
+  and ♭7, counted from the minor home note (in A minor: Am, B°, C, Dm, E,
+  F, G): the natural minor scale's chords with the 5 major, as most minor
+  songs play it. Black-key minor keys are named C♯, D♯ and G♯. A new
+  Minor Keys section explains the major 5 and the diminished 2, with
+  three progressions to try. Not done: a choice of minor 5.
 - **2026-12-11, Chord Player has a guitar.** At Andy's request, Sound
   offers Guitar beside Piano and Bells, using the nylon-string guitar
   recordings Pitch Quiz and Improv already use, at written pitch. The

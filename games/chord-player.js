@@ -8,19 +8,33 @@
 (function () {
   'use strict';
 
-  /* The chords, by number: half steps above the key's home note, and
-     whether minor. The same numbers as Chord Quiz. */
-  var CHORDS = [
-    { n: '1', at: 0 }, { n: '2m', at: 2, minor: true }, { n: '3m', at: 4, minor: true },
-    { n: '4', at: 5 }, { n: '5', at: 7 }, { n: '6m', at: 9, minor: true }, { n: 'b7', at: 10 }
-  ];
-  /* All twelve keys, by their home note. */
-  var KEYS = { C: 0, Db: 1, D: 2, Eb: 3, E: 4, F: 5, 'F#': 6, G: 7, Ab: 8, A: 9, Bb: 10, B: 11 };
+  /* The chords, by number: half steps above the key's home note, how far
+     up the scale the root is (deg, counting the home note as 0, so the
+     root's letter can be counted from the key's: in E♭ the 4 is A♭, not
+     G♯), and whether minor (m) or diminished (dim). A major key has the
+     same numbers as Chord Quiz, with the ♭7 in place of the seldom-played
+     diminished 7. A minor key counts from its own home note: the chords
+     of the natural minor scale, with the 5 major, as most songs in a minor
+     key play it, since its third leads up to home. */
+  var CHORD_SETS = {
+    major: [
+      { n: '1', at: 0, deg: 0 }, { n: '2m', at: 2, deg: 1, q: 'm' }, { n: '3m', at: 4, deg: 2, q: 'm' },
+      { n: '4', at: 5, deg: 3 }, { n: '5', at: 7, deg: 4 }, { n: '6m', at: 9, deg: 5, q: 'm' }, { n: 'b7', at: 10, deg: 6 }
+    ],
+    minor: [
+      { n: '1m', at: 0, deg: 0, q: 'm' }, { n: '2°', at: 2, deg: 1, q: 'dim' }, { n: 'b3', at: 3, deg: 2 },
+      { n: '4m', at: 5, deg: 3, q: 'm' }, { n: '5', at: 7, deg: 4 }, { n: 'b6', at: 8, deg: 5 }, { n: 'b7', at: 10, deg: 6 }
+    ]
+  };
+  var CHORDS = CHORD_SETS.major;
+  /* All twelve keys, by their home note. A minor key on a black key is
+     named as music usually names it: C♯, D♯ and G♯ minor, but E♭, A♭ and
+     D♭ major. */
+  var KEYS = { C: 0, Db: 1, D: 2, Eb: 3, E: 4, F: 5, 'F#': 6, G: 7, Ab: 8, A: 9, Bb: 10, B: 11,
+               'C#': 1, 'D#': 3, 'G#': 8 };
+  var MINOR_NAME = { Db: 'C#', Eb: 'D#', Ab: 'G#' };
+  function spelledKey(key, mode) { return mode === 'minor' && MINOR_NAME[key] ? MINOR_NAME[key] : key; }
   var LETTERS = 'CDEFGAB', NATURAL = [0, 2, 4, 5, 7, 9, 11];
-  /* How far up the scale each chord's root is, counting the home note as
-     0, so its letter can be counted from the key's: in E♭ the 4 is A♭,
-     not G♯, and in F♯ the 7 note is E, not F♭. */
-  var DEGREE = { '1': 0, '2m': 1, '3m': 2, '4': 3, '5': 4, '6m': 5, 'b7': 6 };
   /* Colours of the bells, by note, as on every page of the site. */
   var COLORS = ['#e0352b', '#ec5f2a', '#f08c25', '#f5b301', '#f2d91c', '#8cc63f',
                 '#3fae57', '#1fa39a', '#2f86c9', '#6c4fb5', '#a24bb0', '#d6418a'];
@@ -37,17 +51,18 @@
   }
   function keyName(key) { return key.replace('b', '♭').replace('#', '♯'); }
   function noteName(c, key) {
-    return spell((LETTERS.indexOf(key.charAt(0)) + DEGREE[c.n]) % 7, (KEYS[key] + c.at) % 12);
+    return spell((LETTERS.indexOf(key.charAt(0)) + c.deg) % 7, (KEYS[key] + c.at) % 12);
   }
 
-  /* A chord in a key: its root, name, notes and colour. */
+  /* A chord in a key, the key as it is spelled: its root, name, notes and
+     colour. */
   function chordIn(c, key) {
     var root = (KEYS[key] + c.at) % 12;
     return {
-      n: c.n, number: c.n === 'b7' ? '♭7' : c.n, root: root, at: c.at,
+      n: c.n, number: c.n.replace('b', '♭'), root: root, at: c.at,
       note: noteName(c, key),
-      name: noteName(c, key) + (c.minor ? 'm' : ''),
-      pcs: [root, (root + (c.minor ? 3 : 4)) % 12, (root + 7) % 12],
+      name: noteName(c, key) + (c.q === 'm' ? 'm' : c.q === 'dim' ? '°' : ''),
+      pcs: [root, (root + (c.q ? 3 : 4)) % 12, (root + (c.q === 'dim' ? 6 : 7)) % 12],
       color: COLORS[root]
     };
   }
@@ -68,7 +83,7 @@
     return ch.pcs.map(function (pc) { return lo + ((pc - lo % 12) + 12) % 12; }).sort(function (a, b) { return a - b; });
   }
 
-  var api = { CHORDS: CHORDS, KEYS: KEYS, chordIn: chordIn, notesFor: notesFor, noteName: noteName };
+  var api = { CHORDS: CHORDS, CHORD_SETS: CHORD_SETS, KEYS: KEYS, spelledKey: spelledKey, chordIn: chordIn, notesFor: notesFor, noteName: noteName };
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
 
   /* ---------- The page ---------- */
@@ -81,7 +96,8 @@
   var saved = {};
   try { saved = JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { saved = {}; }
   var settings = {
-    key: KEYS[saved.key] !== undefined ? saved.key : 'C',
+    key: KEYS[saved.key] !== undefined && !/^(C#|D#|G#)$/.test(saved.key) ? saved.key : 'C',
+    mode: saved.mode === 'minor' ? 'minor' : 'major',
     sound: ['bells', 'guitar'].indexOf(saved.sound) >= 0 ? saved.sound : 'piano',
     bass: saved.bass === 'own' ? 'own' : 'with',
     strum: saved.strum === 'strum' ? 'strum' : 'together',
@@ -105,7 +121,8 @@
   /* The computer keys for each part; the top notes are Shift with 1 to 7. */
   var KEYS_ROW = { top: '1234567', high: 'QWERTYU', mid: '1234567', low: 'ASDFGHJ', bass: 'ZXCVBNM' };
   function drawStrips() {
-    chords = CHORDS.map(function (c) { return chordIn(c, settings.key); });
+    var key = spelledKey(settings.key, settings.mode);
+    chords = CHORD_SETS[settings.mode].map(function (c) { return chordIn(c, key); });
     strips.innerHTML = chords.map(function (ch, i) {
       var style = ' style="--cp:' + ch.color + ';--cp-on:' + ink(ch.color) + '"';
       var part = function (p, label) {
@@ -230,14 +247,19 @@
 
   /* ----- Settings ----- */
 
-  var NAMES = ['key', 'sound', 'bass', 'strum', 'ring'];
+  var NAMES = ['key', 'mode', 'sound', 'bass', 'strum', 'ring'];
   function drawSettings() {
     NAMES.forEach(function (key) {
       opts.querySelectorAll('[data-' + key + ']').forEach(function (b) {
         b.setAttribute('aria-pressed', String(b.dataset[key] === settings[key]));
       });
     });
-    root.querySelector('.cp-key').textContent = 'Key of ' + keyName(settings.key);
+    // the black keys take their minor names in a minor key
+    opts.querySelectorAll('[data-key]').forEach(function (b) {
+      b.textContent = keyName(spelledKey(b.dataset.key, settings.mode));
+    });
+    root.querySelector('.cp-key').textContent = 'Key of ' + keyName(spelledKey(settings.key, settings.mode)) +
+      (settings.mode === 'minor' ? ' minor' : '');
   }
   opts.addEventListener('click', function (e) {
     var b = e.target.closest('button');
@@ -249,7 +271,7 @@
     Object.keys(held).forEach(end);
     stopVoices(ringing);
     ringing = [];
-    if (key === 'key') { drawStrips(); }
+    if (key === 'key' || key === 'mode') { drawStrips(); }
     drawSettings();
     show();
   });
