@@ -172,7 +172,8 @@
     });
     var text = chord ? chord.name + (bass && bass.root !== chord.root ? '/' + bass.note : '') :
       bass ? bass.note + ' bass' : top ? top.note : '';
-    shown.textContent = text || ' ';
+    // a no-break space keeps the line, so the key beside it stays put
+    shown.textContent = text || '\u00a0';
     root.querySelectorAll('.cp-part').forEach(function (b) {
       var on = Object.keys(held).some(function (k) { return held[k].i === +b.dataset.i && held[k].part === b.dataset.part; });
       b.classList.toggle('is-on', on);

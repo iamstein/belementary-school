@@ -18,7 +18,7 @@ resources:
 <div id="cp-player" class="cp-player">
   <div class="cp-head">
     <span class="cp-key"></span>
-    <span class="cp-now" aria-live="polite"> </span>
+    <span class="cp-now" aria-live="polite">&nbsp;</span>
   </div>
   <div class="cp-strips"></div>
 </div>
