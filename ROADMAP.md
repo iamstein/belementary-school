@@ -42,6 +42,15 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
+- **2026-12-14, Möbius Chords is easier to read.** At Andy's request:
+  the strip turns any way when dragged (sideways turns, up and down tips),
+  and turns by itself about its own middle; a line joins the chords
+  played, step by step, on the map (off one edge and back on the other)
+  and along the strip; the strip is purple on the map's front and orange
+  on its back, so purple runs into orange where the ends join, showing
+  its one side. Spots and the line are on the front: faint when seen from
+  the back, not drawn behind the strip. The spot colours stay a colour
+  per step and its upside down, not the note colours used elsewhere.
 - **2026-12-14, Missing Fundamental; the four Curiosities are up.** The
   last of the four pages Andy asked for. Ten sine harmonics of C2, C3 or
   C4, falling as 1/n or all as loud; tap a bar to turn one off or on, or

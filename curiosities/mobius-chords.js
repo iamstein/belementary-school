@@ -135,7 +135,16 @@
     if (resumed && resumed.then) { resumed.then(go, go); } else { go(); }
   }
 
-  function choose(c) {
+  /* The chords played, each a step from the one before, for the line
+     drawn through them; a tap somewhere new starts a new line. */
+  var trail = [chord];
+  function choose(c, step) {
+    if (step) {
+      trail.push(c);
+      if (trail.length > 25) { trail.shift(); }
+    } else {
+      trail = [c];
+    }
     chord = c;
     play();
     showChord();
@@ -153,8 +162,8 @@
 
   var walking = false, walkTimer = null, walkTurn = 0;
   function walkStep() {
-    if (settings.walk === 'both') { choose(move('both', 1)); return; }
-    choose(move(walkTurn % 2 ? 'hi' : 'lo', 1));
+    if (settings.walk === 'both') { choose(move('both', 1), true); return; }
+    choose(move(walkTurn % 2 ? 'hi' : 'lo', 1), true);
     walkTurn++;
   }
   function startWalk() {
@@ -218,6 +227,15 @@
     fx.stroke();
   }
 
+  /* The line from chord a to chord b in pieces on the map: one straight
+     piece, or two where the step goes off one edge and comes back on the
+     other, upside down. */
+  function joins(a, b) {
+    if (Math.abs(a.m - b.m) <= 3) { return [[a, b]]; }
+    var k = b.m < a.m ? 6 : -6;
+    return [[a, { m: b.m + k, y: 12 - b.y }], [{ m: a.m - k, y: 12 - a.y }, b]];
+  }
+
   function drawFlat() {
     if (!fg) { return; }
     fx.clearRect(0, 0, FW, FH);
@@ -252,6 +270,25 @@
     fx.lineWidth = 2;
     arrow(fg.L, fg.B - 10, fg.T + 10);
     arrow(fg.R, fg.T + 10, fg.B - 10);
+
+    // the line through the chords played
+    fx.save();
+    fx.beginPath();
+    fx.rect(fg.L, 0, fg.R - fg.L, FH);
+    fx.clip();
+    fx.strokeStyle = '#2a1a40';
+    fx.lineWidth = 4;
+    fx.lineCap = 'round';
+    fx.globalAlpha = 0.8;
+    for (var i = 1; i < trail.length; i++) {
+      joins(trail[i - 1], trail[i]).forEach(function (seg) {
+        fx.beginPath();
+        fx.moveTo(fg.x(seg[0].m), fg.y(seg[0].y));
+        fx.lineTo(fg.x(seg[1].m), fg.y(seg[1].y));
+        fx.stroke();
+      });
+    }
+    fx.restore();
 
     SPOTS.forEach(function (s) {
       var px = fg.x(s.m), py = fg.y(s.y), on = same(s, chord), n = notesOf(s);
@@ -294,12 +331,12 @@
     var s = nearestFlat(e);
     dragging = true;
     try { flat.setPointerCapture(e.pointerId); } catch (err) { /* not offered */ }
-    if (s) { if (walking) { stopWalk(); } choose(s); }
+    if (s) { if (walking) { stopWalk(); } choose(s, false); }
   });
   flat.addEventListener('pointermove', function (e) {
     if (!dragging) { return; }
     var s = nearestFlat(e);
-    if (s && !same(s, chord)) { choose(s); }
+    if (s && !same(s, chord)) { choose(s, true); }
   });
   ['pointerup', 'pointercancel'].forEach(function (t) {
     flat.addEventListener(t, function () { dragging = false; });
@@ -307,28 +344,57 @@
 
   /* ---------- The strip, joined and turning ---------- */
 
+  /* The map as if printed on the front of a paper strip whose ends are
+     joined with a half twist. The front is purple and the back orange;
+     where the ends join, purple meets orange, since going once round
+     the strip leads from the front onto the back. The spots and the line
+     of chords played are on the front: seen from the back they show
+     faintly, as through the paper, and behind the strip they are not
+     drawn. */
   var tx = twist.getContext('2d'), TW = 0, TH = 0;
-  var spin = 0.6, tilt = 0.62, BAND = 0.5, NU = 120, NV = 6;
+  var BAND = 0.5, NU = 120, NV = 6;
+
+  function turnX(a) { var c = Math.cos(a), s = Math.sin(a); return [[1, 0, 0], [0, c, -s], [0, s, c]]; }
+  function turnZ(a) { var c = Math.cos(a), s = Math.sin(a); return [[c, -s, 0], [s, c, 0], [0, 0, 1]]; }
+  function times(A, B) {
+    var out = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
+    for (var i = 0; i < 3; i++) {
+      for (var j = 0; j < 3; j++) { out[i][j] = A[i][0] * B[0][j] + A[i][1] * B[1][j] + A[i][2] * B[2][j]; }
+    }
+    return out;
+  }
+  // the view's rows are the screen's right, the distance away and its up
+  var view = times(turnX(0.62), turnZ(0.6));
+
   function sizeTwist() {
     var ratio = window.devicePixelRatio || 1;
     TW = twist.clientWidth;
-    TH = Math.round(Math.min(380, Math.max(230, TW * 0.6)));
+    TH = Math.round(Math.min(400, Math.max(270, TW * 0.7)));
     twist.style.height = TH + 'px';
     twist.width = Math.round(TW * ratio);
     twist.height = Math.round(TH * ratio);
     tx.setTransform(ratio, 0, 0, ratio, 0, 0);
   }
 
-  /* A point of the strip, from its middle m and step y, turned and tipped
-     for the view: sx and sy on screen, d its distance away. */
+  /* A point of the strip, from its middle m and step y, turned for the
+     view: sx and sy on screen, d its distance away; x, y, z in the view. */
   function point(m, y) {
     var u = 2 * Math.PI * (m - LEFT) / WIDTH, v = (y - 6) / 6;
     var rr = 1 + BAND * v * Math.cos(u / 2);
-    var X = rr * Math.cos(u), Y = rr * Math.sin(u), Z = BAND * v * Math.sin(u / 2);
-    var x1 = X * Math.cos(spin) - Y * Math.sin(spin), y1 = X * Math.sin(spin) + Y * Math.cos(spin);
-    var y2 = y1 * Math.cos(tilt) - Z * Math.sin(tilt), z2 = y1 * Math.sin(tilt) + Z * Math.cos(tilt);
-    var S = Math.min(TW / 3.4, TH / (2 * (1.5 * Math.sin(tilt) + 0.62)));
-    return { sx: TW / 2 + S * x1, sy: TH / 2 - S * z2, d: y2, x: x1, y: y2, z: z2 };
+    var P = [rr * Math.cos(u), rr * Math.sin(u), BAND * v * Math.sin(u / 2)];
+    var x1 = view[0][0] * P[0] + view[0][1] * P[1] + view[0][2] * P[2];
+    var d = view[1][0] * P[0] + view[1][1] * P[1] + view[1][2] * P[2];
+    var z1 = view[2][0] * P[0] + view[2][1] * P[1] + view[2][2] * P[2];
+    var S = Math.min(TW, TH) / 3.3;
+    return { sx: TW / 2 + S * x1, sy: TH / 2 - S * z1, d: d, x: x1, y: d, z: z1 };
+  }
+
+  /* Whether the front of the strip faces the viewer, from the corner a
+     and its neighbours along (b) and across (c) the map. */
+  function frontShows(a, b, c) {
+    var ux = b.x - a.x, uy = b.y - a.y, uz = b.z - a.z, vx = c.x - a.x, vy = c.y - a.y, vz = c.z - a.z;
+    var ny = uz * vx - ux * vz;
+    return { front: ny < 0, face: Math.abs(ny) / (Math.hypot(uy * vz - uz * vy, ny, ux * vy - uy * vx) || 1) };
   }
 
   /* Whether a point on screen is inside a four-sided piece. */
@@ -341,12 +407,18 @@
     return odd;
   }
 
+  /* How a mark on the strip at m, y shows: 'hidden' behind it, 'front' on
+     the side facing the viewer, or 'back', seen through the paper. */
+  function seen(m, y, p, pieces) {
+    if (pieces.some(function (it) { return it.d < p.d - 0.06 && inside(it.pts, p.sx, p.sy); })) { return 'hidden'; }
+    return frontShows(p, point(m + 0.01, y), point(m, y + 0.02)).front ? 'front' : 'back';
+  }
+
   var shownSpots = [];
   function drawTwist() {
     if (!TW) { return; }
     tx.clearRect(0, 0, TW, TH);
-    var items = [], i, j;
-    var grid = [];
+    var pieces = [], i, j, grid = [];
     for (i = 0; i <= NU; i++) {
       grid.push([]);
       for (j = 0; j <= NV; j++) { grid[i].push(point(LEFT + WIDTH * i / NU, 12 * j / NV)); }
@@ -354,65 +426,62 @@
     for (i = 0; i < NU; i++) {
       for (j = 0; j < NV; j++) {
         var a = grid[i][j], b = grid[i + 1][j], c = grid[i + 1][j + 1], d = grid[i][j + 1];
-        // how squarely this piece faces the viewer, for its shade
-        var ux = b.x - a.x, uy = b.y - a.y, uz = b.z - a.z, vx = d.x - a.x, vy = d.y - a.y, vz = d.z - a.z;
-        var nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
-        var face = Math.abs(ny) / (Math.hypot(nx, ny, nz) || 1);
-        var bandY = 12 * (j + 0.5) / NV;
-        items.push({ kind: 'piece', d: (a.d + b.d + c.d + d.d) / 4, pts: [a, b, c, d], face: face, y: bandY,
-                     edge: j === 0 ? [a, b] : j === NV - 1 ? [d, c] : null });
+        var f = frontShows(a, b, d);
+        pieces.push({ d: (a.d + b.d + c.d + d.d) / 4, pts: [a, b, c, d], front: f.front, face: f.face,
+                      edge: j === 0 ? [a, b] : j === NV - 1 ? [d, c] : null });
       }
     }
-    items.sort(function (p, q) { return q.d - p.d; });
-    // the spots go on top, each marked hidden if a nearer piece of the
-    // strip covers it
+    pieces.sort(function (p, q) { return q.d - p.d; });
+    pieces.forEach(function (it) {
+      var light = 0.6 + 0.28 * it.face - 0.1 * Math.max(0, Math.min(1, (it.d + 1.5) / 3));
+      var col = it.front ? 'hsl(258, 48%, ' + Math.round(light * 100) + '%)'
+                         : 'hsl(28, 85%, ' + Math.round((light + 0.04) * 100) + '%)';
+      tx.fillStyle = col;
+      tx.strokeStyle = col;
+      tx.lineWidth = 1;
+      tx.beginPath();
+      tx.moveTo(it.pts[0].sx, it.pts[0].sy);
+      for (var k = 1; k < 4; k++) { tx.lineTo(it.pts[k].sx, it.pts[k].sy); }
+      tx.closePath();
+      tx.fill();
+      tx.stroke();
+      if (it.edge) {
+        tx.strokeStyle = '#8a6a10';
+        tx.lineWidth = 3;
+        tx.beginPath();
+        tx.moveTo(it.edge[0].sx, it.edge[0].sy);
+        tx.lineTo(it.edge[1].sx, it.edge[1].sy);
+        tx.stroke();
+      }
+    });
+
+    // the spots, then the line of chords played, then the chord playing
     shownSpots = [];
     SPOTS.forEach(function (s) {
       var p = point(s.m, s.y);
-      var hidden = items.some(function (it) { return it.d < p.d - 0.06 && inside(it.pts, p.sx, p.sy); });
-      var item = { kind: 'spot', d: p.d, p: p, s: s, hidden: hidden };
-      shownSpots.push(item);
+      shownSpots.push({ p: p, s: s, how: seen(s.m, s.y, p, pieces) });
     });
-    shownSpots.sort(function (p, q) { return q.d - p.d; });
-    items = items.concat(shownSpots);
-    var near = -1, far = 1;
-    items.forEach(function (it) {
-      var depth = Math.max(0, Math.min(1, (it.d - near) / (far - near) / 2 + 0.5));
-      if (it.kind === 'piece') {
-        var light = 0.62 + 0.3 * it.face - 0.12 * depth;
-        var col = 'hsl(258, 45%, ' + Math.round(light * 100) + '%)';
-        tx.fillStyle = col;
-        tx.strokeStyle = col;
-        tx.lineWidth = 1;
-        tx.beginPath();
-        tx.moveTo(it.pts[0].sx, it.pts[0].sy);
-        for (var k = 1; k < 4; k++) { tx.lineTo(it.pts[k].sx, it.pts[k].sy); }
-        tx.closePath();
-        tx.fill();
-        tx.stroke();
-        if (it.edge) {
-          tx.strokeStyle = '#8a6a10';
-          tx.lineWidth = 3;
-          tx.beginPath();
-          tx.moveTo(it.edge[0].sx, it.edge[0].sy);
-          tx.lineTo(it.edge[1].sx, it.edge[1].sy);
-          tx.stroke();
-        }
-      } else {
-        var on = same(it.s, chord), col2 = PAIR_COLORS[pairOf(it.s.y)];
-        var rad = (on ? 9 : 4.5) * (1.15 - 0.35 * depth);
-        tx.globalAlpha = it.hidden ? 0.22 : 1;
-        tx.beginPath();
-        tx.arc(it.p.sx, it.p.sy, rad, 0, 2 * Math.PI);
-        tx.fillStyle = col2;
-        tx.fill();
-        if (on) { tx.lineWidth = 3; tx.strokeStyle = '#2a1a40'; tx.stroke(); }
-        tx.globalAlpha = 1;
-      }
+    shownSpots.forEach(function (it) {
+      if (it.how === 'hidden' || same(it.s, chord)) { return; }
+      tx.globalAlpha = it.how === 'front' ? 1 : 0.3;
+      tx.beginPath();
+      tx.arc(it.p.sx, it.p.sy, it.how === 'front' ? 4.5 : 3.5, 0, 2 * Math.PI);
+      tx.fillStyle = PAIR_COLORS[pairOf(it.s.y)];
+      tx.fill();
     });
-    // the chord playing, named beside its spot
+    tx.globalAlpha = 1;
+    drawTrail3d(pieces);
     shownSpots.forEach(function (it) {
       if (!same(it.s, chord)) { return; }
+      tx.globalAlpha = it.how === 'front' ? 1 : it.how === 'back' ? 0.55 : 0.25;
+      tx.beginPath();
+      tx.arc(it.p.sx, it.p.sy, 8, 0, 2 * Math.PI);
+      tx.fillStyle = PAIR_COLORS[pairOf(it.s.y)];
+      tx.fill();
+      tx.lineWidth = 3;
+      tx.strokeStyle = '#2a1a40';
+      tx.stroke();
+      tx.globalAlpha = 1;
       var n = notesOf(it.s);
       var label = it.s.y === 0 ? noteName(n.lo) : noteName(n.lo) + ' ' + noteName(n.hi);
       tx.font = '700 13px system-ui, sans-serif';
@@ -427,27 +496,64 @@
     });
   }
 
+  /* The line through the chords played, along the strip's surface, in
+     runs that are all on the front, all on the back or hidden. */
+  function drawTrail3d(pieces) {
+    var runs = [], run = null;
+    for (var i = 1; i < trail.length; i++) {
+      joins(trail[i - 1], trail[i]).forEach(function (seg) {
+        var a = seg[0], b = seg[1], prev = point(a.m, a.y);
+        run = null;
+        for (var k = 1; k <= 8; k++) {
+          var m = a.m + (b.m - a.m) * k / 8, y = a.y + (b.y - a.y) * k / 8, p = point(m, y);
+          var mid = { sx: (prev.sx + p.sx) / 2, sy: (prev.sy + p.sy) / 2, d: (prev.d + p.d) / 2 };
+          var how = seen(m, y, mid, pieces);
+          if (!run || run.how !== how) { run = { how: how, pts: [prev] }; runs.push(run); }
+          run.pts.push(p);
+          prev = p;
+        }
+      });
+    }
+    tx.lineCap = 'round';
+    tx.lineJoin = 'round';
+    tx.lineWidth = 3;
+    tx.strokeStyle = '#2a1a40';
+    runs.forEach(function (r) {
+      if (r.how === 'hidden') { return; }
+      tx.globalAlpha = r.how === 'front' ? 0.85 : 0.3;
+      tx.beginPath();
+      tx.moveTo(r.pts[0].sx, r.pts[0].sy);
+      for (var k = 1; k < r.pts.length; k++) { tx.lineTo(r.pts[k].sx, r.pts[k].sy); }
+      tx.stroke();
+    });
+    tx.globalAlpha = 1;
+  }
+
   var turning = null;
   twist.addEventListener('pointerdown', function (e) {
-    turning = { x: e.clientX, y: e.clientY, spin: spin, moved: false };
+    turning = { x: e.clientX, y: e.clientY, lastX: e.clientX, lastY: e.clientY, moved: false };
     try { twist.setPointerCapture(e.pointerId); } catch (err) { /* not offered */ }
   });
   twist.addEventListener('pointermove', function (e) {
     if (!turning) { return; }
-    var dx = e.clientX - turning.x;
-    if (Math.abs(dx) > 4 || Math.abs(e.clientY - turning.y) > 4) { turning.moved = true; }
-    spin = turning.spin - dx * 0.012;
+    if (Math.abs(e.clientX - turning.x) > 4 || Math.abs(e.clientY - turning.y) > 4) { turning.moved = true; }
+    // sideways turns it about the screen's up, up and down tips it toward you
+    var dx = e.clientX - turning.lastX, dy = e.clientY - turning.lastY;
+    view = times(turnX(dy * 0.012), times(turnZ(dx * 0.012), view));
+    turning.lastX = e.clientX;
+    turning.lastY = e.clientY;
   });
   twist.addEventListener('pointerup', function (e) {
     if (turning && !turning.moved) {
-      // a tap: the nearest spot in front, if one is close
+      // a tap: the nearest spot that can be seen, if one is close
       var box = twist.getBoundingClientRect(), x = e.clientX - box.left, y = e.clientY - box.top;
       var best = null, bestScore = Infinity;
       shownSpots.forEach(function (it) {
-        var dist = Math.hypot(it.p.sx - x, it.p.sy - y);
-        if (dist < 22 && dist + (it.hidden ? 40 : 0) < bestScore) { bestScore = dist + (it.hidden ? 40 : 0); best = it.s; }
+        if (it.how === 'hidden') { return; }
+        var dist = Math.hypot(it.p.sx - x, it.p.sy - y), score = dist + (it.how === 'back' ? 10 : 0);
+        if (dist < 22 && score < bestScore) { bestScore = score; best = it.s; }
       });
-      if (best) { if (walking) { stopWalk(); } choose(best); }
+      if (best) { if (walking) { stopWalk(); } choose(best, false); }
     }
     turning = null;
   });
@@ -455,7 +561,8 @@
 
   var last = 0;
   function frame(now) {
-    if (settings.spin === 'on' && !turning) { spin -= Math.min(50, now - last || 16) * 0.00025; }
+    // turning by itself is about the strip's own middle, however it is tipped
+    if (settings.spin === 'on' && !turning) { view = times(view, turnZ(Math.min(50, now - last || 16) * 0.00025)); }
     last = now;
     drawTwist();
     requestAnimationFrame(frame);
@@ -467,7 +574,7 @@
     var b = e.target.closest('button');
     if (!b || !b.dataset.which) { return; }
     if (walking) { stopWalk(); }
-    choose(move(b.dataset.which, +b.dataset.by));
+    choose(move(b.dataset.which, +b.dataset.by), true);
   });
   root.querySelector('.mb-hear').addEventListener('click', play);
   walkButton.addEventListener('click', function () { if (walking) { stopWalk(); } else { startWalk(); } });
