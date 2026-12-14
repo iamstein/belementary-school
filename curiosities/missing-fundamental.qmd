@@ -1,0 +1,151 @@
+---
+title: "Missing Fundamental"
+toc: false
+resources:
+  - missing-fundamental.js
+---
+
+::: {.back-link}
+[← Belementary School](../index.qmd)
+:::
+
+```{=html}
+<div id="mf-tool" class="mf-tool">
+  <div class="mf-board">
+    <canvas class="mf-picture" aria-label="Ten bars, one for each harmonic of the note, as tall as it is loud, solid when it is on and outlined when it is off. Below, the wave the harmonics make together, with grey lines where it repeats."></canvas>
+    <p class="mf-status" aria-live="polite"></p>
+    <div class="mf-controls">
+      <button type="button" class="mf-play" aria-pressed="false">▶ Play</button>
+      <button type="button" class="mf-peel" aria-pressed="false">Take away one by one</button>
+    </div>
+    <div class="mf-presets" role="group" aria-label="Which harmonics">
+      <button type="button" data-preset="all">All</button>
+      <button type="button" data-preset="no1">No 1</button>
+      <button type="button" data-preset="no123">No 1, 2 or 3</button>
+      <button type="button" data-preset="chord">Only 4, 5, 6</button>
+      <button type="button" data-preset="only1">Only 1</button>
+    </div>
+  </div>
+</div>
+
+<style>
+.mf-tool {
+  --mf-ink: #2a1a40;
+  --mf-accent: #1f8a6e;
+  max-width: 40rem;
+  margin: 1.5rem auto;
+  font-size: 1.1rem;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+.mf-tool button {
+  font: inherit;
+  border: 2px solid var(--mf-accent);
+  background: #fff;
+  color: var(--mf-ink);
+  border-radius: 0.6rem;
+  cursor: pointer;
+  min-height: 2.6rem;
+  padding: 0 0.9rem;
+}
+.mf-tool button[aria-pressed="true"] { background: var(--mf-accent); color: #fff; }
+.mf-board {
+  background: linear-gradient(#e3f5ee, #f7fcfa);
+  border-radius: 1rem;
+  padding: 0.9rem 0.7rem 1rem;
+  text-align: center;
+}
+.mf-picture { display: block; width: 100%; height: 320px; }
+.mf-status { margin: 0.5rem 0 0.6rem; font-weight: 700; color: var(--mf-ink); min-height: 1.5em; }
+.mf-controls { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.7rem; }
+.mf-tool .mf-play {
+  min-height: 3.2rem; padding: 0 2rem; font-size: 1.3rem; font-weight: 700;
+  background: var(--mf-accent); color: #fff; box-shadow: 0 4px 0 #125643;
+}
+.mf-tool .mf-play[aria-pressed="true"] { background: #fff; color: var(--mf-ink); }
+.mf-presets { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.35rem; margin-top: 0.8rem; }
+.mf-tool .mf-presets button { font-size: 0.95rem; min-height: 2.3rem; padding: 0 0.7rem; }
+.mf-settings { display: grid; gap: 0.5rem; margin-top: 0.5rem; }
+.mf-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; }
+.mf-label { font-weight: 600; margin-right: 0.25rem; min-width: 7.5rem; }
+@media (max-width: 575.98px) { .mf-label { flex-basis: 100%; } }
+</style>
+```
+
+## Settings
+
+```{=html}
+<div id="mf-options" class="mf-tool mf-settings">
+  <div class="mf-row" role="group" aria-label="Note">
+    <span class="mf-label">Note</span>
+    <button type="button" data-note="c2">Low C (C2)</button>
+    <button type="button" data-note="c3">C3</button>
+    <button type="button" data-note="c4">Middle C (C4)</button>
+  </div>
+  <div class="mf-row" role="group" aria-label="Harmonics">
+    <span class="mf-label">Harmonics</span>
+    <button type="button" data-shape="falling">Getting quieter</button>
+    <button type="button" data-shape="equal">All as loud</button>
+  </div>
+</div>
+<script src="../games/phone-audio.js"></script>
+<script src="missing-fundamental.js"></script>
+```
+
+- **Note** is the note whose harmonics play: low C, two octaves below
+  middle C, the C an octave below middle C, or middle C itself.
+- **Harmonics** get quieter as they go up, the second half as loud as the
+  first, the third a third as loud, roughly as on a bowed string; or all play as loud as
+  each other.
+- The page remembers these settings on this device.
+
+## How to Use It
+
+Press **Play**, or the space bar, to hear a note made of its first ten
+harmonics. Tap a bar to turn that harmonic off or on while it plays, or
+use the buttons under **Play**. **Take away one by one** starts with all
+ten and turns off the first, then the second, and so on to the fifth, two
+seconds apart.
+
+Listen to how high the note is as the harmonics go. The sound gets thinner
+and brighter, but the note stays the same C, even with its first harmonic,
+the C itself, gone. Then press **Only 1** to hear that first harmonic on
+its own, and compare.
+
+## What You Are Hearing
+
+Every note on an instrument is a stack of harmonics, at 1, 2, 3, 4 and more
+times the note's frequency. The first harmonic, the lowest, is called the
+**fundamental**, and it is the note's name. For C3 the harmonics are 131,
+262, 392, 523 vibrations a second and so on, each 131 apart.
+
+Take the 131 away and the others are still 131 apart, and the wave they
+make together still repeats 131 times a second. The picture shows this:
+with harmonic 1 off, the wave changes shape, but it still repeats at the
+same grey lines. Your ear and brain hear how often the wave repeats, and
+work out the note whose harmonics these must be, so you hear C3 even
+though nothing is vibrating 131 times a second.
+
+**Only 4, 5, 6** plays three harmonics that make a major chord, C5, E5 and
+G5. Some people hear a faint low C under it as well, two octaves down, the
+note those three are harmonics of. [Why Chords Sound Good](../tools/chords.qmd)
+shows how chords come from harmonics.
+
+## Where You Hear It
+
+A phone's speaker is too small to play a low C2 at all. Try **Only 1** with
+the note set to **Low C (C2)** on a phone: there may be almost nothing to
+hear. Then press **All**, and the low C is back, made from harmonics the
+speaker can play. This is how a bass line comes through on a phone or a
+laptop.
+
+Old telephones only carried frequencies above about 300 vibrations a second,
+higher than the lowest notes of most voices, and voices still sounded as low
+as they are. Some pipe organs play a very low note without its pipe, which
+would be nearly 10 metres long, by sounding two shorter pipes whose harmonics
+imply it.
+
+The [Harmonics Overview](../tools/harmonics-overview.qmd) shows the
+harmonics of real instruments, and [Shepard Tone](shepard-tone.qmd) is
+another trick the ear plays with tones an octave apart.

@@ -38,9 +38,19 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 | Shepard Tone (Curiosities) | Eight octaves of one note climbing or falling together, the middle loud and the ends silent, so the sound seems to rise forever; steps or a glide, any speed, Play loops until Stop; the trick can be turned off to hear the jump |
 | Möbius Chords (Curiosities) | A map of all 78 two-note chords, middle pitch left to right and the step between the notes bottom to top, whose ends join upside down; tap or slide to hear chords, arrows move either note or both, Walk loops round the strip; the same map drawn as a turning Möbius strip |
 | Risset Rhythm (Curiosities) | Four beats, each twice as fast as the last, speeding up or slowing down together on a loudness hill, so the beat seems to speed up forever; drum, wood block or click; Play loops until Stop; the trick can be turned off |
+| Missing Fundamental (Curiosities) | A note as its first ten harmonics, each tapped on or off while it plays, with the wave they make; without harmonic 1 the wave still repeats at the note's frequency and the note is still heard; presets, Take away one by one, C2, C3 or C4 |
 
 ## Status
 
+- **2026-12-14, Missing Fundamental; the four Curiosities are up.** The
+  last of the four pages Andy asked for. Ten sine harmonics of C2, C3 or
+  C4, falling as 1/n or all as loud; tap a bar to turn one off or on, or
+  use All, No 1, No 1 2 or 3, Only 4 5 6 (a major chord implying a low C)
+  and Only 1. Take away one by one drops harmonics 1 to 5, two seconds
+  apart. The wave below repeats at the same grey lines with or without
+  harmonic 1. The text covers phone speakers, old telephones and organ
+  pipes, and links to Why Chords Sound Good, the Harmonics Overview and
+  Shepard Tone. Nothing on the four pages has been heard by ear yet.
 - **2026-12-14, Risset Rhythm.** The third Curiosities page, the
   rhythm version of the Shepard tone. Four beats at once, each twice the
   speed of the one below, doubling in speed over a round of 5 to 30
