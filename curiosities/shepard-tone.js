@@ -281,7 +281,7 @@
 
   function drawLayers(x0, w, p) {
     var top = 14, bottom = H - 26, span = bottom - top;
-    var axis = x0 + 18, barMax = w - 70;
+    var axis = x0 + 30, barMax = w - 82;
     var yOf = function (x) { return bottom - span * x / LAYERS; };
     // the loudness hill, lying on its side
     cx.beginPath();
@@ -304,11 +304,15 @@
     cx.font = '600 11px system-ui, sans-serif';
     cx.textAlign = 'left';
     cx.textBaseline = 'middle';
-    cx.save();
-    cx.translate(x0 + 7, (top + bottom) / 2);
-    cx.rotate(-Math.PI / 2);
+    // the axis: frequency, low at the bottom and high at the top
     cx.textAlign = 'center';
-    cx.fillText('low  ·  how high  ·  high', 0, 0);
+    cx.fillText('high', x0 + 14, top);
+    cx.fillText('low', x0 + 14, bottom);
+    cx.save();
+    cx.translate(x0 + 14, (top + bottom) / 2);
+    cx.rotate(-Math.PI / 2);
+    cx.font = '700 12px system-ui, sans-serif';
+    cx.fillText('Frequency', 0, 0);
     cx.restore();
     var pc = mod(Math.round(p), 12);
     for (var i = 0; i < LAYERS; i++) {
@@ -327,7 +331,7 @@
     cx.textAlign = 'center';
     cx.fillStyle = '#6b5a82';
     cx.font = '600 12px system-ui, sans-serif';
-    cx.fillText('Each octave, and how loud', x0 + w / 2, H - 10);
+    cx.fillText('Loudness →', axis + barMax / 2, H - 10);
   }
 
   function draw() {

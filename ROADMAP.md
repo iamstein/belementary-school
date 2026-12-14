@@ -67,7 +67,8 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
   Stop, Up or Down, steps or a glide, a speed slider; a clock of the twelve
   notes with a count of steps climbed, and the eight octaves as bars on the
   loudness hill; The trick setting plays it with no fading, or one octave
-  alone, to hear the jump.
+  alone, to hear the jump. At Andy's request the bars' axis reads Frequency, low
+  to high, with Loudness along the bottom.
 - **2026-12-13, Bells can ring as another instrument.** At Andy's
   request, a Sound setting on Bells: bells to start with, or piano,
   guitar, trumpet or flute, as in Pitch Quiz. MusicToys takes an optional
