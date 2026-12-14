@@ -81,6 +81,8 @@ screen. On a phone the picture moves to the foot of the page instead. -->
 
 ::: {.home-tiles}
 [[🌀]{.tile-pic} [Shepard Tone]{.tile-name} [A sound that climbs forever]{.tile-note}](curiosities/shepard-tone.qmd){.tile-red}
+
+[[♾️]{.tile-pic} [Möbius Chords]{.tile-name} [Every two-note chord on a twisted strip]{.tile-note}](curiosities/mobius-chords.qmd){.tile-orange}
 :::
 
 ```{=html}

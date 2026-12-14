@@ -36,9 +36,20 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 | Gong Harmonics (Harmonics) | A flat gong: strike it, touch it anywhere, see each partial's pattern of still lines and rings |
 | Bell Harmonics (Harmonics) | A church bell seen from below: strike it, touch its rim to keep some partials, see how each bends the rim |
 | Shepard Tone (Curiosities) | Eight octaves of one note climbing or falling together, the middle loud and the ends silent, so the sound seems to rise forever; steps or a glide, any speed, Play loops until Stop; the trick can be turned off to hear the jump |
+| Möbius Chords (Curiosities) | A map of all 78 two-note chords, middle pitch left to right and the step between the notes bottom to top, whose ends join upside down; tap or slide to hear chords, arrows move either note or both, Walk loops round the strip; the same map drawn as a turning Möbius strip |
 
 ## Status
 
+- **2026-12-14, Möbius Chords.** The second Curiosities page. Each
+  two-note chord is a spot: its middle pitch across, the step between its
+  notes up, the same note at the bottom and an octave at the top, which
+  are the strip's one edge. The map spans six half steps, since the right
+  edge joins the left upside down (E and G♯ becomes G♯ below E). Tap or
+  slide a finger to hear chords, an organ-like made-up tone; move the
+  bottom, top or both notes; Walk goes round twice to come back the right
+  way up. Below, the strip drawn joined and turning, drag to turn it. Rows
+  of one colour are a step and its upside down. Credits Dmitri Tymoczko's
+  2006 paper.
 - **2026-12-14, a Curiosities section, starting with the Shepard Tone.**
   At Andy's request, a new home-page section and navbar menu for sound
   illusions and oddities, just for fun, in `curiosities/`. Andy chose the

@@ -1,0 +1,186 @@
+---
+title: "Möbius Chords"
+toc: false
+resources:
+  - mobius-chords.js
+---
+
+::: {.back-link}
+[← Belementary School](../index.qmd)
+:::
+
+```{=html}
+<div id="mb-tool" class="mb-tool">
+  <div class="mb-board">
+    <canvas class="mb-flat" aria-label="A map of every chord of two notes. Each spot names its two notes, the higher one on top. Further right, both notes are higher; further up, they are further apart, from the same note at the bottom to an octave at the top. Tap a spot to hear it."></canvas>
+    <p class="mb-chord" aria-live="polite"></p>
+    <div class="mb-moves">
+      <div class="mb-move" role="group" aria-label="Move the bottom note">
+        <span>Bottom note</span>
+        <button type="button" data-which="lo" data-by="-1" aria-label="Bottom note down a half step">↓</button>
+        <button type="button" data-which="lo" data-by="1" aria-label="Bottom note up a half step">↑</button>
+      </div>
+      <div class="mb-move" role="group" aria-label="Move the top note">
+        <span>Top note</span>
+        <button type="button" data-which="hi" data-by="-1" aria-label="Top note down a half step">↓</button>
+        <button type="button" data-which="hi" data-by="1" aria-label="Top note up a half step">↑</button>
+      </div>
+      <div class="mb-move" role="group" aria-label="Move both notes">
+        <span>Both</span>
+        <button type="button" data-which="both" data-by="-1" aria-label="Both notes down a half step">↓</button>
+        <button type="button" data-which="both" data-by="1" aria-label="Both notes up a half step">↑</button>
+      </div>
+    </div>
+    <div class="mb-controls">
+      <button type="button" class="mb-walk" aria-pressed="false">▶ Walk</button>
+      <button type="button" class="mb-hear">Hear it again</button>
+    </div>
+    <canvas class="mb-twist" aria-label="The same map with its ends joined upside down, a Möbius strip, turning slowly. Drag it to turn it, and tap a spot to hear it."></canvas>
+    <p class="mb-caption">The same map with its ends joined. Drag it to turn it.</p>
+  </div>
+</div>
+
+<style>
+.mb-tool {
+  --mb-ink: #2a1a40;
+  --mb-accent: #a24bb0;
+  max-width: 42rem;
+  margin: 1.5rem auto;
+  font-size: 1.1rem;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+.mb-tool button {
+  font: inherit;
+  border: 2px solid var(--mb-accent);
+  background: #fff;
+  color: var(--mb-ink);
+  border-radius: 0.6rem;
+  cursor: pointer;
+  min-height: 2.6rem;
+  padding: 0 0.9rem;
+}
+.mb-tool button[aria-pressed="true"] { background: var(--mb-accent); color: #fff; }
+.mb-board {
+  background: linear-gradient(#f6ebf8, #fcf8fd);
+  border-radius: 1rem;
+  padding: 0.8rem 0.6rem 0.9rem;
+  text-align: center;
+}
+.mb-flat { display: block; width: 100%; height: 340px; touch-action: none; }
+.mb-twist { display: block; width: 100%; height: 260px; margin-top: 1rem; touch-action: pan-y; }
+.mb-chord { margin: 0.5rem 0 0.6rem; font-weight: 700; font-size: 1.2rem; color: var(--mb-ink); min-height: 1.5em; }
+.mb-moves { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem 1.1rem; }
+.mb-move { display: flex; align-items: center; gap: 0.3rem; }
+.mb-move span { font-weight: 600; font-size: 0.95rem; margin-right: 0.15rem; }
+.mb-tool .mb-move button { min-width: 2.8rem; padding: 0; font-size: 1.3rem; font-weight: 700; }
+.mb-controls { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.7rem; margin-top: 0.8rem; }
+.mb-tool .mb-walk {
+  min-height: 3.2rem; padding: 0 2rem; font-size: 1.3rem; font-weight: 700;
+  background: var(--mb-accent); color: #fff; box-shadow: 0 4px 0 #6e2e79;
+}
+.mb-tool .mb-walk[aria-pressed="true"] { background: #fff; color: var(--mb-ink); }
+.mb-caption { margin: 0.2rem 0 0; font-size: 0.9rem; color: #6b5a82; }
+.mb-settings { display: grid; gap: 0.5rem; margin-top: 0.5rem; }
+.mb-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; }
+.mb-label { font-weight: 600; margin-right: 0.25rem; min-width: 7.5rem; }
+@media (max-width: 575.98px) { .mb-label { flex-basis: 100%; } }
+</style>
+```
+
+## Settings
+
+```{=html}
+<div id="mb-options" class="mb-tool mb-settings">
+  <div class="mb-row" role="group" aria-label="How Walk moves">
+    <span class="mb-label">Walk moves</span>
+    <button type="button" data-walk="both">Both notes together</button>
+    <button type="button" data-walk="one">One note at a time</button>
+  </div>
+  <div class="mb-row" role="group" aria-label="Note names on the map">
+    <span class="mb-label">Note names</span>
+    <button type="button" data-names="show">Show</button>
+    <button type="button" data-names="hide">Hide</button>
+  </div>
+  <div class="mb-row" role="group" aria-label="Turn the strip by itself">
+    <span class="mb-label">Strip turns</span>
+    <button type="button" data-spin="on">By itself</button>
+    <button type="button" data-spin="off">Only when dragged</button>
+  </div>
+</div>
+<script src="../games/phone-audio.js"></script>
+<script src="mobius-chords.js"></script>
+```
+
+- **Walk moves** both notes up a half step each time, or the bottom note
+  and then the top note, taking turns.
+- **Note names** shows or hides the two names on each spot of the map.
+- **Strip turns** by itself, slowly, or stays still until you drag it.
+- The page remembers these settings on this device.
+
+## How to Use It
+
+Each spot on the map is a chord of two notes, with the higher note's name
+on top. Tap a spot to hear it, or slide your finger across the map to hear
+each chord you pass. The arrow buttons move the bottom note, the top note
+or both a half step at a time. **Walk** keeps moving until you press
+**Stop**.
+
+The map has a place for every pair of notes on a piano keyboard: 12 where a
+note is played with itself, and 66 pairs of different notes, 78 in all.
+Each pair has exactly one spot.
+
+## Reading the Map
+
+Going **up** the map, the two notes are further apart. The bottom row is
+the same note twice, and each row up adds a half step between them: a half
+step, a whole step, a minor third, and so on to an octave on the top row.
+The rows are named on the left.
+
+Going **right**, both notes are higher. Each step to the right is one half
+step higher for the middle of the chord. Moving only one note moves the
+chord on a slant: up and right when the top note goes up, down and right
+when the bottom note goes up.
+
+Rows of the same colour hold a step and the same step upside down. Turn
+a major third, C below E, upside down by moving the C up an octave, and you
+get E below C, a minor sixth. A fourth upside down is a fifth. The tritone,
+six half steps and right in the middle, is its own upside down.
+
+## Why It Is a Möbius Strip
+
+Start on C and E and press **Both ↑** three times: C♯ and F, D and F♯,
+then E♭ and G, the last spot in its row. Press it once more and the chord
+is E and G♯, which would be off the right edge. But E and G♯ already has a
+spot: near the left edge, as G♯ below E, a minor sixth, near the top. The
+map spells G♯ as A♭, its other name. The
+two notes have the same names whichever is on top, so the map only needs
+six half steps from left to right, and its right edge joins onto its left
+edge upside down. The arrows on the two edges show this.
+
+A strip of paper whose ends are joined with a half twist is a Möbius strip,
+and that is what the map is. The picture below the map shows it with the
+ends joined. Press **Walk** to watch: the chord goes once round the strip
+and comes back upside down, and only after a second time round is it back
+the right way up, on C and E, after twelve steps.
+
+A Möbius strip has only one edge. Here the top edge, an octave, and the
+bottom edge, the same note twice, are that one edge, shown in gold: an
+octave is two notes with the same name. Moving one note past the other
+bounces off the edge. Start on a whole step and press **Top note ↓** a
+few times: the chord comes down to the same note twice, then goes back up
+the rows as the top note passes below the bottom one.
+
+## Close Chords Sound Close
+
+Spots that are close on the strip are chords you can reach by moving one
+or both notes only a little. Songs and pieces move from chord to chord
+this way, each voice taking a small step, and the strip shows which chords
+are near each other.
+
+The composer and music theorist Dmitri Tymoczko published this way of
+mapping chords in 2006. Chords of three notes need a space with one more
+direction, which turns out to be a triangular tube whose ends are joined
+with a twist. Major and minor chords sit near its middle, close to each
+other.

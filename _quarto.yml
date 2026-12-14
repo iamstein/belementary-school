@@ -86,6 +86,8 @@ website:
         menu:
           - href: curiosities/shepard-tone.qmd
             text: Shepard Tone
+          - href: curiosities/mobius-chords.qmd
+            text: Möbius Chords
     right:
       - href: explore.qmd
         text: More
