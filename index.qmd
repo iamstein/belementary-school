@@ -77,6 +77,12 @@ screen. On a phone the picture moves to the foot of the page instead. -->
 [[🤝]{.tile-pic} [Chords]{.tile-name} [Why some notes sound good together]{.tile-note}](tools/chords.qmd){.tile-violet}
 :::
 
+## Curiosities
+
+::: {.home-tiles}
+[[🌀]{.tile-pic} [Shepard Tone]{.tile-name} [A sound that climbs forever]{.tile-note}](curiosities/shepard-tone.qmd){.tile-red}
+:::
+
 ```{=html}
 <img class="home-picture-foot" src="images/share.png" width="1200" height="630" alt="Singing bells in a classroom, grandmas, grandpas, grown-ups and babies, learning their notes from a grandma bell at the chalkboard">
 ```

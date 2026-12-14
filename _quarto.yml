@@ -82,6 +82,10 @@ website:
             text: Bell
           - href: tools/chords.qmd
             text: Why Chords Sound Good
+      - text: Curiosities
+        menu:
+          - href: curiosities/shepard-tone.qmd
+            text: Shepard Tone
     right:
       - href: explore.qmd
         text: More

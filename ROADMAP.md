@@ -35,9 +35,19 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 | Drum Harmonics (Harmonics) | A drumhead from above: strike it, touch it anywhere, see each partial's pattern, with the rim always still |
 | Gong Harmonics (Harmonics) | A flat gong: strike it, touch it anywhere, see each partial's pattern of still lines and rings |
 | Bell Harmonics (Harmonics) | A church bell seen from below: strike it, touch its rim to keep some partials, see how each bends the rim |
+| Shepard Tone (Curiosities) | Eight octaves of one note climbing or falling together, the middle loud and the ends silent, so the sound seems to rise forever; steps or a glide, any speed, Play loops until Stop; the trick can be turned off to hear the jump |
 
 ## Status
 
+- **2026-12-14, a Curiosities section, starting with the Shepard Tone.**
+  At Andy's request, a new home-page section and navbar menu for sound
+  illusions and oddities, just for fun, in `curiosities/`. Andy chose the
+  name over Oddities. Planned in this order: Shepard Tone, Möbius Chords,
+  Risset Rhythm, Missing Fundamental. Shepard Tone is up: Play loops until
+  Stop, Up or Down, steps or a glide, a speed slider; a clock of the twelve
+  notes with a count of steps climbed, and the eight octaves as bars on the
+  loudness hill; The trick setting plays it with no fading, or one octave
+  alone, to hear the jump.
 - **2026-12-13, Bells can ring as another instrument.** At Andy's
   request, a Sound setting on Bells: bells to start with, or piano,
   guitar, trumpet or flute, as in Pitch Quiz. MusicToys takes an optional

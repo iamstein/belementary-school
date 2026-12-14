@@ -1,0 +1,146 @@
+---
+title: "Shepard Tone"
+toc: false
+resources:
+  - shepard-tone.js
+---
+
+::: {.back-link}
+[← Belementary School](../index.qmd)
+:::
+
+```{=html}
+<div id="sh-tool" class="sh-tool">
+  <div class="sh-board">
+    <canvas class="sh-picture" aria-label="On the left, a clock of the twelve notes with a hand pointing to the note playing. On the right, the eight octaves of the sound, each a bar as long as it is loud, climbing together."></canvas>
+    <div class="sh-controls">
+      <button type="button" class="sh-play" aria-pressed="false">▶ Play</button>
+      <div class="sh-dir" role="group" aria-label="Which way">
+        <button type="button" data-dir="up">↑ Up</button>
+        <button type="button" data-dir="down">↓ Down</button>
+      </div>
+    </div>
+    <label class="sh-speed-row"><span>Slow</span>
+      <input class="sh-speed" type="range" min="1" max="9" step="1" value="5" aria-label="Speed">
+      <span>Fast</span></label>
+  </div>
+</div>
+
+<style>
+.sh-tool {
+  --sh-ink: #2a1a40;
+  --sh-accent: #5a4fcf;
+  max-width: 40rem;
+  margin: 1.5rem auto;
+  font-size: 1.1rem;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+.sh-tool button {
+  font: inherit;
+  border: 2px solid var(--sh-accent);
+  background: #fff;
+  color: var(--sh-ink);
+  border-radius: 0.6rem;
+  cursor: pointer;
+  min-height: 2.6rem;
+  padding: 0 0.9rem;
+}
+.sh-tool button[aria-pressed="true"] { background: var(--sh-accent); color: #fff; }
+.sh-board {
+  background: linear-gradient(#ece9fb, #f9f8fe);
+  border-radius: 1rem;
+  padding: 0.9rem 0.7rem 1rem;
+  text-align: center;
+}
+.sh-picture { display: block; width: 100%; height: 260px; }
+.sh-controls { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.7rem; margin-top: 0.6rem; }
+.sh-dir { display: flex; gap: 0.35rem; }
+.sh-tool .sh-play {
+  min-height: 3.2rem; padding: 0 2rem; font-size: 1.3rem; font-weight: 700;
+  background: var(--sh-accent); color: #fff; box-shadow: 0 4px 0 #3a3096;
+}
+.sh-tool .sh-play[aria-pressed="true"] { background: #fff; color: var(--sh-ink); }
+.sh-speed-row { display: flex; align-items: center; justify-content: center; gap: 0.6rem; margin: 0.8rem 0 0; font-size: 0.95rem; color: #5a4d70; }
+.sh-speed { width: 100%; max-width: 18rem; accent-color: var(--sh-accent); }
+.sh-settings { display: grid; gap: 0.5rem; margin-top: 0.5rem; }
+.sh-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; }
+.sh-label { font-weight: 600; margin-right: 0.25rem; min-width: 7.5rem; }
+@media (max-width: 575.98px) { .sh-label { flex-basis: 100%; } }
+</style>
+```
+
+## Settings
+
+```{=html}
+<div id="sh-options" class="sh-tool sh-settings">
+  <div class="sh-row" role="group" aria-label="How it moves">
+    <span class="sh-label">Moves in</span>
+    <button type="button" data-move="steps">Steps</button>
+    <button type="button" data-move="glide">A glide</button>
+  </div>
+  <div class="sh-row" role="group" aria-label="The trick">
+    <span class="sh-label">The trick</span>
+    <button type="button" data-trick="on">On</button>
+    <button type="button" data-trick="flat">No fading</button>
+    <button type="button" data-trick="one">One octave alone</button>
+  </div>
+</div>
+<script src="../games/phone-audio.js"></script>
+<script src="shepard-tone.js"></script>
+```
+
+- **Moves in** steps, a half step at a time like a scale on the piano, or a
+  smooth glide like a siren.
+- **The trick** is on to start with. **No fading** plays four of the octaves
+  equally loud, so you hear the top one vanish and a low one appear.
+  **One octave alone** plays a single tone, which climbs one octave and then
+  jumps back down.
+- The page remembers these settings, the direction and the speed on this
+  device.
+
+## How to Use It
+
+Press **Play**, or the space bar, and the sound climbs until you press
+**Stop**. Press **↓ Down** to make it fall instead, and move the slider to
+make it faster or slower. Listen for a while and try to say where the top
+is. There isn't one: after twelve steps the sound is back where it started,
+and it keeps going.
+
+## How the Trick Works
+
+The sound is one note played in eight octaves at once, from very low to very
+high, all moving together. The bars on the right show them. The octaves in
+the middle are loud, and the ones near the top and the bottom fade to
+nothing, following the shaded hill.
+
+As the sound climbs, every octave moves up. The top one fades as it climbs,
+and once it is too quiet to hear it drops to the bottom, where it is also
+too quiet to hear. There it starts climbing again, getting louder as it
+reaches the middle. At every moment, most of what you hear is going up, and
+the one octave that jumps down is silent when it jumps.
+
+Turn **The trick** to **No fading** or **One octave alone** to hear the
+jump that the fading hides.
+
+## Two Parts of a Note
+
+A note has two parts that the ear hears separately. One is its name, which
+comes round again every twelve half steps: the clock on the left. The other
+is how high it is, which octave. A C on the piano sounds like every other C,
+and also higher or lower than the others. The Shepard tone keeps moving
+round the clock of names, but because it is every octave at once, it has no
+single height. The ear hears the name change and fills in "higher" each
+time.
+
+## Where It Comes From
+
+The stepping version is named after Roger Shepard, a psychologist, who made
+it in 1964. The composer Jean-Claude Risset made the gliding version a few
+years later. Film scores use it to build tension that never resolves, and
+the endless staircase in Super Mario 64 plays it while you climb.
+
+It is the sound version of a barber's pole, whose stripes seem to rise
+forever, and of M. C. Escher's drawing *Ascending and Descending*, of monks
+on a staircase that goes up all the way round.
