@@ -141,7 +141,8 @@
   function choose(c, step) {
     if (step) {
       trail.push(c);
-      if (trail.length > 25) { trail.shift(); }
+      // one time round, twice, is 12 steps moving both notes and 24 moving one
+      while (trail.length > (settings.walk === 'one' ? 25 : 13)) { trail.shift(); }
     } else {
       trail = [c];
     }
@@ -227,6 +228,10 @@
     fx.stroke();
   }
 
+  /* How strongly step i of the line is drawn: the newest fully, the
+     oldest faintly. */
+  function age(i) { return 0.2 + 0.8 * (i - 1) / Math.max(1, trail.length - 2); }
+
   /* The line from chord a to chord b in pieces on the map: one straight
      piece, or two where the step goes off one edge and comes back on the
      other, upside down. */
@@ -279,8 +284,9 @@
     fx.strokeStyle = '#2a1a40';
     fx.lineWidth = 4;
     fx.lineCap = 'round';
-    fx.globalAlpha = 0.8;
     for (var i = 1; i < trail.length; i++) {
+      // older steps fade, so the line shows which way it went
+      fx.globalAlpha = 0.85 * age(i);
       joins(trail[i - 1], trail[i]).forEach(function (seg) {
         fx.beginPath();
         fx.moveTo(fg.x(seg[0].m), fg.y(seg[0].y));
@@ -407,11 +413,31 @@
     return odd;
   }
 
-  /* How a mark on the strip at m, y shows: 'hidden' behind it, 'front' on
-     the side facing the viewer, or 'back', seen through the paper. */
+  /* The piece of the strip a mark at m, y lies on, as column and row of
+     the pieces, taking a mark past either end back onto the strip. */
+  function pieceAt(m, y) {
+    if (m >= LEFT + WIDTH) { m -= WIDTH; y = 12 - y; }
+    if (m < LEFT) { m += WIDTH; y = 12 - y; }
+    return { i: Math.min(NU - 1, Math.floor((m - LEFT) / WIDTH * NU)), j: Math.min(NV - 1, Math.floor(y / 12 * NV)) };
+  }
+  /* Whether a piece is the mark's own piece or touches it, across the join
+     too, where the rows come back upside down. */
+  function nextTo(it, at) {
+    var di = Math.abs(it.i - at.i);
+    if (di <= 2 && Math.abs(it.j - at.j) <= 1) { return true; }
+    return NU - di <= 2 && Math.abs(it.j - (NV - 1 - at.j)) <= 1;
+  }
+
+  /* How a mark on the strip at m, y shows: 'hidden' behind another part of
+     the strip, 'front' on the side facing the viewer, or 'back', seen
+     through the paper. The mark's own piece and those next to it never
+     hide it, however steeply they are seen. */
   function seen(m, y, p, pieces) {
-    if (pieces.some(function (it) { return it.d < p.d - 0.06 && inside(it.pts, p.sx, p.sy); })) { return 'hidden'; }
-    return frontShows(p, point(m + 0.01, y), point(m, y + 0.02)).front ? 'front' : 'back';
+    var at = pieceAt(m, y);
+    if (pieces.some(function (it) { return it.d < p.d - 0.02 && !nextTo(it, at) && inside(it.pts, p.sx, p.sy); })) {
+      return 'hidden';
+    }
+    return frontShows(point(m, y), point(m + 0.01, y), point(m, y + 0.02)).front ? 'front' : 'back';
   }
 
   var shownSpots = [];
@@ -427,7 +453,7 @@
       for (j = 0; j < NV; j++) {
         var a = grid[i][j], b = grid[i + 1][j], c = grid[i + 1][j + 1], d = grid[i][j + 1];
         var f = frontShows(a, b, d);
-        pieces.push({ d: (a.d + b.d + c.d + d.d) / 4, pts: [a, b, c, d], front: f.front, face: f.face,
+        pieces.push({ i: i, j: j, d: (a.d + b.d + c.d + d.d) / 4, pts: [a, b, c, d], front: f.front, face: f.face,
                       edge: j === 0 ? [a, b] : j === NV - 1 ? [d, c] : null });
       }
     }
@@ -501,14 +527,15 @@
   function drawTrail3d(pieces) {
     var runs = [], run = null;
     for (var i = 1; i < trail.length; i++) {
-      joins(trail[i - 1], trail[i]).forEach(function (seg) {
+      // in the joined strip a step over the join is one piece, a to b past the end
+      [joins(trail[i - 1], trail[i])[0]].forEach(function (seg) {
         var a = seg[0], b = seg[1], prev = point(a.m, a.y);
         run = null;
         for (var k = 1; k <= 8; k++) {
           var m = a.m + (b.m - a.m) * k / 8, y = a.y + (b.y - a.y) * k / 8, p = point(m, y);
           var mid = { sx: (prev.sx + p.sx) / 2, sy: (prev.sy + p.sy) / 2, d: (prev.d + p.d) / 2 };
           var how = seen(m, y, mid, pieces);
-          if (!run || run.how !== how) { run = { how: how, pts: [prev] }; runs.push(run); }
+          if (!run || run.how !== how) { run = { how: how, pts: [prev], age: age(i) }; runs.push(run); }
           run.pts.push(p);
           prev = p;
         }
@@ -520,7 +547,7 @@
     tx.strokeStyle = '#2a1a40';
     runs.forEach(function (r) {
       if (r.how === 'hidden') { return; }
-      tx.globalAlpha = r.how === 'front' ? 0.85 : 0.3;
+      tx.globalAlpha = (r.how === 'front' ? 0.9 : 0.35) * r.age;
       tx.beginPath();
       tx.moveTo(r.pts[0].sx, r.pts[0].sy);
       for (var k = 1; k < r.pts.length; k++) { tx.lineTo(r.pts[k].sx, r.pts[k].sy); }

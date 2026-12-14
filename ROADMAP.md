@@ -42,6 +42,14 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
+- **2026-12-14, Möbius Chords: the line drawn whole.** Andy saw the line
+  on the strip broken into dashes and gaps. Two faults: a mark's own piece
+  of strip, seen at a slant, counted as covering it; and the line's side
+  was always taken as the back, so it was drawn faint. Now only other
+  parts of the strip hide a mark, a step over the join is drawn once, the
+  line fades from newest to oldest, and it keeps one walk round twice (12
+  steps, or 24 moving one note). The page says why the walk looks like two
+  lines: one line round twice.
 - **2026-12-14, Missing Fundamental: middle C first, C5 and C6, and
   vibrato.** Andy found the sound strange, not like one note. Middle C is
   now the first note (settings kept under a new name, so the old C3 choice

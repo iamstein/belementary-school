@@ -164,7 +164,11 @@ A strip of paper whose ends are joined with a half twist is a Möbius strip,
 and that is what the map is. The picture below the map shows it with the
 ends joined. Press **Walk** to watch: the chord goes once round the strip
 and comes back upside down, and only after a second time round is it back
-the right way up, on C and E, after twelve steps.
+the right way up, on C and E, after twelve steps. On the joined strip that
+walk draws one line that goes round twice before it meets itself, so it
+looks like two lines side by side: one through the major thirds, one
+through the minor sixths. The line fades from the newest step to the
+oldest, so you can follow which way it went.
 
 The joined picture is drawn as if the map were printed on the front of a
 paper strip, coloured purple, with an orange back. Follow the purple round
