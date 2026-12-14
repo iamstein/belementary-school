@@ -42,6 +42,14 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
+- **2026-12-14, Missing Fundamental: middle C first, C5 and C6, and
+  vibrato.** Andy found the sound strange, not like one note. Middle C is
+  now the first note (settings kept under a new name, so the old C3 choice
+  does not carry over), with C2 to C6 offered. A Vibrato setting, on to
+  start with, wobbles every harmonic's pitch together by 14 cents five
+  times a second, which helps the ear hear them as one note. A new section
+  says why steady sine tones sound electronic and why recordings of real
+  instruments cannot be used. Not heard by ear.
 - **2026-12-14, Möbius Chords is easier to read.** At Andy's request:
   the strip turns any way when dragged (sideways turns, up and down tips),
   and turns by itself about its own middle; a line joins the chords

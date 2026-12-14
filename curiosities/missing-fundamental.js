@@ -12,9 +12,10 @@
 (function () {
   'use strict';
 
-  var STORE = 'missing-fundamental-1';
+  var STORE = 'missing-fundamental-2';   // 2: middle C became the first note
   var COUNT = 10;
-  var NOTES = { c2: 36, c3: 48, c4: 60 };
+  var NOTES = { c2: 36, c3: 48, c4: 60, c5: 72, c6: 84 };
+  var WOBBLE_CENTS = 14;                  // how far the vibrato swings, the same for every harmonic
   var NAMES = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
   var COLORS = ['#e0352b', '#e8622a', '#f08c25', '#f5b51f', '#f2d91c', '#8cc63f',
                 '#3fae5a', '#1fa39a', '#2b7fc4', '#6c4fb5', '#a24bb0', '#e0679f'];
@@ -54,7 +55,8 @@
   var saved = {};
   try { saved = JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { saved = {}; }
   var settings = {
-    note: NOTES[saved.note] ? saved.note : 'c3',
+    note: NOTES[saved.note] ? saved.note : 'c4',
+    wobble: saved.wobble === 'off' ? 'off' : 'on',
     shape: saved.shape === 'equal' ? 'equal' : 'falling'
   };
   function save() {
@@ -66,7 +68,7 @@
 
   /* ---------- Sound ---------- */
 
-  var audio = null, voices = null, running = false;
+  var audio = null, voices = null, wobble = null, running = false;
   function getAudio() {
     var ctx = window.PhoneAudio && window.PhoneAudio.context();
     if (!ctx) { return null; }
@@ -94,6 +96,7 @@
       v.osc.frequency.setTargetAtTime(f * hh, t, 0.01);
       v.gain.gain.setTargetAtTime(level(hh), t, 0.03);
     });
+    if (wobble) { wobble.depth.gain.setTargetAtTime(settings.wobble === 'on' ? WOBBLE_CENTS : 0, t, 0.05); }
   }
 
   function start() {
@@ -102,12 +105,21 @@
     var go = function () {
       if (running) { return; }
       var t = a.ctx.currentTime, f = freqOf(NOTES[settings.note]);
+      // one slow wobble moves every harmonic's pitch together, by the same
+      // share, so the ear hears them as one note
+      var lfo = a.ctx.createOscillator(), depth = a.ctx.createGain();
+      lfo.frequency.value = 5.2;
+      depth.gain.value = settings.wobble === 'on' ? WOBBLE_CENTS : 0;
+      lfo.connect(depth);
+      lfo.start(t);
+      wobble = { lfo: lfo, depth: depth };
       voices = [];
       for (var hh = 1; hh <= COUNT; hh++) {
         var osc = a.ctx.createOscillator(), g = a.ctx.createGain();
         osc.type = 'sine';
         osc.frequency.value = f * hh;
         g.gain.value = level(hh);
+        depth.connect(osc.detune);
         osc.connect(g);
         g.connect(a.out);
         osc.start(t);
@@ -133,6 +145,8 @@
     audio.out.gain.setValueAtTime(audio.out.gain.value, t);
     audio.out.gain.linearRampToValueAtTime(0, t + 0.08);
     old.forEach(function (v) { try { v.osc.stop(t + 0.1); } catch (e) { /* stopped */ } });
+    try { wobble.lfo.stop(t + 0.1); } catch (e) { /* stopped */ }
+    wobble = null;
     voices = null;
     showPlay();
   }
@@ -288,7 +302,7 @@
   }
   function showSettings() {
     if (!options) { return; }
-    ['note', 'shape'].forEach(function (key) {
+    ['note', 'shape', 'wobble'].forEach(function (key) {
       options.querySelectorAll('[data-' + key + ']').forEach(function (b) {
         b.setAttribute('aria-pressed', String(b.dataset[key] === settings[key]));
       });
@@ -310,7 +324,7 @@
     options.addEventListener('click', function (e) {
       var b = e.target.closest('button');
       if (!b) { return; }
-      var key = ['note', 'shape'].filter(function (k) { return b.dataset[k]; })[0];
+      var key = ['note', 'shape', 'wobble'].filter(function (k) { return b.dataset[k]; })[0];
       if (!key) { return; }
       settings[key] = b.dataset[key];
       save();

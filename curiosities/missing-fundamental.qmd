@@ -79,25 +79,35 @@ resources:
 <div id="mf-options" class="mf-tool mf-settings">
   <div class="mf-row" role="group" aria-label="Note">
     <span class="mf-label">Note</span>
-    <button type="button" data-note="c2">Low C (C2)</button>
+    <button type="button" data-note="c2">C2</button>
     <button type="button" data-note="c3">C3</button>
     <button type="button" data-note="c4">Middle C (C4)</button>
+    <button type="button" data-note="c5">C5</button>
+    <button type="button" data-note="c6">C6</button>
   </div>
   <div class="mf-row" role="group" aria-label="Harmonics">
     <span class="mf-label">Harmonics</span>
     <button type="button" data-shape="falling">Getting quieter</button>
     <button type="button" data-shape="equal">All as loud</button>
   </div>
+  <div class="mf-row" role="group" aria-label="Vibrato">
+    <span class="mf-label">Vibrato</span>
+    <button type="button" data-wobble="on">On</button>
+    <button type="button" data-wobble="off">Off</button>
+  </div>
 </div>
 <script src="../games/phone-audio.js"></script>
 <script src="missing-fundamental.js"></script>
 ```
 
-- **Note** is the note whose harmonics play: low C, two octaves below
-  middle C, the C an octave below middle C, or middle C itself.
+- **Note** is the C whose harmonics play, from C2, two octaves below
+  middle C, to C6, two octaves above. Middle C is the first choice.
 - **Harmonics** get quieter as they go up, the second half as loud as the
   first, the third a third as loud, roughly as on a bowed string; or all play as loud as
   each other.
+- **Vibrato** makes the note wobble slightly in pitch, about five times a
+  second, as a singer's or a violinist's does. Every harmonic wobbles
+  together.
 - The page remembers these settings on this device.
 
 ## How to Use It
@@ -117,25 +127,43 @@ its own, and compare.
 
 Every note on an instrument is a stack of harmonics, at 1, 2, 3, 4 and more
 times the note's frequency. The first harmonic, the lowest, is called the
-**fundamental**, and it is the note's name. For C3 the harmonics are 131,
-262, 392, 523 vibrations a second and so on, each 131 apart.
+**fundamental**, and it is the note's name. For middle C the harmonics
+are 262, 523, 785, 1047 vibrations a second and so on, each 262 apart.
 
-Take the 131 away and the others are still 131 apart, and the wave they
-make together still repeats 131 times a second. The picture shows this:
+Take the 262 away and the others are still 262 apart, and the wave they
+make together still repeats 262 times a second. The picture shows this:
 with harmonic 1 off, the wave changes shape, but it still repeats at the
 same grey lines. Your ear and brain hear how often the wave repeats, and
-work out the note whose harmonics these must be, so you hear C3 even
-though nothing is vibrating 131 times a second.
+work out the note whose harmonics these must be, so you hear middle C even
+though nothing is vibrating 262 times a second.
 
 **Only 4, 5, 6** plays three harmonics that make a major chord, C5, E5 and
 G5. Some people hear a faint low C under it as well, two octaves down, the
 note those three are harmonics of. [Why Chords Sound Good](../tools/chords.qmd)
 shows how chords come from harmonics.
 
+## Why It Can Sound Strange
+
+Ten sine tones that never change sound like an electronic organ rather
+than an instrument, and they can sound like a chord of separate tones
+instead of one note. Real instruments are never that steady: a note starts
+with a bow, a breath or a pluck, and its pitch wobbles a little. When every
+harmonic wobbles together, the ear takes them to be one sound, which is why
+**Vibrato** is on to start with. Turn it off to compare.
+
+Taking harmonics away also changes the note's colour, thinner and more
+nasal, like a voice through a cheap speaker, even while the note's name
+stays the same. Listen for which C it is, not for how it sounds.
+
+The higher notes spread the harmonics further apart. With C5 and C6, try
+**No 1** and listen for whether you still hear the same C. A recording of a
+real instrument cannot have one harmonic taken out, which is why the page
+makes its notes from sine tones.
+
 ## Where You Hear It
 
 A phone's speaker is too small to play a low C2 at all. Try **Only 1** with
-the note set to **Low C (C2)** on a phone: there may be almost nothing to
+the note set to **C2** on a phone: there may be almost nothing to
 hear. Then press **All**, and the low C is back, made from harmonics the
 speaker can play. This is how a bass line comes through on a phone or a
 laptop.
