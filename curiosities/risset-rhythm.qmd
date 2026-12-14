@@ -1,0 +1,135 @@
+---
+title: "Risset Rhythm"
+toc: false
+resources:
+  - risset-rhythm.js
+---
+
+::: {.back-link}
+[← Belementary School](../index.qmd)
+:::
+
+```{=html}
+<div id="rr-tool" class="rr-tool">
+  <div class="rr-board">
+    <canvas class="rr-picture" aria-label="Every hit of the last three seconds as a dot, placed up or down by how fast its beat is, and bigger the louder it is. The dots drift upward as the beats speed up."></canvas>
+    <div class="rr-controls">
+      <button type="button" class="rr-play" aria-pressed="false">▶ Play</button>
+      <div class="rr-dir" role="group" aria-label="Which way">
+        <button type="button" data-dir="faster">Faster</button>
+        <button type="button" data-dir="slower">Slower</button>
+      </div>
+    </div>
+    <label class="rr-speed-row"><span>Gently</span>
+      <input class="rr-speed" type="range" min="1" max="9" step="1" value="5" aria-label="How quickly it speeds up">
+      <span>Quickly</span></label>
+  </div>
+</div>
+
+<style>
+.rr-tool {
+  --rr-ink: #2a1a40;
+  --rr-accent: #d0661a;
+  max-width: 40rem;
+  margin: 1.5rem auto;
+  font-size: 1.1rem;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+.rr-tool button {
+  font: inherit;
+  border: 2px solid var(--rr-accent);
+  background: #fff;
+  color: var(--rr-ink);
+  border-radius: 0.6rem;
+  cursor: pointer;
+  min-height: 2.6rem;
+  padding: 0 0.9rem;
+}
+.rr-tool button[aria-pressed="true"] { background: var(--rr-accent); color: #fff; }
+.rr-board {
+  background: linear-gradient(#fdf0e2, #fffaf4);
+  border-radius: 1rem;
+  padding: 0.9rem 0.7rem 1rem;
+  text-align: center;
+}
+.rr-picture { display: block; width: 100%; height: 240px; }
+.rr-controls { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.7rem; margin-top: 0.6rem; }
+.rr-dir { display: flex; gap: 0.35rem; }
+.rr-tool .rr-play {
+  min-height: 3.2rem; padding: 0 2rem; font-size: 1.3rem; font-weight: 700;
+  background: var(--rr-accent); color: #fff; box-shadow: 0 4px 0 #8f420c;
+}
+.rr-tool .rr-play[aria-pressed="true"] { background: #fff; color: var(--rr-ink); }
+.rr-speed-row { display: flex; align-items: center; justify-content: center; gap: 0.6rem; margin: 0.8rem 0 0; font-size: 0.95rem; color: #6b5640; }
+.rr-speed { width: 100%; max-width: 18rem; accent-color: var(--rr-accent); }
+.rr-settings { display: grid; gap: 0.5rem; margin-top: 0.5rem; }
+.rr-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; }
+.rr-label { font-weight: 600; margin-right: 0.25rem; min-width: 7.5rem; }
+@media (max-width: 575.98px) { .rr-label { flex-basis: 100%; } }
+</style>
+```
+
+## Settings
+
+```{=html}
+<div id="rr-options" class="rr-tool rr-settings">
+  <div class="rr-row" role="group" aria-label="Sound">
+    <span class="rr-label">Sound</span>
+    <button type="button" data-sound="drum">Drum</button>
+    <button type="button" data-sound="woodblock">Wood block</button>
+    <button type="button" data-sound="click">Click</button>
+  </div>
+  <div class="rr-row" role="group" aria-label="The trick">
+    <span class="rr-label">The trick</span>
+    <button type="button" data-trick="on">On</button>
+    <button type="button" data-trick="flat">No fading</button>
+    <button type="button" data-trick="one">One beat alone</button>
+  </div>
+</div>
+<script src="../games/phone-audio.js"></script>
+<script src="risset-rhythm.js"></script>
+```
+
+- **Sound** is the drum or wood block from Rhythm Quiz, or a made-up click.
+- **The trick** is on to start with. **No fading** plays two of the beats
+  equally loud, so you hear the fast one vanish and a slow one appear.
+  **One beat alone** plays a single beat, which speeds up to twice as fast
+  and then drops back.
+- The page remembers these settings, the direction and the slider on this
+  device.
+
+## How to Use It
+
+Press **Play**, or the space bar, and the beat speeds up until you press
+**Stop**. Press **Slower** to make it slow down instead. The slider sets
+how quickly it changes: gently, taking half a minute to get twice as fast,
+or quickly, taking five seconds. Tap along with it and notice that you
+never have to tap faster than you can.
+
+## How the Trick Works
+
+Four beats play at once, each twice as fast as the one below it, and all of
+them speed up together. The picture shows each hit as a dot, high for a
+fast beat and low for a slow one, and bigger when it is louder. The middle
+beats are loud. The fastest beat fades out as it speeds up, and the
+slowest fades in, following the shaded hill on the left.
+
+By the time each beat is twice as fast as when it started, the fastest has
+faded to nothing and stops, and each of the others is now going exactly as
+fast as the one above it was at the start. So the sound is back where it
+began, and the speeding up goes on. In the picture the rows of dots drift
+upward, the top row fades away, and a new row fades in at the bottom.
+
+Turn **The trick** to **No fading** or **One beat alone** to hear the drop
+that the fading hides.
+
+## Where It Comes From
+
+It is named after Jean-Claude Risset, the composer who also made the
+gliding [Shepard tone](shepard-tone.qmd). The two are the same trick: a
+beat twice as fast is like a note an octave higher, a sound vibrating twice
+as fast. If a beat really did keep speeding up, at about 20 hits a second
+it would stop sounding like a beat and turn into a low hum, a note of its
+own.

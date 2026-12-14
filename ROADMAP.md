@@ -37,9 +37,18 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 | Bell Harmonics (Harmonics) | A church bell seen from below: strike it, touch its rim to keep some partials, see how each bends the rim |
 | Shepard Tone (Curiosities) | Eight octaves of one note climbing or falling together, the middle loud and the ends silent, so the sound seems to rise forever; steps or a glide, any speed, Play loops until Stop; the trick can be turned off to hear the jump |
 | Möbius Chords (Curiosities) | A map of all 78 two-note chords, middle pitch left to right and the step between the notes bottom to top, whose ends join upside down; tap or slide to hear chords, arrows move either note or both, Walk loops round the strip; the same map drawn as a turning Möbius strip |
+| Risset Rhythm (Curiosities) | Four beats, each twice as fast as the last, speeding up or slowing down together on a loudness hill, so the beat seems to speed up forever; drum, wood block or click; Play loops until Stop; the trick can be turned off |
 
 ## Status
 
+- **2026-12-14, Risset Rhythm.** The third Curiosities page, the
+  rhythm version of the Shepard tone. Four beats at once, each twice the
+  speed of the one below, doubling in speed over a round of 5 to 30
+  seconds (the slider); the slowest fades in and the fastest out, and at
+  the round's end the beats are renumbered. Faster or Slower; drum, wood
+  block or click; The trick setting as on Shepard Tone. The picture plots
+  the last three seconds of hits by speed and loudness. Shepard Tone now
+  links to it.
 - **2026-12-14, Möbius Chords.** The second Curiosities page. Each
   two-note chord is a spot: its middle pitch across, the step between its
   notes up, the same note at the bottom and an octave at the top, which

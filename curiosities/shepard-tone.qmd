@@ -143,4 +143,5 @@ the endless staircase in Super Mario 64 plays it while you climb.
 
 It is the sound version of a barber's pole, whose stripes seem to rise
 forever, and of M. C. Escher's drawing *Ascending and Descending*, of monks
-on a staircase that goes up all the way round.
+on a staircase that goes up all the way round. [Risset Rhythm](risset-rhythm.qmd) does the
+same trick with a beat that seems to speed up forever.

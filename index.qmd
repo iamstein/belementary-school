@@ -83,6 +83,8 @@ screen. On a phone the picture moves to the foot of the page instead. -->
 [[🌀]{.tile-pic} [Shepard Tone]{.tile-name} [A sound that climbs forever]{.tile-note}](curiosities/shepard-tone.qmd){.tile-red}
 
 [[♾️]{.tile-pic} [Möbius Chords]{.tile-name} [Every two-note chord on a twisted strip]{.tile-note}](curiosities/mobius-chords.qmd){.tile-orange}
+
+[[⏩]{.tile-pic} [Risset Rhythm]{.tile-name} [A beat that speeds up forever]{.tile-note}](curiosities/risset-rhythm.qmd){.tile-yellow}
 :::
 
 ```{=html}

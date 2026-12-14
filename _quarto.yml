@@ -88,6 +88,8 @@ website:
             text: Shepard Tone
           - href: curiosities/mobius-chords.qmd
             text: Möbius Chords
+          - href: curiosities/risset-rhythm.qmd
+            text: Risset Rhythm
     right:
       - href: explore.qmd
         text: More
