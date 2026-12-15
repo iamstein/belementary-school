@@ -43,6 +43,12 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
+- **2026-12-14, Möbius Chords uses a wide screen.** At Andy's request,
+  on screens 1000 pixels and wider the tool spreads past the text column
+  (Quarto's column-screen-inset, up to 1400 pixels): the map with the
+  chord, arrow pad and Hear it again beside it, then the turning strip and
+  the three still views in one row. Narrower screens keep the stacked
+  layout, the turning strip full width above the three still ones.
 - **2026-12-14, Möbius Chords reworked from Andy's notes.** The spots
   are split in bell colours, top half the higher note and bottom half the
   lower, matching Pitch Quiz and Bells; moving one note changes one half.

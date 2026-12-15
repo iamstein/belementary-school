@@ -10,9 +10,11 @@ resources:
 :::
 
 ```{=html}
-<div id="mb-tool" class="mb-tool">
+<div id="mb-tool" class="mb-tool column-screen-inset">
   <div class="mb-board">
+    <div class="mb-top">
     <canvas class="mb-flat" aria-label="A map of every chord of two notes. Each spot names its two notes, the higher one on top. Further right, both notes are higher; further up, they are further apart, from the same note at the bottom to an octave at the top. Tap a spot to hear it."></canvas>
+    <div class="mb-panel">
     <p class="mb-chord" aria-live="polite"></p>
     <div class="mb-steps">
       <div class="mb-pad" role="group" aria-label="Step one way on the map">
@@ -31,13 +33,15 @@ resources:
         <button type="button" class="mb-hear">Hear it again</button>
       </div>
     </div>
-    <canvas class="mb-twist" aria-label="The same map with its ends joined upside down, a Möbius strip, turning slowly. Drag it to turn it, and tap a spot to hear it."></canvas>
-    <p class="mb-caption">The same map with its ends joined: light grey on the front, dark grey on the back. Drag it to turn it any way.</p>
-    <div class="mb-stills">
+    </div>
+    </div>
+    <div class="mb-strips">
+      <figure class="mb-turning"><canvas class="mb-twist" aria-label="The same map with its ends joined upside down, a Möbius strip, turning slowly. Drag it to turn it, and tap a spot to hear it."></canvas><figcaption>Turning: drag it to turn it any way</figcaption></figure>
       <figure><canvas class="mb-still" aria-label="The strip seen from above."></canvas><figcaption>From above</figcaption></figure>
       <figure><canvas class="mb-still" aria-label="The strip seen from the side."></canvas><figcaption>From the side</figcaption></figure>
       <figure><canvas class="mb-still" aria-label="The strip seen at a slant, from the other side."></canvas><figcaption>At a slant</figcaption></figure>
     </div>
+    <p class="mb-caption">The same map with its ends joined: light grey on the front, dark grey on the back.</p>
   </div>
 </div>
 
@@ -70,7 +74,7 @@ resources:
   text-align: center;
 }
 .mb-flat { display: block; width: 100%; height: 340px; touch-action: none; }
-.mb-twist { display: block; width: 100%; height: 280px; margin-top: 1rem; touch-action: none; }
+.mb-twist { display: block; width: 100%; height: 280px; touch-action: none; }
 .mb-chord { margin: 0.5rem 0 0.6rem; font-weight: 700; font-size: 1.2rem; color: var(--mb-ink); min-height: 1.5em; }
 .mb-steps { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.8rem 1.4rem; }
 .mb-pad { display: grid; grid-template-columns: 3.2rem 5.6rem 3.2rem; grid-template-rows: repeat(3, 3.2rem); gap: 0.3rem; }
@@ -83,10 +87,23 @@ resources:
 }
 .mb-tool .mb-walk[aria-pressed="true"] { background: #fff; color: var(--mb-ink); }
 .mb-caption { margin: 0.2rem 0 0; font-size: 0.9rem; color: #6b5a82; }
-.mb-stills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.4rem; margin-top: 0.8rem; }
-.mb-stills figure { margin: 0; }
+.mb-panel { margin-top: 0.2rem; }
+/* the turning strip across the top, then the three still ones in a row */
+.mb-strips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.4rem; margin-top: 1rem; }
+.mb-strips figure { margin: 0; }
+.mb-strips .mb-turning { grid-column: 1 / -1; }
 .mb-still { display: block; width: 100%; height: 120px; }
-.mb-stills figcaption { font-size: 0.85rem; color: #6b5a82; }
+.mb-strips figcaption { font-size: 0.85rem; color: #6b5a82; }
+/* on a wide screen: the map with the controls beside it, then all four
+   strips in one row */
+@media (min-width: 1000px) {
+  .mb-tool.column-screen-inset { max-width: 1400px; }
+  .mb-top { display: grid; grid-template-columns: minmax(0, 860px) 19rem; justify-content: center; gap: 1.5rem; align-items: center; }
+  .mb-panel { margin-top: 0; }
+  .mb-panel .mb-steps { flex-direction: column; }
+  .mb-strips { grid-template-columns: repeat(4, 1fr); }
+  .mb-strips .mb-turning { grid-column: auto; }
+}
 .mb-settings { display: grid; gap: 0.5rem; margin-top: 0.5rem; }
 .mb-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; }
 .mb-label { font-weight: 600; margin-right: 0.25rem; min-width: 7.5rem; }

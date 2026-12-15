@@ -496,7 +496,7 @@
   function scene(canvas, view, tall) {
     return { canvas: canvas, cx: canvas.getContext('2d'), W: 0, H: 0, view: view, tall: tall, spots: [] };
   }
-  var main = scene(twist, times(turnX(0.62), turnZ(0.6)), function (w) { return Math.min(400, Math.max(270, w * 0.7)); });
+  var main = scene(twist, times(turnX(0.62), turnZ(0.6)), function (w) { return w > 420 ? Math.min(400, w * 0.7) : Math.max(110, w * 0.8); });
   var fixed = [].map.call(root.querySelectorAll('.mb-still'), function (c, i) {
     var views = [times(turnX(0.1), turnZ(0.6)), times(turnX(1.45), turnZ(0.6)), times(turnX(0.85), turnZ(2.5))];
     return scene(c, views[i], function (w) { return Math.max(110, w * 0.8); });
