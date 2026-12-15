@@ -40,7 +40,7 @@ resources:
       <button type="button" class="ps-next" hidden>Next note ▶</button>
     </div>
     <p class="ps-status" role="status" aria-live="polite"></p>
-    <p class="ps-review" hidden></p>
+    <div class="ps-review" hidden></div>
   </div>
 
   <div class="ps-actions">
@@ -88,7 +88,8 @@ resources:
   padding: 0.3rem 0.4rem;
 }
 .ps-slot { font-size: clamp(1.1rem, 5vw, 1.5rem); line-height: 1; color: #cfd8de; }
-.ps-slot.is-full { color: #f5b301; }
+.ps-slot.is-second { color: #f5b301; }
+.ps-slot.is-third { color: #2b7fc4; }
 .ps-meta {
   display: flex;
   justify-content: center;
@@ -200,6 +201,9 @@ resources:
 .ps-status { min-height: 2.8rem; margin: 0.6rem 0 0; font-size: 1.15rem; color: #1b2a40; }
 .ps-review { margin: 0.3rem 0 0; font-weight: 700; color: var(--ps-ink); }
 .ps-review[hidden] { display: none; }
+.ps-summary { list-style: none; padding: 0; margin: 0; display: inline-block; text-align: left; }
+.ps-summary li { margin: 0.15rem 0; }
+.ps-summary .ps-slot { font-size: 1.3rem; vertical-align: -0.15rem; }
 
 .ps-actions { display: flex; justify-content: center; margin-top: 1rem; }
 .ps-actions button { min-height: 2.8rem; padding: 0 1.2rem; }
@@ -333,16 +337,18 @@ knowing a note by its sound alone.
 
 A game is 10 notes, with three tries at each unless Tries is changed:
 
-- A right answer on the first try earns a star.
+- A right answer on the first try earns a rainbow star, on the second try a
+  yellow star, and on the third try a blue star.
 - A wrong answer says whether the guess was too high or too low, and leaves
   a mark on the slider where it was: blue for too low, red for too high.
   "A little" means within one half step. A guess on the right note in the
   wrong octave says so.
 - Every guess says how far off it was in cents, such as "Too high, by
   200 cents" or "You were 12 cents low". 100 cents make a half step.
-- A right answer after a wrong one earns no star.
+- A right answer after three wrong ones earns no star.
 - After the last wrong try, or on **Show me**, the slider moves to the note,
   plays it, and marks it in gold, with no star.
+- At the end of the game, it counts the rainbow, yellow and blue stars.
 
 **Next note** moves on. On a computer, the arrow keys move the slider one
 step, or a tenth of a half step on Smooth, and Enter presses Go or Next note.

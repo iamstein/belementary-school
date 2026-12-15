@@ -44,6 +44,11 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
+- **2026-12-15, rainbow stars**, at Andy's request: a star earned on the
+  first try is a rainbow in every game, from one rule in `styles.css`. In
+  Pitch Slider only, a right answer on the second try earns a yellow star
+  and on the third a blue one, and the end of the game lists how many of
+  each, and how many notes had none.
 - **2026-12-15, Möbius Chords: tune buttons reordered**, at Andy's
   request: Twinkle Twinkle Little Star Drone and Smoke on the Water on the
   top row, Thirds and Power chords below.

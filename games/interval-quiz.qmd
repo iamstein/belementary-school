@@ -75,7 +75,6 @@ resources:
   padding: 0.3rem 0.4rem;
 }
 .iq-slot { font-size: clamp(1rem, 4.5vw, 1.4rem); line-height: 1; color: #e3d6c8; }
-.iq-slot.is-full { color: #f5b301; }
 .iq-meta { display: flex; justify-content: center; align-items: center; gap: 1rem; margin-top: 0.4rem;
   font-size: 0.95rem; color: #3b2314; min-height: 1.4rem; }
 .iq-tries { display: inline-flex; gap: 0.3rem; }

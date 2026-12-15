@@ -86,7 +86,6 @@ resources:
   padding: 0.3rem 0.4rem;
 }
 .pq-slot { font-size: clamp(0.95rem, 4vw, 1.3rem); line-height: 1; color: #cfd8de; }
-.pq-slot.is-full { color: #f5b301; }
 .pq-meta {
   display: flex;
   justify-content: center;

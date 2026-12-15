@@ -109,6 +109,35 @@
   var state;
   var PRAISE = ['Yes!', 'Nice!', 'You found it!', 'Great ears!', 'Right!', 'Super!'];
 
+  /* The star for each note: 1, a rainbow star, for the first try, 2, a
+     yellow star, for the second, 3, a blue star, for the third, and 0, no
+     star, after that or for a note shown. */
+  function starFor(wrong) { return wrong < 3 ? wrong + 1 : 0; }
+  function starCount(marks) { return marks.filter(function (m) { return m > 0; }).length; }
+  var STAR_CLASS = { 1: ' is-full', 2: ' is-second', 3: ' is-third' };
+  var STAR_SAY = {
+    2: 'You got it on the second try! A yellow star.',
+    3: 'You got it on the third try! A blue star.',
+    0: 'You got it! No star for that one.'
+  };
+  var STAR_KINDS = [
+    { m: 1, cls: 'is-full', name: 'rainbow', when: 'on the first try' },
+    { m: 2, cls: 'is-second', name: 'yellow', when: 'on the second try' },
+    { m: 3, cls: 'is-third', name: 'blue', when: 'on the third try' }
+  ];
+
+  /* The end of a game counts each kind of star. */
+  function starSummary(marks) {
+    var rows = STAR_KINDS.map(function (k) {
+      var c = marks.filter(function (m) { return m === k.m; }).length;
+      return '<li><span class="ps-slot ' + k.cls + '">★</span> ' + c + ' ' + k.name +
+        ' star' + (c === 1 ? '' : 's') + ', ' + k.when + '</li>';
+    });
+    var none = marks.filter(function (m) { return m === 0; }).length;
+    if (none) { rows.push('<li><span class="ps-slot">★</span> ' + none + ' with no star</li>'); }
+    return '<ul class="ps-summary">' + rows.join('') + '</ul>';
+  }
+
   var el = {
     stars: root.querySelector('.ps-stars'),
     count: root.querySelector('.ps-count'),
@@ -259,10 +288,10 @@
     var n = NOTES_PER_GAME;
     var stars = '';
     for (var i = 0; i < n; i++) {
-      stars += '<span class="ps-slot' + (state.marks[i] === 1 ? ' is-full' : '') + '">★</span>';
+      stars += '<span class="ps-slot' + (STAR_CLASS[state.marks[i]] || '') + '">★</span>';
     }
     el.stars.innerHTML = stars;
-    var got = state.marks.reduce(function (a, b) { return a + b; }, 0);
+    var got = starCount(state.marks);
     el.stars.setAttribute('aria-label', got + ' of ' + n + ' stars');
     el.count.textContent = state.done ? '' : 'Note ' + (state.at + 1) + ' of ' + n;
     var tries = '';
@@ -288,7 +317,7 @@
     el.marks.innerHTML = marks.join('');
     el.review.hidden = !state.done;
     if (state.done) {
-      el.review.textContent = 'You found ' + got + ' of ' + n + ' notes on the first try.';
+      el.review.innerHTML = starSummary(state.marks);
     }
   }
 
@@ -300,12 +329,13 @@
     var p = pitch();
     var r = judge(p, state.round.target, settings.steps);
     if (r.right) {
-      state.marks.push(state.wrong === 0 ? 1 : 0);
+      state.marks.push(starFor(state.wrong));
       state.over = true;
       var off = Math.round(Math.abs(r.off) * 100) === 0 ? ' Right on it, 0 cents off.' :
           ' You were ' + cents(r.off) + ' ' + (r.off > 0 ? 'high' : 'low') + '.';
       off += centWord();
-      say((state.wrong === 0 ? pick(PRAISE, Math.random) : 'You got it! No star for that one.') +
+      var star = starFor(state.wrong);
+      say((star === 1 ? pick(PRAISE, Math.random) : STAR_SAY[star]) +
           ' That’s ' + nameOf(state.round.target) + '.' + off);
       sound(p, true);
       draw();
@@ -356,7 +386,7 @@
     state.at += 1;
     if (state.at >= NOTES_PER_GAME) {
       state.done = true;
-      var got = state.marks.reduce(function (a, b) { return a + b; }, 0);
+      var got = starCount(state.marks);
       say('You got ' + got + ' star' + (got === 1 ? '' : 's') + '. Press New game to play again.');
       draw();
       return;

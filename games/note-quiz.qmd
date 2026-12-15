@@ -79,7 +79,6 @@ resources:
   margin: 0.2rem auto 0;
 }
 .nq-slot { font-size: 0.95rem; line-height: 1; color: #cfd8de; }
-.nq-slot.is-full { color: #f5b301; }
 .nq-staff {
   max-width: 24rem;
   margin: 0.6rem auto 0;
