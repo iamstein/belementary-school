@@ -272,41 +272,95 @@
 
   /* ---------- Tunes in two voices ---------- */
 
-  /* Each tune is a list of [low note, high note, beats], in half steps
-     from middle C. Its track joins the chords it plays, dashed where a
-     note leaps more than a whole step. */
+  /* Each tune is two voices, the lower first, each a list of [note,
+     beats] in half steps from middle C, with null for a rest. Its track
+     joins the chords it plays, dashed where a note leaps more than a
+     whole step. */
   var SCALE = [0, 2, 4, 5, 7, 9, 11, 12, 14, 16];
+  function len(v) { return v.reduce(function (t, n) { return t + n[1]; }, 0); }
   function twinkle() {
     var line1 = [[0, 1], [0, 1], [7, 1], [7, 1], [9, 1], [9, 1], [7, 2], [5, 1], [5, 1], [4, 1], [4, 1], [2, 1], [2, 1], [0, 2]];
     var line2 = [[7, 1], [7, 1], [5, 1], [5, 1], [4, 1], [4, 1], [2, 2]];
-    return line1.concat(line2, line2, line1).map(function (n) { return [-12, n[0], n[1]]; });
+    var tune = line1.concat(line2, line2, line1);
+    return [[[-12, len(tune)]], tune];
   }
+  /* Two voices in step: the lower notes, the gap to the upper, beats. */
+  function parallel(lows, highs, beats) {
+    return [lows.map(function (n, k) { return [n, beats[k]]; }), highs.map(function (n, k) { return [n, beats[k]]; })];
+  }
+  function ones(n, last) { var b = []; for (var k = 0; k < n; k++) { b.push(k === n - 1 ? last : 1); } return b; }
   function thirds() {
-    var up = [0, 1, 2, 3, 4, 5, 6, 7], down = [6, 5, 4, 3, 2, 1, 0], all = up.concat(down);
-    return all.map(function (i, k) { return [SCALE[i], SCALE[i + 2], k === all.length - 1 ? 3 : 1]; });
+    var idx = [0, 1, 2, 3, 4, 5, 6, 7, 6, 5, 4, 3, 2, 1, 0];
+    return parallel(idx.map(function (i) { return SCALE[i]; }), idx.map(function (i) { return SCALE[i + 2]; }), ones(idx.length, 3));
   }
   function power() {
     var roots = [-8, -5, -3, -1, 2, 4, 2, -1, -3, -5, -8];
-    return roots.map(function (r, k) { return [r, r + 7, k === roots.length - 1 ? 3 : 1]; });
+    return parallel(roots, roots.map(function (r) { return r + 7; }), ones(roots.length, 3));
   }
   function wedge() {
-    var out = [];
-    for (var k = 0; k <= 12; k++) { out.push([2 - k, 2 + k, k === 12 ? 3 : 1]); }
-    return out;
+    var lo = [], hi = [];
+    for (var k = 0; k <= 12; k++) { lo.push(2 - k); hi.push(2 + k); }
+    return parallel(lo, hi, ones(13, 3));
+  }
+  /* The chord loop under Heart and Soul and Baby Shark, a bar each:
+     C, A minor, F, G, as its lowest notes. */
+  var LOOP = [-12, -15, -19, -17];
+  function bassOf(bars, beats) {
+    return bars.map(function (k) { return [LOOP[k % 4], beats]; });
   }
   function heart() {
-    var loop = [[1, 4, 2], [1, 6, 2], [2, 6, 2], [2, 4, 2]], out = [];
-    for (var k = 0; k < 3; k++) { out = out.concat(loop); }
-    out.push([1, 4, 4]);
-    return out;
+    var tune = [
+      [0, 3], [0, 1], [0, 4], [0, 1], [-1, 1], [-3, 1], [-1, 1], [0, 1], [2, 3],
+      [4, 3], [4, 1], [4, 4], [4, 1], [2, 1], [0, 1], [2, 1], [4, 1], [5, 3],
+      [7, 4]
+    ];
+    return [bassOf([0, 1, 2, 3, 0, 1, 2, 3, 0], 4), tune];
+  }
+  function shark() {
+    // ba-by shark, doo doo doo doo doo doo, three times over three chords,
+    // then ba-by shark over the fourth
+    var line = [[7, 0.5], [9, 0.5], [12, 0.75], [12, 0.5], [12, 0.5], [12, 0.25], [12, 0.5], [12, 0.25], [12, 0.25]];
+    var tune = line.concat(line, line, [[12, 0.5], [12, 0.5], [11, 3]]);
+    return [bassOf([0, 1, 2, 3], 4), tune];
+  }
+  function smoke() {
+    // the riff in G minor as power chords: each note with a fifth above
+    var roots = [[-5, 1], [-2, 1], [0, 2], [-5, 1], [-2, 1], [1, 0.5], [0, 2.5], [-5, 1], [-2, 1], [0, 2], [-2, 1], [-5, 3]];
+    return [roots, roots.map(function (n) { return [n[0] + 7, n[1]]; })];
   }
   var TUNES = {
-    drone:  { name: 'Twinkle Twinkle over a C drone', beat: 0.42, hold: true, notes: twinkle() },
-    thirds: { name: 'Thirds up and down a scale', beat: 0.42, notes: thirds() },
-    power:  { name: 'Power chords', beat: 0.34, notes: power() },
-    wedge:  { name: 'A wedge: two notes creeping apart', beat: 0.45, notes: wedge() },
-    heart:  { name: 'The Heart and Soul chords', beat: 0.36, notes: heart() }
+    drone:  { name: 'Twinkle Twinkle over a C drone', beat: 0.42, voices: twinkle() },
+    thirds: { name: 'Thirds up and down a scale', beat: 0.42, voices: thirds() },
+    power:  { name: 'Power chords', beat: 0.34, voices: power() },
+    wedge:  { name: 'A wedge: two notes creeping apart', beat: 0.45, voices: wedge() },
+    heart:  { name: 'Heart and Soul: the tune over its bass', beat: 0.3, voices: heart() },
+    shark:  { name: 'Baby Shark: the tune over its bass', beat: 0.36, voices: shark() },
+    smoke:  { name: 'Smoke on the Water: the riff in power chords', beat: 0.3, voices: smoke() }
   };
+
+  /* The chords the two voices make, one for each time either voice
+     changes: [lower, upper, beats]. A voice resting takes the other's
+     note, so one voice alone is the same note twice. */
+  function eventsOf(voices) {
+    var times = {};
+    voices.forEach(function (v) { var t = 0; v.forEach(function (n) { times[t] = true; t += n[1]; }); });
+    var end = Math.max(len(voices[0]), len(voices[1]));
+    var marks = Object.keys(times).map(Number).filter(function (t) { return t < end; }).sort(function (x, y) { return x - y; });
+    function at(v, t) {
+      var s = 0;
+      for (var k = 0; k < v.length; k++) { if (t < s + v[k][1]) { return v[k][0]; } s += v[k][1]; }
+      return null;
+    }
+    var out = [];
+    marks.forEach(function (t, k) {
+      var a = at(voices[0], t), b = at(voices[1], t), next = k + 1 < marks.length ? marks[k + 1] : end;
+      if (a === null && b === null) { return; }
+      if (a === null) { a = b; }
+      if (b === null) { b = a; }
+      out.push([a, b, next - t, t]);
+    });
+    return out;
+  }
 
   var tune = null;   // the tune playing: { id, shift, oscs, timers, done }
   var tuneButtons = root.querySelectorAll('[data-tune]');
@@ -342,7 +396,7 @@
   function playTune(id, shift) {
     stopTune();
     if (walking) { stopWalk(); }
-    var a = getAudio(), def = TUNES[id], tt = tuneTrack(def.notes, shift);
+    var a = getAudio(), def = TUNES[id], notes = eventsOf(def.voices), tt = tuneTrack(notes, shift);
     lastTune = id;
     lastShift = shift;
     tune = { id: id, oscs: [], timers: [] };
@@ -351,29 +405,27 @@
     routes = tt.ways;
     var go = function () {
       if (!tune || tune.id !== id) { return; }
-      var t0 = a ? a.ctx.currentTime + 0.08 : 0, t = 0;
-      def.notes.forEach(function (n, k) {
-        var dur = n[2] * def.beat, prev = def.notes[k - 1];
-        if (a) {
-          // a drone is held, not played again, while it stays the same
-          var lowHeld = def.hold && prev && prev[0] === n[0];
-          if (!lowHeld) {
-            var len = dur, j = k + 1;
-            while (def.hold && j < def.notes.length && def.notes[j][0] === n[0]) { len += def.notes[j][2] * def.beat; j++; }
-            tune.oscs.push(held(a, n[0] + shift, t0 + t, len, 0.17));
-          }
-          tune.oscs.push(held(a, n[1] + shift, t0 + t, dur * 0.95, 0.2));
-        }
+      var t0 = a ? a.ctx.currentTime + 0.08 : 0;
+      if (a) {
+        def.voices.forEach(function (v, k) {
+          var t = 0;
+          v.forEach(function (n) {
+            if (n[0] !== null) { tune.oscs.push(held(a, n[0] + shift, t0 + t * def.beat, n[1] * def.beat * 0.95, k ? 0.2 : 0.16)); }
+            t += n[1];
+          });
+        });
+      }
+      notes.forEach(function (n, k) {
         tune.timers.push(setTimeout(function () {
           chord = place(n[0] + shift, n[1] + shift);
           trackPos = tt.at[k];
           showChord();
           drawFlat();
           drawStill();
-        }, (t + 0.08) * 1000));
-        t += dur;
+        }, (n[3] * def.beat + 0.08) * 1000));
       });
-      tune.timers.push(setTimeout(function () { stopTune(true); }, (t + 0.3) * 1000));
+      var end = Math.max(len(def.voices[0]), len(def.voices[1])) * def.beat;
+      tune.timers.push(setTimeout(function () { stopTune(true); }, (end + 0.3) * 1000));
     };
     showTune();
     chord = tt.pts[0];

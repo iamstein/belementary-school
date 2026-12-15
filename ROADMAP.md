@@ -43,6 +43,16 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
+- **2026-12-14, Möbius Chords songs.** The tune buttons are now two rows,
+  Patterns (Drone, Thirds, Power chords, Wedge) and Songs: Heart and Soul
+  (its tune over the bass of C, A minor, F, G, replacing the bare chord
+  loop, as Andy asked), Baby Shark (the same four chords; its doo doo doos
+  on C land on the line of chords with a C), and the Smoke on the Water
+  riff as power chords (Andy's request). Andy stopped a wider set of
+  songs (Mary Had a Little Lamb, Jingle Bells, Frère Jacques). Tunes are
+  now two voices with their own rhythms, so a bass holds under a moving
+  tune. Again, a half step higher moved under the tune's name as a small
+  grey ↻ button, since it changes the tune playing instead of choosing one.
 - **2026-12-14, Möbius Chords tunes to follow.** Andy found single-line
   songs made no sense on the map (one note at a time stays on the bottom
   row), so a Follow a tune row plays five short pieces in two voices and

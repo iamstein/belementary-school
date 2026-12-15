@@ -35,15 +35,23 @@ resources:
     </div>
     <div class="mb-tunes" role="group" aria-label="Play a tune in two voices and watch its track">
       <p class="mb-tunes-head">Follow a tune</p>
-      <div class="mb-tune-row">
+      <div class="mb-tune-row" aria-label="Patterns">
+        <span class="mb-row-name">Patterns</span>
         <button type="button" data-tune="drone" aria-pressed="false">Drone</button>
         <button type="button" data-tune="thirds" aria-pressed="false">Thirds</button>
         <button type="button" data-tune="power" aria-pressed="false">Power chords</button>
         <button type="button" data-tune="wedge" aria-pressed="false">Wedge</button>
-        <button type="button" data-tune="heart" aria-pressed="false">Heart and Soul</button>
       </div>
-      <button type="button" class="mb-higher">Again, a half step higher</button>
-      <p class="mb-tune-name" aria-live="polite"></p>
+      <div class="mb-tune-row" aria-label="Songs">
+        <span class="mb-row-name">Songs</span>
+        <button type="button" data-tune="heart" aria-pressed="false">Heart and Soul</button>
+        <button type="button" data-tune="shark" aria-pressed="false">Baby Shark</button>
+        <button type="button" data-tune="smoke" aria-pressed="false">Smoke on the Water</button>
+      </div>
+      <div class="mb-tune-now">
+        <p class="mb-tune-name" aria-live="polite"></p>
+        <button type="button" class="mb-higher">↻ Again, a half step higher</button>
+      </div>
     </div>
     </div>
     </div>
@@ -97,8 +105,13 @@ resources:
 .mb-tunes-head { margin: 0; font-weight: 700; color: var(--mb-ink); }
 .mb-tune-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem; }
 .mb-tool .mb-tunes button { font-size: 0.95rem; padding: 0.3rem 0.7rem; }
-.mb-tool .mb-tunes button:disabled { opacity: 0.45; cursor: default; }
-.mb-tune-name { margin: 0; font-size: 0.9rem; color: #5a4d70; min-height: 1.3em; text-align: center; }
+.mb-row-name { flex-basis: 100%; text-align: center; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #8a7da0; }
+/* the tune playing, and the one button that changes it rather than
+   choosing a new one: plainer, and set apart under the tune's name */
+.mb-tune-now { display: flex; flex-direction: column; align-items: center; gap: 0.3rem; margin-top: 0.3rem; padding-top: 0.5rem; border-top: 1px dashed #cbbfdb; width: 100%; max-width: 22rem; }
+.mb-tool .mb-tunes .mb-higher { background: #f1eef5; border: 1px solid #b9b0c6; color: #4a3d60; border-radius: 999px; font-size: 0.85rem; padding: 0.2rem 0.8rem; box-shadow: none; }
+.mb-tool .mb-tunes .mb-higher:disabled { display: none; }
+.mb-tune-name { margin: 0; font-size: 0.9rem; color: #5a4d70; min-height: 1.3em; text-align: center; font-style: italic; }
 .mb-tool .mb-walk {
   font-size: 1.1rem; font-weight: 700;
   background: var(--mb-accent); color: #fff; box-shadow: 0 3px 0 #6e2e79;
@@ -270,8 +283,10 @@ On a slant the track wraps round the strip like a ribbon.
 
 A tune on its own is one note at a time, so it stays on the bottom row,
 the same note twice. The map comes alive with two voices: a tune and a
-second part sounding with it. The buttons under **Follow a tune** play five
-short pieces in two voices and draw the track they make. A solid line is a
+second part sounding with it. The buttons under **Follow a tune** play
+short pieces in two voices and draw the track they make: four patterns,
+each a simple way for two voices to move, and three songs. Press a tune's
+button again to stop it. A solid line is a
 step, where each note moves a half step or a whole step; a dashed line is a
 leap, where a note jumps further.
 
@@ -292,13 +307,24 @@ leap, where a note jumps further.
   while the other creeps down, so the track goes straight up the map. At
   the octave the voices keep moving apart, but the track comes back down
   the same way, bounced off the edge, until both are on D again.
-- **Heart and Soul.** The four chords of the duet many children learn on
-  the piano, two notes of each, played here in the key of A. Each chord is
-  a small move from the one before, so the track is a small loop that comes
-  home.
+The songs:
 
-**Again, a half step higher** plays the last tune again with every note a
-half step higher. The whole track slides one place to the right. Press it
+- **Heart and Soul.** The tune of the piano duet many children learn,
+  over the low notes of its four chords, C, A minor, F and G, played over
+  and over. Where the tune holds a note while the bass moves under it, the
+  track runs along a slanted line, as it does for the drone.
+- **Baby Shark.** The same four chords as Heart and Soul. All the doo doo
+  doos are on one note, C, so as the bass moves from C to A to F to G, the
+  track keeps landing on the slanted line of chords with a C in them.
+- **Smoke on the Water.** The opening riff on the electric guitar, played
+  as power chords: G, B♭, C, then a quick D♭ back to C. Every chord is a
+  fifth, so the track stays on the line of fifths and fourths, going back
+  and forth over a short stretch of it. The G chord is past the join, so
+  the map shows it as D below G, a fourth.
+
+**↻ Again, a half step higher**, under the name of the tune, does not
+choose a new tune: it plays the last one again with every note a half step
+higher. The whole track slides one place to the right. Press it
 twelve times and the tune is back where it started, after going twice
 round the strip.
 
