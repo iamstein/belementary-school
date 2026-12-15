@@ -43,6 +43,11 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
+- **2026-12-14, Smoke on the Water rhythm corrected again.** Andy: the
+  second phrase's G comes on the & of 4 of bar 1, and the last B♭ on the &
+  of 4 of bar 3 with the last G on the & of 1 of bar 4. B♭, D♭ and C keep
+  their spacing after that G (the & of 1, the & of 2, and 3); Andy was
+  told that this was the reading taken.
 - **2026-12-14, Smoke on the Water rhythm from Andy's count.** Andy
   counted it as "1 2 3, rest, & & & 4, rest, 1 2 3, & &": bars 1 and 3 on
   the beat (G B♭ C on 1, 2, 3), bars 2 and 4 half a beat late (G B♭ D♭ on
