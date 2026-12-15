@@ -659,7 +659,7 @@
       cx.beginPath();
       cx.arc(it.p.sx, it.p.sy, small ? 5.5 : 8, 0, 2 * Math.PI);
       cx.lineWidth = small ? 2.5 : 3;
-      var ink = it.how === 'front' ? '#111111' : '#e8e8e8';
+      var ink = '#111111';
       cx.strokeStyle = ink;
       cx.stroke();
       // the arrow, pointing a little way along the track

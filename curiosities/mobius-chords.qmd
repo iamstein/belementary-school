@@ -212,8 +212,9 @@ has only one side. The spots are printed on the front, so where you see
 the strip's back they show faintly, as through the paper. The track is
 drawn dark all the way round, so you can follow it onto the back.
 Drag the strip to turn it any way and look for the place where light grey
-meets dark. The chord playing is a ring with an arrow, black on the front
-and pale when you see it through the back. Three smaller pictures show the
+meets dark. The chord playing is a black ring with an arrow. A spot seen
+from the back is still the same spot, the same chord, just seen through
+the paper, so the ring and the track stay black on both sides. Three smaller pictures show the
 strip standing still from above, from the side and at a slant, so you can
 watch the arrow move round it.
 
