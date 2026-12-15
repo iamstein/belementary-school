@@ -176,8 +176,8 @@ half step:
 |---|---|---|
 | → ← | Both notes up, or both down | Along a row |
 | ↑ ↓ | The notes apart, or together | Up or down, two rows at a time |
-| ↗ ↙ | The top note up, or down | On a slant, up and right or down and left |
-| ↘ ↖ | The bottom note up, or down | On a slant, down and right or up and left |
+| ↗ ↙ | The top note up, or down, the bottom note held | On a slant, up and right or down and left |
+| ↘ ↖ | The bottom note up, or down, the top note held | On a slant, down and right or up and left |
 
 **Walk** keeps stepping the way of the last arrow you pressed, until you
 press **Stop**; press another arrow while it walks to turn. A grey line
@@ -255,12 +255,23 @@ and joined, so the strip has to be drawn long and thin.
 
 A Möbius strip has only one edge. Here the top edge, an octave, and the
 bottom edge, the same note twice, are that one edge, drawn as a dark line:
-an octave is two notes with the same name. Moving one note past the other
-bounces off the edge. Start on a whole step and walk **↙**: the chord comes
-down to the same note twice, then the top note passes below the bottom one,
-which makes it the bottom note, so the walk turns to **↖** and goes back up
-the rows. The lit arrow changes to show it. Walking **↑** bounces between
-the edges the same way, turning to **↓** and back.
+an octave is two notes with the same name. Walking **↑** bounces between
+the edges, turning to **↓** at the octave and back to **↑** at the same
+note twice. The lit arrow changes to show it.
+
+A slant holds one note the whole way and moves the other through all
+twelve notes and back. Start on D and A and walk **↗**: the D stays, and
+the other note goes up through B♭, B, C and on round to A again. Every
+chord with a D in it is on that track, and on the strip it is one line
+once round. On the flat map the line changes slant where it meets the
+edge, as the moving note passes the held one, and where it crosses the
+join, as the map comes back upside down. The lit arrow changes to show
+which way it is going, but the held note never changes.
+
+A walk sounds the same from any chord. On a slant the held note keeps
+its pitch, and the other note climbs (or falls) through one octave and
+starts it again. Going **→** or **←** the two notes keep the same gap
+between them.
 
 Why not carry on over the top edge and come in at the bottom, the way the
 sides join? Because the edge is the edge of the paper. Spread an octave's
@@ -272,8 +283,7 @@ places from the other side.
 
 Walking **→** or **←** never reaches an edge. At the join it carries on
 the same way, the row coming back upside down. Every walk comes back to
-where it started, going the same way, and the track shows the whole of it.
-On a slant the track wraps round the strip like a ribbon.
+where it started, and the track shows the whole of it.
 
 ## Tunes to Follow
 

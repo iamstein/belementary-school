@@ -174,7 +174,7 @@
     var a = getAudio();
     if (!a) { return; }
     var go = function () {
-      var t = a.ctx.currentTime + 0.02, n = notesOf(chord);
+      var t = a.ctx.currentTime + 0.02, n = voice ? { lo: voice.p[0], hi: voice.p[1] } : notesOf(chord);
       if (n.lo === n.hi) { tone(a, n.lo, t, 0.3); return; }
       tone(a, n.lo, t, 0.2);
       tone(a, n.hi, t, 0.2);
@@ -188,8 +188,14 @@
      chosen way, until it is back where it started going the same way. It
      is drawn whole, with an arrow at the chord playing. */
   var track = [], leaps = [], routes = [], trackPos = 0;
-  function choose(c) {
+  /* The two notes as a walk plays them, so a walk sounds the same from
+     any chord: a slant holds one note at its pitch while the other goes
+     round its octave, and left and right keep the gap between the notes.
+     Anything else plays the chord as the map spells it. */
+  var voice = null;
+  function choose(c, walked) {
     stopTune();
+    if (!walked) { voice = null; }
     chord = c;
     track = trackFrom(chord, settings.dir);
     leaps = [];
@@ -211,16 +217,30 @@
 
   /* ---------- Moving the notes ---------- */
 
-  /* Up, down and the slants bounce off the edge, the same note or notes
-     moving on but now the other way on the map: apart turns to together,
-     top note up to bottom note up, and so on. */
-  var FLIP = { u: 'd', d: 'u', ur: 'dr', dr: 'ur', ul: 'dl', dl: 'ul' };
-  var RISE = { u: 2, d: -2, ur: 1, dr: -1, ul: 1, dl: -1, r: 0, l: 0 };
+  /* Up and down bounce off the edge: the notes keep moving apart (or
+     together), but past the octave that is back down the map. */
+  var FLIP = { u: 'd', d: 'u' };
+  var RISE = { u: 2, d: -2 };
+  var SLANT = { ur: 1, dr: 1, dl: -1, ul: -1 };
 
   /* One step from chord c going dir: the chord reached, and which way the
-     walk goes on from there. */
+     walk goes on from there. A slant holds one note the whole way and
+     moves the other, so its arrow turns wherever the moving note passes
+     the held one or the step crosses the join. */
   function stepFrom(c, dir) {
-    var n = notesOf(c), d = DIRS[dir], next = place(n.lo + d.lo, n.hi + d.hi), there = next;
+    var n = notesOf(c), next;
+    if (SLANT[dir]) {
+      var up = SLANT[dir];
+      var held = dir === 'ur' || dir === 'dl' ? n.lo : n.hi;
+      var moving = held === n.lo ? n.hi : n.lo;
+      next = place(held, moving + up);
+      if (next.y === 0 || next.y === 12) { return { c: next, dir: dir }; }
+      var n2 = notesOf(next), top = mod(n2.hi, 12) === mod(moving + up, 12);
+      return { c: next, dir: top ? (up > 0 ? 'ur' : 'dl') : (up > 0 ? 'dr' : 'ul') };
+    }
+    var d = DIRS[dir], there;
+    next = place(n.lo + d.lo, n.hi + d.hi);
+    there = next;
     // over the join the row comes back upside down
     if (Math.abs(next.m - c.m) > 3) { there = { m: next.m + (next.m < c.m ? WIDTH : -WIDTH), y: 12 - next.y }; }
     var rose = there.y - c.y;
@@ -228,8 +248,8 @@
     return { c: next, dir: dir };
   }
 
-  /* Every chord a walk from c going dir reaches, until it comes back to c
-     going dir: twelve steps, or more where it bounces. */
+  /* Every chord a walk from c going dir reaches, until it comes back to c:
+     twelve steps, or more where it bounces. */
   function trackFrom(c, dir) {
     var pts = [c], cur = c, d = dir;
     for (var k = 0; k < 48; k++) {
@@ -237,20 +257,50 @@
       cur = r.c;
       d = r.dir;
       pts.push(cur);
-      if (same(cur, c) && d === dir) { break; }
+      if (same(cur, c) && (d === dir || SLANT[dir])) { break; }
     }
     return pts;
   }
 
+  /* Moves the walk's two notes one step going dir. */
+  function stepVoice(dir) {
+    var n = notesOf(chord);
+    if (!voice || !same(place(voice.p[0], voice.p[1]), chord)) { voice = { p: [n.lo, n.hi], held: null }; }
+    var p = voice.p;
+    if (SLANT[dir]) {
+      var lowHeld = dir === 'ur' || dir === 'dl', heldPc = mod(lowHeld ? n.lo : n.hi, 12);
+      if (voice.held !== heldPc) {
+        // which note is held, and which side of it the other stays on
+        voice.held = heldPc;
+        var at0 = mod(p[0], 12) === heldPc, at1 = mod(p[1], 12) === heldPc, lower = p[0] <= p[1] ? 0 : 1;
+        voice.h = at0 && at1 ? (lowHeld ? lower : 1 - lower) : (at0 ? 0 : 1);
+        voice.above = p[1 - voice.h] === p[voice.h] ? lowHeld : p[1 - voice.h] > p[voice.h];
+      }
+      var h = p[voice.h], m = p[1 - voice.h] + SLANT[dir];
+      p[1 - voice.h] = voice.above ? h + mod(m - h, 12) : h - mod(h - m, 12);
+    } else if (dir === 'r' || dir === 'l') {
+      voice.held = null;
+      var d = dir === 'r' ? 1 : -1;
+      p[0] += d;
+      p[1] += d;
+      var low = Math.min(p[0], p[1]);
+      if (low > 7) { p[0] -= 12; p[1] -= 12; }
+      if (low < -9) { p[0] += 12; p[1] += 12; }
+    } else {
+      voice = null;
+    }
+  }
+
   var walking = false, walkTimer = null;
   function walkStep() {
+    stepVoice(settings.dir);
     var r = stepFrom(chord, settings.dir);
     if (r.dir !== settings.dir) {
       settings.dir = r.dir;
       save();
       showDir();
     }
-    choose(r.c);
+    choose(r.c, true);
   }
   function startWalk() {
     stopTune();

@@ -43,6 +43,16 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
+- **2026-12-14, Möbius Chords slants hold one note.** At Andy's request a
+  slant walk (↗ ↘ ↙ ↖) keeps one note fixed the whole way and moves the
+  other through all twelve; its track is every chord with the held note,
+  one line once round the strip. On the flat map the line changes slant at
+  the edge and at the join, and the lit arrow follows, but the held note
+  never changes (before, top and bottom were recomputed after each step,
+  so the held note could swap at the join). A walk also sounds the same
+  from any chord: on a slant the held note keeps its pitch and the other
+  goes round its octave; → and ← keep the gap between the notes, dropping
+  an octave when they get high. ↑ and ↓ still bounce at the edges.
 - **2026-12-14, Smoke on the Water rhythm corrected again.** Andy: the
   second phrase's G comes on the & of 4 of bar 1, and the last B♭ on the &
   of 4 of bar 3 with the last G on the & of 1 of bar 4. B♭, D♭ and C keep
