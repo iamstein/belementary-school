@@ -85,7 +85,8 @@ resources:
   padding: 0.8rem 0.6rem 0.9rem;
   text-align: center;
 }
-.mb-flat { display: block; width: 100%; height: 340px; touch-action: none; }
+.mb-flat { display: block; width: 100%; height: 340px; touch-action: none; cursor: grab; }
+.mb-flat:active { cursor: grabbing; }
 .mb-twist { display: block; width: 100%; height: 280px; touch-action: none; }
 .mb-chord { margin: 0 0 0.4rem; font-weight: 700; font-size: 1.2rem; color: var(--mb-ink); min-height: 1.5em; }
 .mb-steps { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.8rem 1.4rem; }
@@ -167,7 +168,13 @@ resources:
 Each spot on the map is a chord of two notes. Its top half has the higher
 note's name and colour, and its bottom half the lower note's, in the same
 colours as the bells. Tap a spot to hear it, and tap it again to hear it
-again, or slide your finger across the map to hear each chord you pass.
+again.
+
+Drag the map left or right to slide it round. Nothing makes C belong on
+the left: what slides off one side comes back on the other, upside down,
+as it does on the strip. A major third that slides off the right comes
+back on the left as a minor sixth, the same two notes with the other one
+on top, and the arrows work the same way on whatever the map shows.
 
 The arrows take one step across the map, each moving one note or both a
 half step:

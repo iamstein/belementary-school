@@ -43,6 +43,15 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
+- **2026-12-14, Möbius Chords map slides sideways.** Andy asked to drag
+  the map left and right, since nothing makes C belong on the left. A drag
+  slides it (settling on whole columns); what goes off one side comes back
+  on the other upside down, names, colours and chord label following (a
+  major third that wraps becomes a minor sixth), and the arrows act on
+  the map as shown (where a chord shows upside down, ↗ is the canonical
+  ↘ and so on). A tap still plays a spot; sliding a finger to hear each
+  chord passed was given up for the drag. The strip and the stored chord
+  positions are unchanged; only the flat map's drawing is slid.
 - **2026-12-14, Möbius Chords slants hold one note.** At Andy's request a
   slant walk (↗ ↘ ↙ ↖) keeps one note fixed the whole way and moves the
   other through all twelve; its track is every chord with the held note,

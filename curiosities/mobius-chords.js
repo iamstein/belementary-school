@@ -203,6 +203,7 @@
     trackPos = 0;
     play();
     showChord();
+    showDir();
     drawFlat();
     drawStill();
   }
@@ -507,9 +508,15 @@
     if (e.target.closest('.mb-higher') && lastTune) { playTune(lastTune, (lastShift + 1) % 12); }
   });
 
+  /* The two notes of c as the slid map shows them: upside down, the
+     lower note is on top. */
+  function shown(c) {
+    var n = notesOf(c);
+    return view(c).flip ? { lo: n.hi, hi: n.lo + 12, y: 12 - c.y } : { lo: n.lo, hi: n.hi, y: c.y };
+  }
   function showChord() {
-    var n = notesOf(chord);
-    chordText.textContent = noteName(n.lo) + ' and ' + noteName(n.hi) + ': ' + STEP_NAMES[chord.y];
+    var n = shown(chord);
+    chordText.textContent = noteName(n.lo) + ' and ' + noteName(n.hi) + ': ' + STEP_NAMES[n.y];
   }
 
   /* ---------- The flat map ---------- */
@@ -555,6 +562,30 @@
     return [[a, { m: b.m + k, y: 12 - b.y }], [{ m: a.m - k, y: 12 - a.y }, b]];
   }
 
+  /* How far the map has been slid to the left, in half steps of the
+     middle. What slides off one side comes back on the other upside down,
+     so a spot is drawn where it lands, the other way up if it has gone
+     round an odd number of times. */
+  var pan = 0;
+  function turnsOf(x) { return Math.floor((x - LEFT) / WIDTH); }
+  function moved(p, k) { return { m: p.m - pan - k * WIDTH, y: mod(k, 2) ? 12 - p.y : p.y }; }
+  function view(p) { var k = turnsOf(p.m - pan); var v = moved(p, k); v.flip = mod(k, 2) === 1; return v; }
+  /* A line from a to b, as drawn on the slid map: one piece, or two where
+     it crosses a side (the clip trims each). */
+  function viewSeg(a, b) {
+    var ka = turnsOf(a.m - pan), kb = turnsOf(b.m - pan), out = [[moved(a, ka), moved(b, ka)]];
+    if (kb !== ka) { out.push([moved(a, kb), moved(b, kb)]); }
+    return out;
+  }
+  function strokeSeg(a, b) {
+    viewSeg(a, b).forEach(function (seg) {
+      fx.beginPath();
+      fx.moveTo(fg.x(seg[0].m), fg.y(seg[0].y));
+      fx.lineTo(fg.x(seg[1].m), fg.y(seg[1].y));
+      fx.stroke();
+    });
+  }
+
   function drawFlat() {
     if (!fg) { return; }
     fx.clearRect(0, 0, FW, FH);
@@ -597,15 +628,7 @@
     fx.clip();
     fx.strokeStyle = 'rgba(42, 26, 64, 0.18)';
     fx.lineWidth = 1.5;
-    LINKS.forEach(function (ln) {
-      var b = ln[1].m >= LEFT + WIDTH ? { m: ln[1].m - WIDTH, y: 12 - ln[1].y } : ln[1];
-      joins(ln[0], b).forEach(function (seg) {
-        fx.beginPath();
-        fx.moveTo(fg.x(seg[0].m), fg.y(seg[0].y));
-        fx.lineTo(fg.x(seg[1].m), fg.y(seg[1].y));
-        fx.stroke();
-      });
-    });
+    LINKS.forEach(function (ln) { strokeSeg(ln[0], ln[1]); });
     fx.restore();
     SPOTS.forEach(function (s) { if (!same(s, chord)) { drawSpot(s); } });
     drawFlatLine();
@@ -613,7 +636,8 @@
   }
 
   function drawSpot(s) {
-    var px = fg.x(s.m), py = fg.y(s.y), on = same(s, chord), n = notesOf(s), r = on ? fg.r + 2 : fg.r;
+    var v = view(s), px = fg.x(v.m), py = fg.y(v.y), on = same(s, chord), r = on ? fg.r + 2 : fg.r;
+    var n = shown(s);
     splitDot(fx, px, py, r, n);
     fx.beginPath();
     fx.arc(px, py, r, 0, 2 * Math.PI);
@@ -625,7 +649,7 @@
     fx.font = '700 ' + size + 'px system-ui, sans-serif';
     fx.textAlign = 'center';
     fx.textBaseline = 'middle';
-    if (s.y === 0) {
+    if (v.y === 0) {
       fx.fillStyle = inkOn(colorOf(n.lo));
       fx.fillText(noteName(n.lo), px, py + 0.5);
     } else {
@@ -649,22 +673,18 @@
     fx.globalAlpha = 0.45;
     for (var i = 1; i < track.length; i++) {
       fx.setLineDash(leaps[i] ? [7, 7] : []);
-      joins(track[i - 1], track[i], routes[i]).forEach(function (seg) {
-        fx.beginPath();
-        fx.moveTo(fg.x(seg[0].m), fg.y(seg[0].y));
-        fx.lineTo(fg.x(seg[1].m), fg.y(seg[1].y));
-        fx.stroke();
-      });
+      var piece = joins(track[i - 1], track[i], routes[i])[0];
+      strokeSeg(piece[0], piece[1]);
     }
     fx.setLineDash([]);
     fx.globalAlpha = 1;
     fx.restore();
     var to = nextOnTrack();
     if (to) {
-      var seg = joins(chord, to.c, to.route)[0];
+      var piece = joins(chord, to.c, to.route)[0], seg = viewSeg(piece[0], piece[1])[0];
       var dx = fg.x(seg[1].m) - fg.x(seg[0].m), dy = fg.y(seg[1].y) - fg.y(seg[0].y), len = Math.hypot(dx, dy);
       fx.fillStyle = '#111111';
-      pointer(fx, fg.x(chord.m), fg.y(chord.y), dx / len, dy / len, fg.r + 2);
+      pointer(fx, fg.x(seg[0].m), fg.y(seg[0].y), dx / len, dy / len, fg.r + 2);
     }
   }
 
@@ -706,27 +726,43 @@
     var box = flat.getBoundingClientRect(), x = e.clientX - box.left, y = e.clientY - box.top;
     var best = null, bestD = Infinity;
     SPOTS.forEach(function (s) {
-      var d = Math.hypot(fg.x(s.m) - x, fg.y(s.y) - y);
+      var v = view(s), d = Math.hypot(fg.x(v.m) - x, fg.y(v.y) - y);
       if (d < bestD) { bestD = d; best = s; }
     });
     return bestD < fg.r * 1.8 ? best : null;
   }
 
-  var dragging = false;
+  /* A tap plays the spot; a drag slides the map left or right. */
+  var sliding = null;
   flat.addEventListener('pointerdown', function (e) {
-    var s = nearestFlat(e);
-    dragging = true;
+    sliding = { x: e.clientX, pan: pan, moved: false, spot: nearestFlat(e) };
     try { flat.setPointerCapture(e.pointerId); } catch (err) { /* not offered */ }
-    if (s) { if (walking) { stopWalk(); } choose(s); }
   });
   flat.addEventListener('pointermove', function (e) {
-    if (!dragging) { return; }
-    var s = nearestFlat(e);
-    if (s && !same(s, chord)) { choose(s); }
+    if (!sliding) { return; }
+    var dx = e.clientX - sliding.x;
+    if (Math.abs(dx) > 5) { sliding.moved = true; }
+    if (!sliding.moved) { return; }
+    pan = sliding.pan - dx / fg.cw;
+    drawFlat();
+    showChord();
+    showDir();
   });
-  ['pointerup', 'pointercancel'].forEach(function (t) {
-    flat.addEventListener(t, function () { dragging = false; });
+  flat.addEventListener('pointerup', function () {
+    if (!sliding) { return; }
+    if (sliding.moved) {
+      // settle with the spots in columns again, between the sides
+      pan = mod(Math.round(pan * 2) / 2, 2 * WIDTH);
+      drawFlat();
+      showChord();
+      showDir();
+    } else if (sliding.spot) {
+      if (walking) { stopWalk(); }
+      choose(sliding.spot);
+    }
+    sliding = null;
   });
+  flat.addEventListener('pointercancel', function () { sliding = null; });
 
   /* ---------- The strip, joined ---------- */
 
@@ -1039,16 +1075,20 @@
   root.querySelector('.mb-pad').addEventListener('click', function (e) {
     var b = e.target.closest('[data-dir]');
     if (!b) { return; }
-    settings.dir = b.dataset.dir;
+    settings.dir = view(chord).flip ? UPSIDE[b.dataset.dir] : b.dataset.dir;
     save();
     showDir();
     if (walking) { retrack(); } else { walkStep(); }
   });
+  /* Where the slid map shows a chord upside down, each way of stepping
+     looks like its mirror: apart is together, top note is bottom note. */
+  var UPSIDE = { r: 'r', l: 'l', u: 'd', d: 'u', ur: 'dr', dr: 'ur', ul: 'dl', dl: 'ul' };
   function showDir() {
+    var shownDir = view(chord).flip ? UPSIDE[settings.dir] : settings.dir;
     root.querySelectorAll('[data-dir]').forEach(function (b) {
-      b.setAttribute('aria-pressed', String(b.dataset.dir === settings.dir));
+      b.setAttribute('aria-pressed', String(b.dataset.dir === shownDir));
     });
-    root.querySelector('.mb-dir-name').textContent = DIRS[settings.dir].name;
+    root.querySelector('.mb-dir-name').textContent = DIRS[shownDir].name;
   }
   walkButton.addEventListener('click', function () { if (walking) { stopWalk(); } else { startWalk(); } });
 
