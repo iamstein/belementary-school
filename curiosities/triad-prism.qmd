@@ -60,7 +60,7 @@ resources:
     </div>
     <div class="tp-stills">
       <figure><canvas class="tp-still" aria-label="The ring seen from above."></canvas><figcaption>From above</figcaption></figure>
-      <figure><canvas class="tp-still" aria-label="The ring seen from the side."></canvas><figcaption>From the side</figcaption></figure>
+      <figure><canvas class="tp-still" aria-label="The ring cut across at the chord playing: a triangle, with the chords there."></canvas><figcaption>Cut across at this chord</figcaption></figure>
       <figure><canvas class="tp-still" aria-label="The ring seen at a slant, from the other side."></canvas><figcaption>At a slant</figcaption></figure>
     </div>
     <p class="tp-caption">Dark lines: one note three times. Dashed line: augmented chords, with the notes evenly spaced.</p>
@@ -209,7 +209,11 @@ places along it.
   such as C, E and G♯. These make the dashed line round the middle of the
   ring.
 
-Every other chord is somewhere inside. Moving all three notes up a half
+Every other chord is somewhere inside. The purple triangle on the ring is
+the cut through the chord playing, and the middle picture below the ring
+shows that cut laid flat, with the chords in it: outward from the ring is
+to the right. All the chords in one cut have notes that add up to the
+same number. Moving all three notes up a half
 step keeps the gaps the same and carries the chord a quarter of the way
 round the ring.
 

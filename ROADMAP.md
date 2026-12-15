@@ -44,6 +44,13 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
+- **2026-12-14, Triad Prism easier to see as a prism.** Andy found the
+  triangle hard to see. The faces are now lit from the upper left, so the
+  three flat sides come out in different tones; the twelve cross-section
+  triangles are bolder; a purple triangle marks the cut through the chord
+  playing; and the middle still view, which was the side view, is now that
+  cut laid flat, with all the chords in it (about thirty, whose notes add
+  to the same number).
 - **2026-12-14, Curiosities reordered, with pictures for the chord
   pages.** At Andy's request the tiles and menu run Beat to Note, Missing
   Fundamental, Shepard Tone, Risset Rhythm, Möbius Chords, Triad Prism,

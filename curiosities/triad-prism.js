@@ -422,14 +422,19 @@
     return a.some(function (v, k) { var dv = b[k] - v; dv -= 12 * Math.round(dv / 12); return Math.abs(dv) > 2; });
   }
 
+  var LIGHT = (function () { var l = [-0.5, -0.5, 0.7], n = Math.hypot(l[0], l[1], l[2]); return l.map(function (v) { return v / n; }); })();
   function drawScene(sc) {
     var cx = sc.cx, small = sc.small, V = sc.view;
     if (!sc.W) { return; }
     cx.clearRect(0, 0, sc.W, sc.H);
     var faces = PIECES.map(function (pc) {
       var pts = pc.pts.map(function (P) { return project(P, sc); });
+      var nx = V[0][0] * pc.n[0] + V[0][1] * pc.n[1] + V[0][2] * pc.n[2];
       var toward = V[1][0] * pc.n[0] + V[1][1] * pc.n[1] + V[1][2] * pc.n[2];
-      var lit = Math.abs(V[2][0] * pc.n[0] + V[2][1] * pc.n[1] + V[2][2] * pc.n[2]);
+      var nz = V[2][0] * pc.n[0] + V[2][1] * pc.n[1] + V[2][2] * pc.n[2];
+      // lit from the upper left, in front: the side of the face seen
+      var side = toward < 0 ? 1 : -1;
+      var lit = Math.max(0, side * (LIGHT[0] * nx + LIGHT[1] * toward + LIGHT[2] * nz));
       return { pts: pts, d: (pts[0].d + pts[2].d) / 2, front: toward < 0, lit: lit };
     }).sort(function (a, b) { return b.d - a.d; });
     function fillFace(f, style) {
@@ -444,7 +449,7 @@
       cx.stroke();
     }
     // the far walls, seen from inside: darker grey
-    faces.forEach(function (f) { if (!f.front) { fillFace(f, 'hsl(0, 0%, ' + Math.round(62 + 20 * f.lit) + '%)'); } });
+    faces.forEach(function (f) { if (!f.front) { fillFace(f, 'hsl(270, 6%, ' + Math.round(55 + 38 * f.lit) + '%)'); } });
 
     // the one edge, where all three notes are the same: three times round
     var edges = [];
@@ -467,16 +472,10 @@
 
     // the triangle at twelve places round, each a quarter of a half step
     // further along, turning as it goes
-    cx.strokeStyle = 'rgba(70, 55, 95, 0.4)';
-    cx.lineWidth = small ? 0.8 : 1.2;
-    for (var sl = 0; sl < 12; sl++) {
-      cx.beginPath();
-      for (var c3 = 0; c3 <= 3; c3++) {
-        var tp = project(at(sl / 12, CORNER[c3 % 3]), sc);
-        if (c3) { cx.lineTo(tp.sx, tp.sy); } else { cx.moveTo(tp.sx, tp.sy); }
-      }
-      cx.stroke();
-    }
+    cx.strokeStyle = 'rgba(70, 55, 95, 0.6)';
+    cx.lineWidth = small ? 1 : 1.6;
+    cx.lineJoin = 'round';
+    for (var sl = 0; sl < 12; sl++) { triangleAt(sc, sl / 12); cx.stroke(); }
 
     // the middle line, where the three gaps are equal: augmented chords
     cx.setLineDash(small ? [3, 3] : [5, 5]);
@@ -538,9 +537,17 @@
       }
     });
 
-    // the near walls, like glass
-    faces.forEach(function (f) { if (f.front) { fillFace(f, 'rgba(250, 250, 252, ' + (0.16 + 0.08 * f.lit).toFixed(3) + ')'); } });
+    // the near walls, like glass: a shine where the light falls on them
+    faces.forEach(function (f) {
+      if (f.front) { fillFace(f, f.lit > 0.35 ? 'rgba(255, 255, 255, ' + (0.1 + 0.32 * f.lit).toFixed(3) + ')' : 'rgba(60, 45, 85, ' + (0.1 - 0.15 * f.lit).toFixed(3) + ')'); }
+    });
     strokeEdges(true);
+
+    // the triangle through the chord playing, cut across the ring
+    cx.strokeStyle = 'rgba(162, 75, 176, 0.9)';
+    cx.lineWidth = small ? 1.5 : 2.5;
+    triangleAt(sc, chord.s / 12);
+    cx.stroke();
 
     // the chord playing: a black ring, and an arrow along the track
     var me = project(placeOf(chord), sc), ringR = small ? 6 : 10;
@@ -568,6 +575,73 @@
       cx.textAlign = 'left';
       cx.textBaseline = 'middle';
       cx.fillText(label, me.sx + 18, me.sy - 13);
+    }
+  }
+
+  /* The triangle across the ring at u, as a path. */
+  function triangleAt(sc, u) {
+    var cx = sc.cx;
+    cx.beginPath();
+    for (var c3 = 0; c3 < 3; c3++) {
+      var tp = project(at(u, CORNER[c3]), sc);
+      if (c3) { cx.lineTo(tp.sx, tp.sy); } else { cx.moveTo(tp.sx, tp.sy); }
+    }
+    cx.closePath();
+  }
+
+  /* The ring cut across at the chord playing: the triangle, flat, with
+     the chords whose notes add up to the same, so that sit at the same
+     place round the ring. Outward from the ring is to the right. All of
+     them show here, whatever the setting, to fill the triangle. */
+  function drawSlice(sc) {
+    var cx = sc.cx;
+    if (!sc.W) { return; }
+    cx.clearRect(0, 0, sc.W, sc.H);
+    var ph = Math.PI / 2 + 2 * Math.PI / 3 * (chord.s / 12);
+    var R = Math.min(sc.W / 2.2, sc.H / 2.15), ox = sc.W / 2, oy = sc.H / 2;
+    function flat(w) {
+      var x = 0, y = 0;
+      for (var k = 0; k < 3; k++) { var a = ph + 2 * Math.PI * k / 3; x += w[k] * Math.cos(a); y += w[k] * Math.sin(a); }
+      return { sx: ox + R * x, sy: oy - R * y };
+    }
+    var cs = CORNER.map(flat);
+    cx.beginPath();
+    cs.forEach(function (p, n) { if (n) { cx.lineTo(p.sx, p.sy); } else { cx.moveTo(p.sx, p.sy); } });
+    cx.closePath();
+    cx.fillStyle = 'hsl(270, 6%, 88%)';
+    cx.fill();
+    cx.strokeStyle = 'rgba(162, 75, 176, 0.9)';
+    cx.lineWidth = 2;
+    cx.stroke();
+    var mid = flat([1 / 3, 1 / 3, 1 / 3]);
+    cx.fillStyle = '#c0582a';
+    cx.beginPath();
+    cx.arc(mid.sx, mid.sy, 1.5, 0, 2 * Math.PI);
+    cx.fill();
+    var here = keyOf(chord), me = null;
+    CHORDS.forEach(function (ch) {
+      if (ch.c.s !== chord.s) { return; }
+      var kind = ch.k.kind, named = !!KIND_NAMES[kind];
+      var p = flat([ch.c.g[0] / 12, ch.c.g[1] / 12, ch.c.g[2] / 12]);
+      var rad = named ? (kind === 'dim' ? 3.6 : 4.5) : (kind === 'same' ? 3 : 2.4);
+      cx.globalAlpha = named || kind === 'same' ? 1 : 0.55;
+      bands(cx, p.sx, p.sy, rad, ch.c.x);
+      cx.globalAlpha = 1;
+      if (named && settings.names === 'show') {
+        cx.font = '600 9px system-ui, sans-serif';
+        cx.fillStyle = '#2a1a40';
+        cx.textAlign = 'left';
+        cx.textBaseline = 'middle';
+        cx.fillText(noteName(ch.k.root) + KIND_MARK[kind], p.sx + rad + 1.5, p.sy);
+      }
+      if (ch.key === here) { me = p; }
+    });
+    if (me) {
+      cx.strokeStyle = '#111111';
+      cx.lineWidth = 2;
+      cx.beginPath();
+      cx.arc(me.sx, me.sy, 7, 0, 2 * Math.PI);
+      cx.stroke();
     }
   }
 
@@ -611,7 +685,7 @@
     return null;
   }
 
-  function drawStills() { stills.forEach(drawScene); }
+  function drawStills() { stills.forEach(function (sc, n) { if (n === 1) { drawSlice(sc); } else { drawScene(sc); } }); }
 
   /* ---------- Turning and tapping ---------- */
 
