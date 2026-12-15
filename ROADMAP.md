@@ -43,6 +43,21 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
+- **2026-12-14, Möbius Chords reworked from Andy's notes.** The spots
+  are split in bell colours, top half the higher note and bottom half the
+  lower, matching Pitch Quiz and Bells; moving one note changes one half.
+  The row stripes are plain, the edge a dark line, and the strip light
+  grey on its front and dark grey on its back, so the only colours are the
+  notes'. Faint lines join each spot to its four one-note neighbours, on
+  the map and the strip, to show the strip is the same diamond lattice
+  stretched about eight times lengthwise (it is widened a little, BAND
+  0.62). In place of the fading trail, the whole track Walk will follow
+  from the chord playing is drawn, with a black ring and arrow at the
+  chord (pale seen from the back). Up, down and the slants turn round at
+  the edge (↑ to ↓, ↗ to ↘, and so on), and the lit arrow follows; the page
+  says why the top and bottom edges turn a walk back while the sides join.
+  Three still views of the strip (above, side, slant) sit under the
+  turning one, redrawn only when the chord changes.
 - **2026-12-14, Beat to Note, a fifth Curiosity.** Andy's idea, to
   explain frequency: clicks speed up until they become a note. Each click
   is one sine cycle (sharp at 2500 hertz or soft at 900) written into

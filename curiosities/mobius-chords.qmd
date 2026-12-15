@@ -32,7 +32,12 @@ resources:
       </div>
     </div>
     <canvas class="mb-twist" aria-label="The same map with its ends joined upside down, a Möbius strip, turning slowly. Drag it to turn it, and tap a spot to hear it."></canvas>
-    <p class="mb-caption">The same map with its ends joined: purple on the front, orange on the back. Drag it to turn it any way.</p>
+    <p class="mb-caption">The same map with its ends joined: light grey on the front, dark grey on the back. Drag it to turn it any way.</p>
+    <div class="mb-stills">
+      <figure><canvas class="mb-still" aria-label="The strip seen from above."></canvas><figcaption>From above</figcaption></figure>
+      <figure><canvas class="mb-still" aria-label="The strip seen from the side."></canvas><figcaption>From the side</figcaption></figure>
+      <figure><canvas class="mb-still" aria-label="The strip seen at a slant, from the other side."></canvas><figcaption>At a slant</figcaption></figure>
+    </div>
   </div>
 </div>
 
@@ -78,6 +83,10 @@ resources:
 }
 .mb-tool .mb-walk[aria-pressed="true"] { background: #fff; color: var(--mb-ink); }
 .mb-caption { margin: 0.2rem 0 0; font-size: 0.9rem; color: #6b5a82; }
+.mb-stills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.4rem; margin-top: 0.8rem; }
+.mb-stills figure { margin: 0; }
+.mb-still { display: block; width: 100%; height: 120px; }
+.mb-stills figcaption { font-size: 0.85rem; color: #6b5a82; }
 .mb-settings { display: grid; gap: 0.5rem; margin-top: 0.5rem; }
 .mb-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; }
 .mb-label { font-weight: 600; margin-right: 0.25rem; min-width: 7.5rem; }
@@ -111,8 +120,9 @@ resources:
 
 ## How to Use It
 
-Each spot on the map is a chord of two notes, with the higher note's name
-on top. Tap a spot to hear it, or slide your finger across the map to hear
+Each spot on the map is a chord of two notes. Its top half has the higher
+note's name and colour, and its bottom half the lower note's, in the same
+colours as the bells. Tap a spot to hear it, or slide your finger across the map to hear
 each chord you pass.
 
 The arrows take one step across the map, each moving one note or both a
@@ -126,10 +136,10 @@ half step:
 | ↘ ↖ | The bottom note up, or down | On a slant, down and right or up and left |
 
 **Walk** keeps stepping the way of the last arrow you pressed, until you
-press **Stop**; press another arrow while it walks to turn. A line joins
-the chords you have played, the same line on the map and on the strip,
-fading from the newest step to the oldest, with an arrow into the chord
-playing now. Tapping a new spot starts a new line.
+press **Stop**; press another arrow while it walks to turn. A grey line
+shows the whole track the walk will follow from the chord playing until it
+comes back, the same track on the map and on the strip, and a black arrow
+at the chord playing points the way it is going.
 
 The map has a place for every pair of notes on a piano keyboard: 12 where a
 note is played with itself, and 66 pairs of different notes, 78 in all.
@@ -147,10 +157,15 @@ step higher for the middle of the chord. Moving only one note moves the
 chord on a slant: up and right when the top note goes up, down and right
 when the bottom note goes up.
 
-Rows of the same colour hold a step and the same step upside down. Turn
-a major third, C below E, upside down by moving the C up an octave, and you
-get E below C, a minor sixth. A fourth upside down is a fifth. The tritone,
-six half steps and right in the middle, is its own upside down.
+The colours make a pattern. Moving one note changes only one half of the
+spot, so along a slant one colour stays the same. Moving both notes
+changes both halves together.
+
+Each row has a partner the same distance from the middle: the step turned
+upside down. Turn a major third, C below E, upside down by moving the C up
+an octave, and you get E below C, a minor sixth. A fourth upside down is a
+fifth. The tritone, six half steps and right in the middle, is its own
+upside down.
 
 ## Why It Is a Möbius Strip
 
@@ -168,32 +183,50 @@ and that is what the map is. The picture below the map shows it with the
 ends joined. Press **→** and then **Walk** to watch: the chord goes once round the strip
 and comes back upside down, and only after a second time round is it back
 the right way up, on C and E, after twelve steps. On the joined strip that
-walk draws one line that goes round twice before it meets itself, so it
-looks like two lines side by side: one through the major thirds, one
-through the minor sixths. The line fades from the newest step to the
-oldest, so you can follow which way it went.
+walk's track goes round twice before it meets itself, so it looks like two
+lines side by side: one through the major thirds, one through the minor
+sixths. Follow the black arrow round it.
 
 The joined picture is drawn as if the map were printed on the front of a
-paper strip, coloured purple, with an orange back. Follow the purple round
-the strip and, where the ends join, it runs straight into orange: going
+paper strip, light grey, with a dark grey back. Follow the light grey round
+the strip and, where the ends join, it runs straight into dark grey: going
 once round takes you from the front onto the back, because a Möbius strip
-has only one side. The spots and the line are printed on the front, so
+has only one side. The spots and the track are printed on the front, so
 where you see the strip's back they show faintly, as through the paper.
-Drag the strip to turn it any way and look for the place where purple
-meets orange.
+Drag the strip to turn it any way and look for the place where light grey
+meets dark. The chord playing is a ring with an arrow, black on the front
+and pale when you see it through the back. Three smaller pictures show the
+strip standing still from above, from the side and at a slant, so you can
+watch the arrow move round it.
+
+The faint lines on the map join each spot to the four spots one note-step
+away, making a pattern of diamonds. The strip has the same lines and the
+same diamonds, but stretched along its length about eight times, so the
+offset rows of spots line up into what look like straight columns. A
+strip of paper as short and wide as the map could not be twisted round
+and joined, so the strip has to be drawn long and thin.
 
 A Möbius strip has only one edge. Here the top edge, an octave, and the
-bottom edge, the same note twice, are that one edge, shown in gold: an
-octave is two notes with the same name. Moving one note past the other
-bounces off the edge. Start on a whole step and press **↙** a few
-times: the chord comes down to the same note twice, then goes back up the
-rows as the top note passes below the bottom one. Walking **↑** bounces
-between the edges the same way.
+bottom edge, the same note twice, are that one edge, drawn as a dark line:
+an octave is two notes with the same name. Moving one note past the other
+bounces off the edge. Start on a whole step and walk **↙**: the chord comes
+down to the same note twice, then the top note passes below the bottom one,
+which makes it the bottom note, so the walk turns to **↖** and goes back up
+the rows. The lit arrow changes to show it. Walking **↑** bounces between
+the edges the same way, turning to **↓** and back.
 
-Every way of walking comes back to where it started after twelve steps,
-since moving a note twelve half steps gives it the same name. Walking on a
-slant goes round the strip while climbing to the edge and bouncing back,
-and the line wraps round the strip like a ribbon.
+Why not carry on over the top edge and come in at the bottom, the way the
+sides join? Because the edge is the edge of the paper. Spread an octave's
+two notes a half step further apart each and you get a chord that already
+has its spot just below the top edge, so the walk comes back down over
+spots it has just crossed. It is like an ant walking up a strip of paper:
+at the edge it goes over onto the back, and walks back down over the same
+places from the other side.
+
+Walking **→** or **←** never reaches an edge. At the join it carries on
+the same way, the row coming back upside down. Every walk comes back to
+where it started, going the same way, and the track shows the whole of it.
+On a slant the track wraps round the strip like a ribbon.
 
 ## Close Chords Sound Close
 
