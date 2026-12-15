@@ -254,8 +254,19 @@ or both notes only a little. Songs and pieces move from chord to chord
 this way, each voice taking a small step, and the strip shows which chords
 are near each other.
 
-The composer and music theorist Dmitri Tymoczko published this way of
-mapping chords in 2006. Chords of three notes need a space with one more
+## Where the Idea Comes From
+
+The map and the strip come from the composer and music theorist Dmitri
+Tymoczko, of Princeton University, who described them in the journal
+*Science* in 2006:
+
+> Dmitri Tymoczko, "The Geometry of Musical Chords," *Science* 313, no.
+> 5783 (7 July 2006): 72–74.
+> [doi.org/10.1126/science.1126287](https://doi.org/10.1126/science.1126287)
+
+He showed that every chord of two notes has one place on a Möbius strip,
+and that chords close together on it are chords a small move of each note
+apart. Chords of three notes need a space with one more
 direction, which turns out to be a triangular tube whose ends are joined
 with a twist. Major and minor chords sit near its middle, close to each
 other.

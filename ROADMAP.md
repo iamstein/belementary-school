@@ -43,6 +43,10 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
+- **2026-12-14, Möbius Chords credits its source.** At Andy's request, a
+  section, Where the Idea Comes From, cites Dmitri Tymoczko's paper "The
+  Geometry of Musical Chords" (*Science* 313, 2006, 72–74) with a link to
+  its DOI.
 - **2026-12-14, Möbius Chords track dark all the way round.** Andy found
   the track turning light where it crossed onto the strip's dark grey
   back. It is now drawn black everywhere it can be seen, and so are the
