@@ -43,6 +43,10 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
+- **2026-12-14, Beat to Note defaults to 20 seconds.** At Andy's request
+  the sweep from 1 to 1000 clicks a second takes 20 seconds unless set
+  otherwise; the settings key moved to beat-to-note-2 so the new default
+  reaches devices that had saved 40.
 - **2026-12-14, Möbius Chords map slides sideways.** Andy asked to drag
   the map left and right, since nothing makes C belong on the left. A drag
   slides it (settling on whole columns); what goes off one side comes back

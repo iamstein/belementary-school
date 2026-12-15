@@ -11,7 +11,7 @@
 (function () {
   'use strict';
 
-  var STORE = 'beat-to-note-1';
+  var STORE = 'beat-to-note-2';
   var MIN = 1, MAX = 1000;
   var CHUNK = 0.05, AHEAD = 0.15, EVERY = 25;
   var SWEEP_S = { 20: 20, 40: 40, 60: 60 };
@@ -49,7 +49,7 @@
   var saved = {};
   try { saved = JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { saved = {}; }
   var settings = {
-    sweep: SWEEP_S[saved.sweep] ? String(saved.sweep) : '40',
+    sweep: SWEEP_S[saved.sweep] ? String(saved.sweep) : '20',
     sound: saved.sound === 'soft' ? 'soft' : 'click'
   };
   function save() {
