@@ -92,6 +92,8 @@ website:
             text: Risset Rhythm
           - href: curiosities/missing-fundamental.qmd
             text: Missing Fundamental
+          - href: curiosities/beat-to-note.qmd
+            text: Beat to Note
     right:
       - href: explore.qmd
         text: More

@@ -87,6 +87,8 @@ screen. On a phone the picture moves to the foot of the page instead. -->
 [[⏩]{.tile-pic} [Risset Rhythm]{.tile-name} [A beat that speeds up forever]{.tile-note}](curiosities/risset-rhythm.qmd){.tile-yellow}
 
 [[👻]{.tile-pic} [Missing Fundamental]{.tile-name} [Hear a note that isn't there]{.tile-note}](curiosities/missing-fundamental.qmd){.tile-green}
+
+[[🐝]{.tile-pic} [Beat to Note]{.tile-name} [Clicks speed up into a note]{.tile-note}](curiosities/beat-to-note.qmd){.tile-teal}
 :::
 
 ```{=html}
