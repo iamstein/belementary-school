@@ -39,7 +39,7 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 | Möbius Chords (Curiosities) | A map of all 78 two-note chords, middle pitch left to right and the step between the notes bottom to top, whose ends join upside down; tap or slide to hear chords, arrows move either note or both, Walk loops round the strip; the same map drawn as a turning Möbius strip |
 | Risset Rhythm (Curiosities) | Four beats, each twice as fast as the last, speeding up or slowing down together on a loudness hill, so the beat seems to speed up forever; drum, wood block or click; Play loops until Stop; the trick can be turned off |
 | Missing Fundamental (Curiosities) | A note as its first ten harmonics, each tapped on or off while it plays, with the wave they make; without harmonic 1 the wave still repeats at the note's frequency and the note is still heard; presets, Take away one by one, C2, C3 or C4 |
-| Beat to Note (Curiosities) | Clicks from 1 to 1000 a second, doubling at a steady pace over 20, 40 or 60 seconds, so a countable beat blurs into a buzz and becomes a note; Faster, Hold, Slower, a slider for any speed; the speed in hertz and the nearest note; the last second and the last hundredth of a second of clicks drawn as lines |
+| Beat to Note (Curiosities) | Clicks from 1 to 1000 a second, doubling at a steady pace over 20, 40 or 60 seconds, so a countable beat blurs into a buzz and becomes a note; Faster, Hold, Slower, a slider for any speed; the speed in hertz and the nearest note; the last second of clicks drawn as lines |
 
 ## Status
 
@@ -49,7 +49,8 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
   50-millisecond stretches played back to back, so clicks land on exact
   samples up to 1000 a second; quieter as they speed up so the loudness
   holds. The readout names the stage: countable below 12 a second, a buzz
-  to 30, then a note with its nearest name. The text explains hertz,
+  to 30, then a note with its nearest name. At Andy's request only the strip of
+  the last second's clicks is drawn. The text explains hertz,
   octaves as doubling, and that every note is something moving back and
   forth. Andy said he wasn't sure of the name; Beat to Note is a guess.
 - **2026-12-14, Möbius Chords walks any way; Missing Fundamental has

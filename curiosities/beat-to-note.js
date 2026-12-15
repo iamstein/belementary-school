@@ -167,7 +167,7 @@
   function size() {
     var ratio = window.devicePixelRatio || 1;
     W = canvas.clientWidth;
-    H = 170;
+    H = 86;
     canvas.style.height = H + 'px';
     canvas.width = Math.round(W * ratio);
     canvas.height = Math.round(H * ratio);
@@ -207,8 +207,7 @@
   function draw() {
     if (!W) { return; }
     cx.clearRect(0, 0, W, H);
-    strip(22, 50, 1, lastNow, 'The last second: each line is a click');
-    strip(108, 50, 0.01, lastNow, 'The last hundredth of a second, stretched out');
+    strip(22, 56, 1, lastNow, 'The last second: each line is a click');
   }
 
   function showRate(r) {
