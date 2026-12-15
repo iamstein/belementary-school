@@ -767,12 +767,12 @@
   /* ---------- The strip, joined ---------- */
 
   /* The map as if printed on the front of a paper strip whose ends are
-     joined with a half twist. The front is purple and the back orange;
-     where the ends join, purple meets orange, since going once round
-     the strip leads from the front onto the back. The spots, the lattice
-     of one-note steps and the line of chords played are on the front:
-     seen from the back they show faintly, as through the paper, and
-     behind the strip they are not drawn. The chord playing is a ring,
+     joined with a half twist. The front is light grey and the back dark;
+     where the ends join, light meets dark, since going once round the
+     strip leads from the front onto the back. The spots, the lattice of
+     one-note steps and the line of chords played are on the front: seen
+     from the back they show a little dimmer and smaller, as through the
+     paper, in the same colours, and behind the strip they are not drawn. The chord playing is a ring,
      black on the front and grey seen from the back.
 
      The strip is drawn once turning, which can be dragged, and three
@@ -950,7 +950,7 @@
     });
     sc.spots.forEach(function (it) {
       if (it.how === 'hidden' || same(it.s, chord)) { return; }
-      cx.globalAlpha = it.how === 'front' ? 1 : 0.3;
+      cx.globalAlpha = it.how === 'front' ? 1 : 0.8;
       splitDot(cx, it.p.sx, it.p.sy, (it.how === 'front' ? 5 : 4) * (small ? 0.6 : 1), notesOf(it.s));
     });
     cx.globalAlpha = 1;

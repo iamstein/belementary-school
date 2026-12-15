@@ -44,6 +44,10 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
+- **2026-12-15, Möbius Chords: spots seen from the back are easier to
+  see.** They were drawn at 30% opacity, which on the dark grey turned
+  their colours muddy; now 80%, still a little smaller than on the front,
+  so they keep their own colours and still read as seen through the paper.
 - **2026-12-14, Missing Fundamental: vibrato off to start with.** Andy
   found the wobble confusing; the page now suggests turning it on if the
   harmonics sound like separate tones. Saved settings reset once
