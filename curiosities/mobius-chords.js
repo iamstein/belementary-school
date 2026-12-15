@@ -299,12 +299,17 @@
   }
   function smoke() {
     // the riff in G minor as power chords, each note with a fifth above,
-    // four bars of four beats: the third chord of each bar comes late
-    var roots = [[-5, 1], [-2, 1.5], [0, 1.5],
-                 [-5, 1], [-2, 1.5], [1, 0.5], [0, 1],
-                 [-5, 1], [-2, 1.5], [0, 1.5],
-                 [-2, 1.5], [-5, 2.5]];
-    return [roots, roots.map(function (n) { return [n[0] + 7, n[1]]; })];
+    // in half beats (null is a rest):
+    //   1 & 2 & 3 & 4 &
+    //   G . B . C . . .     on the beat
+    //   . G . B . D C .     off the beat, D flat and C quick
+    //   G . B . C . . .
+    //   . B . G . . . .
+    var roots = [[-5, 1], [-2, 1], [0, 1.5], [null, 1],
+                 [-5, 1], [-2, 1], [1, 0.5], [0, 1],
+                 [-5, 1], [-2, 1], [0, 1.5], [null, 1],
+                 [-2, 1], [-5, 2.5]];
+    return [roots, roots.map(function (n) { return [n[0] === null ? null : n[0] + 7, n[1]]; })];
   }
   var TUNES = {
     drone:  { name: 'Twinkle Twinkle over a C drone', beat: 0.42, voices: twinkle() },

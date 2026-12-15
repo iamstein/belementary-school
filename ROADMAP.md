@@ -43,6 +43,12 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
+- **2026-12-14, Smoke on the Water rhythm from Andy's count.** Andy
+  counted it as "1 2 3, rest, & & & 4, rest, 1 2 3, & &": bars 1 and 3 on
+  the beat (G B♭ C on 1, 2, 3), bars 2 and 4 half a beat late (G B♭ D♭ on
+  the &s of 1 to 3 and C on 4; then B♭ and G on the &s of 1 and 2). The
+  riff is written as a half-beat grid in a comment in the script, the
+  form offered to Andy for correcting it.
 - **2026-12-14, Möbius Chords trimmed back.** At Andy's request: Heart and
   Soul and Baby Shark removed (they sounded wrong), Wedge removed (the ↑
   arrow and Walk do the same), and Hear it again removed (tapping the spot
