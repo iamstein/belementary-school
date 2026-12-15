@@ -333,6 +333,11 @@ higher. The whole track slides one place to the right. Press it
 twelve times and the tune is back where it started, after going twice
 round the strip.
 
+After a walk, or a chord tapped on the map, the same button reads **↻ A
+half step higher**. It moves both notes of the chord up a half step, so
+the walk's track slides one place to the right; while walking, the walk
+goes on from there, the same way.
+
 Playing the thirds tune with the lower voice an octave higher turns the
 thirds into sixths, but it draws the same track. A third and a sixth made
 of the same two notes are one spot on the map, since the map only knows the

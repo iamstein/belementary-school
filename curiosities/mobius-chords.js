@@ -194,7 +194,9 @@
      Anything else plays the chord as the map spells it. */
   var voice = null;
   function choose(c, walked) {
+    lastTune = null;
     stopTune();
+    showTune();
     if (!walked) { voice = null; }
     chord = c;
     track = trackFrom(chord, settings.dir);
@@ -208,6 +210,7 @@
     drawStill();
   }
   function retrack() {
+    if (lastTune && !tune) { lastTune = null; showTune(); }
     track = trackFrom(chord, settings.dir);
     leaps = [];
     routes = [];
@@ -399,6 +402,21 @@
   var higherButton = root.querySelector('.mb-higher');
   var lastTune = null, lastShift = 0;
 
+  /* A half step higher, without a tune: both notes of the chord up a
+     half step, so the walk's whole track slides one place to the right,
+     and a walk goes on from there. */
+  function shiftUp() {
+    var n = notesOf(chord), c = place(n.lo + 1, n.hi + 1);
+    if (voice && same(place(voice.p[0], voice.p[1]), chord)) {
+      voice.p = [voice.p[0] + 1, voice.p[1] + 1];
+      if (Math.min(voice.p[0], voice.p[1]) > 7) { voice.p = [voice.p[0] - 12, voice.p[1] - 12]; }
+      if (voice.held !== null && voice.held !== undefined) { voice.held = mod(voice.held + 1, 12); }
+    } else {
+      voice = null;
+    }
+    choose(c, true);
+  }
+
   /* The chords of a tune with no repeats one after another, which notes
      leap, and for each note of the tune where it is on that list. */
   function tuneTrack(notes, shift) {
@@ -489,7 +507,7 @@
       var on = !!tune && b.dataset.tune === tune.id;
       b.setAttribute('aria-pressed', String(on));
     });
-    if (higherButton) { higherButton.disabled = !lastTune; }
+    if (higherButton) { higherButton.textContent = lastTune ? '↻ Again, a half step higher' : '↻ A half step higher'; }
     var name = root.querySelector('.mb-tune-name');
     if (name) {
       name.textContent = lastTune
@@ -505,7 +523,8 @@
       playTune(b.dataset.tune, 0);
       return;
     }
-    if (e.target.closest('.mb-higher') && lastTune) { playTune(lastTune, (lastShift + 1) % 12); }
+    if (!e.target.closest('.mb-higher')) { return; }
+    if (lastTune) { playTune(lastTune, (lastShift + 1) % 12); } else { shiftUp(); }
   });
 
   /* The two notes of c as the slid map shows them: upside down, the

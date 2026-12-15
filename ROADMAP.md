@@ -44,6 +44,12 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
+- **2026-12-15, Möbius Chords: the half-step button works on walks too.**
+  After a walk, an arrow or a tapped spot it reads "↻ A half step higher"
+  and moves both notes of the chord up a half step, so the walk's track
+  slides one place right, and a walk carries on from there (a slant's held
+  note moves up with it). After a tune it still reads "↻ Again, a half
+  step higher" and replays the tune. The button now always shows.
 - **2026-12-15, Möbius Chords: spots seen from the back are easier to
   see.** They were drawn at 30% opacity, which on the dark grey turned
   their colours muddy; now 80%, still a little smaller than on the front,
