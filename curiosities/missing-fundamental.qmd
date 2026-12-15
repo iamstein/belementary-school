@@ -24,6 +24,7 @@ resources:
       <button type="button" data-preset="no123">No 1, 2 or 3</button>
       <button type="button" data-preset="chord">Only 4, 5, 6</button>
       <button type="button" data-preset="only1">Only 1</button>
+      <button type="button" data-preset="none">None</button>
     </div>
   </div>
 </div>
@@ -114,7 +115,7 @@ resources:
 
 Press **Play**, or the space bar, to hear a note made of its first ten
 harmonics. Tap a bar to turn that harmonic off or on while it plays, or
-use the buttons under **Play**. **Take away one by one** starts with all
+use the buttons under **Play**; **None** turns them all off. **Take away one by one** starts with all
 ten and turns off the first, then the second, and so on to the fifth, two
 seconds apart.
 

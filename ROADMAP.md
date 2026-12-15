@@ -42,6 +42,16 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
+- **2026-12-14, Möbius Chords walks any way; Missing Fundamental has
+  None.** At Andy's request, the Bottom, Top and Both buttons became an
+  eight-way pad round the Walk button: → ← move both notes (along a row),
+  ↑ ↓ move them apart or together (two rows), ↗ ↙ the top note and ↘ ↖
+  the bottom note (on a slant). Walk keeps the last arrow's way, and an
+  arrow pressed while walking turns it; the Walk moves setting is gone.
+  The line on the map is now drawn over the spots like the one on the
+  strip, both with an arrow into the chord playing, and keeps the last 12
+  steps, a full way round in any direction. Missing Fundamental gains a
+  None button, every harmonic off.
 - **2026-12-14, Möbius Chords: the line drawn whole.** Andy saw the line
   on the strip broken into dashes and gaps. Two faults: a mark's own piece
   of strip, seen at a slant, counted as covering it; and the line's side

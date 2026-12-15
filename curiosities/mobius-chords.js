@@ -30,6 +30,19 @@
   // 6th, 4th/5th, and the tritone, which is its own upside down
   var PAIR_COLORS = ['#f5b51f', '#e0679f', '#a24bb0', '#2b7fc4', '#1fa39a', '#3fae5a', '#e8622a'];
   var LEFT = -0.25, WIDTH = 6;
+  /* The eight ways to step, by how far each note moves, and where each
+     goes on the map: right and left move both notes, up and down move them
+     apart or together, and a slant moves one note. */
+  var DIRS = {
+    r:  { lo: 1,  hi: 1,  name: 'Both notes up' },
+    l:  { lo: -1, hi: -1, name: 'Both notes down' },
+    u:  { lo: -1, hi: 1,  name: 'Notes apart' },
+    d:  { lo: 1,  hi: -1, name: 'Notes together' },
+    ur: { lo: 0,  hi: 1,  name: 'Top note up' },
+    dr: { lo: 1,  hi: 0,  name: 'Bottom note up' },
+    dl: { lo: 0,  hi: -1, name: 'Top note down' },
+    ul: { lo: -1, hi: 0,  name: 'Bottom note down' }
+  };
 
   function mod(a, n) { return ((a % n) + n) % n; }
   function pairOf(y) { return Math.min(y, 12 - y); }
@@ -71,7 +84,7 @@
   var saved = {};
   try { saved = JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { saved = {}; }
   var settings = {
-    walk: saved.walk === 'one' ? 'one' : 'both',
+    dir: DIRS[saved.dir] ? saved.dir : 'r',
     names: saved.names === 'hide' ? 'hide' : 'show',
     spin: saved.spin === 'off' ? 'off' : 'on'
   };
@@ -141,8 +154,8 @@
   function choose(c, step) {
     if (step) {
       trail.push(c);
-      // one time round, twice, is 12 steps moving both notes and 24 moving one
-      while (trail.length > (settings.walk === 'one' ? 25 : 13)) { trail.shift(); }
+      // twelve steps the same way always lead back to the same chord
+      while (trail.length > 13) { trail.shift(); }
     } else {
       trail = [c];
     }
@@ -154,22 +167,15 @@
 
   /* ---------- Moving the notes ---------- */
 
-  function move(which, by) {
-    var n = notesOf(chord);
-    if (which === 'lo') { return place(n.lo + by, n.hi); }
-    if (which === 'hi') { return place(n.lo, n.hi + by); }
-    return place(n.lo + by, n.hi + by);
+  function step(dir) {
+    var n = notesOf(chord), d = DIRS[dir];
+    return place(n.lo + d.lo, n.hi + d.hi);
   }
 
-  var walking = false, walkTimer = null, walkTurn = 0;
-  function walkStep() {
-    if (settings.walk === 'both') { choose(move('both', 1), true); return; }
-    choose(move(walkTurn % 2 ? 'hi' : 'lo', 1), true);
-    walkTurn++;
-  }
+  var walking = false, walkTimer = null;
+  function walkStep() { choose(step(settings.dir), true); }
   function startWalk() {
     walking = true;
-    walkTurn = 0;
     walkStep();
     walkTimer = setInterval(walkStep, 750);
     showWalk();
@@ -276,27 +282,13 @@
     arrow(fg.L, fg.B - 10, fg.T + 10);
     arrow(fg.R, fg.T + 10, fg.B - 10);
 
-    // the line through the chords played
-    fx.save();
-    fx.beginPath();
-    fx.rect(fg.L, 0, fg.R - fg.L, FH);
-    fx.clip();
-    fx.strokeStyle = '#2a1a40';
-    fx.lineWidth = 4;
-    fx.lineCap = 'round';
-    for (var i = 1; i < trail.length; i++) {
-      // older steps fade, so the line shows which way it went
-      fx.globalAlpha = 0.85 * age(i);
-      joins(trail[i - 1], trail[i]).forEach(function (seg) {
-        fx.beginPath();
-        fx.moveTo(fg.x(seg[0].m), fg.y(seg[0].y));
-        fx.lineTo(fg.x(seg[1].m), fg.y(seg[1].y));
-        fx.stroke();
-      });
-    }
-    fx.restore();
+    SPOTS.forEach(function (s) { if (!same(s, chord)) { drawSpot(s); } });
+    drawFlatLine();
+    drawSpot(chord);
+  }
 
-    SPOTS.forEach(function (s) {
+  function drawSpot(s) {
+    (function () {
       var px = fg.x(s.m), py = fg.y(s.y), on = same(s, chord), n = notesOf(s);
       var col = PAIR_COLORS[pairOf(s.y)];
       fx.beginPath();
@@ -319,7 +311,51 @@
           fx.fillText(noteName(n.lo), px, py + size * 0.6);
         }
       }
-    });
+    })();
+  }
+
+  /* The line through the chords played, on top of the spots, fading from
+     the newest step to the oldest, with an arrow into the chord now. */
+  function drawFlatLine() {
+    fx.save();
+    fx.beginPath();
+    fx.rect(fg.L, 0, fg.R - fg.L, FH);
+    fx.clip();
+    fx.strokeStyle = '#2a1a40';
+    fx.fillStyle = '#2a1a40';
+    fx.lineWidth = 3;
+    fx.lineCap = 'round';
+    var last = null;
+    for (var i = 1; i < trail.length; i++) {
+      fx.globalAlpha = 0.85 * age(i);
+      joins(trail[i - 1], trail[i]).forEach(function (seg) {
+        fx.beginPath();
+        fx.moveTo(fg.x(seg[0].m), fg.y(seg[0].y));
+        fx.lineTo(fg.x(seg[1].m), fg.y(seg[1].y));
+        fx.stroke();
+        last = seg;
+      });
+    }
+    if (last) {
+      arrowHead(fx, fg.x(last[0].m), fg.y(last[0].y), fg.x(last[1].m), fg.y(last[1].y), fg.r + 4);
+    }
+    fx.restore();
+  }
+
+  /* An arrowhead on the line from x0, y0 to x1, y1, its tip short of the
+     end by gap. */
+  function arrowHead(c, x0, y0, x1, y1, gap) {
+    var len = Math.hypot(x1 - x0, y1 - y0);
+    if (len < gap + 4) { return; }
+    var ux = (x1 - x0) / len, uy = (y1 - y0) / len, tx0 = x1 - ux * gap, ty0 = y1 - uy * gap;
+    c.globalAlpha = 0.9;
+    c.beginPath();
+    c.moveTo(tx0, ty0);
+    c.lineTo(tx0 - ux * 11 - uy * 6, ty0 - uy * 11 + ux * 6);
+    c.lineTo(tx0 - ux * 11 + uy * 6, ty0 - uy * 11 - ux * 6);
+    c.closePath();
+    c.fill();
+    c.globalAlpha = 1;
   }
 
   function nearestFlat(e) {
@@ -553,6 +589,12 @@
       for (var k = 1; k < r.pts.length; k++) { tx.lineTo(r.pts[k].sx, r.pts[k].sy); }
       tx.stroke();
     });
+    var end = runs[runs.length - 1];
+    if (end && end.how !== 'hidden' && end.pts.length > 1) {
+      var q = end.pts[end.pts.length - 1], q0 = end.pts[Math.max(0, end.pts.length - 4)];
+      tx.fillStyle = '#2a1a40';
+      arrowHead(tx, q0.sx, q0.sy, q.sx, q.sy, 10);
+    }
     tx.globalAlpha = 1;
   }
 
@@ -597,18 +639,28 @@
 
   /* ---------- Controls ---------- */
 
-  root.querySelector('.mb-moves').addEventListener('click', function (e) {
-    var b = e.target.closest('button');
-    if (!b || !b.dataset.which) { return; }
-    if (walking) { stopWalk(); }
-    choose(move(b.dataset.which, +b.dataset.by), true);
+  /* An arrow takes one step that way, or while walking turns the walk
+     that way. */
+  root.querySelector('.mb-pad').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-dir]');
+    if (!b) { return; }
+    settings.dir = b.dataset.dir;
+    save();
+    showDir();
+    if (!walking) { choose(step(settings.dir), true); }
   });
+  function showDir() {
+    root.querySelectorAll('[data-dir]').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.dataset.dir === settings.dir));
+    });
+    root.querySelector('.mb-dir-name').textContent = DIRS[settings.dir].name;
+  }
   root.querySelector('.mb-hear').addEventListener('click', play);
   walkButton.addEventListener('click', function () { if (walking) { stopWalk(); } else { startWalk(); } });
 
   function showSettings() {
     if (!options) { return; }
-    ['walk', 'names', 'spin'].forEach(function (key) {
+    ['names', 'spin'].forEach(function (key) {
       options.querySelectorAll('[data-' + key + ']').forEach(function (b) {
         b.setAttribute('aria-pressed', String(b.dataset[key] === settings[key]));
       });
@@ -618,7 +670,7 @@
     options.addEventListener('click', function (e) {
       var b = e.target.closest('button');
       if (!b) { return; }
-      var key = ['walk', 'names', 'spin'].filter(function (k) { return b.dataset[k]; })[0];
+      var key = ['names', 'spin'].filter(function (k) { return b.dataset[k]; })[0];
       if (!key) { return; }
       settings[key] = b.dataset[key];
       save();
@@ -634,6 +686,7 @@
   sizeTwist();
   showChord();
   showWalk();
+  showDir();
   showSettings();
   drawFlat();
   requestAnimationFrame(frame);

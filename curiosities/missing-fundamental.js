@@ -24,7 +24,8 @@
     no1: [2, 3, 4, 5, 6, 7, 8, 9, 10],
     no123: [4, 5, 6, 7, 8, 9, 10],
     chord: [4, 5, 6],
-    only1: [1]
+    only1: [1],
+    none: []
   };
 
   function freqOf(midi) { return 440 * Math.pow(2, (midi - 69) / 12); }
@@ -278,7 +279,7 @@
     var list = [];
     for (var hh = 1; hh <= COUNT; hh++) { if (on[hh]) { list.push(hh); } }
     var note = nearName(NOTES[settings.note], 1).name;
-    if (!list.length) { return 'Every harmonic is off.'; }
+    if (!list.length) { return 'Every harmonic is off: silence.'; }
     if (list.length === COUNT) { return 'All ten harmonics of ' + note + '.'; }
     if (list.length === 1) { return 'Only harmonic ' + list[0] + '.'; }
     return 'Harmonics ' + list.slice(0, -1).join(', ') + ' and ' + list[list.length - 1] +
