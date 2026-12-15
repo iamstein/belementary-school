@@ -36,7 +36,7 @@ resources:
     </div>
     <div class="mb-tunes" role="group" aria-label="Play a tune in two voices and watch its track">
       <span class="mb-tunes-head">Follow a tune:</span>
-      <button type="button" data-tune="drone" aria-pressed="false">Drone</button>
+      <button type="button" data-tune="drone" aria-pressed="false">Twinkle Twinkle Little Star Drone</button>
       <button type="button" data-tune="thirds" aria-pressed="false">Thirds</button>
       <button type="button" data-tune="power" aria-pressed="false">Power chords</button>
       <button type="button" data-tune="smoke" aria-pressed="false">Smoke on the Water</button>
@@ -354,7 +354,7 @@ tune's button again to stop it. A solid line is a
 step, where each note moves a half step or a whole step; a dashed line is a
 leap, where a note jumps further.
 
-- **Drone.** Twinkle Twinkle Little Star over a low C that never changes,
+- **Twinkle Twinkle Little Star Drone.** The tune over a low C that never changes,
   like a bagpipe. Every chord with a C in it lies on one slanted line, so
   the whole tune stays on that line, sliding up and down it.
 - **Thirds.** Two voices go up the scale of C and back down, a third apart.

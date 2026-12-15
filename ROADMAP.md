@@ -44,6 +44,8 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
+- **2026-12-15, Möbius Chords: the Drone button is now "Twinkle Twinkle
+  Little Star Drone"**, at Andy's request.
 - **2026-12-15, Beat to Note: the slider is named** "Clicks a second
   (Hz)", under it, at Andy's request.
 - **2026-12-15, Beat to Note: up to 10,000 a second, Soft click first.**
