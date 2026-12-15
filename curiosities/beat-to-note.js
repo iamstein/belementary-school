@@ -1,18 +1,22 @@
-/* Beat to Note: clicks that speed up from one a second to a thousand,
+/* Beat to Note: clicks that speed up from one a second to ten thousand,
    turning from a beat you can count into a buzz and then a note.
 
    The clicks are written straight into short stretches of sound, 50
    milliseconds each, played back to back, so every click lands on its
-   own sample however fast they come. The speed changes smoothly within a
-   stretch: going up or down, it doubles or halves at a steady pace, so
-   the sweep from 1 to 1000 a second takes the time set. Each click is one
-   cycle of a sine wave, and gets quieter as they come faster, so the
-   sound stays about as loud once the clicks run together. */
+   own time, between samples if need be, however fast they come. The
+   speed changes smoothly within a stretch: going up or down, it doubles
+   or halves at a steady pace, so the sweep from 1 to 10,000 a second
+   takes the time set. Each click is one cycle of a sine wave, and gets
+   quieter as they come faster, so the sound stays about as loud once the
+   clicks run together. Once the clicks come faster than a click lasts,
+   each click is made shorter, one cycle as long as the gap between
+   clicks, so they never overlap: the sound is then a pure tone at the
+   speed of the clicks. */
 (function () {
   'use strict';
 
-  var STORE = 'beat-to-note-2';
-  var MIN = 1, MAX = 1000;
+  var STORE = 'beat-to-note-3';   // 3: up to 10,000, Soft click first
+  var MIN = 1, MAX = 10000;
   var CHUNK = 0.05, AHEAD = 0.15, EVERY = 25;
   var SWEEP_S = { 20: 20, 40: 40, 60: 60 };
   var NAMES = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
@@ -28,6 +32,7 @@
   function verdict(rate) {
     if (rate < 12) { return 'Separate clicks: you can count them.'; }
     if (rate < 30) { return 'Too fast to count: the clicks are blurring into a buzz.'; }
+    if (rate > 4300) { return 'A very high note, above the top of a piano, close to ' + noteOf(rate) + '.'; }
     return 'A note, close to ' + noteOf(rate) + '.';
   }
 
@@ -50,7 +55,7 @@
   try { saved = JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { saved = {}; }
   var settings = {
     sweep: SWEEP_S[saved.sweep] ? String(saved.sweep) : '20',
-    sound: saved.sound === 'soft' ? 'soft' : 'click'
+    sound: saved.sound === 'click' ? 'click' : 'soft'
   };
   function save() {
     try { localStorage.setItem(STORE, JSON.stringify(settings)); } catch (e) { /* private mode */ }
@@ -75,25 +80,17 @@
     return audio;
   }
 
-  /* One click: a single cycle of a sine wave, short and bright for Click,
-     longer and duller for Soft. */
-  function shape(a) {
-    if (!a.shapes[settings.sound]) {
-      var sr = a.ctx.sampleRate, hz = settings.sound === 'soft' ? 900 : 2500;
-      var len = Math.round(sr / hz), out = new Float32Array(len);
-      for (var i = 0; i < len; i++) { out[i] = Math.sin(2 * Math.PI * i / len); }
-      a.shapes[settings.sound] = out;
-    }
-    return a.shapes[settings.sound];
-  }
+  /* One click is a single cycle of a sine wave, short and bright for
+     Click, longer and duller for Soft: this is the cycle's frequency. */
+  function clickHz() { return settings.sound === 'soft' ? 900 : 2500; }
 
   var running = false, timer = null, nextTime = 0, phase = 0, carry = null;
   var clicks = [];        // times of the clicks booked, for the picture
   var rates = [];         // {t, rate} at the start of each stretch
 
   function makeStretch(a, start) {
-    var sr = a.ctx.sampleRate, n = Math.round(sr * CHUNK), click = shape(a);
-    var data = new Float32Array(n + click.length);
+    var sr = a.ctx.sampleRate, n = Math.round(sr * CHUNK), base = clickHz();
+    var data = new Float32Array(n + Math.ceil(sr / base) + 2);
     if (carry) { data.set(carry.subarray(0, Math.min(carry.length, data.length))); }
     var step = Math.pow(MAX / MIN, 1 / (SWEEP_S[settings.sweep] * sr));
     for (var i = 0; i < n; i++) {
@@ -102,9 +99,17 @@
       phase += rate / sr;
       if (phase >= 1) {
         phase -= 1;
-        var loud = 0.55 * Math.min(1, Math.sqrt(25 / rate));
-        for (var k = 0; k < click.length; k++) { data[i + k] += loud * click[k]; }
-        clicks.push(start + i / sr);
+        // the click began this far before sample i, in samples
+        var early = phase * sr / rate;
+        // never longer than the gap to the next click, nor too short to make
+        var hz = Math.min(Math.max(base, rate), 0.45 * sr);
+        // as loud on average however fast, and however short the click
+        var loud = 0.55 * Math.min(1, Math.sqrt(25 / rate)) * Math.sqrt(hz / base);
+        var len = sr / hz;
+        for (var k = 0; k + early < len && i + k < data.length; k++) {
+          data[i + k] += loud * Math.sin(2 * Math.PI * (k + early) / len);
+        }
+        clicks.push(start + (i - early) / sr);
       }
     }
     var buf = a.ctx.createBuffer(1, n, sr);
@@ -211,7 +216,7 @@
   }
 
   function showRate(r) {
-    rateText.textContent = r < 10 ? r.toFixed(1) : String(Math.round(r));
+    rateText.textContent = r < 10 ? r.toFixed(1) : String(Math.round(r)).replace(/\B(?=(\d{3})+$)/g, ',');
     unitText.textContent = r >= 30 ? 'clicks a second, or hertz' : 'clicks a second';
     verdictText.textContent = verdict(r);
     slider.value = String(Math.log(r) / Math.LN10);

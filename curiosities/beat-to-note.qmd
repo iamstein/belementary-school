@@ -24,8 +24,8 @@ resources:
       </div>
     </div>
     <label class="bn-rate-row"><span>1</span>
-      <input class="bn-rate" type="range" min="0" max="3" step="0.001" value="0" aria-label="Clicks a second">
-      <span>1000</span></label>
+      <input class="bn-rate" type="range" min="0" max="4" step="0.001" value="0" aria-label="Clicks a second">
+      <span>10,000</span></label>
   </div>
 </div>
 
@@ -83,37 +83,40 @@ resources:
 ```{=html}
 <div id="bn-options" class="bn-tool bn-settings">
   <div class="bn-row" role="group" aria-label="How long the sweep takes">
-    <span class="bn-label">Time to go from 1 to 1000 clicks a second (Hz)</span>
+    <span class="bn-label">Time to go from 1 to 10,000 clicks a second (Hz)</span>
     <button type="button" data-sweep="20">20 seconds</button>
     <button type="button" data-sweep="40">40 seconds</button>
     <button type="button" data-sweep="60">1 minute</button>
   </div>
   <div class="bn-row" role="group" aria-label="Sound">
     <span class="bn-label">Sound</span>
-    <button type="button" data-sound="click">Sharp click</button>
     <button type="button" data-sound="soft">Soft click</button>
+    <button type="button" data-sound="click">Sharp click</button>
   </div>
 </div>
 <script src="../games/phone-audio.js"></script>
 <script src="beat-to-note.js"></script>
 ```
 
-- **Time to go from 1 to 1000 clicks a second (Hz)** sets how long the
-  clicks take to speed up from one a second to a thousand, or to slow down
-  again.
-- **Sound** is a sharp, bright click or a softer, duller one. Each becomes
-  a different sounding note when they run together.
+- **Time to go from 1 to 10,000 clicks a second (Hz)** sets how long the
+  clicks take to speed up from one a second to ten thousand, or to slow
+  down again.
+- **Sound** is a soft, dull click or a sharper, brighter one. Each becomes
+  a different sounding note when they run together. Past about 900 clicks
+  a second for Soft, or 2500 for Sharp, the clicks come faster than one
+  click lasts, so each is made shorter and the two sound the same: a pure
+  tone.
 - The page remembers these settings on this device.
 
 ## How to Use It
 
 Press **Play**, or the space bar. The clicks start at one a second and get
-faster and faster, doubling in speed every few seconds, up to a thousand a
-second. Listen for the moment you can no longer count them, and then for
+faster and faster, doubling in speed every second or two, up to ten
+thousand a second. Listen for the moment you can no longer count them, and then for
 the moment they stop sounding like clicks at all and become a note.
 
 **Slower** turns the sweep round, and **Hold** keeps the speed where it is.
-Drag the slider to choose any speed from 1 to 1000 a second.
+Drag the slider to choose any speed from 1 to 10,000 a second.
 
 ## What Frequency Means
 
@@ -131,6 +134,24 @@ that orchestras tune to.
 Doubling the speed raises the note an octave: 131 clicks a second is the C
 below middle C, 262 is middle C, and 523 is the C above. That is why the
 clicks double at a steady pace: each doubling sounds like the same step up.
+
+## How High It Goes
+
+The top note of a piano is C8, about 4186 a second. Past that the clicks
+make notes higher than any piano, and at 10,000 a second the note is a
+thin whistle, about an E♭9. Children can usually hear sounds up to about
+20,000 a second; most grown-ups hear less, and some can barely hear the
+top of this sweep at all, so it may seem to fade away near the end even
+though it is playing just as loud. Small speakers can be quiet at the
+very top too.
+
+A computer makes sound as a list of numbers, usually 44,100 or 48,000 of
+them a second. A wave going up and down needs at least two numbers each
+time round, so the highest sound it can make is about 22,000 to 24,000 a
+second. Clicks at 10,000 a second are about five numbers apart, which is
+why each click here is placed at its exact time rather than on the
+nearest number: otherwise the gaps would come out uneven and add other
+sounds.
 
 ## Notes Are Fast Beats
 

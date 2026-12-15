@@ -39,11 +39,22 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 | Möbius Chords (Curiosities) | A map of all 78 two-note chords, middle pitch left to right and the step between the notes bottom to top, whose ends join upside down; tap or slide to hear chords, arrows move either note or both, Walk loops round the strip; the same map drawn as a turning Möbius strip |
 | Risset Rhythm (Curiosities) | Four beats, each twice as fast as the last, speeding up or slowing down together on a loudness hill, so the beat seems to speed up forever; drum, wood block or click; Play loops until Stop; the trick can be turned off |
 | Missing Fundamental (Curiosities) | A note as its first ten harmonics, each tapped on or off while it plays, with the wave they make; without harmonic 1 the wave still repeats at the note's frequency and the note is still heard; presets, Take away one by one, C2, C3 or C4 |
-| Beat to Note (Curiosities) | Clicks from 1 to 1000 a second, doubling at a steady pace over 20, 40 or 60 seconds, so a countable beat blurs into a buzz and becomes a note; Faster, Hold, Slower, a slider for any speed; the speed in hertz and the nearest note; the last second of clicks drawn as lines |
+| Beat to Note (Curiosities) | Clicks from 1 to 10,000 a second, doubling at a steady pace over 20, 40 or 60 seconds, so a countable beat blurs into a buzz and becomes a note; Faster, Hold, Slower, a slider for any speed; the speed in hertz and the nearest note; the last second of clicks drawn as lines |
 | Triad Prism (Curiosities) | Every chord of three notes in a ring whose cross-section is a triangle, twisted a third of a turn, drawn in 3D (turning, draggable) with three still views; the triangle of gaps (corners one note three times, sides a doubled note, middle the augmented chords on a dashed line); major, minor, diminished and augmented chords as dots in three bell-colour bands, others optional; pick a chord by root and kind, move one note a half step (its whole loop drawn), Walk, and three chord patterns to follow; cites Tymoczko 2006 and Callender, Quinn and Tymoczko 2008 |
 
 ## Status
 
+- **2026-12-15, Beat to Note: up to 10,000 a second, Soft click first.**
+  Andy asked for 10,000. Clicks are now placed at their exact time,
+  between samples (at 10,000 a second they are under five samples apart,
+  and rounding made the gaps uneven); once the clicks come faster than a
+  click lasts (900 a second for Soft, 2500 for Sharp) each click is made
+  one gap long, so they never overlap and the sound is a pure tone at the
+  same average loudness. Above the top of a piano the verdict says so. New
+  section "How High It Goes": the piano's top C8, hearing up to about
+  20,000 for children and less for grown-ups, and the 22,000 to 24,000
+  limit of computer sound. Soft click is now the default and first
+  (`beat-to-note-3`).
 - **2026-12-15, Möbius Chords: a section on there being no up.** Andy
   noticed that sliding the map turns a slant walk from ↗ into ↘. New
   section "No Up on a Möbius Strip": a slant read two ways (gap up from
