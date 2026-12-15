@@ -44,6 +44,8 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
+- **2026-12-15, Beat to Note: the slider is named** "Clicks a second
+  (Hz)", under it, at Andy's request.
 - **2026-12-15, Beat to Note: up to 10,000 a second, Soft click first.**
   Andy asked for 10,000. Clicks are now placed at their exact time,
   between samples (at 10,000 a second they are under five samples apart,

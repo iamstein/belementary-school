@@ -26,6 +26,7 @@ resources:
     <label class="bn-rate-row"><span>1</span>
       <input class="bn-rate" type="range" min="0" max="4" step="0.001" value="0" aria-label="Clicks a second">
       <span>10,000</span></label>
+    <p class="bn-rate-name">Clicks a second (Hz)</p>
   </div>
 </div>
 
@@ -70,6 +71,7 @@ resources:
 }
 .bn-tool .bn-play[aria-pressed="true"] { background: #fff; color: var(--bn-ink); }
 .bn-rate-row { display: flex; align-items: center; justify-content: center; gap: 0.6rem; margin: 0.8rem 0 0; font-size: 0.95rem; color: #3d5f5a; }
+.bn-rate-name { margin: 0.1rem 0 0; font-size: 0.85rem; color: #3d5f5a; }
 .bn-rate { width: 100%; max-width: 22rem; accent-color: var(--bn-accent); }
 .bn-settings { display: grid; gap: 0.5rem; margin-top: 0.5rem; }
 .bn-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; }
