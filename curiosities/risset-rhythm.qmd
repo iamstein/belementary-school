@@ -16,8 +16,8 @@ resources:
     <div class="rr-controls">
       <button type="button" class="rr-play" aria-pressed="false">▶ Play</button>
       <div class="rr-dir" role="group" aria-label="Which way">
-        <button type="button" data-dir="faster">Faster</button>
         <button type="button" data-dir="slower">Slower</button>
+        <button type="button" data-dir="faster">Faster</button>
       </div>
     </div>
     <label class="rr-speed-row"><span>Gently</span>

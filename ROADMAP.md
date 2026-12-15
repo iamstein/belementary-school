@@ -50,7 +50,8 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
   samples up to 1000 a second; quieter as they speed up so the loudness
   holds. The readout names the stage: countable below 12 a second, a buzz
   to 30, then a note with its nearest name. At Andy's request only the strip of
-  the last second's clicks is drawn. The text explains hertz,
+  the last second's clicks is drawn, and Slower sits left of Faster (on
+  Risset Rhythm too). The text explains hertz,
   octaves as doubling, and that every note is something moving back and
   forth. Andy said he wasn't sure of the name; Beat to Note is a guess.
 - **2026-12-14, Möbius Chords walks any way; Missing Fundamental has

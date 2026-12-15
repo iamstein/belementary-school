@@ -18,9 +18,9 @@ resources:
     <div class="bn-controls">
       <button type="button" class="bn-play" aria-pressed="false">▶ Play</button>
       <div class="bn-modes" role="group" aria-label="Which way">
-        <button type="button" data-mode="up">Faster</button>
-        <button type="button" data-mode="hold">Hold</button>
         <button type="button" data-mode="down">Slower</button>
+        <button type="button" data-mode="hold">Hold</button>
+        <button type="button" data-mode="up">Faster</button>
       </div>
     </div>
     <label class="bn-rate-row"><span>1</span>
