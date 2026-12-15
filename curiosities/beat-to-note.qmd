@@ -74,7 +74,7 @@ resources:
 .bn-settings { display: grid; gap: 0.5rem; margin-top: 0.5rem; }
 .bn-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; }
 .bn-label { font-weight: 600; margin-right: 0.25rem; min-width: 7.5rem; }
-@media (max-width: 575.98px) { .bn-label { flex-basis: 100%; } }
+.bn-label { flex-basis: 100%; }
 </style>
 ```
 
@@ -83,7 +83,7 @@ resources:
 ```{=html}
 <div id="bn-options" class="bn-tool bn-settings">
   <div class="bn-row" role="group" aria-label="How long the sweep takes">
-    <span class="bn-label">1 to 1000 takes</span>
+    <span class="bn-label">Time to go from 1 to 1000 clicks a second (Hz)</span>
     <button type="button" data-sweep="20">20 seconds</button>
     <button type="button" data-sweep="40">40 seconds</button>
     <button type="button" data-sweep="60">1 minute</button>
@@ -98,8 +98,9 @@ resources:
 <script src="beat-to-note.js"></script>
 ```
 
-- **1 to 1000 takes** sets how long the clicks take to speed up from one a
-  second to a thousand, or to slow down again.
+- **Time to go from 1 to 1000 clicks a second (Hz)** sets how long the
+  clicks take to speed up from one a second to a thousand, or to slow down
+  again.
 - **Sound** is a sharp, bright click or a softer, duller one. Each becomes
   a different sounding note when they run together.
 - The page remembers these settings on this device.
