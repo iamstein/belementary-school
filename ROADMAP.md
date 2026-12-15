@@ -40,9 +40,21 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 | Risset Rhythm (Curiosities) | Four beats, each twice as fast as the last, speeding up or slowing down together on a loudness hill, so the beat seems to speed up forever; drum, wood block or click; Play loops until Stop; the trick can be turned off |
 | Missing Fundamental (Curiosities) | A note as its first ten harmonics, each tapped on or off while it plays, with the wave they make; without harmonic 1 the wave still repeats at the note's frequency and the note is still heard; presets, Take away one by one, C2, C3 or C4 |
 | Beat to Note (Curiosities) | Clicks from 1 to 1000 a second, doubling at a steady pace over 20, 40 or 60 seconds, so a countable beat blurs into a buzz and becomes a note; Faster, Hold, Slower, a slider for any speed; the speed in hertz and the nearest note; the last second of clicks drawn as lines |
+| Triad Prism (Curiosities) | Every chord of three notes in a ring whose cross-section is a triangle, twisted a third of a turn, drawn in 3D (turning, draggable) with three still views; the triangle of gaps (corners one note three times, sides a doubled note, middle the augmented chords on a dashed line); major, minor, diminished and augmented chords as dots in three bell-colour bands, others optional; pick a chord by root and kind, move one note a half step (its whole loop drawn), Walk, and three chord patterns to follow; cites Tymoczko 2006 and Callender, Quinn and Tymoczko 2008 |
 
 ## Status
 
+- **2026-12-14, Triad Prism, the sixth Curiosity.** Andy asked for the
+  three-note version of Möbius Chords, the triangular prism bent into a
+  twisted loop, in the same colours and spirit, with a meaningful name.
+  Chords are placed by their three gaps (a triangle) and the sum of their
+  notes (along the ring); four half steps up is the same gaps from another
+  note, so the triangle turns a third of a turn round the ring. The page
+  has the ring large with the controls beside it (pick a chord, move one
+  note, Walk, Follow chords: the major and minor chain round C+, C major
+  up by half steps, and C, A minor, F, G), three still views below, and
+  text on reading the prism, the twist, and major and minor round the
+  middle. Tile 🔺 in blue after Beat to Note; Curiosities menu entry.
 - **2026-12-14, Beat to Note defaults to 20 seconds.** At Andy's request
   the sweep from 1 to 1000 clicks a second takes 20 seconds unless set
   otherwise; the settings key moved to beat-to-note-2 so the new default

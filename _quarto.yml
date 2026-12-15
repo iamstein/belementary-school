@@ -94,6 +94,8 @@ website:
             text: Missing Fundamental
           - href: curiosities/beat-to-note.qmd
             text: Beat to Note
+          - href: curiosities/triad-prism.qmd
+            text: Triad Prism
     right:
       - href: explore.qmd
         text: More

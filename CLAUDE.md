@@ -45,7 +45,8 @@ watch the publish run. Andy can revert.
   Metronome), the Harmonics menu and the Curiosities menu. Curiosities
   (`curiosities/`, added 2026-12-14) holds pages of sound illusions and
   oddities, just for fun: Shepard Tone, Möbius Chords, Risset Rhythm,
-  Missing Fundamental and Beat to Note. They follow the usual game-page layout.
+  Missing Fundamental, Beat to Note and
+  Triad Prism. They follow the usual game-page layout.
 - A right answer on the first try earns a star, and a right answer after a
   miss earns none.
 - Sound must work on an iPhone with the silent switch on, and after leaving

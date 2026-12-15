@@ -1,0 +1,271 @@
+---
+title: "Triad Prism"
+toc: false
+resources:
+  - triad-prism.js
+---
+
+::: {.back-link}
+[← Belementary School](../index.qmd)
+:::
+
+```{=html}
+<div id="tp-tool" class="tp-tool column-screen-inset">
+  <div class="tp-board">
+    <div class="tp-top">
+      <div class="tp-view">
+        <p class="tp-chord" aria-live="polite"></p>
+        <canvas class="tp-main" aria-label="Every chord of three notes inside a ring with a triangle for its cross-section, twisted a third of a turn on the way round. Drag it to turn it, and tap a chord to hear it."></canvas>
+      </div>
+      <div class="tp-panel">
+        <div class="tp-group">
+          <p class="tp-head">Pick a chord</p>
+          <div class="tp-roots" role="group" aria-label="The chord's root">
+            <button type="button" data-root="0" style="--c:#e0352b">C</button>
+            <button type="button" data-root="1" style="--c:#e8622a">C♯</button>
+            <button type="button" data-root="2" style="--c:#f08c25">D</button>
+            <button type="button" data-root="3" style="--c:#f5b51f">E♭</button>
+            <button type="button" data-root="4" style="--c:#f2d91c">E</button>
+            <button type="button" data-root="5" style="--c:#8cc63f">F</button>
+            <button type="button" data-root="6" style="--c:#3fae5a">F♯</button>
+            <button type="button" data-root="7" style="--c:#1fa39a">G</button>
+            <button type="button" data-root="8" style="--c:#2b7fc4">A♭</button>
+            <button type="button" data-root="9" style="--c:#6c4fb5">A</button>
+            <button type="button" data-root="10" style="--c:#a24bb0">B♭</button>
+            <button type="button" data-root="11" style="--c:#e0679f">B</button>
+          </div>
+          <div class="tp-kinds" role="group" aria-label="The kind of chord">
+            <button type="button" data-kind="major">Major</button>
+            <button type="button" data-kind="minor">Minor</button>
+            <button type="button" data-kind="dim">Diminished</button>
+            <button type="button" data-kind="aug">Augmented</button>
+          </div>
+        </div>
+        <div class="tp-group">
+          <p class="tp-head">Move one note</p>
+          <div class="tp-moves" role="group" aria-label="Move one note a half step">
+            <span>Top</span><button type="button" data-rank="2" data-step="-1" aria-label="Top note down">↓</button><button type="button" data-rank="2" data-step="1" aria-label="Top note up">↑</button>
+            <span>Middle</span><button type="button" data-rank="1" data-step="-1" aria-label="Middle note down">↓</button><button type="button" data-rank="1" data-step="1" aria-label="Middle note up">↑</button>
+            <span>Bottom</span><button type="button" data-rank="0" data-step="-1" aria-label="Bottom note down">↓</button><button type="button" data-rank="0" data-step="1" aria-label="Bottom note up">↑</button>
+          </div>
+          <button type="button" class="tp-walk" aria-pressed="false">▶ Walk</button>
+        </div>
+        <div class="tp-group tp-tunes" role="group" aria-label="Play chords and watch their track">
+          <p class="tp-head">Follow chords</p>
+          <button type="button" data-tune="chain" aria-pressed="false">Major and minor chain</button>
+          <button type="button" data-tune="up" aria-pressed="false">Up by half steps</button>
+          <button type="button" data-tune="four" aria-pressed="false">C, A minor, F, G</button>
+        </div>
+      </div>
+    </div>
+    <div class="tp-stills">
+      <figure><canvas class="tp-still" aria-label="The ring seen from above."></canvas><figcaption>From above</figcaption></figure>
+      <figure><canvas class="tp-still" aria-label="The ring seen from the side."></canvas><figcaption>From the side</figcaption></figure>
+      <figure><canvas class="tp-still" aria-label="The ring seen at a slant, from the other side."></canvas><figcaption>At a slant</figcaption></figure>
+    </div>
+    <p class="tp-caption">Dark lines: one note three times. Dashed line: augmented chords, with the notes evenly spaced.</p>
+  </div>
+</div>
+
+<style>
+.tp-tool {
+  --tp-ink: #2a1a40;
+  --tp-accent: #a24bb0;
+  max-width: 42rem;
+  margin: 1.5rem auto;
+  font-size: 1.1rem;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+.tp-tool button {
+  font: inherit;
+  border: 2px solid var(--tp-accent);
+  background: #fff;
+  color: var(--tp-ink);
+  border-radius: 0.6rem;
+  cursor: pointer;
+  min-height: 2.4rem;
+  padding: 0 0.8rem;
+}
+.tp-tool button[aria-pressed="true"] { background: var(--tp-accent); color: #fff; }
+.tp-board {
+  background: linear-gradient(#f6ebf8, #fcf8fd);
+  border-radius: 1rem;
+  padding: 0.8rem 0.6rem 0.9rem;
+  text-align: center;
+}
+.tp-main { display: block; width: 100%; height: 420px; touch-action: none; cursor: grab; }
+.tp-main:active { cursor: grabbing; }
+.tp-chord { margin: 0 0 0.4rem; font-weight: 700; font-size: 1.2rem; color: var(--tp-ink); min-height: 1.5em; }
+.tp-panel { display: flex; flex-direction: column; gap: 1rem; margin-top: 0.8rem; }
+.tp-group { display: flex; flex-direction: column; align-items: center; gap: 0.45rem; }
+.tp-head { margin: 0; font-weight: 700; color: var(--tp-ink); }
+/* the roots in their bell colours */
+.tp-roots { display: grid; grid-template-columns: repeat(6, 2.5rem); gap: 0.3rem; }
+.tp-tool .tp-roots button {
+  padding: 0; min-height: 2.3rem; font-weight: 700; font-size: 0.95rem;
+  background: var(--c); border-color: var(--c); color: #fff;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.35);
+}
+.tp-tool .tp-roots button[aria-pressed="true"] { box-shadow: 0 0 0 3px #fff, 0 0 0 5px #111; }
+.tp-kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 0.35rem; width: 15.5rem; }
+.tp-tool .tp-kinds button { font-size: 0.95rem; }
+.tp-moves { display: grid; grid-template-columns: auto 3rem 3rem; gap: 0.3rem 0.4rem; align-items: center; }
+.tp-moves span { text-align: right; font-weight: 600; color: #5a4d70; padding-right: 0.3rem; }
+.tp-tool .tp-moves button { padding: 0; font-size: 1.2rem; font-weight: 700; }
+.tp-tool .tp-walk {
+  font-weight: 700; min-width: 9rem;
+  background: var(--tp-accent); color: #fff; box-shadow: 0 3px 0 #6e2e79;
+}
+.tp-tool .tp-walk[aria-pressed="true"] { background: #fff; color: var(--tp-ink); }
+.tp-tunes button { width: 15.5rem; font-size: 0.95rem; }
+.tp-stills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.4rem; margin-top: 1rem; }
+.tp-stills figure { margin: 0; }
+.tp-still { display: block; width: 100%; height: 160px; }
+.tp-stills figcaption { font-size: 0.85rem; color: #6b5a82; }
+.tp-caption { margin: 0.4rem 0 0; font-size: 0.9rem; color: #6b5a82; }
+/* on a wide screen: the ring with the controls beside it, as tall as
+   they are, then the three still views */
+@media (min-width: 1000px) {
+  .tp-tool.column-screen-inset { max-width: 1400px; }
+  .tp-top { display: grid; grid-template-columns: minmax(0, 860px) 17rem; justify-content: center; gap: 1.5rem; align-items: start; }
+  .tp-panel { margin-top: 0; padding-top: 2.1rem; }
+}
+.tp-settings { display: grid; gap: 0.5rem; margin-top: 0.5rem; }
+.tp-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; }
+.tp-label { font-weight: 600; margin-right: 0.25rem; min-width: 7.5rem; }
+@media (max-width: 575.98px) { .tp-label { flex-basis: 100%; } }
+</style>
+```
+
+## Settings
+
+```{=html}
+<div id="tp-options" class="tp-tool tp-settings">
+  <div class="tp-row" role="group" aria-label="The chords without names">
+    <span class="tp-label">Other chords</span>
+    <button type="button" data-others="hide">Hide</button>
+    <button type="button" data-others="show">Show faintly</button>
+  </div>
+  <div class="tp-row" role="group" aria-label="Names beside the chords">
+    <span class="tp-label">Chord names</span>
+    <button type="button" data-names="show">Show</button>
+    <button type="button" data-names="hide">Hide</button>
+  </div>
+  <div class="tp-row" role="group" aria-label="Turn the ring by itself">
+    <span class="tp-label">Ring turns</span>
+    <button type="button" data-spin="on">By itself</button>
+    <button type="button" data-spin="off">Only when dragged</button>
+  </div>
+</div>
+<script src="../games/phone-audio.js"></script>
+<script src="triad-prism.js"></script>
+```
+
+- **Other chords** hides the chords that are not major, minor, diminished
+  or augmented, or shows them as small faint dots, so you can see that
+  every chord has a place.
+- **Chord names** shows or hides the names beside the major, minor,
+  diminished and augmented chords: C is C major, Cm is C minor, C° is C
+  diminished and C+ is C augmented.
+- **Ring turns** by itself, slowly, or stays still until you drag it.
+- The page remembers these settings on this device.
+
+## How to Use It
+
+Every chord of three notes has one place inside the ring. Each dot is a
+chord, coloured in three bands: the top note's bell colour at the top, the
+middle note's in the middle and the bottom note's at the bottom. The big
+dots are the major and minor chords, the slightly smaller ones the
+diminished chords. Tap a dot to hear it, and drag the ring to turn it any
+way. The chord playing has a black ring round it.
+
+**Pick a chord** chooses one by its root and its kind. **Move one note**
+moves the top, middle or bottom note a half step down or up, holding the
+other two. A grey line shows the whole loop that note makes when it goes
+on round all twelve notes, and an arrow at the chord playing shows which
+way it is going. **Walk** keeps moving the same note until you press
+**Stop**.
+
+This is the three-note version of [Möbius Chords](mobius-chords.qmd),
+which puts every chord of two notes on a twisted strip.
+
+## Reading the Prism
+
+Take any three notes and the three gaps between them going up: lowest to
+middle, middle to top, and top back round to the lowest an octave higher.
+For C, E and G the gaps are 4, 3 and 5 half steps. The three gaps always
+add up to 12, an octave, so every chord's gaps fit in a triangle.
+
+The thin triangles drawn round the ring are this triangle at twelve
+places along it.
+
+- At the **corners** two gaps are nothing: one note three times, such as
+  C, C and C. The corners make the dark lines.
+- Along the **sides** one gap is nothing: a note twice, such as C, C and
+  E. These chords are on the ring's three flat faces.
+- In the **middle** the gaps are equal, 4, 4 and 4: the augmented chords,
+  such as C, E and G♯. These make the dashed line round the middle of the
+  ring.
+
+Every other chord is somewhere inside. Moving all three notes up a half
+step keeps the gaps the same and carries the chord a quarter of the way
+round the ring.
+
+## Why It Twists
+
+Move C major up four half steps and you get E major: E, G♯ and B. Its gaps
+are 4, 3 and 5 again, but now from E, and an E major chord is also a C
+major chord's gaps taken from a different note. So four half steps brings
+you back round the ring to the same place along it, with the triangle
+turned a third of the way round. That is the twist. Going round three
+times is twelve half steps, an octave, and brings every chord back to
+itself.
+
+Because of the twist the three dark lines are really one line that goes
+round the ring three times, and the three flat faces are one face.
+
+## Major and Minor Round the Middle
+
+The major and minor chords sit close to the dashed line, because their
+gaps, 4, 3 and 5, are nearly even. C, E and A♭ major sit side by side
+around the middle line, at the same place along the ring, with C minor,
+E minor and A♭ minor just beside them.
+
+Press **Major and minor chain**: C major, C minor, A♭ major, A♭ minor, E
+major, E minor and back to C major. Each step moves one note a half step,
+and the track circles the middle line. The augmented chord C, E and G♯,
+on the middle line, is one half step from each of the three major chords
+in the chain: move its G♯ down, its C down or its E down.
+
+## Tunes to Follow
+
+The buttons under **Follow chords** play three short chord patterns and
+draw their track. A solid line is a step, where each note moves a half
+step or a whole step; a dashed line is a leap, where a note jumps further.
+
+- **Major and minor chain.** The six major and minor chords around C, E
+  and G♯, as above: a small loop round the middle line.
+- **Up by half steps.** C major moved up a half step at a time, twelve
+  times. It goes round the ring three times, near the middle, before it is
+  back on C major.
+- **C, A minor, F, G.** The four chords of many songs, played with each
+  note moving as little as it can. The track is a small loop: chords that
+  sound good together are close in the ring.
+
+## Where the Idea Comes From
+
+The ring comes from the composer and music theorist Dmitri Tymoczko, of
+Princeton University, and his colleagues Clifton Callender and Ian Quinn.
+Tymoczko described the Möbius strip of two-note chords and this space of
+three-note chords in *Science* in 2006, and the three of them described
+spaces like it for chords of any size in 2008:
+
+> Dmitri Tymoczko, "The Geometry of Musical Chords," *Science* 313, no.
+> 5783 (7 July 2006): 72–74.
+> [doi.org/10.1126/science.1126287](https://doi.org/10.1126/science.1126287)
+
+> Clifton Callender, Ian Quinn and Dmitri Tymoczko, "Generalized
+> Voice-Leading Spaces," *Science* 320, no. 5874 (18 April 2008): 346–348.
+> [doi.org/10.1126/science.1153021](https://doi.org/10.1126/science.1153021)
