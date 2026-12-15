@@ -49,7 +49,10 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
   plays it again). The right side holds only the arrow pad and the
   direction's name; the chord's name sits above the map; the tunes are one
   row under the map (Drone, Thirds, Power chords, Smoke on the Water) with
-  the tune's name and the grey ↻ half-step button beside each other below.
+  the tune's name and the grey ↻ half-step button below. Then, at Andy's
+  request, the controls on the right were made the height of the map: the
+  arrow pad, the direction's name, and the four tunes two to a row with
+  the tune's name and the ↻ button under them.
   Smoke on the Water now plays at about 112 beats a minute with the third
   chord of each bar late; Andy is designing the page for a computer
   screen, so the phone layout is not a goal.

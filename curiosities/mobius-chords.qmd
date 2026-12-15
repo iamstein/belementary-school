@@ -34,8 +34,6 @@ resources:
         <p class="mb-dir-name" aria-live="polite"></p>
       </div>
     </div>
-    </div>
-    </div>
     <div class="mb-tunes" role="group" aria-label="Play a tune in two voices and watch its track">
       <span class="mb-tunes-head">Follow a tune:</span>
       <button type="button" data-tune="drone" aria-pressed="false">Drone</button>
@@ -46,6 +44,8 @@ resources:
         <p class="mb-tune-name" aria-live="polite"></p>
         <button type="button" class="mb-higher">↻ Again, a half step higher</button>
       </div>
+    </div>
+    </div>
     </div>
     <div class="mb-strips">
       <figure class="mb-turning"><canvas class="mb-twist" aria-label="The same map with its ends joined upside down, a Möbius strip, turning slowly. Drag it to turn it, and tap a spot to hear it."></canvas><figcaption>Turning: drag it to turn it any way</figcaption></figure>
@@ -120,9 +120,14 @@ resources:
    strips in one row */
 @media (min-width: 1000px) {
   .mb-tool.column-screen-inset { max-width: 1400px; }
-  .mb-top { display: grid; grid-template-columns: minmax(0, 860px) 16rem; justify-content: center; gap: 1.5rem; align-items: center; }
-  .mb-panel { margin-top: 0; }
-  .mb-panel .mb-steps { flex-direction: column; }
+  .mb-top { display: grid; grid-template-columns: minmax(0, 860px) 17rem; justify-content: center; gap: 1.5rem; align-items: stretch; }
+  /* the controls run the height of the map, from its top to its bottom */
+  .mb-panel { margin-top: 0; padding: 2.1rem 0 0.2rem; display: flex; flex-direction: column; justify-content: space-between; gap: 0.8rem; }
+  .mb-panel .mb-steps { flex-direction: column; gap: 0.5rem; }
+  .mb-panel .mb-tunes { display: grid; grid-template-columns: 1fr 1fr; gap: 0.45rem; margin-top: 0; }
+  .mb-panel .mb-tunes-head { grid-column: 1 / -1; text-align: center; margin: 0; }
+  .mb-tool .mb-panel .mb-tunes button[data-tune] { white-space: normal; line-height: 1.15; min-height: 2.6rem; }
+  .mb-panel .mb-tune-now { grid-column: 1 / -1; flex-direction: column; gap: 0.3rem; min-height: 4.4rem; justify-content: flex-start; }
   .mb-strips { grid-template-columns: repeat(4, 1fr); }
   .mb-strips .mb-turning { grid-column: auto; }
 }
