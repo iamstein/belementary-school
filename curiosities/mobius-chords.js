@@ -690,8 +690,7 @@
   }
 
   /* The track along the strip's surface, in runs that are all on the
-     front, all on the back or hidden: dark on the front, light on the
-     back. */
+     front, all on the back or hidden; it is dark all the way round. */
   function drawTrail3d(pieces, sc) {
     var cx = sc.cx, runs = [], run = null, small = sc !== main;
     for (var i = 1; i < track.length; i++) {
@@ -714,8 +713,8 @@
     cx.lineWidth = small ? 2 : 3;
     runs.forEach(function (r) {
       if (r.how === 'hidden') { return; }
-      cx.strokeStyle = r.how === 'front' ? '#1a1a1a' : '#f2f2f2';
-      cx.globalAlpha = r.how === 'front' ? 0.6 : 0.55;
+      cx.strokeStyle = '#111111';
+      cx.globalAlpha = 0.8;
       cx.beginPath();
       cx.moveTo(r.pts[0].sx, r.pts[0].sy);
       for (var k = 1; k < r.pts.length; k++) { cx.lineTo(r.pts[k].sx, r.pts[k].sy); }

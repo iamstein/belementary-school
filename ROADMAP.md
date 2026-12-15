@@ -43,6 +43,10 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
+- **2026-12-14, Möbius Chords track dark all the way round.** Andy found
+  the track turning light where it crossed onto the strip's dark grey
+  back. It is now drawn black everywhere it can be seen; only the ring at
+  the chord playing still turns pale on the back, as Andy asked earlier.
 - **2026-12-14, Möbius Chords uses a wide screen.** At Andy's request,
   on screens 1000 pixels and wider the tool spreads past the text column
   (Quarto's column-screen-inset, up to 1400 pixels): the map with the

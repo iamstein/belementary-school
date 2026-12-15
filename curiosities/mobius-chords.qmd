@@ -208,8 +208,9 @@ The joined picture is drawn as if the map were printed on the front of a
 paper strip, light grey, with a dark grey back. Follow the light grey round
 the strip and, where the ends join, it runs straight into dark grey: going
 once round takes you from the front onto the back, because a Möbius strip
-has only one side. The spots and the track are printed on the front, so
-where you see the strip's back they show faintly, as through the paper.
+has only one side. The spots are printed on the front, so where you see
+the strip's back they show faintly, as through the paper. The track is
+drawn dark all the way round, so you can follow it onto the back.
 Drag the strip to turn it any way and look for the place where light grey
 meets dark. The chord playing is a ring with an arrow, black on the front
 and pale when you see it through the back. Three smaller pictures show the
