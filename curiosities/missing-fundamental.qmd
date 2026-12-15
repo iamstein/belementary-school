@@ -92,8 +92,8 @@ resources:
   </div>
   <div class="mf-row" role="group" aria-label="Vibrato">
     <span class="mf-label">Vibrato</span>
-    <button type="button" data-wobble="on">On</button>
     <button type="button" data-wobble="off">Off</button>
+    <button type="button" data-wobble="on">On</button>
   </div>
 </div>
 <script src="../games/phone-audio.js"></script>
@@ -105,9 +105,9 @@ resources:
 - **Harmonics** get quieter as they go up, the second half as loud as the
   first, the third a third as loud, roughly as on a bowed string; or all play as loud as
   each other.
-- **Vibrato** makes the note wobble slightly in pitch, about five times a
-  second, as a singer's or a violinist's does. Every harmonic wobbles
-  together.
+- **Vibrato** is off to start with. On, it makes the note wobble slightly
+  in pitch, about five times a second, as a singer's or a violinist's
+  does. Every harmonic wobbles together.
 - The page remembers these settings on this device.
 
 ## How to Use It
@@ -143,8 +143,9 @@ Ten sine tones that never change sound like an electronic organ rather
 than an instrument, and they can sound like a chord of separate tones
 instead of one note. Real instruments are never that steady: a note starts
 with a bow, a breath or a pluck, and its pitch wobbles a little. When every
-harmonic wobbles together, the ear takes them to be one sound, which is why
-**Vibrato** is on to start with. Turn it off to compare.
+harmonic wobbles together, the ear takes them to be one sound. If the
+harmonics sound like separate tones, turn **Vibrato** on and listen
+again.
 
 Taking harmonics away also changes the note's colour, thinner and more
 nasal, like a voice through a cheap speaker, even while the note's name

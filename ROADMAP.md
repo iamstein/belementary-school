@@ -44,6 +44,10 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
+- **2026-12-14, Missing Fundamental: vibrato off to start with.** Andy
+  found the wobble confusing; the page now suggests turning it on if the
+  harmonics sound like separate tones. Saved settings reset once
+  (`missing-fundamental-3`).
 - **2026-12-14, Missing Fundamental: Only 4, 5, 6 removed** at Andy's
   request, with its paragraph. The low C under that chord was faint at
   best, and Why Chords Sound Good already shows chords from harmonics.

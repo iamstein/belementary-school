@@ -12,7 +12,7 @@
 (function () {
   'use strict';
 
-  var STORE = 'missing-fundamental-2';   // 2: middle C became the first note
+  var STORE = 'missing-fundamental-3';   // 2: middle C became the first note; 3: vibrato starts off
   var COUNT = 10;
   var NOTES = { c2: 36, c3: 48, c4: 60, c5: 72, c6: 84 };
   var WOBBLE_CENTS = 14;                  // how far the vibrato swings, the same for every harmonic
@@ -56,7 +56,7 @@
   try { saved = JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { saved = {}; }
   var settings = {
     note: NOTES[saved.note] ? saved.note : 'c4',
-    wobble: saved.wobble === 'off' ? 'off' : 'on',
+    wobble: saved.wobble === 'on' ? 'on' : 'off',
     shape: saved.shape === 'equal' ? 'equal' : 'falling'
   };
   function save() {
