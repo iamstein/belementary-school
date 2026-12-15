@@ -44,6 +44,14 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
+- **2026-12-14, Curiosities reordered, with pictures for the chord
+  pages.** At Andy's request the tiles and menu run Beat to Note, Missing
+  Fundamental, Shepard Tone, Risset Rhythm, Möbius Chords, Triad Prism,
+  coloured red to blue in that order. Möbius Chords and Triad Prism have
+  drawn pictures instead of emoji: a Möbius strip with its twist showing
+  (`images/mobius-tile.svg`) and the twisted triangular ring
+  (`images/triad-prism-tile.svg`), both coloured round in the bell colours,
+  drawn by `_scripts/mobius-tile.js` and `_scripts/triad-prism-tile.js`.
 - **2026-12-14, Triad Prism, the sixth Curiosity.** Andy asked for the
   three-note version of Möbius Chords, the triangular prism bent into a
   twisted loop, in the same colours and spirit, with a meaningful name.

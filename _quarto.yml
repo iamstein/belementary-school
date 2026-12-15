@@ -84,16 +84,16 @@ website:
             text: Why Chords Sound Good
       - text: Curiosities
         menu:
-          - href: curiosities/shepard-tone.qmd
-            text: Shepard Tone
-          - href: curiosities/mobius-chords.qmd
-            text: Möbius Chords
-          - href: curiosities/risset-rhythm.qmd
-            text: Risset Rhythm
-          - href: curiosities/missing-fundamental.qmd
-            text: Missing Fundamental
           - href: curiosities/beat-to-note.qmd
             text: Beat to Note
+          - href: curiosities/missing-fundamental.qmd
+            text: Missing Fundamental
+          - href: curiosities/shepard-tone.qmd
+            text: Shepard Tone
+          - href: curiosities/risset-rhythm.qmd
+            text: Risset Rhythm
+          - href: curiosities/mobius-chords.qmd
+            text: Möbius Chords
           - href: curiosities/triad-prism.qmd
             text: Triad Prism
     right:

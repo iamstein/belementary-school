@@ -80,17 +80,17 @@ screen. On a phone the picture moves to the foot of the page instead. -->
 ## Curiosities
 
 ::: {.home-tiles}
-[[🌀]{.tile-pic} [Shepard Tone]{.tile-name} [A sound that climbs forever]{.tile-note}](curiosities/shepard-tone.qmd){.tile-red}
+[[🐝]{.tile-pic} [Beat to Note]{.tile-name} [Clicks speed up into a note]{.tile-note}](curiosities/beat-to-note.qmd){.tile-red}
 
-[[♾️]{.tile-pic} [Möbius Chords]{.tile-name} [Every two-note chord on a twisted strip]{.tile-note}](curiosities/mobius-chords.qmd){.tile-orange}
+[[👻]{.tile-pic} [Missing Fundamental]{.tile-name} [Hear a note that isn't there]{.tile-note}](curiosities/missing-fundamental.qmd){.tile-orange}
 
-[[⏩]{.tile-pic} [Risset Rhythm]{.tile-name} [A beat that speeds up forever]{.tile-note}](curiosities/risset-rhythm.qmd){.tile-yellow}
+[[🌀]{.tile-pic} [Shepard Tone]{.tile-name} [A sound that climbs forever]{.tile-note}](curiosities/shepard-tone.qmd){.tile-yellow}
 
-[[👻]{.tile-pic} [Missing Fundamental]{.tile-name} [Hear a note that isn't there]{.tile-note}](curiosities/missing-fundamental.qmd){.tile-green}
+[[⏩]{.tile-pic} [Risset Rhythm]{.tile-name} [A beat that speeds up forever]{.tile-note}](curiosities/risset-rhythm.qmd){.tile-green}
 
-[[🐝]{.tile-pic} [Beat to Note]{.tile-name} [Clicks speed up into a note]{.tile-note}](curiosities/beat-to-note.qmd){.tile-teal}
+[[<img src="images/mobius-tile.svg" alt="">]{.tile-pic} [Möbius Chords]{.tile-name} [Every two-note chord on a twisted strip]{.tile-note}](curiosities/mobius-chords.qmd){.tile-teal}
 
-[[🔺]{.tile-pic} [Triad Prism]{.tile-name} [Every three-note chord in a twisted ring]{.tile-note}](curiosities/triad-prism.qmd){.tile-blue}
+[[<img src="images/triad-prism-tile.svg" alt="">]{.tile-pic} [Triad Prism]{.tile-name} [Every three-note chord in a twisted ring]{.tile-note}](curiosities/triad-prism.qmd){.tile-blue}
 :::
 
 ```{=html}
