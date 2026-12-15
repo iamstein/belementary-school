@@ -44,6 +44,13 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
+- **2026-12-15, Möbius Chords: a section on there being no up.** Andy
+  noticed that sliding the map turns a slant walk from ↗ into ↘. New
+  section "No Up on a Möbius Strip": a slant read two ways (gap up from
+  the held note, or up to its next octave), the cut moving as the map
+  slides, an ant on the tritone line whose flag comes back pointing down
+  (non-orientable), left and right staying put, so ↗ comes back as ↘ like
+  a glove, and what moving each way round the strip is like.
 - **2026-12-15, Möbius Chords: the half-step button works on walks too.**
   After a walk, an arrow or a tapped spot it reads "↻ A half step higher"
   and moves both notes of the chord up a half step, so the walk's track

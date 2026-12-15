@@ -244,7 +244,8 @@ paper strip, light grey, with a dark grey back. Follow the light grey round
 the strip and, where the ends join, it runs straight into dark grey: going
 once round takes you from the front onto the back, because a Möbius strip
 has only one side. The spots are printed on the front, so where you see
-the strip's back they show faintly, as through the paper. The track is
+the strip's back they show a little smaller and dimmer, as through the
+paper. The track is
 drawn dark all the way round, so you can follow it onto the back.
 Drag the strip to turn it any way and look for the place where light grey
 meets dark. The chord playing is a black ring with an arrow. A spot seen
@@ -291,6 +292,56 @@ places from the other side.
 Walking **→** or **←** never reaches an edge. At the join it carries on
 the same way, the row coming back upside down. Every walk comes back to
 where it started, and the track shows the whole of it.
+
+## No Up on a Möbius Strip
+
+Hold D and move the other note up, as the **↗** arrow does: D and F, D
+and F♯, D and G, D and A. You can say what happens in two ways, and both
+are true. Measured up from the D, the gap grows: a minor third, a major
+third, a fourth, a fifth. Measured up from the moving note to the next D
+above it, the gap shrinks: a major sixth, a minor sixth, a fifth, a
+fourth. The first way goes up the map; the second goes down it. Same
+notes, same sound.
+
+The map has to draw each chord one way or the other, and which way
+depends on where the strip is cut open to lay it flat. Drag the map left
+or right and the cut moves. A chord that slides past it is drawn the
+other way up, its gap measured to the other D. So the same walk can show
+as **↗** on one side of the cut and **↘** on the other, and the lit arrow
+changes to match.
+
+This comes from the Möbius strip itself. Picture an ant living on the
+strip, standing on C and F♯, on the dashed tritone line, carrying a flag
+that points up the map, to chords with their notes further apart. It walks
+to the right along the tritone line: C♯ and G, D and G♯, and so on. After
+six steps it is back on C and F♯, the same chord on the same spot, but on
+the other face of the paper, and its flag points the other way: towards
+notes closer together. There is no way to paint an
+arrow meaning "up" on the whole strip that agrees with itself all the way
+round. Mathematicians call a surface like this non-orientable.
+
+Left and right do not change. Going right always means both notes go up,
+on either side of the cut, because the direction along the strip is the
+same all the way round. Only the direction across the strip turns over.
+
+That is why the slants switch. A slant is part along the strip and part
+across it: **↗** is right and up. Once round, the right part is still
+right but the up part has become down, so **↗** comes back as **↘**. It is
+the same as a mirror: a left glove carried once round a Möbius strip comes
+back as a right glove. On the map, the arrows show this: where a chord is
+drawn upside down, **↑** and **↓** swap, **↗** and **↘** swap, **↖** and
+**↙** swap, and **→** and **←** stay as they are.
+
+Moving round the strip feels like this:
+
+- Going **→** or **←** you never reach an edge. Once round you are upside
+  down, with the other note on top; twice round you are back the right
+  way up.
+- Going **↑** or **↓** you reach the edge, where the two notes are the
+  same or an octave apart, and turn back.
+- Going on a slant you go once round and come back to where you started,
+  holding the same note the whole way, even though the map shows the
+  slant changing.
 
 ## Tunes to Follow
 
