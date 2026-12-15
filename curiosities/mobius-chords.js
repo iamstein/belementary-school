@@ -297,45 +297,20 @@
     var roots = [-8, -5, -3, -1, 2, 4, 2, -1, -3, -5, -8];
     return parallel(roots, roots.map(function (r) { return r + 7; }), ones(roots.length, 3));
   }
-  function wedge() {
-    var lo = [], hi = [];
-    for (var k = 0; k <= 12; k++) { lo.push(2 - k); hi.push(2 + k); }
-    return parallel(lo, hi, ones(13, 3));
-  }
-  /* The chord loop under Heart and Soul and Baby Shark, a bar each:
-     C, A minor, F, G, as its lowest notes. */
-  var LOOP = [-12, -15, -19, -17];
-  function bassOf(bars, beats) {
-    return bars.map(function (k) { return [LOOP[k % 4], beats]; });
-  }
-  function heart() {
-    var tune = [
-      [0, 3], [0, 1], [0, 4], [0, 1], [-1, 1], [-3, 1], [-1, 1], [0, 1], [2, 3],
-      [4, 3], [4, 1], [4, 4], [4, 1], [2, 1], [0, 1], [2, 1], [4, 1], [5, 3],
-      [7, 4]
-    ];
-    return [bassOf([0, 1, 2, 3, 0, 1, 2, 3, 0], 4), tune];
-  }
-  function shark() {
-    // ba-by shark, doo doo doo doo doo doo, three times over three chords,
-    // then ba-by shark over the fourth
-    var line = [[7, 0.5], [9, 0.5], [12, 0.75], [12, 0.5], [12, 0.5], [12, 0.25], [12, 0.5], [12, 0.25], [12, 0.25]];
-    var tune = line.concat(line, line, [[12, 0.5], [12, 0.5], [11, 3]]);
-    return [bassOf([0, 1, 2, 3], 4), tune];
-  }
   function smoke() {
-    // the riff in G minor as power chords: each note with a fifth above
-    var roots = [[-5, 1], [-2, 1], [0, 2], [-5, 1], [-2, 1], [1, 0.5], [0, 2.5], [-5, 1], [-2, 1], [0, 2], [-2, 1], [-5, 3]];
+    // the riff in G minor as power chords, each note with a fifth above,
+    // four bars of four beats: the third chord of each bar comes late
+    var roots = [[-5, 1], [-2, 1.5], [0, 1.5],
+                 [-5, 1], [-2, 1.5], [1, 0.5], [0, 1],
+                 [-5, 1], [-2, 1.5], [0, 1.5],
+                 [-2, 1.5], [-5, 2.5]];
     return [roots, roots.map(function (n) { return [n[0] + 7, n[1]]; })];
   }
   var TUNES = {
     drone:  { name: 'Twinkle Twinkle over a C drone', beat: 0.42, voices: twinkle() },
     thirds: { name: 'Thirds up and down a scale', beat: 0.42, voices: thirds() },
     power:  { name: 'Power chords', beat: 0.34, voices: power() },
-    wedge:  { name: 'A wedge: two notes creeping apart', beat: 0.45, voices: wedge() },
-    heart:  { name: 'Heart and Soul: the tune over its bass', beat: 0.3, voices: heart() },
-    shark:  { name: 'Baby Shark: the tune over its bass', beat: 0.36, voices: shark() },
-    smoke:  { name: 'Smoke on the Water: the riff in power chords', beat: 0.3, voices: smoke() }
+    smoke:  { name: 'Smoke on the Water: the riff in power chords', beat: 0.54, voices: smoke() }
   };
 
   /* The chords the two voices make, one for each time either voice
@@ -1019,7 +994,6 @@
     });
     root.querySelector('.mb-dir-name').textContent = DIRS[settings.dir].name;
   }
-  root.querySelector('.mb-hear').addEventListener('click', play);
   walkButton.addEventListener('click', function () { if (walking) { stopWalk(); } else { startWalk(); } });
 
   function showSettings() {

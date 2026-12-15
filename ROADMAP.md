@@ -43,6 +43,16 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
+- **2026-12-14, Möbius Chords trimmed back.** At Andy's request: Heart and
+  Soul and Baby Shark removed (they sounded wrong), Wedge removed (the ↑
+  arrow and Walk do the same), and Hear it again removed (tapping the spot
+  plays it again). The right side holds only the arrow pad and the
+  direction's name; the chord's name sits above the map; the tunes are one
+  row under the map (Drone, Thirds, Power chords, Smoke on the Water) with
+  the tune's name and the grey ↻ half-step button beside each other below.
+  Smoke on the Water now plays at about 112 beats a minute with the third
+  chord of each bar late; Andy is designing the page for a computer
+  screen, so the phone layout is not a goal.
 - **2026-12-14, Möbius Chords songs.** The tune buttons are now two rows,
   Patterns (Drone, Thirds, Power chords, Wedge) and Songs: Heart and Soul
   (its tune over the bass of C, A minor, F, G, replacing the bare chord
