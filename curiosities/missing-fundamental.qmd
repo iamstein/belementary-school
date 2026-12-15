@@ -22,7 +22,6 @@ resources:
       <button type="button" data-preset="all">All</button>
       <button type="button" data-preset="no1">No 1</button>
       <button type="button" data-preset="no123">No 1, 2 or 3</button>
-      <button type="button" data-preset="chord">Only 4, 5, 6</button>
       <button type="button" data-preset="only1">Only 1</button>
       <button type="button" data-preset="none">None</button>
     </div>
@@ -137,11 +136,6 @@ with harmonic 1 off, the wave changes shape, but it still repeats at the
 same grey lines. Your ear and brain hear how often the wave repeats, and
 work out the note whose harmonics these must be, so you hear middle C even
 though nothing is vibrating 262 times a second.
-
-**Only 4, 5, 6** plays three harmonics that make a major chord, C5, E5 and
-G5. Some people hear a faint low C under it as well, two octaves down, the
-note those three are harmonics of. [Why Chords Sound Good](../tools/chords.qmd)
-shows how chords come from harmonics.
 
 ## Why It Can Sound Strange
 
