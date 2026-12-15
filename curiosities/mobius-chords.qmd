@@ -33,6 +33,18 @@ resources:
         <button type="button" class="mb-hear">Hear it again</button>
       </div>
     </div>
+    <div class="mb-tunes" role="group" aria-label="Play a tune in two voices and watch its track">
+      <p class="mb-tunes-head">Follow a tune</p>
+      <div class="mb-tune-row">
+        <button type="button" data-tune="drone" aria-pressed="false">Drone</button>
+        <button type="button" data-tune="thirds" aria-pressed="false">Thirds</button>
+        <button type="button" data-tune="power" aria-pressed="false">Power chords</button>
+        <button type="button" data-tune="wedge" aria-pressed="false">Wedge</button>
+        <button type="button" data-tune="heart" aria-pressed="false">Heart and Soul</button>
+      </div>
+      <button type="button" class="mb-higher">Again, a half step higher</button>
+      <p class="mb-tune-name" aria-live="polite"></p>
+    </div>
     </div>
     </div>
     <div class="mb-strips">
@@ -81,6 +93,12 @@ resources:
 .mb-tool .mb-pad button { padding: 0; font-size: 1.4rem; font-weight: 700; }
 .mb-side { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; }
 .mb-dir-name { margin: 0; font-weight: 600; color: #5a4d70; min-height: 1.4em; }
+.mb-tunes { display: flex; flex-direction: column; align-items: center; gap: 0.45rem; margin-top: 1rem; }
+.mb-tunes-head { margin: 0; font-weight: 700; color: var(--mb-ink); }
+.mb-tune-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem; }
+.mb-tool .mb-tunes button { font-size: 0.95rem; padding: 0.3rem 0.7rem; }
+.mb-tool .mb-tunes button:disabled { opacity: 0.45; cursor: default; }
+.mb-tune-name { margin: 0; font-size: 0.9rem; color: #5a4d70; min-height: 1.3em; text-align: center; }
 .mb-tool .mb-walk {
   font-size: 1.1rem; font-weight: 700;
   background: var(--mb-accent); color: #fff; box-shadow: 0 3px 0 #6e2e79;
@@ -156,7 +174,8 @@ half step:
 press **Stop**; press another arrow while it walks to turn. A grey line
 shows the whole track the walk will follow from the chord playing until it
 comes back, the same track on the map and on the strip, and a black arrow
-at the chord playing points the way it is going.
+at the chord playing points the way it is going. To follow a tune instead,
+see [Tunes to Follow](#tunes-to-follow).
 
 The map has a place for every pair of notes on a piano keyboard: 12 where a
 note is played with itself, and 66 pairs of different notes, 78 in all.
@@ -246,6 +265,47 @@ Walking **→** or **←** never reaches an edge. At the join it carries on
 the same way, the row coming back upside down. Every walk comes back to
 where it started, going the same way, and the track shows the whole of it.
 On a slant the track wraps round the strip like a ribbon.
+
+## Tunes to Follow
+
+A tune on its own is one note at a time, so it stays on the bottom row,
+the same note twice. The map comes alive with two voices: a tune and a
+second part sounding with it. The buttons under **Follow a tune** play five
+short pieces in two voices and draw the track they make. A solid line is a
+step, where each note moves a half step or a whole step; a dashed line is a
+leap, where a note jumps further.
+
+- **Drone.** Twinkle Twinkle Little Star over a low C that never changes,
+  like a bagpipe. Every chord with a C in it lies on one slanted line, so
+  the whole tune stays on that line, sliding up and down it.
+- **Thirds.** Two voices go up the scale of C and back down, a third apart.
+  The thirds take turns being major and minor, so the track zigzags
+  between the M3 and m3 rows as it goes right. Past the join it carries on
+  in the m6 and M6 rows, the same chords the other way up. Going up an octave takes it
+  twice round the strip, so it wraps round like a ribbon and joins up.
+- **Power chords.** Two notes a fifth apart, moving together, as a rock
+  guitar plays them. On the map the track runs along the 4th row, goes off
+  the right edge and comes back on the left along the 5th row. On the
+  strip it is one line all the way round: a fifth turned upside down is a
+  fourth.
+- **Wedge.** Both voices start on D. One creeps up a half step at a time
+  while the other creeps down, so the track goes straight up the map. At
+  the octave the voices keep moving apart, but the track comes back down
+  the same way, bounced off the edge, until both are on D again.
+- **Heart and Soul.** The four chords of the duet many children learn on
+  the piano, two notes of each, played here in the key of A. Each chord is
+  a small move from the one before, so the track is a small loop that comes
+  home.
+
+**Again, a half step higher** plays the last tune again with every note a
+half step higher. The whole track slides one place to the right. Press it
+twelve times and the tune is back where it started, after going twice
+round the strip.
+
+Playing the thirds tune with the lower voice an octave higher turns the
+thirds into sixths, but it draws the same track. A third and a sixth made
+of the same two notes are one spot on the map, since the map only knows the
+two notes' names, not which one is on top.
 
 ## Close Chords Sound Close
 

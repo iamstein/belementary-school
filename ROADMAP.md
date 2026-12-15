@@ -43,6 +43,19 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
+- **2026-12-14, Möbius Chords tunes to follow.** Andy found single-line
+  songs made no sense on the map (one note at a time stays on the bottom
+  row), so a Follow a tune row plays five short pieces in two voices and
+  draws their whole track: Twinkle over a C drone (one slanted line),
+  thirds up and down the C scale (a ribbon twice round the strip), power
+  chords (the 4th and 5th rows, one line on the strip), a chromatic wedge
+  from D (straight up, bounced back down) and the Heart and Soul chords in
+  A as two-note voicings (a small loop). Steps are solid and leaps of more
+  than a whole step dashed; each step is drawn the way the notes really
+  move, straight across or over the join. Again, a half step higher
+  replays the last tune transposed, sliding the track right. A planned
+  sixths tune was dropped: a third and a sixth of the same two notes are
+  one spot, so it draws the same track, and the page says so.
 - **2026-12-14, Möbius Chords credits its source.** At Andy's request, a
   section, Where the Idea Comes From, cites Dmitri Tymoczko's paper "The
   Geometry of Musical Chords" (*Science* 313, 2006, 72–74) with a link to

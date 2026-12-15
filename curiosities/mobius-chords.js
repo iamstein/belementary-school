@@ -153,6 +153,23 @@
     osc.stop(t + 1.35);
   }
 
+  /* A note held for dur seconds, for the tunes. */
+  function held(a, n, t, dur, vol) {
+    var osc = a.ctx.createOscillator(), g = a.ctx.createGain();
+    osc.setPeriodicWave(a.wave);
+    osc.frequency.value = 261.626 * Math.pow(2, n / 12);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(vol * 0.6, t + Math.min(0.3, dur * 0.5));
+    g.gain.setValueAtTime(vol * 0.6, t + Math.max(0.05, dur - 0.08));
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.05);
+    osc.connect(g);
+    g.connect(a.out);
+    osc.start(t);
+    osc.stop(t + dur + 0.1);
+    return osc;
+  }
+
   function play() {
     var a = getAudio();
     if (!a) { return; }
@@ -170,10 +187,14 @@
   /* The track: every chord Walk would reach from the chord playing, the
      chosen way, until it is back where it started going the same way. It
      is drawn whole, with an arrow at the chord playing. */
-  var track = [];
+  var track = [], leaps = [], routes = [], trackPos = 0;
   function choose(c) {
+    stopTune();
     chord = c;
     track = trackFrom(chord, settings.dir);
+    leaps = [];
+    routes = [];
+    trackPos = 0;
     play();
     showChord();
     drawFlat();
@@ -181,6 +202,9 @@
   }
   function retrack() {
     track = trackFrom(chord, settings.dir);
+    leaps = [];
+    routes = [];
+    trackPos = 0;
     drawFlat();
     drawStill();
   }
@@ -229,6 +253,7 @@
     choose(r.c);
   }
   function startWalk() {
+    stopTune();
     walking = true;
     walkStep();
     walkTimer = setInterval(walkStep, 750);
@@ -244,6 +269,160 @@
     walkButton.textContent = walking ? '■ Stop' : '▶ Walk';
     walkButton.setAttribute('aria-pressed', String(walking));
   }
+
+  /* ---------- Tunes in two voices ---------- */
+
+  /* Each tune is a list of [low note, high note, beats], in half steps
+     from middle C. Its track joins the chords it plays, dashed where a
+     note leaps more than a whole step. */
+  var SCALE = [0, 2, 4, 5, 7, 9, 11, 12, 14, 16];
+  function twinkle() {
+    var line1 = [[0, 1], [0, 1], [7, 1], [7, 1], [9, 1], [9, 1], [7, 2], [5, 1], [5, 1], [4, 1], [4, 1], [2, 1], [2, 1], [0, 2]];
+    var line2 = [[7, 1], [7, 1], [5, 1], [5, 1], [4, 1], [4, 1], [2, 2]];
+    return line1.concat(line2, line2, line1).map(function (n) { return [-12, n[0], n[1]]; });
+  }
+  function thirds() {
+    var up = [0, 1, 2, 3, 4, 5, 6, 7], down = [6, 5, 4, 3, 2, 1, 0], all = up.concat(down);
+    return all.map(function (i, k) { return [SCALE[i], SCALE[i + 2], k === all.length - 1 ? 3 : 1]; });
+  }
+  function power() {
+    var roots = [-8, -5, -3, -1, 2, 4, 2, -1, -3, -5, -8];
+    return roots.map(function (r, k) { return [r, r + 7, k === roots.length - 1 ? 3 : 1]; });
+  }
+  function wedge() {
+    var out = [];
+    for (var k = 0; k <= 12; k++) { out.push([2 - k, 2 + k, k === 12 ? 3 : 1]); }
+    return out;
+  }
+  function heart() {
+    var loop = [[1, 4, 2], [1, 6, 2], [2, 6, 2], [2, 4, 2]], out = [];
+    for (var k = 0; k < 3; k++) { out = out.concat(loop); }
+    out.push([1, 4, 4]);
+    return out;
+  }
+  var TUNES = {
+    drone:  { name: 'Twinkle Twinkle over a C drone', beat: 0.42, hold: true, notes: twinkle() },
+    thirds: { name: 'Thirds up and down a scale', beat: 0.42, notes: thirds() },
+    power:  { name: 'Power chords', beat: 0.34, notes: power() },
+    wedge:  { name: 'A wedge: two notes creeping apart', beat: 0.45, notes: wedge() },
+    heart:  { name: 'The Heart and Soul chords', beat: 0.36, notes: heart() }
+  };
+
+  var tune = null;   // the tune playing: { id, shift, oscs, timers, done }
+  var tuneButtons = root.querySelectorAll('[data-tune]');
+  var higherButton = root.querySelector('.mb-higher');
+  var lastTune = null, lastShift = 0;
+
+  /* The chords of a tune with no repeats one after another, which notes
+     leap, and for each note of the tune where it is on that list. */
+  function tuneTrack(notes, shift) {
+    var pts = [], jumps = [], ways = [], at = [];
+    notes.forEach(function (n, k) {
+      var c = place(n[0] + shift, n[1] + shift);
+      if (!pts.length || !same(pts[pts.length - 1], c)) {
+        if (pts.length) {
+          var p = notes[k - 1];
+          jumps[pts.length] = Math.abs(n[0] - p[0]) > 2 || Math.abs(n[1] - p[1]) > 2;
+          // the way the notes really go: straight across the map, or over
+          // the join, which moves the middle six half steps the other way
+          var was = pts[pts.length - 1], moved = (n[0] + n[1] - p[0] - p[1]) / 2, across = c.m - was.m;
+          if (mod(moved - across, 12) === 0) {
+            ways[pts.length] = 'direct';
+          } else {
+            ways[pts.length] = Math.abs(across + 6 - moved) <= Math.abs(across - 6 - moved) ? 'seam-right' : 'seam-left';
+          }
+        }
+        pts.push(c);
+      }
+      at.push(pts.length - 1);
+    });
+    return { pts: pts, jumps: jumps, ways: ways, at: at };
+  }
+
+  function playTune(id, shift) {
+    stopTune();
+    if (walking) { stopWalk(); }
+    var a = getAudio(), def = TUNES[id], tt = tuneTrack(def.notes, shift);
+    lastTune = id;
+    lastShift = shift;
+    tune = { id: id, oscs: [], timers: [] };
+    track = tt.pts;
+    leaps = tt.jumps;
+    routes = tt.ways;
+    var go = function () {
+      if (!tune || tune.id !== id) { return; }
+      var t0 = a ? a.ctx.currentTime + 0.08 : 0, t = 0;
+      def.notes.forEach(function (n, k) {
+        var dur = n[2] * def.beat, prev = def.notes[k - 1];
+        if (a) {
+          // a drone is held, not played again, while it stays the same
+          var lowHeld = def.hold && prev && prev[0] === n[0];
+          if (!lowHeld) {
+            var len = dur, j = k + 1;
+            while (def.hold && j < def.notes.length && def.notes[j][0] === n[0]) { len += def.notes[j][2] * def.beat; j++; }
+            tune.oscs.push(held(a, n[0] + shift, t0 + t, len, 0.17));
+          }
+          tune.oscs.push(held(a, n[1] + shift, t0 + t, dur * 0.95, 0.2));
+        }
+        tune.timers.push(setTimeout(function () {
+          chord = place(n[0] + shift, n[1] + shift);
+          trackPos = tt.at[k];
+          showChord();
+          drawFlat();
+          drawStill();
+        }, (t + 0.08) * 1000));
+        t += dur;
+      });
+      tune.timers.push(setTimeout(function () { stopTune(true); }, (t + 0.3) * 1000));
+    };
+    showTune();
+    chord = tt.pts[0];
+    trackPos = 0;
+    showChord();
+    drawFlat();
+    drawStill();
+    if (!a) { go(); return; }
+    if (a.ctx.state === 'running') { go(); return; }
+    var resumed = a.ctx.resume();
+    if (resumed && resumed.then) { resumed.then(go, go); } else { go(); }
+  }
+
+  /* Stops the tune; the track it drew stays until something else is
+     chosen. */
+  function stopTune(ended) {
+    if (!tune) { return; }
+    tune.timers.forEach(clearTimeout);
+    if (!ended) {
+      var now = audio ? audio.ctx.currentTime : 0;
+      tune.oscs.forEach(function (o) { try { o.stop(now + 0.02); } catch (e) { /* already stopped */ } });
+    }
+    tune = null;
+    showTune();
+  }
+
+  function showTune() {
+    tuneButtons.forEach(function (b) {
+      var on = !!tune && b.dataset.tune === tune.id;
+      b.setAttribute('aria-pressed', String(on));
+    });
+    if (higherButton) { higherButton.disabled = !lastTune; }
+    var name = root.querySelector('.mb-tune-name');
+    if (name) {
+      name.textContent = lastTune
+        ? TUNES[lastTune].name + (lastShift ? ', ' + lastShift + ' half step' + (lastShift === 1 ? '' : 's') + ' higher' : '')
+        : '';
+    }
+  }
+
+  root.querySelector('.mb-tunes').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-tune]');
+    if (b) {
+      if (tune && tune.id === b.dataset.tune) { stopTune(); return; }
+      playTune(b.dataset.tune, 0);
+      return;
+    }
+    if (e.target.closest('.mb-higher') && lastTune) { playTune(lastTune, (lastShift + 1) % 12); }
+  });
 
   function showChord() {
     var n = notesOf(chord);
@@ -285,9 +464,11 @@
   /* The line from chord a to chord b in pieces on the map: one straight
      piece, or two where the step goes off one edge and comes back on the
      other, upside down. */
-  function joins(a, b) {
-    if (Math.abs(a.m - b.m) <= 3) { return [[a, b]]; }
+  function joins(a, b, route) {
+    if (route === 'direct' || (!route && Math.abs(a.m - b.m) <= 3)) { return [[a, b]]; }
     var k = b.m < a.m ? 6 : -6;
+    if (route === 'seam-right') { k = 6; }
+    if (route === 'seam-left') { k = -6; }
     return [[a, { m: b.m + k, y: 12 - b.y }], [{ m: a.m - k, y: 12 - a.y }, b]];
   }
 
@@ -384,27 +565,29 @@
     fx.lineCap = 'round';
     fx.globalAlpha = 0.45;
     for (var i = 1; i < track.length; i++) {
-      joins(track[i - 1], track[i]).forEach(function (seg) {
+      fx.setLineDash(leaps[i] ? [7, 7] : []);
+      joins(track[i - 1], track[i], routes[i]).forEach(function (seg) {
         fx.beginPath();
         fx.moveTo(fg.x(seg[0].m), fg.y(seg[0].y));
         fx.lineTo(fg.x(seg[1].m), fg.y(seg[1].y));
         fx.stroke();
       });
     }
+    fx.setLineDash([]);
     fx.globalAlpha = 1;
     fx.restore();
     var to = nextOnTrack();
     if (to) {
-      var seg = joins(chord, to)[0];
+      var seg = joins(chord, to.c, to.route)[0];
       var dx = fg.x(seg[1].m) - fg.x(seg[0].m), dy = fg.y(seg[1].y) - fg.y(seg[0].y), len = Math.hypot(dx, dy);
       fx.fillStyle = '#111111';
       pointer(fx, fg.x(chord.m), fg.y(chord.y), dx / len, dy / len, fg.r + 2);
     }
   }
 
-  /* The first chord on the track that is not the chord playing. */
+  /* The next chord on the track after the chord playing. */
   function nextOnTrack() {
-    for (var i = 1; i < track.length; i++) { if (!same(track[i], chord)) { return track[i]; } }
+    for (var i = trackPos + 1; i < track.length; i++) { if (!same(track[i], chord)) { return { c: track[i], route: routes[i] }; } }
     return null;
   }
 
@@ -665,7 +848,7 @@
       // the arrow, pointing a little way along the track
       var to = nextOnTrack();
       if (to) {
-        var seg = joins(chord, to)[0], a0 = seg[0], b0 = seg[1];
+        var seg = joins(chord, to.c, to.route)[0], a0 = seg[0], b0 = seg[1];
         var q = point(a0.m + (b0.m - a0.m) * 0.2, a0.y + (b0.y - a0.y) * 0.2, sc);
         var dx = q.sx - it.p.sx, dy = q.sy - it.p.sy, len = Math.hypot(dx, dy);
         if (len > 0.5) {
@@ -695,14 +878,14 @@
     var cx = sc.cx, runs = [], run = null, small = sc !== main;
     for (var i = 1; i < track.length; i++) {
       // in the joined strip a step over the join is one piece, a to b past the end
-      [joins(track[i - 1], track[i])[0]].forEach(function (seg) {
-        var a = seg[0], b = seg[1], prev = point(a.m, a.y, sc);
+      [joins(track[i - 1], track[i], routes[i])[0]].forEach(function (seg) {
+        var a = seg[0], b = seg[1], prev = point(a.m, a.y, sc), leap = !!leaps[i];
         run = null;
         for (var k = 1; k <= 8; k++) {
           var m = a.m + (b.m - a.m) * k / 8, y = a.y + (b.y - a.y) * k / 8, p = point(m, y, sc);
           var mid = { sx: (prev.sx + p.sx) / 2, sy: (prev.sy + p.sy) / 2, d: (prev.d + p.d) / 2 };
           var how = seen(m, y, mid, pieces, sc);
-          if (!run || run.how !== how) { run = { how: how, pts: [prev] }; runs.push(run); }
+          if (!run || run.how !== how) { run = { how: how, leap: leap, pts: [prev] }; runs.push(run); }
           run.pts.push(p);
           prev = p;
         }
@@ -715,11 +898,13 @@
       if (r.how === 'hidden') { return; }
       cx.strokeStyle = '#111111';
       cx.globalAlpha = 0.8;
+      cx.setLineDash(r.leap ? (small ? [4, 4] : [6, 6]) : []);
       cx.beginPath();
       cx.moveTo(r.pts[0].sx, r.pts[0].sy);
       for (var k = 1; k < r.pts.length; k++) { cx.lineTo(r.pts[k].sx, r.pts[k].sy); }
       cx.stroke();
     });
+    cx.setLineDash([]);
     cx.globalAlpha = 1;
   }
 
@@ -806,7 +991,11 @@
     });
   }
 
-  document.addEventListener('visibilitychange', function () { if (document.hidden && walking) { stopWalk(); } });
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) { return; }
+    if (walking) { stopWalk(); }
+    stopTune();
+  });
   window.addEventListener('resize', function () { sizeFlat(); sizeTwist(); drawFlat(); drawStill(); });
 
   sizeFlat();
@@ -815,6 +1004,7 @@
   showWalk();
   showDir();
   showSettings();
+  showTune();
   track = trackFrom(chord, settings.dir);
   drawFlat();
   drawStill();
