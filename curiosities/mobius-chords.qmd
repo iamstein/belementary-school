@@ -37,9 +37,9 @@ resources:
     <div class="mb-tunes" role="group" aria-label="Play a tune in two voices and watch its track">
       <span class="mb-tunes-head">Follow a tune:</span>
       <button type="button" data-tune="drone" aria-pressed="false">Twinkle Twinkle Little Star Drone</button>
+      <button type="button" data-tune="smoke" aria-pressed="false">Smoke on the Water</button>
       <button type="button" data-tune="thirds" aria-pressed="false">Thirds</button>
       <button type="button" data-tune="power" aria-pressed="false">Power chords</button>
-      <button type="button" data-tune="smoke" aria-pressed="false">Smoke on the Water</button>
       <div class="mb-tune-now">
         <p class="mb-tune-name" aria-live="polite"></p>
         <button type="button" class="mb-higher">↻ Again, a half step higher</button>

@@ -44,6 +44,9 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
+- **2026-12-15, Möbius Chords: tune buttons reordered**, at Andy's
+  request: Twinkle Twinkle Little Star Drone and Smoke on the Water on the
+  top row, Thirds and Power chords below.
 - **2026-12-15, Möbius Chords: the Drone button is now "Twinkle Twinkle
   Little Star Drone"**, at Andy's request.
 - **2026-12-15, Beat to Note: the slider is named** "Clicks a second
