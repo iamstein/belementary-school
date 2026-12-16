@@ -44,6 +44,10 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
+- **2026-12-16, Chaos Variations: Both button, spacing**: the Both button
+  has the same rounded shadow as the others, and the line saying where
+  each note came from moved to the bottom of the panel, so the Tune row
+  sits right under the Play buttons.
 - **2026-12-16, Chaos Variations: paths show what has played**, at Andy's
   request: a path shows only what has been played (both start empty),
   Stop leaves it filled in as far as it got, and playing one track fills
