@@ -400,12 +400,7 @@
       var across = x * cy + y * sy, depth = -x * sy + y * cy;
       return [X(across), V(z * cp - depth * sp)];
     }
-    // a point between two steps of the path
-    function atK(p, kf) {
-      var k = Math.min(Math.floor(kf), STEPS - 1), f = Math.min(1, kf - k);
-      var a = at(p, k), b = at(p, k + 1);
-      return [a[0] + f * (b[0] - a[0]), a[1] + f * (b[1] - a[1])];
-    }
+
     var axisY = bh + 22;
     var now = current();
 
@@ -477,20 +472,19 @@
     });
 
     if (!now) { return; }
-    // a black ring gliding along the tip of the tune's path, reaching
-    // each note's dot as the note sounds
+    // a black ring on the dot of the tune's note sounding
     if (now.row !== 'variation') {
-      var tq = atK(model.refPath, grownTo.tune);
+      var tq = at(model.refPath, model.v.ref[now.j].k);
       // a little bigger than the variation's, so both show when they meet
       ring(c, tq[0], tq[1], 10, TUNE_INK, false);
     }
     if (now.row === 'tune') { markTick(now.j, TUNE_INK); return; }
-    // the variation: a magenta ring gliding along the tip of its path; a
-    // dashed line from the dot of the note sounding down to its x; an
-    // arrow right to the first mark; and a dashed magenta ring on the
-    // tune's dot it borrowed its note from
+    // the variation: a magenta ring on the dot of its note sounding, a
+    // dashed line from there down to its x, an arrow right to the first
+    // mark, and a dashed magenta ring on the tune's dot it borrowed its
+    // note from
     var fp = model.v.fresh[now.j], fd = at(model.freshPath, fp.k), ri = model.v.g[now.j];
-    var fq = atK(model.freshPath, grownTo.fresh);
+    var fq = fd;
     c.setLineDash([3, 4]); c.strokeStyle = VARY_INK; c.lineWidth = 1.5;
     c.beginPath(); c.moveTo(fd[0], fd[1]); c.lineTo(X(fp.x), axisY); c.stroke();
     c.setLineDash([]);
