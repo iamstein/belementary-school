@@ -32,8 +32,10 @@ watch the publish run. Andy can revert.
   the controls in their own `#xx-options` block; then the instructions.
   The six harmonics tools (String, Pipe, Bar, Drum, Gong and Bell
   Harmonics), and Why Chords Sound Good, are the exception: Andy asked for a short paragraph above each
-  saying what to press. So is Chaos Variations, whose three numbered
-  steps above the picture say how the variation chooses its notes. They have their own Harmonics section on the home
+  saying what to press. So is Chaos Variations, whose three paragraphs
+  above the picture (Andy's wording) say how the variation chooses its
+  notes, and that choosing notes from the tune at random would sound much
+  the same. They have their own Harmonics section on the home
   page and Harmonics menu in the navbar, both opening with the Harmonics
   Overview (`tools/harmonics-overview.qmd`), a page with no game that
   compares them; the tiles and menu items name just the instrument so each

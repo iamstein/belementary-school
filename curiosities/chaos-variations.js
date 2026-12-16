@@ -199,6 +199,11 @@
     model = { tune: tune, x0: x0, v: v, refPath: lorenz(START.x), freshPath: lorenz(x0) };
     step = null;
     grownTo.tune = grownTo.fresh = 0;
+    // the numbers in the paragraphs above the picture
+    var fmt = function (v) { return String(v).replace('-', '−'); };
+    setText('.cv-i-start', '(' + [START.x, START.y, START.z].map(fmt).join(', ') + ')');
+    setText('.cv-i-new', '(' + [x0, START.y, START.z].map(fmt).join(', ') + ')');
+    setText('.cv-i-dt', String(Math.round(H * Math.floor(STEPS / tune.length) * 100) / 100));
     el.start.textContent = 'The new path starts at x = ' + x0.toString().replace('-', '−') +
       ', the tune’s at x = ' + String(START.x).replace('-', '−') + '.';
     el.count.textContent = v.same + ' of ' + tune.length + ' notes are the same as the tune’s.';
@@ -339,6 +344,7 @@
   }
 
   function say(text) { el.say.textContent = text; }
+  function setText(sel, text) { var e = document.querySelector(sel); if (e) { e.textContent = text; } }
   function num(v) { return String(v).replace('-', '−'); }
 
   function showButtons() {

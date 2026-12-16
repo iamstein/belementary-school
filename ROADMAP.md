@@ -44,6 +44,17 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
+- **2026-12-16, Chaos Variations: Andy's text at the top, and honesty
+  about chaos**: Andy rewrote the paragraphs above the picture: the path
+  from its starting point, one note every so many units of the path's time
+  (shown for the tune picked), dots and lines making a keyboard, the new
+  path from a nearby point playing the first line at or right of its x,
+  and that in effect this changes some notes to others from the tune,
+  durations kept, much as a random choice would, without chaos. Measuring
+  bore this out (borrowed notes hardly ever come in runs), so the section
+  claiming phrases move as wholes became "Does It Need Chaos?", which says
+  so and describes Bradley and Stuart's 3D nearest-point matching, which
+  does move phrases. A "Match by" setting for it was offered, not built.
 - **2026-12-16, Chaos Variations: Both button, spacing**: the Both button
   has the same rounded shadow as the others, and the line saying where
   each note came from moved to the bottom of the panel, so the Tune row

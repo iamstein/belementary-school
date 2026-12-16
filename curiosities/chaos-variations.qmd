@@ -11,21 +11,26 @@ resources:
 [← Belementary School](../index.qmd)
 :::
 
-::: {.cv-intro}
-1. **The tune makes a keyboard.** Its notes are pinned in order along the
-   black path, and each gets a mark on the line at the bottom, at how far
-   left or right it is (its x). The line's keys are the tune's own notes,
-   in the order the path happened to visit them. Further right is not a
-   higher note.
-2. **The variation plays that keyboard.** The magenta path starts a tiny
-   bit away and follows the same rules. At each note it finds its own x on
-   the line and plays the first mark there or to its right. The rhythm
-   stays the tune's.
-3. **The paths drift apart.** While they stay close, the magenta path
-   lands by the tune's own mark and mostly plays the tune's note. As they
-   drift apart, it lands by marks from anywhere in the tune, so the notes
-   come from all over it.
-:::
+```{=html}
+<div class="cv-intro">
+<p>Start by following a path along the Lorenz attractor, starting from the
+point <span class="cv-i-start">(−7, −13, 10)</span>. Place the tune's notes
+along it in order, one every <span class="cv-i-dt">0.05</span> units of the
+path's time, whatever each note's length. Put a dot at each note's point on
+the path, and a vertical line at the bottom at the same x, how far left or
+right the point is, in the note's colour. That creates a keyboard.</p>
+<p>Now, for the variation, start at a slightly different point,
+<span class="cv-i-new">(−7.01, −13, 10)</span>, and follow the new path
+the same way. At each note, the new note played is the first vertical line
+at the new path's x or to the right of it. The path's height and depth
+play no part, and the tune's rhythm is kept.</p>
+<p>In effect, this approach changes a certain number of the tune's notes,
+more of them the bigger the nudge, choosing each new note from the notes
+that make up the tune and keeping every note's length. One could create a
+very similar effect just by doing that at random, without chaos and the
+Lorenz attractor.</p>
+</div>
+```
 
 ```{=html}
 <div id="cv-tool" class="cv-tool">
@@ -69,8 +74,7 @@ resources:
 
 <style>
 .cv-intro { max-width: 46rem; margin: 1rem auto 0; font-size: 1rem; }
-.cv-intro ol { margin-bottom: 0; padding-left: 1.4rem; }
-.cv-intro li { margin-bottom: 0.35rem; }
+.cv-intro p { margin: 0 0 0.6rem; }
 .cv-tool {
   --cv-ink: #241c4a;
   --cv-accent: #5a4fcf;
@@ -246,17 +250,27 @@ the same, two colours if it changed. The further the paths drift apart, the
 more notes change, and the further they drift by the end, the bigger the
 nudge at the start.
 
-## Why It Still Sounds Like the Tune
+## Does It Need Chaos?
 
-The variation can only play notes that are in the tune. Every one of them
-is a note pinned to the black path. And the two paths run round the same
-butterfly, through the same places, so groups of notes that sat near each
-other on the black path tend to come out near each other in the variation.
-A piece of the tune can turn up somewhere else, or backwards.
+Not really. The variation can only play notes that are in the tune, and it
+keeps the tune's rhythm, so it stays in the tune's key and sounds like a
+cousin of it. But once a note changes, the line it lands by could belong to
+any note of the tune, because the path crosses the same x many times, at
+moments from all through the tune. So the new note is close to a random
+pick from the tune's notes. Borrowed notes hardly ever come in runs: a
+stretch of the tune does not move somewhere else as a whole.
 
-With Bach, the result often sounds like a prelude Bach might have written,
-because every note belongs to his chords. With a short tune like Twinkle
-Twinkle, a big nudge sounds like the tune's notes shaken up.
+The chaos does two things a plain random choice would need setting up to
+do. The same nudge always gives the same variation, and the size of the
+nudge sets how many notes change. The changes also come in clumps, where
+the two paths happen to be pulling apart, rather than evenly.
+
+Elizabeth Bradley and Joshua Stuart, in the dance version below, matched
+the paths differently: each point of the new path takes the move of the
+nearest point of the first path in all three directions, not by x alone.
+Then, while the new path runs close to some stretch of the first one, it
+copies that stretch in order, so whole phrases move to new places, which is
+more like what a composer does in a variation.
 
 ## Where the Idea Comes From
 
