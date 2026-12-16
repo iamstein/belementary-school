@@ -44,6 +44,12 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
+- **2026-12-16, Chaos Variations: two plain colours, paths that grow**, at
+  Andy's request: the paths are solid black and solid magenta at one
+  width, magenta drawn over black, with no faint previews (which had made
+  grey, pink and a blended dark red). A path playing grows smoothly
+  between notes rather than a note at a time. The tune buttons moved down
+  into a labelled Tune row with the nudge buttons.
 - **2026-12-16, Chaos Variations: together, colours and turning**, at
   Andy's request: ▶ Both plays the tune and the variation at the same time
   (a note both play sounds once). The tune is black and the variation

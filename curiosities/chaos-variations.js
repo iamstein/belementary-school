@@ -240,7 +240,8 @@
     window.MusicToys.load(settings.sound);
     if (a.ctx.state !== 'running' && a.ctx.resume) { a.ctx.resume(); }
     var rows = which === 'both' ? ['tune', 'variation'] : [which];
-    var events = schedule(rows, a.ctx.currentTime + 0.4);
+    var t0 = a.ctx.currentTime + 0.4;
+    var events = schedule(rows, t0);
     var hold = TUNES[settings.tune].hold * SPEED[settings.speed];
     var level = rows.length > 1 ? 0.6 : 0.8;
     var voices = events.map(function (e) {
@@ -250,7 +251,8 @@
       window.MusicToys.stop(v, e.t + Math.max(e.dur * 0.95, hold), 0.35);
       return v;
     });
-    playing = { which: which, events: events, voices: voices, ctx: a.ctx, at: -1 };
+    playing = { which: which, events: events, voices: voices, ctx: a.ctx, at: -1, t0: t0,
+                spb: TUNES[settings.tune].beat * SPEED[settings.speed], k: 0 };
     // a screen reader hears the steps of One note, not every note playing
     el.say.setAttribute('aria-live', 'off');
     showButtons();
@@ -261,16 +263,32 @@
     if (!playing) { return; }
     var now = playing.ctx.currentTime, ev = playing.events, i = playing.at;
     while (i + 1 < ev.length && ev[i + 1].t <= now) { i++; }
+    playing.k = growth(i, now);
     if (i !== playing.at) {
       playing.at = i;
       var e = ev[i];
       if (e.row === 'tune' && playing.which === 'tune') { say('The tune, note ' + (e.j + 1) + ': ' + nameOf(e.midi) + '.'); }
       else { say(explain(e.j)); }
       draw();
+    } else {
+      drawMap();
     }
     var last = ev[ev.length - 1];
     if (now > last.t + last.dur + 0.6) { playing = null; showButtons(); draw(); return; }
     frame = requestAnimationFrame(tick);
+  }
+
+  /* How far along the paths have grown, in steps of the path: from the
+     step of the note playing toward the next note's, as the time between
+     them passes, so the paths grow smoothly rather than a note at a time. */
+  function growth(i, now) {
+    if (i < 0) { return 0; }
+    var j = playing.events[i].j, tune = model.tune, n = tune.length, ref = model.v.ref;
+    var start = playing.t0 + tune[j].at * playing.spb;
+    var end = j + 1 < n ? playing.t0 + tune[j + 1].at * playing.spb : start + tune[j].beats * playing.spb;
+    var from = ref[j].k, to = j + 1 < n ? ref[j + 1].k : Math.min(STEPS, from + Math.floor(STEPS / n));
+    var f = end > start ? Math.max(0, Math.min(1, (now - start) / (end - start))) : 1;
+    return from + f * (to - from);
   }
 
   /* One note of the variation at a time, explained. */
@@ -368,16 +386,21 @@
     }
     var axisY = bh + 22;
     var now = current();
-    var showTune = !now || now.row !== 'variation';
     var showFresh = !now || now.row !== 'tune';
 
-    function path(p, upto, style, width) {
+    // a path as far as step `upto`, which may fall between two steps
+    function path(p, upto, style) {
+      var whole = Math.floor(upto);
       c.beginPath();
-      for (var k = 0; k <= upto; k++) {
+      for (var k = 0; k <= whole; k++) {
         var q = at(p, k);
         if (k === 0) { c.moveTo(q[0], q[1]); } else { c.lineTo(q[0], q[1]); }
       }
-      c.strokeStyle = style; c.lineWidth = width; c.lineJoin = 'round'; c.stroke();
+      if (upto > whole && whole < STEPS) {
+        var a = at(p, whole), b = at(p, whole + 1), f = upto - whole;
+        c.lineTo(a[0] + f * (b[0] - a[0]), a[1] + f * (b[1] - a[1]));
+      }
+      c.strokeStyle = style; c.lineWidth = 1.6; c.lineJoin = 'round'; c.lineCap = 'round'; c.stroke();
     }
     function dots(p, points, midiAt, edge, upto) {
       var r = points.length > 100 ? 2.6 : 4;
@@ -390,21 +413,21 @@
       });
     }
 
-    // the tune's path in black, the variation's in magenta, each with a
-    // dot of the note's colour at every note, ringed in the path's colour
-    var tuneUpto = now && now.row !== 'variation' ? model.v.ref[now.j].k : STEPS;
-    var freshUpto = now && now.row !== 'tune' ? model.v.fresh[now.j].k : STEPS;
-    // magenta underneath and wider, so where the two paths run together
-    // the black one shows edged in magenta, and where they part each shows
-    path(model.freshPath, STEPS, 'rgba(194, 51, 138, 0.2)', 1.4);
-    if (showFresh) { path(model.freshPath, freshUpto, 'rgba(194, 51, 138, 0.8)', 2.6); }
-    path(model.refPath, STEPS, 'rgba(20, 16, 30, 0.2)', 1);
-    if (showTune) { path(model.refPath, tuneUpto, 'rgba(20, 16, 30, 0.8)', 1.1); }
+    // The tune's path is black and the variation's magenta, the same width,
+    // the magenta drawn over the black, so where they run together only the
+    // magenta shows. A path playing grows as it plays; the tune's stays
+    // whole while the variation plays alone, as the notes it draws on. The
+    // tune's notes are dots ringed in black, the variation's notes so far
+    // dots ringed in magenta.
+    var grown = playing ? playing.k : step !== null ? model.v.ref[step].k : STEPS;
+    var tuneGrows = now && now.row !== 'variation';
+    path(model.refPath, tuneGrows ? grown : STEPS, TUNE_INK);
+    if (showFresh) { path(model.freshPath, now ? grown : STEPS, VARY_INK); }
+    dots(model.refPath, model.v.ref, function (i) { return model.tune[i].midi; }, TUNE_INK);
     if (showFresh) {
       dots(model.freshPath, model.v.fresh, function (i) { return model.v.notes[i].midi; }, VARY_INK,
            now ? now.j : undefined);
     }
-    dots(model.refPath, model.v.ref, function (i) { return model.tune[i].midi; }, TUNE_INK);
 
     if (!view.turned && !now) {
       c.font = '12px system-ui, sans-serif'; c.fillStyle = '#8f88b0'; c.textAlign = 'right';
@@ -430,7 +453,8 @@
     // the tune's note now: a black ring
     if (now.row !== 'variation') {
       var tq = at(model.refPath, model.v.ref[now.j].k);
-      ring(c, tq[0], tq[1], 7, TUNE_INK, false);
+      // a little bigger than the variation's, so both show when they meet
+      ring(c, tq[0], tq[1], 10, TUNE_INK, false);
     }
     if (now.row === 'tune') { markTick(now.j, TUNE_INK); return; }
     // the variation's note now: a magenta ring, a dashed line down to its
@@ -440,7 +464,7 @@
     c.setLineDash([3, 4]); c.strokeStyle = VARY_INK; c.lineWidth = 1.5;
     c.beginPath(); c.moveTo(fq[0], fq[1]); c.lineTo(X(fp.x), axisY); c.stroke();
     c.setLineDash([]);
-    ring(c, fq[0], fq[1], 7, VARY_INK, false);
+    ring(c, fq[0], fq[1], 6, VARY_INK, false);
     c.beginPath();
     c.moveTo(X(fp.x), axisY + 8); c.lineTo(X(fp.x) - 6, axisY + 18); c.lineTo(X(fp.x) + 6, axisY + 18);
     c.closePath(); c.fillStyle = VARY_INK; c.fill();

@@ -14,12 +14,6 @@ resources:
 ```{=html}
 <div id="cv-tool" class="cv-tool">
   <div class="cv-board">
-    <div class="cv-row cv-tunes" role="group" aria-label="Tune">
-      <button type="button" data-tune="bach" aria-pressed="false">Bach’s Prelude in C</button>
-      <button type="button" data-tune="twinkle" aria-pressed="false">Twinkle Twinkle</button>
-      <button type="button" data-tune="joy" aria-pressed="false">Ode to Joy</button>
-      <button type="button" data-tune="sleeping" aria-pressed="false">Frère Jacques</button>
-    </div>
     <canvas class="cv-map" aria-label="The Lorenz butterfly. The black path carries the tune, with a dot of each note's colour where each note is pinned; the magenta path starts a little way off and carries the variation. Drag to turn it. Below, the line of x with every note of the tune marked at its x."></canvas>
     <button type="button" class="cv-front" hidden>Face front</button>
     <canvas class="cv-roll" aria-label="The tune and the variation as two rows of notes. Notes of the variation that differ from the tune have a dark edge."></canvas>
@@ -32,6 +26,13 @@ resources:
     </div>
     <p class="cv-say" aria-live="polite"></p>
     <div class="cv-nudges">
+      <div class="cv-row cv-tunes" role="group" aria-label="Tune">
+        <span class="cv-label">Tune</span>
+        <button type="button" data-tune="bach" aria-pressed="false">Bach’s Prelude in C</button>
+        <button type="button" data-tune="twinkle" aria-pressed="false">Twinkle Twinkle</button>
+        <button type="button" data-tune="joy" aria-pressed="false">Ode to Joy</button>
+        <button type="button" data-tune="sleeping" aria-pressed="false">Frère Jacques</button>
+      </div>
       <div class="cv-row" role="group" aria-label="How far to nudge the start">
         <span class="cv-label">Nudge</span>
         <button type="button" data-nudge="0.001" aria-pressed="false">Tiny, 0.001</button>
@@ -81,7 +82,6 @@ resources:
   text-align: center;
 }
 .cv-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.4rem; }
-.cv-tunes { margin-bottom: 0.6rem; }
 .cv-map, .cv-roll { display: block; width: 100%; }
 .cv-map { touch-action: pan-y; cursor: grab; }
 .cv-map:active { cursor: grabbing; }
@@ -162,7 +162,9 @@ it, so every press makes a new variation.
 
 Everything about the tune is in black: its path, its row of notes, its
 button and the ring on the note it is playing. Everything about the
-variation is in magenta. Drag the butterfly to turn it round and see it
+variation is in magenta. The magenta path is drawn over the black one, so
+where the two run together you see only magenta, and the black shows
+where they part. As a tune plays, its path grows along with it. Drag the butterfly to turn it round and see it
 from the side or tilted, and press **Face front** to turn it back.
 
 Under the pictures, the page counts how many notes of the variation are
