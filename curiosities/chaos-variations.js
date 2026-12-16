@@ -408,7 +408,8 @@
         var q = at(p, pt.k);
         c.beginPath(); c.arc(q[0], q[1], r, 0, 2 * Math.PI);
         c.fillStyle = colorOf(midiAt(i)); c.fill();
-        c.strokeStyle = edge; c.lineWidth = 1.2; c.stroke();
+        // a thinner ring on the small dots, so the note's colour shows
+        c.strokeStyle = edge; c.lineWidth = r > 4 ? 1.2 : 0.6; c.stroke();
       });
     }
 
@@ -425,7 +426,7 @@
     // the variation's dots smaller and on top, so where both paths have a
     // note in the same place it shows as the tune's note round the
     // variation's: one colour if they match, two if they differ
-    var big = model.tune.length > 100 ? 3.4 : 5.5, small = model.tune.length > 100 ? 2 : 3.2;
+    var big = model.tune.length > 100 ? 3.8 : 5.5, small = model.tune.length > 100 ? 2.2 : 3.2;
     dots(model.refPath, model.v.ref, function (i) { return model.tune[i].midi; }, TUNE_INK, undefined, big);
     if (showFresh) {
       dots(model.freshPath, model.v.fresh, function (i) { return model.v.notes[i].midi; }, VARY_INK,

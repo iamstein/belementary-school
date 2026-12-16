@@ -11,6 +11,22 @@ resources:
 [← Belementary School](../index.qmd)
 :::
 
+::: {.cv-intro}
+1. **The tune makes a keyboard.** Its notes are pinned in order along the
+   black path, and each gets a mark on the line at the bottom, at how far
+   left or right it is (its x). The line's keys are the tune's own notes,
+   in the order the path happened to visit them. Further right is not a
+   higher note.
+2. **The variation plays that keyboard.** The magenta path starts a tiny
+   bit away and follows the same rules. At each note it finds its own x on
+   the line and plays the first mark there or to its right. The rhythm
+   stays the tune's.
+3. **The paths drift apart.** While they stay close, the magenta path
+   lands by the tune's own mark and mostly plays the tune's note. As they
+   drift apart, it lands by marks from anywhere in the tune, so the notes
+   come from all over it.
+:::
+
 ```{=html}
 <div id="cv-tool" class="cv-tool">
   <div class="cv-board">
@@ -52,6 +68,9 @@ resources:
 </div>
 
 <style>
+.cv-intro { max-width: 46rem; margin: 1rem auto 0; font-size: 1rem; }
+.cv-intro ol { margin-bottom: 0; padding-left: 1.4rem; }
+.cv-intro li { margin-bottom: 0.35rem; }
 .cv-tool {
   --cv-ink: #241c4a;
   --cv-accent: #5a4fcf;

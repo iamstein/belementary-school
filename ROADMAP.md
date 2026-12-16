@@ -44,6 +44,11 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
+- **2026-12-16, Chaos Variations: how it works, above the picture**, at
+  Andy's request: three numbered steps (the tune makes a keyboard on the
+  line of x, the variation plays it from the magenta path's x, the paths
+  drift apart), saying that further right is not a higher note. The page
+  joins the harmonics tools as an exception to no paragraph above a game.
 - **2026-12-16, Chaos Variations: nested dots, Both button**: the
   variation's dots are smaller and drawn on the tune's, so two notes in
   one place show as a ring of one colour round the other (Andy saw the
