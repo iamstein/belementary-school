@@ -44,6 +44,19 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
+- **2026-12-16, Chaos Variations**, a new Curiosity after Triad Prism, at
+  Andy's request after a colleague remembered the work: Diana Dabby's
+  chaotic mapping (MIT thesis 1995, *Chaos* 1996), which pins a tune's
+  notes to a Lorenz path and plays them back along a nearby one. Bach's
+  Prelude in C (the paper's 176 notes), Twinkle Twinkle, Ode to Joy and
+  Frère Jacques; nudges of 0.001 to 1 either way, or anywhere; the
+  butterfly drawn with both paths, the line of x with every note marked
+  and an arrow to the note chosen, and the tune and variation as rows of
+  notes. It follows the paper's rules, with one change: its paths start
+  at (−7, −13, 10) on the butterfly, since from the paper's (1, 1, 1) a
+  path circles one wing for its first 1,389 steps here, longer than the 1,000 the tune uses. Bradley and
+  Stuart's dance version (*Chaos* 1998, with the Macarena) is credited.
+  `MusicToys.soundsAt()` lets a page outside `games/` use the piano.
 - **2026-12-16, rainbow stars only in Pitch Slider**, at Andy's request:
   the other games' stars are gold again. The rainbow rule moved from
   `styles.css` into the Pitch Slider page.

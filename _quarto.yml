@@ -96,6 +96,8 @@ website:
             text: Möbius Chords
           - href: curiosities/triad-prism.qmd
             text: Triad Prism
+          - href: curiosities/chaos-variations.qmd
+            text: Chaos Variations
     right:
       - href: explore.qmd
         text: More

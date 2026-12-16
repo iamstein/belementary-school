@@ -91,6 +91,8 @@ screen. On a phone the picture moves to the foot of the page instead. -->
 [[<img src="images/mobius-tile.svg" alt="">]{.tile-pic} [Möbius Chords]{.tile-name} [Every two-note chord on a twisted strip]{.tile-note}](curiosities/mobius-chords.qmd){.tile-teal}
 
 [[<img src="images/triad-prism-tile.svg" alt="">]{.tile-pic} [Triad Prism]{.tile-name} [Every three-note chord in a twisted ring]{.tile-note}](curiosities/triad-prism.qmd){.tile-blue}
+
+[[<img src="images/chaos-tile.svg" alt="">]{.tile-pic} [Chaos Variations]{.tile-name} [A tune turned into new tunes by the butterfly effect]{.tile-note}](curiosities/chaos-variations.qmd){.tile-purple}
 :::
 
 ```{=html}

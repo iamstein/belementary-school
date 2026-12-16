@@ -1,0 +1,535 @@
+/* Chaos Variations: Diana Dabby's chaotic mapping (Chaos 6, 1996), which
+   makes variations of a tune from the Lorenz system.
+
+   A path of the Lorenz system starts at (-7, -13, 10), on the butterfly,
+   and the tune's notes are pinned in order to its x-values, one every few
+   steps. A second path
+   starts a little way off, and at each step it plays the note pinned to
+   the smallest x of the first path at or above its own x. The rhythm stays
+   the tune's. The rules are in the pure functions at the top, which load
+   in Node without a browser; the rest draws the page and plays. */
+(function () {
+  'use strict';
+
+  /* ---------- The Lorenz system, as in the paper ---------- */
+
+  /* Fourth-order Runge-Kutta, steps of 0.01, 1000 of them, with the usual
+     sigma 10, r 28 and b 8/3, as in the paper. The paper's paths start at
+     (1, 1, 1), but from there a path circles slowly round one wing for its
+     first 1,389 steps, so here the tune's path starts on the butterfly, at
+     (-7, -13, 10), and a new one at (x0, -13, 10). */
+  var STEPS = 1000, H = 0.01, SIGMA = 10, R = 28, B = 8 / 3;
+  var START = { x: -7, y: -13, z: 10 };
+
+  function lorenz(x0) {
+    var x = x0, y = START.y, z = START.z;
+    var xs = new Array(STEPS + 1), zs = new Array(STEPS + 1);
+    function f(x, y, z) { return [SIGMA * (y - x), R * x - y - x * z, x * y - B * z]; }
+    for (var k = 0; k <= STEPS; k++) {
+      xs[k] = x; zs[k] = z;
+      var a = f(x, y, z);
+      var b = f(x + H / 2 * a[0], y + H / 2 * a[1], z + H / 2 * a[2]);
+      var c = f(x + H / 2 * b[0], y + H / 2 * b[1], z + H / 2 * b[2]);
+      var d = f(x + H * c[0], y + H * c[1], z + H * c[2]);
+      x += H / 6 * (a[0] + 2 * b[0] + 2 * c[0] + d[0]);
+      y += H / 6 * (a[1] + 2 * b[1] + 2 * c[1] + d[1]);
+      z += H / 6 * (a[2] + 2 * b[2] + 2 * c[2] + d[2]);
+    }
+    return { xs: xs, zs: zs };
+  }
+
+  /* n points of a path, one every [1000 / n] steps, their x rounded to two
+     places, as in the paper. */
+  function sample(path, n) {
+    var every = Math.floor(STEPS / n), out = [];
+    for (var i = 0; i < n; i++) {
+      var k = i * every;
+      out.push({ x: Math.round(path.xs[k] * 100) / 100, k: k });
+    }
+    return out;
+  }
+
+  /* For each point of the new path, the index of the smallest x of the
+     first path at or above it; of equal ones, the last. -1 when every x of
+     the first path is smaller. */
+  function mapping(ref, fresh) {
+    return fresh.map(function (p) {
+      var best = -1;
+      for (var i = 0; i < ref.length; i++) {
+        if (ref[i].x >= p.x && (best < 0 || ref[i].x <= ref[best].x)) { best = i; }
+      }
+      return best;
+    });
+  }
+
+  /* ---------- The tunes ---------- */
+
+  var LETTER = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+  var LEN = { s: 0.25, e: 0.5, q: 1, h: 2, w: 4 };
+
+  function midiOf(name) {
+    var m = /^([A-G])([#b]?)(\d)$/.exec(name);
+    return 12 * (Number(m[3]) + 1) + LETTER[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0);
+  }
+
+  /* A line of notes written as Read and Play writes them, such as C4q or
+     F#4e., as notes with a start and a length in quarter notes. A rest
+     only moves the time on. */
+  function parse(text) {
+    var at = 0, out = [];
+    text.trim().split(/\s+/).forEach(function (t) {
+      var m = /^(R|[A-G][#b]?\d)([sehqw])(\.?)$/.exec(t);
+      if (!m) { return; }
+      var beats = LEN[m[2]] * (m[3] ? 1.5 : 1);
+      if (m[1] !== 'R') { out.push({ midi: midiOf(m[1]), at: at, beats: beats }); }
+      at += beats;
+    });
+    return out;
+  }
+
+  /* The first 11 bars of Bach's Prelude in C, from Book I of The
+     Well-Tempered Clavier, the 176 notes of the paper. Each bar is one
+     chord of five notes, played upward and then its top three again,
+     twice over, in sixteenth notes. */
+  var PRELUDE = ['C4 E4 G4 C5 E5', 'C4 D4 A4 D5 F5', 'B3 D4 G4 D5 F5', 'C4 E4 G4 C5 E5',
+                 'C4 E4 A4 E5 A5', 'C4 D4 F#4 A4 D5', 'B3 D4 G4 D5 G5', 'B3 C4 E4 G4 C5',
+                 'A3 C4 E4 G4 C5', 'D3 A3 D4 F#4 C5', 'G3 B3 D4 G4 B4'];
+  function prelude() {
+    var out = [], at = 0;
+    PRELUDE.forEach(function (bar) {
+      var n = bar.split(' ').map(midiOf);
+      for (var half = 0; half < 2; half++) {
+        [0, 1, 2, 3, 4, 2, 3, 4].forEach(function (i) {
+          out.push({ midi: n[i], at: at, beats: 0.25 });
+          at += 0.25;
+        });
+      }
+    });
+    return out;
+  }
+
+  /* A variation: the tune's rhythm, with each note's pitch taken from the
+     note the mapping chose. Where it chose none, the tune's own note
+     stays, as the paper suggests. */
+  function vary(tune, x0) {
+    var ref = sample(lorenz(START.x), tune.length);
+    var fresh = sample(lorenz(x0), tune.length);
+    var g = mapping(ref, fresh);
+    var notes = tune.map(function (n, j) {
+      return { midi: g[j] < 0 ? n.midi : tune[g[j]].midi, at: n.at, beats: n.beats, from: g[j] };
+    });
+    var same = notes.filter(function (n, j) { return n.midi === tune[j].midi; }).length;
+    return { ref: ref, fresh: fresh, g: g, notes: notes, same: same };
+  }
+
+  var api = { START: START, lorenz: lorenz, sample: sample, mapping: mapping, parse: parse, prelude: prelude, vary: vary };
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = api;
+    return;
+  }
+
+  /* ---------- The page ---------- */
+
+  var root = document.getElementById('cv-tool');
+  var opts = document.getElementById('cv-options');
+  if (!root || !opts || !window.MusicToys) { return; }
+  window.MusicToys.soundsAt('../games/sounds/');
+
+  var NAMES = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
+  // each note's colour, as on the bells
+  var COLORS = ['#e0352b', '#e8622a', '#f08c25', '#f5b51f', '#f2d91c', '#8cc63f',
+                '#3fae5a', '#1fa39a', '#2b7fc4', '#6c4fb5', '#a24bb0', '#e0679f'];
+  var INK = '#241c4a', ACCENT = '#5a4fcf';
+  function nameOf(midi) { return NAMES[midi % 12] + (Math.floor(midi / 12) - 1); }
+  function colorOf(midi) { return COLORS[midi % 12]; }
+
+  var SONGS = window.READ_AND_PLAY_SONGS || [];
+  function song(id) {
+    var s = SONGS.filter(function (x) { return x.id === id; })[0];
+    return s ? parse(s.notes) : [];
+  }
+  /* beat is the seconds in a quarter note at Medium; hold is how long each
+     note rings past its start, at least. */
+  var TUNES = {
+    bach: { notes: prelude(), beat: 0.56, hold: 0.7 },
+    twinkle: { notes: song('twinkle'), beat: 0.5, hold: 0 },
+    joy: { notes: song('joy'), beat: 0.5, hold: 0 },
+    sleeping: { notes: song('sleeping'), beat: 0.5, hold: 0 }
+  };
+  var SPEED = { slow: 1.4, medium: 1, fast: 0.7 };
+  var NUDGES = [0.001, 0.01, 0.1, 1];
+
+  var settings = { tune: 'bach', nudge: 0.01, dir: -1, x0: null, speed: 'medium', sound: 'piano' };
+  var STORE = 'chaos-variations-1';
+  (function () {
+    var saved = {};
+    try { saved = JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { saved = {}; }
+    if (TUNES[saved.tune] && TUNES[saved.tune].notes.length) { settings.tune = saved.tune; }
+    if (NUDGES.indexOf(saved.nudge) >= 0) { settings.nudge = saved.nudge; }
+    if (saved.dir === 1 || saved.dir === -1) { settings.dir = saved.dir; }
+    if (typeof saved.x0 === 'number' && Math.abs(saved.x0 - START.x) <= 1 && saved.x0 !== START.x) { settings.x0 = saved.x0; }
+    if (SPEED[saved.speed]) { settings.speed = saved.speed; }
+    if (saved.sound === 'piano' || saved.sound === 'bells') { settings.sound = saved.sound; }
+  })();
+  function save() { try { localStorage.setItem(STORE, JSON.stringify(settings)); } catch (e) { /* private mode */ } }
+
+  var el = {
+    map: root.querySelector('.cv-map'),
+    roll: root.querySelector('.cv-roll'),
+    start: root.querySelector('.cv-start'),
+    say: root.querySelector('.cv-say'),
+    count: root.querySelector('.cv-count'),
+    step: root.querySelector('.cv-step')
+  };
+
+  /* ---------- The model ---------- */
+
+  var model;
+  function startX() {
+    if (settings.x0 !== null) { return settings.x0; }
+    return Math.round((START.x + settings.dir * settings.nudge) * 10000) / 10000;
+  }
+  function rebuild() {
+    stop();
+    var tune = TUNES[settings.tune].notes;
+    var x0 = startX();
+    var v = vary(tune, x0);
+    model = { tune: tune, x0: x0, v: v, refPath: lorenz(START.x), freshPath: lorenz(x0) };
+    step = null;
+    el.start.textContent = 'The new path starts at x = ' + x0.toString().replace('-', '−') +
+      ', the tune’s at x = ' + String(START.x).replace('-', '−') + '.';
+    el.count.textContent = v.same + ' of ' + tune.length + ' notes are the same as the tune’s.';
+    say('');
+    draw();
+  }
+
+  /* ---------- Sound ---------- */
+
+  var playing = null, step = null, frame = 0;
+
+  function stop() {
+    if (playing) {
+      playing.voices.forEach(function (v) { window.MusicToys.stop(v, 0, 0.15); });
+      playing = null;
+    }
+    cancelAnimationFrame(frame);
+    showButtons();
+  }
+
+  /* The notes of one or both rows, laid out in time from `t`. */
+  function schedule(rows, t) {
+    var tune = TUNES[settings.tune], spb = tune.beat * SPEED[settings.speed], events = [];
+    rows.forEach(function (row) {
+      var list = row === 'tune' ? model.tune : model.v.notes, end = 0;
+      list.forEach(function (n, j) {
+        var at = t + n.at * spb, dur = n.beats * spb;
+        events.push({ t: at, dur: dur, j: j, row: row, midi: n.midi });
+        end = Math.max(end, at + dur);
+      });
+      t = end + 1.2;
+    });
+    return events;
+  }
+
+  function play(which) {
+    var a = window.MusicToys.audio();
+    if (!a) { return; }
+    stop();
+    step = null;
+    window.MusicToys.load(settings.sound);
+    if (a.ctx.state !== 'running' && a.ctx.resume) { a.ctx.resume(); }
+    var rows = which === 'both' ? ['tune', 'variation'] : [which];
+    var events = schedule(rows, a.ctx.currentTime + 0.4);
+    var hold = TUNES[settings.tune].hold * SPEED[settings.speed];
+    var voices = events.map(function (e) {
+      var v = window.MusicToys.play(settings.sound, e.midi, e.t, 0.8);
+      window.MusicToys.stop(v, e.t + Math.max(e.dur * 0.95, hold), 0.35);
+      return v;
+    });
+    playing = { which: which, events: events, voices: voices, ctx: a.ctx, at: -1 };
+    // a screen reader hears the steps of One note, not every note playing
+    el.say.setAttribute('aria-live', 'off');
+    showButtons();
+    tick();
+  }
+
+  function tick() {
+    if (!playing) { return; }
+    var now = playing.ctx.currentTime, ev = playing.events, i = playing.at;
+    while (i + 1 < ev.length && ev[i + 1].t <= now) { i++; }
+    if (i !== playing.at) {
+      playing.at = i;
+      var e = ev[i];
+      if (e.row === 'variation') { say(explain(e.j)); } else { say('The tune, note ' + (e.j + 1) + ': ' + nameOf(e.midi) + '.'); }
+      draw();
+    }
+    var last = ev[ev.length - 1];
+    if (now > last.t + last.dur + 0.6) { playing = null; showButtons(); draw(); return; }
+    frame = requestAnimationFrame(tick);
+  }
+
+  /* One note of the variation at a time, explained. */
+  function stepOn() {
+    stop();
+    var a = window.MusicToys.audio();
+    step = step === null ? 0 : (step + 1) % model.tune.length;
+    if (a) {
+      window.MusicToys.load(settings.sound);
+      var v = window.MusicToys.play(settings.sound, model.v.notes[step].midi, 0, 0.8);
+      window.MusicToys.stop(v, a.ctx.currentTime + 0.9, 0.4);
+    }
+    el.say.setAttribute('aria-live', 'polite');
+    say(explain(step));
+    showButtons();
+    draw();
+  }
+
+  function explain(j) {
+    var i = model.v.g[j], xp = model.v.fresh[j].x, orig = model.tune[j].midi;
+    var head = 'Note ' + (j + 1) + ': the new path is at x = ' + num(xp) + '. ';
+    if (i < 0) {
+      return head + 'No mark of the tune is that far right, so the variation keeps the tune’s note, ' +
+        nameOf(orig) + '.';
+    }
+    var got = model.tune[i].midi;
+    var where = i === j ? 'the mark of this same note, ' : 'the mark of note ' + (i + 1) + ', ';
+    return head + 'The first mark there or to its right is at x = ' + num(model.v.ref[i].x) + ', ' +
+      where + nameOf(got) + '. ' +
+      (got === orig ? 'The tune has ' + nameOf(orig) + ' here too, so the note stays.'
+                    : 'The tune has ' + nameOf(orig) + ' here, so this note changes.');
+  }
+
+  function say(text) { el.say.textContent = text; }
+  function num(v) { return String(v).replace('-', '−'); }
+
+  function showButtons() {
+    root.querySelectorAll('[data-play]').forEach(function (b) {
+      var on = !!playing && playing.which === b.dataset.play;
+      b.setAttribute('aria-pressed', String(on));
+      b.textContent = on ? '■ Stop' : b.dataset.label;
+    });
+  }
+
+  /* ---------- Drawing ---------- */
+
+  function fit(canvas, h) {
+    var dpr = window.devicePixelRatio || 1, w = canvas.clientWidth;
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      canvas.style.height = h + 'px';
+    }
+    var c = canvas.getContext('2d');
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    c.clearRect(0, 0, w, h);
+    return { c: c, W: w, H: h };
+  }
+
+  /* What to point at: the note playing or stepped to, its row, and for the
+     variation the note of the tune it came from. */
+  function current() {
+    if (playing && playing.at >= 0) {
+      var e = playing.events[playing.at];
+      return { j: e.j, row: e.row };
+    }
+    if (step !== null) { return { j: step, row: 'variation' }; }
+    return null;
+  }
+
+  function draw() {
+    if (!model) { return; }
+    drawMap();
+    drawRoll();
+  }
+
+  function drawMap() {
+    var w = el.map.clientWidth;
+    var bh = Math.round(Math.min(300, Math.max(200, w * 0.5))), axisH = 64;
+    var s = fit(el.map, bh + axisH), c = s.c;
+    var pad = 14;
+    var X = function (x) { return pad + (x + 21) / 42 * (s.W - 2 * pad); };
+    var Z = function (z) { return 8 + (50 - z) / 50 * (bh - 14); };
+    var axisY = bh + 22;
+    var now = current();
+
+    // the tune's path, grey, and the new one, purple, up to the note playing
+    function path(p, upto, style, width) {
+      c.beginPath();
+      for (var k = 0; k <= upto; k++) {
+        if (k === 0) { c.moveTo(X(p.xs[k]), Z(p.zs[k])); } else { c.lineTo(X(p.xs[k]), Z(p.zs[k])); }
+      }
+      c.strokeStyle = style; c.lineWidth = width; c.lineJoin = 'round'; c.stroke();
+    }
+    path(model.refPath, STEPS, '#cfc9e0', 1.4);
+    var showFresh = !now || now.row === 'variation';
+    if (showFresh) {
+      var upto = now ? model.v.fresh[now.j].k : STEPS;
+      path(model.freshPath, STEPS, 'rgba(90, 79, 207, 0.18)', 1.2);
+      path(model.freshPath, upto, 'rgba(90, 79, 207, 0.85)', 1.6);
+    }
+
+    // a dot of the note's colour where each note of the tune is pinned
+    var n = model.tune.length, r = n > 100 ? 2.6 : 4;
+    model.v.ref.forEach(function (p, i) {
+      c.beginPath();
+      c.arc(X(model.refPath.xs[p.k]), Z(model.refPath.zs[p.k]), r, 0, 2 * Math.PI);
+      c.fillStyle = colorOf(model.tune[i].midi);
+      c.fill();
+    });
+
+    // the line of x, with every note of the tune marked at its x
+    c.strokeStyle = '#8f88b0'; c.lineWidth = 1;
+    c.beginPath(); c.moveTo(X(-21), axisY); c.lineTo(X(21), axisY); c.stroke();
+    c.font = '11px system-ui, sans-serif'; c.fillStyle = '#8f88b0'; c.textAlign = 'center';
+    [-20, -10, 0, 10, 20].forEach(function (v) {
+      c.beginPath(); c.moveTo(X(v), axisY + 3); c.lineTo(X(v), axisY + 7); c.stroke();
+      c.fillText(String(v), X(v), axisY + 19);
+    });
+    c.textAlign = 'left';
+    c.fillText('x', X(21) - 6, axisY - 8);
+    model.v.ref.forEach(function (p, i) {
+      c.strokeStyle = colorOf(model.tune[i].midi); c.lineWidth = 2;
+      c.beginPath(); c.moveTo(X(p.x), axisY - 12); c.lineTo(X(p.x), axisY); c.stroke();
+    });
+
+    if (!now) { return; }
+    var ri = now.row === 'tune' ? now.j : model.v.g[now.j];
+    if (now.row === 'variation') {
+      var fp = model.v.fresh[now.j], fx = X(model.freshPath.xs[fp.k]), fz = Z(model.freshPath.zs[fp.k]);
+      // straight down from the new path to the line of x
+      c.setLineDash([3, 4]); c.strokeStyle = ACCENT; c.lineWidth = 1.5;
+      c.beginPath(); c.moveTo(fx, fz); c.lineTo(X(fp.x), axisY); c.stroke();
+      c.setLineDash([]);
+      ring(c, fx, fz, 7, ACCENT);
+      // then right along it to the first mark
+      c.beginPath();
+      c.moveTo(X(fp.x), axisY + 26 - 18); c.lineTo(X(fp.x) - 6, axisY + 26 - 8); c.lineTo(X(fp.x) + 6, axisY + 26 - 8);
+      c.closePath(); c.fillStyle = ACCENT; c.fill();
+      if (ri >= 0 && X(model.v.ref[ri].x) - X(fp.x) > 3) {
+        var y = axisY - 18, x1 = X(fp.x), x2 = X(model.v.ref[ri].x);
+        c.strokeStyle = INK; c.lineWidth = 2;
+        c.beginPath(); c.moveTo(x1, y); c.lineTo(x2 - 2, y); c.stroke();
+        c.beginPath(); c.moveTo(x2, y); c.lineTo(x2 - 7, y - 4); c.lineTo(x2 - 7, y + 4); c.closePath();
+        c.fillStyle = INK; c.fill();
+      }
+    }
+    if (ri >= 0) {
+      var rp = model.v.ref[ri], midi = model.tune[ri].midi;
+      ring(c, X(model.refPath.xs[rp.k]), Z(model.refPath.zs[rp.k]), 7, INK);
+      c.strokeStyle = colorOf(midi); c.lineWidth = 4;
+      c.beginPath(); c.moveTo(X(rp.x), axisY - 14); c.lineTo(X(rp.x), axisY + 2); c.stroke();
+      c.font = 'bold 13px system-ui, sans-serif'; c.textAlign = 'center'; c.fillStyle = INK;
+      var lx = Math.max(pad + 14, Math.min(s.W - pad - 14, X(rp.x)));
+      c.fillText(nameOf(midi), lx, axisY - 24);
+    }
+  }
+
+  function ring(c, x, y, r, color) {
+    c.beginPath(); c.arc(x, y, r, 0, 2 * Math.PI);
+    c.strokeStyle = '#fff'; c.lineWidth = 5; c.stroke();
+    c.strokeStyle = color; c.lineWidth = 2.5; c.stroke();
+  }
+
+  /* The tune and the variation as two rows of notes, high notes higher,
+     long notes longer. A note of the variation that differs from the
+     tune's has a dark edge. */
+  function drawRoll() {
+    var s = fit(el.roll, 132), c = s.c;
+    var left = 74, right = 8, band = 58, gap = 8;
+    var tune = model.tune, last = tune[tune.length - 1], total = last.at + last.beats;
+    var lo = Infinity, hi = -Infinity;
+    tune.forEach(function (n) { lo = Math.min(lo, n.midi); hi = Math.max(hi, n.midi); });
+    var T = function (b) { return left + b / total * (s.W - left - right); };
+    var now = current();
+    [['Tune', tune, 'tune'], ['Variation', model.v.notes, 'variation']].forEach(function (row, k) {
+      var top = 4 + k * (band + gap), bottom = top + band;
+      c.fillStyle = 'rgba(255,255,255,0.75)';
+      c.fillRect(left - 4, top, s.W - left - right + 8, band);
+      c.fillStyle = INK; c.font = '600 13px system-ui, sans-serif'; c.textAlign = 'left';
+      c.fillText(row[0], 4, top + band / 2 + 5);
+      row[1].forEach(function (n, j) {
+        var x = T(n.at), w = Math.max(2, T(n.at + n.beats) - x - 1.5);
+        var y = bottom - 7 - (hi > lo ? (n.midi - lo) / (hi - lo) : 0.5) * (band - 14);
+        c.fillStyle = colorOf(n.midi);
+        c.fillRect(x, y - 3, w, 6);
+        if (row[2] === 'variation' && n.midi !== tune[j].midi) {
+          c.strokeStyle = INK; c.lineWidth = 1.2; c.strokeRect(x - 0.5, y - 3.5, w + 1, 7);
+        }
+        if (now && now.row === row[2] && now.j === j) {
+          c.strokeStyle = INK; c.lineWidth = 2.5; c.strokeRect(x - 2.5, y - 5.5, w + 5, 11);
+        }
+      });
+    });
+  }
+
+  /* ---------- Settings and buttons ---------- */
+
+  function drawSettings() {
+    root.querySelectorAll('[data-tune]').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.dataset.tune === settings.tune));
+    });
+    root.querySelectorAll('[data-nudge]').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(settings.x0 === null && Number(b.dataset.nudge) === settings.nudge));
+    });
+    root.querySelectorAll('[data-dir]').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(settings.x0 === null && Number(b.dataset.dir) === settings.dir));
+    });
+    var any = root.querySelector('.cv-any');
+    if (any) { any.setAttribute('aria-pressed', String(settings.x0 !== null)); }
+    opts.querySelectorAll('[data-speed]').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.dataset.speed === settings.speed));
+    });
+    opts.querySelectorAll('[data-sound]').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.dataset.sound === settings.sound));
+    });
+  }
+
+  root.addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b) { return; }
+    if (b.dataset.play) {
+      if (playing && playing.which === b.dataset.play) { stop(); draw(); } else { play(b.dataset.play); }
+      return;
+    }
+    if (b === el.step) { stepOn(); return; }
+    if (b.dataset.tune) { settings.tune = b.dataset.tune; }
+    else if (b.dataset.nudge) { settings.nudge = Number(b.dataset.nudge); settings.x0 = null; }
+    else if (b.dataset.dir) { settings.dir = Number(b.dataset.dir); settings.x0 = null; }
+    else if (b.classList.contains('cv-any')) {
+      // anywhere within 1 of the tune's start, but never on it
+      var x;
+      do { x = Math.round((START.x - 1 + 2 * Math.random()) * 10000) / 10000; } while (x === START.x);
+      settings.x0 = x;
+    }
+    else { return; }
+    save();
+    drawSettings();
+    rebuild();
+  });
+
+  opts.addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b) { return; }
+    if (b.dataset.speed) { settings.speed = b.dataset.speed; }
+    else if (b.dataset.sound) { settings.sound = b.dataset.sound; }
+    else { return; }
+    save();
+    drawSettings();
+    stop();
+    draw();
+  });
+
+  // the recordings load with the first tap, before the first Play
+  root.addEventListener('pointerdown', function () { window.MusicToys.load(settings.sound); }, { once: true });
+
+  document.addEventListener('visibilitychange', function () { if (document.hidden) { stop(); draw(); } });
+  var resizeTimer = 0;
+  window.addEventListener('resize', function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(draw, 100);
+  });
+
+  root.querySelectorAll('[data-play]').forEach(function (b) { b.dataset.label = b.textContent; });
+  drawSettings();
+  rebuild();
+})();

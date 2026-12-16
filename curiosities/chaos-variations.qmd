@@ -1,0 +1,231 @@
+---
+title: "Chaos Variations"
+toc: false
+resources:
+  - chaos-variations.js
+  - ../games/sounds/piano/**
+  - ../games/sounds/bells/**
+---
+
+::: {.back-link}
+[← Belementary School](../index.qmd)
+:::
+
+```{=html}
+<div id="cv-tool" class="cv-tool">
+  <div class="cv-board">
+    <div class="cv-row cv-tunes" role="group" aria-label="Tune">
+      <button type="button" data-tune="bach" aria-pressed="false">Bach’s Prelude in C</button>
+      <button type="button" data-tune="twinkle" aria-pressed="false">Twinkle Twinkle</button>
+      <button type="button" data-tune="joy" aria-pressed="false">Ode to Joy</button>
+      <button type="button" data-tune="sleeping" aria-pressed="false">Frère Jacques</button>
+    </div>
+    <canvas class="cv-map" aria-label="The Lorenz butterfly. The grey path carries the tune, a dot of each note's colour where each note is pinned; the purple path starts a little way off. Below, the line of x with every note of the tune marked at its x."></canvas>
+    <canvas class="cv-roll" aria-label="The tune and the variation as two rows of notes. Notes of the variation that differ from the tune have a dark edge."></canvas>
+    <p class="cv-count"></p>
+    <div class="cv-row cv-plays">
+      <button type="button" class="cv-play" data-play="tune" aria-pressed="false">▶ Tune</button>
+      <button type="button" class="cv-play" data-play="variation" aria-pressed="false">▶ Variation</button>
+      <button type="button" class="cv-play" data-play="both" aria-pressed="false">▶ Both</button>
+      <button type="button" class="cv-step">One note ▸</button>
+    </div>
+    <p class="cv-say" aria-live="polite"></p>
+    <div class="cv-nudges">
+      <div class="cv-row" role="group" aria-label="How far to nudge the start">
+        <span class="cv-label">Nudge</span>
+        <button type="button" data-nudge="0.001" aria-pressed="false">Tiny, 0.001</button>
+        <button type="button" data-nudge="0.01" aria-pressed="false">Small, 0.01</button>
+        <button type="button" data-nudge="0.1" aria-pressed="false">Big, 0.1</button>
+        <button type="button" data-nudge="1" aria-pressed="false">Huge, 1</button>
+      </div>
+      <div class="cv-row" role="group" aria-label="Which way to nudge the start">
+        <span class="cv-label">Which way</span>
+        <button type="button" data-dir="-1" aria-pressed="false">Left</button>
+        <button type="button" data-dir="1" aria-pressed="false">Right</button>
+        <button type="button" class="cv-any" aria-pressed="false">Anywhere</button>
+      </div>
+      <p class="cv-start"></p>
+    </div>
+  </div>
+</div>
+
+<style>
+.cv-tool {
+  --cv-ink: #241c4a;
+  --cv-accent: #5a4fcf;
+  max-width: 46rem;
+  margin: 1.5rem auto;
+  font-size: 1.05rem;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+.cv-tool button {
+  font: inherit;
+  border: 2px solid var(--cv-accent);
+  background: #fff;
+  color: var(--cv-ink);
+  border-radius: 0.6rem;
+  cursor: pointer;
+  min-height: 2.5rem;
+  padding: 0 0.8rem;
+}
+.cv-tool button[aria-pressed="true"] { background: var(--cv-accent); color: #fff; }
+.cv-board {
+  background: linear-gradient(#ebe8fa, #f8f7fe);
+  border-radius: 1rem;
+  padding: 0.8rem 0.7rem 1rem;
+  text-align: center;
+}
+.cv-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.4rem; }
+.cv-tunes { margin-bottom: 0.6rem; }
+.cv-map, .cv-roll { display: block; width: 100%; }
+.cv-roll { margin-top: 0.3rem; }
+.cv-count { margin: 0.4rem 0 0.6rem; font-weight: 700; color: var(--cv-ink); }
+.cv-tool .cv-play {
+  min-height: 3rem; padding: 0 1.1rem; font-weight: 700;
+  background: var(--cv-accent); color: #fff; box-shadow: 0 4px 0 #352c8f;
+}
+.cv-tool .cv-play[aria-pressed="true"] { background: #fff; color: var(--cv-ink); }
+.cv-say { min-height: 3.2em; margin: 0.7rem auto 0.4rem; max-width: 36rem; font-size: 0.95rem; color: var(--cv-ink); }
+.cv-nudges { display: grid; gap: 0.45rem; margin-top: 0.4rem; }
+.cv-label { font-weight: 600; min-width: 5.5rem; text-align: left; }
+.cv-start { margin: 0.2rem 0 0; font-size: 0.95rem; color: #5b5480; }
+.cv-settings { display: grid; gap: 0.5rem; margin-top: 0.5rem; }
+.cv-settings .cv-row { justify-content: flex-start; }
+.cv-settings .cv-label { min-width: 6rem; }
+@media (max-width: 575.98px) {
+  .cv-tool button { padding: 0 0.55rem; }
+  .cv-label { flex-basis: 100%; text-align: center; }
+  .cv-settings .cv-label { text-align: left; }
+}
+</style>
+```
+
+## Settings
+
+```{=html}
+<div id="cv-options" class="cv-tool cv-settings">
+  <div class="cv-row" role="group" aria-label="Speed">
+    <span class="cv-label">Speed</span>
+    <button type="button" data-speed="slow">Slow</button>
+    <button type="button" data-speed="medium">Medium</button>
+    <button type="button" data-speed="fast">Fast</button>
+  </div>
+  <div class="cv-row" role="group" aria-label="Sound">
+    <span class="cv-label">Sound</span>
+    <button type="button" data-sound="piano">Piano</button>
+    <button type="button" data-sound="bells">Bells</button>
+  </div>
+</div>
+<script src="../games/phone-audio.js"></script>
+<script src="../games/music-toys.js"></script>
+<script src="../games/songs.js"></script>
+<script src="chaos-variations.js"></script>
+```
+
+- **Speed** plays the tune and the variation slower or faster. Both always
+  play at the same speed.
+- **Sound** is the piano from Pitch Slider or the bells from Bells.
+- The page remembers the tune, the nudge and these settings on this device.
+
+## How to Use It
+
+Pick a tune and press **▶ Tune** to hear it, then **▶ Variation** to hear
+the variation made from it, or **▶ Both** to hear one after the other.
+**One note ▸** steps through the variation a note at a time and says where
+each note came from.
+
+The **Nudge** buttons set how far from the tune's path the new path
+starts, and **Which way** sets whether it starts to the left or the right.
+**Anywhere** starts it somewhere new, up to 1 away, each time you press
+it, so every press makes a new variation.
+
+Under the pictures, the page counts how many notes of the variation are
+the same as the tune's. Try **Tiny** and then **Huge** on the same tune.
+
+## The Butterfly
+
+The picture is the Lorenz system, three rules that Edward Lorenz wrote
+down in 1963 as a very simple model of air rising and turning over. A point
+follows the rules and leaves a path. However long it runs, the path never
+repeats and never settles. It loops round one wing of the butterfly
+shape, crosses to the other wing, loops there, and crosses back, and the
+number of loops on each wing before it crosses has no pattern.
+
+Two paths that start very close together stay together for a while and
+then come apart. A small change at the start grows until the two paths are
+on different wings at different times. This is called sensitive dependence
+on initial conditions, or the butterfly effect, from Lorenz's question of
+whether a butterfly flapping its wings in Brazil could set off a tornado
+in Texas.
+
+## How the Mapping Works
+
+1. The grey path starts on the butterfly, at x = −7, and runs for 1,000
+   small steps. The
+   tune's notes are pinned to it in order, evenly spaced, so the first
+   note is at the start of the path and the last is near its end. Each
+   dot on the path is one note, in that note's colour.
+2. Each note is also marked on the line of x at the bottom, at its dot's
+   x: how far left or right it is. This line is a strange keyboard, with
+   the tune's notes laid out in the order the path happened to visit
+   them.
+3. The purple path starts a little way off and runs the same rules for
+   the same time. At each of its points, the variation drops straight
+   down to the line of x and goes right to the first mark it meets. It
+   plays that mark's note. The arrow on the line shows this for the note
+   playing.
+4. The rhythm stays the tune's. Only the notes change.
+
+While the two paths are close, the purple point drops down next to the
+grey point for the same note. When it lands just left of that note's mark,
+going right finds that mark first, and the note stays. When it lands just
+right of it, going right passes it and finds some other note, often one
+from a different part of the tune. The further the paths drift apart, the
+more notes change, and the further they drift by the end, the bigger the
+nudge at the start.
+
+## Why It Still Sounds Like the Tune
+
+The variation can only play notes that are in the tune. Every one of them
+is a note pinned to the grey path. And the two paths run round the same
+butterfly, through the same places, so groups of notes that sat near each
+other on the grey path tend to come out near each other in the variation.
+A piece of the tune can turn up somewhere else, or backwards.
+
+With Bach, the result often sounds like a prelude Bach might have written,
+because every note belongs to his chords. With a short tune like Twinkle
+Twinkle, a big nudge sounds like the tune's notes shaken up.
+
+## Where the Idea Comes From
+
+Diana Dabby invented this mapping for her doctoral thesis in electrical
+engineering at MIT,
+[Musical variations from a chaotic mapping](https://dspace.mit.edu/handle/1721.1/27282)
+(1995), and published it under the same name in the journal *Chaos* in
+1996. Her example was the first 11 bars of the same Bach Prelude, 176
+notes, and this page follows her steps: the same rules and numbers for the
+path, the same spacing of the notes, x rounded to two places, and the same
+rule for choosing a note. Her variation starting 0.001 from the tune's path
+kept 145 of the 176 notes where Bach had them, and one starting 0.01 away
+kept 98. One thing here is different: her paths started at (1, 1, 1), and
+went round the left wing eight times and the right wing three. Worked out
+on a computer today, a path from (1, 1, 1) circles slowly round one wing
+for most of its 1,000 steps, because a path this sensitive changes with
+the smallest difference in how a computer does its sums. So the paths here
+start on the butterfly itself, at (−7, −13, 10). She
+meant it as a way for composers to find new ideas, and played variations
+of Bach, Beethoven, Chopin and Gershwin in concert lectures in Hong Kong,
+Chicago, New York and Boston.
+
+Elizabeth Bradley and Joshua Stuart, computer scientists at the University
+of Colorado, used the same idea for dance in
+[Using chaos to generate variations on movement sequences](https://home.cs.colorado.edu/~lizb/papers/dance-chaos98.pdf)
+(*Chaos*, 1998). They pinned the positions of a dance to the path instead
+of notes, and varied a ballet jump, a karate form and the Macarena. On
+seeing one variation, a well-known scientist of chaos said "It looks like
+Al Gore doing the macarena."
+
+Edward Lorenz described the system in "Deterministic nonperiodic flow",
+*Journal of the Atmospheric Sciences*, 1963.

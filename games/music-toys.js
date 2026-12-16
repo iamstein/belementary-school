@@ -59,6 +59,9 @@
   var LEVEL = { bells: 1.6, piano: 0.75, guitar: 1.5, trumpet: 1.3, flute: 0.85 };
 
   var audio = null;
+  /* Where the recordings are, from the page: a page outside games/ says
+     where with MusicToys.soundsAt('../games/sounds/'). */
+  var soundBase = 'sounds/';
 
   /* The sound engine comes from phone-audio.js, which also deals with
      the phone pausing it; the parts here are built again whenever the
@@ -85,7 +88,7 @@
   function buffer(a, inst, g) {
     var key = inst + g;
     if (!a.buffers[key]) {
-      var url = 'sounds/' + inst + '/' + SHARP_NAMES[g % 12] + (Math.floor(g / 12) - 1) + '.mp3';
+      var url = soundBase + inst + '/' + SHARP_NAMES[g % 12] + (Math.floor(g / 12) - 1) + '.mp3';
       a.buffers[key] = fetch(url)
         .then(function (r) { if (!r.ok) { throw new Error('no recording'); } return r.arrayBuffer(); })
         .then(function (data) {
@@ -495,9 +498,11 @@
      semitones, as 69.5 for a quarter step above A4. */
   /* audio() gives the engine and the output every note goes to, for a
      page that plays recordings of its own, and load() fetches every
-     recording of one instrument ahead of time. */
+     recording of one instrument ahead of time, and soundsAt() says where
+     the recordings are for a page outside games/. */
   window.MusicToys = {
     start: start, play: startNote, bend: bendNote, stop: stopNote, audio: getAudio,
-    load: function (inst) { var a = getAudio(); if (a) { preload(a, inst); } }
+    load: function (inst) { var a = getAudio(); if (a) { preload(a, inst); } },
+    soundsAt: function (path) { soundBase = path; }
   };
 })();

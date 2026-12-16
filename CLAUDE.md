@@ -45,7 +45,7 @@ watch the publish run. Andy can revert.
   Metronome), the Harmonics menu and the Curiosities menu. Curiosities
   (`curiosities/`, added 2026-12-14) holds pages of sound illusions and
   oddities, just for fun: Beat to Note, Missing Fundamental, Shepard Tone,
-  Risset Rhythm, Möbius Chords and Triad Prism, in that order. They follow the usual game-page layout.
+  Risset Rhythm, Möbius Chords, Triad Prism and Chaos Variations, in that order. They follow the usual game-page layout.
 - A right answer on the first try earns a gold star, and a right answer
   after a miss earns none, except in Pitch Slider, where the first try
   earns a rainbow star, the second a yellow one and the third a blue one,
