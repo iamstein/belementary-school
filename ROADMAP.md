@@ -44,6 +44,10 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
+- **2026-12-16, Chaos Variations: overview moved down**, at Andy's
+  request: his three paragraphs are now "Overview of How It Works", after
+  Settings and before How to Use It, so the page opens with the picture
+  like every other game page.
 - **2026-12-16, Chaos Variations: a time slider**, at Andy's request, like
   the one under a video: it moves along as a track plays and shows which
   note; dragging it while playing jumps there when let go, and playing goes

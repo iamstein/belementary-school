@@ -12,27 +12,6 @@ resources:
 :::
 
 ```{=html}
-<div class="cv-intro">
-<p>Start by following a path along the Lorenz attractor, starting from the
-point <span class="cv-i-start">(−7, −13, 10)</span>. Place the tune's notes
-along it in order, one every <span class="cv-i-dt">0.05</span> units of the
-path's time, whatever each note's length. Put a dot at each note's point on
-the path, and a vertical line at the bottom at the same x, how far left or
-right the point is, in the note's colour. That creates a keyboard.</p>
-<p>Now, for the variation, start at a slightly different point,
-<span class="cv-i-new">(−7.01, −13, 10)</span>, and follow the new path
-the same way. At each note, the new note played is the first vertical line
-at the new path's x or to the right of it. The path's height and depth
-play no part, and the tune's rhythm is kept.</p>
-<p>In effect, this approach changes a certain number of the tune's notes,
-more of them the bigger the nudge, choosing each new note from the notes
-that make up the tune and keeping every note's length. One could create a
-very similar effect just by doing that at random, without chaos and the
-Lorenz attractor.</p>
-</div>
-```
-
-```{=html}
 <div id="cv-tool" class="cv-tool">
   <div class="cv-board">
     <canvas class="cv-map" aria-label="The Lorenz butterfly. The black path carries the tune, with a dot of each note's colour where each note is pinned; the magenta path starts a little way off and carries the variation. Drag to turn it. Below, the line of x with every note of the tune marked at its x."></canvas>
@@ -77,7 +56,7 @@ Lorenz attractor.</p>
 </div>
 
 <style>
-.cv-intro { max-width: 46rem; margin: 1rem auto 0; font-size: 1rem; }
+.cv-intro { margin: 0; }
 .cv-intro p { margin: 0 0 0.6rem; }
 .cv-tool {
   --cv-ink: #241c4a;
@@ -179,6 +158,29 @@ Lorenz attractor.</p>
   play at the same speed.
 - **Sound** is the piano from Pitch Slider or the bells from Bells.
 - The page remembers the tune, the nudge and these settings on this device.
+
+## Overview of How It Works
+
+```{=html}
+<div class="cv-intro">
+<p>Start by following a path along the Lorenz attractor, starting from the
+point <span class="cv-i-start">(−7, −13, 10)</span>. Place the tune's notes
+along it in order, one every <span class="cv-i-dt">0.05</span> units of the
+path's time, whatever each note's length. Put a dot at each note's point on
+the path, and a vertical line at the bottom at the same x, how far left or
+right the point is, in the note's colour. That creates a keyboard.</p>
+<p>Now, for the variation, start at a slightly different point,
+<span class="cv-i-new">(−7.01, −13, 10)</span>, and follow the new path
+the same way. At each note, the new note played is the first vertical line
+at the new path's x or to the right of it. The path's height and depth
+play no part, and the tune's rhythm is kept.</p>
+<p>In effect, this approach changes a certain number of the tune's notes,
+more of them the bigger the nudge, choosing each new note from the notes
+that make up the tune and keeping every note's length. One could create a
+very similar effect just by doing that at random, without chaos and the
+Lorenz attractor.</p>
+</div>
+```
 
 ## How to Use It
 
