@@ -37,6 +37,10 @@ Lorenz attractor.</p>
   <div class="cv-board">
     <canvas class="cv-map" aria-label="The Lorenz butterfly. The black path carries the tune, with a dot of each note's colour where each note is pinned; the magenta path starts a little way off and carries the variation. Drag to turn it. Below, the line of x with every note of the tune marked at its x."></canvas>
     <button type="button" class="cv-front" hidden>Face front</button>
+    <div class="cv-timeline">
+      <input class="cv-time" type="range" min="0" max="1000" step="1" value="0" aria-label="Time along the paths">
+      <span class="cv-time-note"></span>
+    </div>
     <canvas class="cv-roll" aria-label="The tune and the variation as two rows of notes. Notes of the variation that differ from the tune have a dark edge."></canvas>
     <p class="cv-count"></p>
     <div class="cv-row cv-plays">
@@ -106,6 +110,10 @@ Lorenz attractor.</p>
 }
 .cv-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.4rem; }
 .cv-map, .cv-roll { display: block; width: 100%; }
+.cv-timeline { display: flex; align-items: center; gap: 0.6rem; margin: 0.3rem 0.4rem 0.2rem 4.4rem; }
+.cv-time { flex: 1; accent-color: var(--cv-accent); }
+.cv-time-note { font-size: 0.85rem; color: #5b5480; min-width: 6.8rem; text-align: right; white-space: nowrap; }
+@media (max-width: 575.98px) { .cv-timeline { margin-left: 0.4rem; } }
 .cv-map { touch-action: pan-y; cursor: grab; }
 .cv-map:active { cursor: grabbing; }
 .cv-tool .cv-front { display: block; margin: 0.2rem auto 0; min-height: 2rem; font-size: 0.9rem; }
@@ -180,7 +188,10 @@ Together, they sound as one where the variation keeps the tune's note and
 part where it changes, so with a small nudge you can hear the moment the
 two paths come apart.
 **One note ▸** steps through the variation a note at a time and says where
-each note came from.
+each note came from. The slider under the picture is time, like the one
+under a video: it moves along as a track plays, dragging it jumps there,
+and while nothing is playing, dragging it back and forth grows and shrinks
+the paths and sounds each note you pass.
 
 The **Nudge** buttons set how far from the tune's path the new path
 starts, and **Which way** sets whether it starts to the left or the right.

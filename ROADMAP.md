@@ -44,6 +44,12 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
+- **2026-12-16, Chaos Variations: a time slider**, at Andy's request, like
+  the one under a video: it moves along as a track plays and shows which
+  note; dragging it while playing jumps there when let go, and playing goes
+  on; dragging it while stopped grows and shrinks the path of the track
+  last played (both if none), shows the note at that moment with its rings
+  and arrow, and sounds each note passed. One note ▸ moves it too.
 - **2026-12-16, Chaos Variations: Andy's text at the top, and honesty
   about chaos**: Andy rewrote the paragraphs above the picture: the path
   from its starting point, one note every so many units of the path's time

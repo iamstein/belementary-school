@@ -181,6 +181,8 @@
     say: root.querySelector('.cv-say'),
     count: root.querySelector('.cv-count'),
     step: root.querySelector('.cv-step'),
+    time: root.querySelector('.cv-time'),
+    timeNote: root.querySelector('.cv-time-note'),
     front: root.querySelector('.cv-front')
   };
 
@@ -197,8 +199,9 @@
     var x0 = startX();
     var v = vary(tune, x0);
     model = { tune: tune, x0: x0, v: v, refPath: lorenz(START.x), freshPath: lorenz(x0) };
-    step = null;
+    cursor = null;
     grownTo.tune = grownTo.fresh = 0;
+    showTime(0);
     // the numbers in the paragraphs above the picture
     var fmt = function (v) { return String(v).replace('-', '−'); };
     setText('.cv-i-start', '(' + [START.x, START.y, START.z].map(fmt).join(', ') + ')');
@@ -213,7 +216,12 @@
 
   /* ---------- Sound ---------- */
 
-  var playing = null, step = null, frame = 0;
+  var playing = null, frame = 0;
+  /* The note shown when nothing is playing, after One note or the time
+     slider: { j, row }, row being 'tune', 'variation' or 'both'. */
+  var cursor = null;
+  /* The track the time slider moves: the one last played, or both. */
+  var lastWhich = 'both';
   /* How far each path is filled in, in steps of the path. A path shows
      only what has been played: playing a track fills its path from the
      start, stopping leaves it where it got to, and the other path stays
@@ -244,18 +252,24 @@
     return events;
   }
 
-  function play(which) {
+  /* Plays one track or both, from note `from` (the start if left out). */
+  function play(which, from) {
     var a = window.MusicToys.audio();
     if (!a) { return; }
     stop();
-    step = null;
+    cursor = null;
+    lastWhich = which;
+    from = from || 0;
     window.MusicToys.load(settings.sound);
     if (a.ctx.state !== 'running' && a.ctx.resume) { a.ctx.resume(); }
     var rows = which === 'both' ? ['tune', 'variation'] : [which];
-    if (which !== 'variation') { grownTo.tune = 0; }
-    if (which !== 'tune') { grownTo.fresh = 0; }
-    var t0 = a.ctx.currentTime + 0.4;
-    var events = schedule(rows, t0);
+    var spb = TUNES[settings.tune].beat * SPEED[settings.speed];
+    var k0 = model.v.ref[from].k;
+    if (which !== 'variation') { grownTo.tune = k0; }
+    if (which !== 'tune') { grownTo.fresh = k0; }
+    // t0 is when the tune's first note would be, so note `from` is in 0.4 s
+    var t0 = a.ctx.currentTime + 0.4 - model.tune[from].at * spb;
+    var events = schedule(rows, t0).filter(function (e) { return e.j >= from; });
     var hold = TUNES[settings.tune].hold * SPEED[settings.speed];
     var level = rows.length > 1 ? 0.6 : 0.8;
     var voices = events.map(function (e) {
@@ -266,7 +280,7 @@
       return v;
     });
     playing = { which: which, events: events, voices: voices, ctx: a.ctx, at: -1, t0: t0,
-                spb: TUNES[settings.tune].beat * SPEED[settings.speed], k: 0 };
+                spb: spb, from: from };
     // a screen reader hears the steps of One note, not every note playing
     el.say.setAttribute('aria-live', 'off');
     showButtons();
@@ -280,6 +294,7 @@
     var k = growth(i, now);
     if (playing.which !== 'variation') { grownTo.tune = k; }
     if (playing.which !== 'tune') { grownTo.fresh = k; }
+    if (!scrubbing) { showTime(k); }
     if (i !== playing.at) {
       playing.at = i;
       var e = ev[i];
@@ -293,7 +308,7 @@
     if (now > last.t + last.dur + 0.6) {
       if (playing.which !== 'variation') { grownTo.tune = STEPS; }
       if (playing.which !== 'tune') { grownTo.fresh = STEPS; }
-      playing = null; showButtons(); draw(); return;
+      playing = null; showButtons(); showTime(STEPS); draw(); return;
     }
     frame = requestAnimationFrame(tick);
   }
@@ -302,7 +317,7 @@
      step of the note playing toward the next note's, as the time between
      them passes, so the paths grow smoothly rather than a note at a time. */
   function growth(i, now) {
-    if (i < 0) { return 0; }
+    if (i < 0) { return model.v.ref[playing.from].k; }
     var j = playing.events[i].j, tune = model.tune, n = tune.length, ref = model.v.ref;
     var start = playing.t0 + tune[j].at * playing.spb;
     var end = j + 1 < n ? playing.t0 + tune[j + 1].at * playing.spb : start + tune[j].beats * playing.spb;
@@ -315,8 +330,11 @@
   function stepOn() {
     stop();
     var a = window.MusicToys.audio();
-    step = step === null ? 0 : (step + 1) % model.tune.length;
+    var step = cursor && cursor.row === 'variation' ? (cursor.j + 1) % model.tune.length : 0;
+    cursor = { j: step, row: 'variation' };
+    lastWhich = 'variation';
     grownTo.fresh = model.v.ref[step].k;
+    showTime(grownTo.fresh);
     if (a) {
       window.MusicToys.load(settings.sound);
       var v = window.MusicToys.play(settings.sound, model.v.notes[step].midi, 0, 0.8);
@@ -355,6 +373,74 @@
     });
   }
 
+  /* ---------- The time slider ---------- */
+
+  /* Like the slider under a video: it moves along as a track plays, and
+     dragging it while playing jumps there when let go. Dragging it while
+     stopped grows or shrinks the path of the track last played (both, if
+     none has been), shows the note at that moment, and sounds each note
+     passed. */
+  var scrubbing = false, resumeWhich = null, lastSound = 0;
+
+  function noteAt(k) {
+    var j = 0;
+    model.v.ref.forEach(function (p, i) { if (p.k <= k) { j = i; } });
+    return j;
+  }
+
+  function showTime(k) {
+    el.time.max = STEPS;
+    el.time.value = Math.round(k);
+    var j = noteAt(k), n = model.tune.length;
+    el.timeNote.textContent = k <= 0 ? 'Note 0 of ' + n : 'Note ' + (j + 1) + ' of ' + n;
+  }
+
+  function scrubTo(k) {
+    var row = lastWhich, j = noteAt(k);
+    if (row !== 'variation') { grownTo.tune = k; }
+    if (row !== 'tune') { grownTo.fresh = k; }
+    var moved = !cursor || cursor.j !== j || cursor.row !== row;
+    cursor = { j: j, row: row };
+    showTime(k);
+    if (moved) {
+      el.say.setAttribute('aria-live', 'polite');
+      say(row === 'tune' ? 'The tune, note ' + (j + 1) + ': ' + nameOf(model.tune[j].midi) + '.' : explain(j));
+      var a = window.MusicToys.audio(), t = Date.now();
+      if (a && t - lastSound > 60) {
+        lastSound = t;
+        var tuneMidi = model.tune[j].midi, varyMidi = model.v.notes[j].midi;
+        var sound = function (midi) {
+          var v = window.MusicToys.play(settings.sound, midi, 0, 0.7);
+          window.MusicToys.stop(v, a.ctx.currentTime + 0.5, 0.3);
+        };
+        if (row !== 'variation') { sound(tuneMidi); }
+        if (row === 'variation' || (row === 'both' && varyMidi !== tuneMidi)) { sound(varyMidi); }
+      }
+      draw();
+    } else {
+      drawMap();
+    }
+  }
+
+  el.time.addEventListener('pointerdown', function () {
+    window.MusicToys.load(settings.sound);
+    if (playing) { resumeWhich = playing.which; stop(); }
+    scrubbing = true;
+  });
+  el.time.addEventListener('input', function () {
+    if (playing) { resumeWhich = playing.which; stop(); }
+    scrubTo(Number(el.time.value));
+  });
+  el.time.addEventListener('change', function () {
+    scrubbing = false;
+    if (resumeWhich) {
+      var which = resumeWhich;
+      resumeWhich = null;
+      var j = noteAt(Number(el.time.value));
+      if (j < model.tune.length) { play(which, j); }
+    }
+  });
+
   /* ---------- Drawing ---------- */
 
   function fit(canvas, h) {
@@ -377,7 +463,7 @@
       var e = playing.events[playing.at];
       return { j: e.j, row: playing.which };
     }
-    if (step !== null) { return { j: step, row: 'variation' }; }
+    if (cursor) { return cursor; }
     return null;
   }
 
