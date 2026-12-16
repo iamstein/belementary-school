@@ -88,6 +88,16 @@ resources:
   padding: 0.3rem 0.4rem;
 }
 .ps-slot { font-size: clamp(1.1rem, 5vw, 1.5rem); line-height: 1; color: #cfd8de; }
+/* A star on the first try is a rainbow: the star is a text character, so
+   the rainbow is a background cut to its shape. */
+.ps-slot.is-full {
+  background-image: linear-gradient(160deg, #e0352b 22%, #f08c25 34%, #f2c81c 45%,
+    #3fae5a 56%, #2b7fc4 67%, #7a3fd0 78%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
 .ps-slot.is-second { color: #f5b301; }
 .ps-slot.is-third { color: #2b7fc4; }
 .ps-meta {

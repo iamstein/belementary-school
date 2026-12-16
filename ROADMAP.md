@@ -44,6 +44,9 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
+- **2026-12-16, rainbow stars only in Pitch Slider**, at Andy's request:
+  the other games' stars are gold again. The rainbow rule moved from
+  `styles.css` into the Pitch Slider page.
 - **2026-12-15, rainbow stars**, at Andy's request: a star earned on the
   first try is a rainbow in every game, from one rule in `styles.css`. In
   Pitch Slider only, a right answer on the second try earns a yellow star

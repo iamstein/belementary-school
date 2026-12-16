@@ -68,16 +68,3 @@
 /* Past violet the rainbow turns back toward red through pink, so the
    tiles on the home page run in rainbow order from first to last. */
 .home-tiles a.tile-pink   { --gb: #d6407f; --gb-tint: #fce4ee; }
-
-/* A star earned on the first try is a rainbow, in every game. The star is
-   a text character, so the rainbow is a background cut to its shape. */
-.rainbow-star,
-.cq-slot-star.is-full, .iq-slot.is-full, .nq-slot.is-full, .pq-slot.is-full,
-.ps-slot.is-full, .rq-slot.is-full {
-  background-image: linear-gradient(160deg, #e0352b 22%, #f08c25 34%, #f2c81c 45%,
-    #3fae5a 56%, #2b7fc4 67%, #7a3fd0 78%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
-}

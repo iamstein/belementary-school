@@ -514,7 +514,7 @@
     return i;
   }
 
-  function drawStars() { el.stars.innerHTML = '<span class="rainbow-star">★</span> ' + state.stars; }
+  function drawStars() { el.stars.textContent = '★ ' + state.stars; }
 
   function drawStaff() {
     var width = Math.max(260, Math.floor(el.staff.getBoundingClientRect().width));

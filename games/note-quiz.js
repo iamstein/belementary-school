@@ -343,7 +343,7 @@
   function draw() {
     drawClock();
     var t = total();
-    el.score.innerHTML = '<span class="rainbow-star">★</span> ' + formatStars(t);
+    el.score.textContent = '★ ' + formatStars(t);
     var best = readBest();
     el.best.textContent = best ? 'Best ' + formatStars(best) : '';
     var html = '';
