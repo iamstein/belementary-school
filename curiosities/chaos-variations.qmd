@@ -98,11 +98,22 @@ resources:
 .cv-tool .cv-play[data-play="variation"] { --cv-c: var(--cv-vary); background: var(--cv-vary); border-color: var(--cv-vary); box-shadow: 0 4px 0 #7d1d57; }
 .cv-tool .cv-play[data-play="both"] {
   --cv-c: var(--cv-vary);
-  background: linear-gradient(90deg, var(--cv-tune) 50%, var(--cv-vary) 50%);
-  border-color: var(--cv-tune) var(--cv-vary) var(--cv-vary) var(--cv-tune);
-  box-shadow: 0 4px 0 #3d1030;
+  border-color: transparent;
+  background: linear-gradient(90deg, var(--cv-tune) 50%, var(--cv-vary) 50%) border-box;
+  /* the shadow below each half in that half's darker colour */
+  box-shadow: none;
+  position: relative;
+}
+.cv-tool .cv-play[data-play="both"]::after {
+  content: ""; position: absolute; left: -2px; right: -2px; bottom: -6px; height: 4px;
+  border-radius: 0 0 0.6rem 0.6rem;
+  background: linear-gradient(90deg, #000 50%, #7d1d57 50%);
 }
 .cv-tool .cv-play[aria-pressed="true"] { background: #fff; color: var(--cv-c); }
+.cv-tool .cv-play[data-play="both"][aria-pressed="true"] {
+  background: #fff; border-color: var(--cv-vary);
+}
+.cv-tool .cv-play[data-play="both"][aria-pressed="true"]::after { display: none; }
 .cv-say { min-height: 3.2em; margin: 0.7rem auto 0.4rem; max-width: 36rem; font-size: 0.95rem; color: var(--cv-ink); }
 .cv-nudges { display: grid; gap: 0.45rem; margin-top: 0.4rem; }
 .cv-label { font-weight: 600; min-width: 5.5rem; text-align: left; }
@@ -209,7 +220,15 @@ While the two paths are close, the magenta point drops down next to the
 black point for the same note. When it lands just left of that note's mark,
 going right finds that mark first, and the note stays. When it lands just
 right of it, going right passes it and finds some other note, often one
-from a different part of the tune. The further the paths drift apart, the
+from a different part of the tune. That is why a nudge to the **Right**
+changes the very first note: the new path starts just right of the
+tune's first mark, so it passes that mark at once. A nudge to the
+**Left** starts just left of it and keeps the first note.
+
+On the butterfly, the variation's dots are smaller and drawn on top of
+the tune's. Where the two paths have a note in the same place, you see the
+tune's note as a ring round the variation's: one colour if the note is
+the same, two colours if it changed. The further the paths drift apart, the
 more notes change, and the further they drift by the end, the bigger the
 nudge at the start.
 

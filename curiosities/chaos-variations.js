@@ -402,8 +402,7 @@
       }
       c.strokeStyle = style; c.lineWidth = 1.6; c.lineJoin = 'round'; c.lineCap = 'round'; c.stroke();
     }
-    function dots(p, points, midiAt, edge, upto) {
-      var r = points.length > 100 ? 2.6 : 4;
+    function dots(p, points, midiAt, edge, upto, r) {
       points.forEach(function (pt, i) {
         if (upto !== undefined && i > upto) { return; }
         var q = at(p, pt.k);
@@ -423,10 +422,14 @@
     var tuneGrows = now && now.row !== 'variation';
     path(model.refPath, tuneGrows ? grown : STEPS, TUNE_INK);
     if (showFresh) { path(model.freshPath, now ? grown : STEPS, VARY_INK); }
-    dots(model.refPath, model.v.ref, function (i) { return model.tune[i].midi; }, TUNE_INK);
+    // the variation's dots smaller and on top, so where both paths have a
+    // note in the same place it shows as the tune's note round the
+    // variation's: one colour if they match, two if they differ
+    var big = model.tune.length > 100 ? 3.4 : 5.5, small = model.tune.length > 100 ? 2 : 3.2;
+    dots(model.refPath, model.v.ref, function (i) { return model.tune[i].midi; }, TUNE_INK, undefined, big);
     if (showFresh) {
       dots(model.freshPath, model.v.fresh, function (i) { return model.v.notes[i].midi; }, VARY_INK,
-           now ? now.j : undefined);
+           now ? now.j : undefined, small);
     }
 
     if (!view.turned && !now) {

@@ -44,6 +44,12 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
+- **2026-12-16, Chaos Variations: nested dots, Both button**: the
+  variation's dots are smaller and drawn on the tune's, so two notes in
+  one place show as a ring of one colour round the other (Andy saw the
+  first notes differ on Right with no sign of it). The page explains why a
+  nudge to the right always changes the first note. The Both button's
+  border no longer shows magenta under its black half.
 - **2026-12-16, Chaos Variations: two plain colours, paths that grow**, at
   Andy's request: the paths are solid black and solid magenta at one
   width, magenta drawn over black, with no faint previews (which had made
