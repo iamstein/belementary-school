@@ -198,6 +198,7 @@
     var v = vary(tune, x0);
     model = { tune: tune, x0: x0, v: v, refPath: lorenz(START.x), freshPath: lorenz(x0) };
     step = null;
+    grownTo.tune = grownTo.fresh = 0;
     el.start.textContent = 'The new path starts at x = ' + x0.toString().replace('-', '−') +
       ', the tune’s at x = ' + String(START.x).replace('-', '−') + '.';
     el.count.textContent = v.same + ' of ' + tune.length + ' notes are the same as the tune’s.';
@@ -208,6 +209,12 @@
   /* ---------- Sound ---------- */
 
   var playing = null, step = null, frame = 0;
+  /* How far each path is filled in, in steps of the path. A path shows
+     only what has been played: playing a track fills its path from the
+     start, stopping leaves it where it got to, and the other path stays
+     as it was. A new tune or nudge starts both empty, with only the faint
+     grey line of the tune's whole path. */
+  var grownTo = { tune: 0, fresh: 0 };
 
   function stop() {
     if (playing) {
@@ -240,6 +247,8 @@
     window.MusicToys.load(settings.sound);
     if (a.ctx.state !== 'running' && a.ctx.resume) { a.ctx.resume(); }
     var rows = which === 'both' ? ['tune', 'variation'] : [which];
+    if (which !== 'variation') { grownTo.tune = 0; }
+    if (which !== 'tune') { grownTo.fresh = 0; }
     var t0 = a.ctx.currentTime + 0.4;
     var events = schedule(rows, t0);
     var hold = TUNES[settings.tune].hold * SPEED[settings.speed];
@@ -263,7 +272,9 @@
     if (!playing) { return; }
     var now = playing.ctx.currentTime, ev = playing.events, i = playing.at;
     while (i + 1 < ev.length && ev[i + 1].t <= now) { i++; }
-    playing.k = growth(i, now);
+    var k = growth(i, now);
+    if (playing.which !== 'variation') { grownTo.tune = k; }
+    if (playing.which !== 'tune') { grownTo.fresh = k; }
     if (i !== playing.at) {
       playing.at = i;
       var e = ev[i];
@@ -274,7 +285,11 @@
       drawMap();
     }
     var last = ev[ev.length - 1];
-    if (now > last.t + last.dur + 0.6) { playing = null; showButtons(); draw(); return; }
+    if (now > last.t + last.dur + 0.6) {
+      if (playing.which !== 'variation') { grownTo.tune = STEPS; }
+      if (playing.which !== 'tune') { grownTo.fresh = STEPS; }
+      playing = null; showButtons(); draw(); return;
+    }
     frame = requestAnimationFrame(tick);
   }
 
@@ -296,6 +311,7 @@
     stop();
     var a = window.MusicToys.audio();
     step = step === null ? 0 : (step + 1) % model.tune.length;
+    grownTo.fresh = model.v.ref[step].k;
     if (a) {
       window.MusicToys.load(settings.sound);
       var v = window.MusicToys.play(settings.sound, model.v.notes[step].midi, 0, 0.8);
@@ -384,12 +400,17 @@
       var across = x * cy + y * sy, depth = -x * sy + y * cy;
       return [X(across), V(z * cp - depth * sp)];
     }
+    // a point between two steps of the path
+    function atK(p, kf) {
+      var k = Math.min(Math.floor(kf), STEPS - 1), f = Math.min(1, kf - k);
+      var a = at(p, k), b = at(p, k + 1);
+      return [a[0] + f * (b[0] - a[0]), a[1] + f * (b[1] - a[1])];
+    }
     var axisY = bh + 22;
     var now = current();
-    var showFresh = !now || now.row !== 'tune';
 
     // a path as far as step `upto`, which may fall between two steps
-    function path(p, upto, style) {
+    function path(p, upto, style, width) {
       var whole = Math.floor(upto);
       c.beginPath();
       for (var k = 0; k <= whole; k++) {
@@ -400,7 +421,7 @@
         var a = at(p, whole), b = at(p, whole + 1), f = upto - whole;
         c.lineTo(a[0] + f * (b[0] - a[0]), a[1] + f * (b[1] - a[1]));
       }
-      c.strokeStyle = style; c.lineWidth = 1.6; c.lineJoin = 'round'; c.lineCap = 'round'; c.stroke();
+      c.strokeStyle = style; c.lineWidth = width || 1.6; c.lineJoin = 'round'; c.lineCap = 'round'; c.stroke();
     }
     function dots(p, points, midiAt, edge, upto, r) {
       points.forEach(function (pt, i) {
@@ -414,24 +435,26 @@
     }
 
     // The tune's path is black and the variation's magenta, the same width,
-    // the magenta drawn over the black, so where they run together only the
-    // magenta shows. A path playing grows as it plays; the tune's stays
-    // whole while the variation plays alone, as the notes it draws on. The
-    // tune's notes are dots ringed in black, the variation's notes so far
-    // dots ringed in magenta.
-    var grown = playing ? playing.k : step !== null ? model.v.ref[step].k : STEPS;
-    var tuneGrows = now && now.row !== 'variation';
-    path(model.refPath, tuneGrows ? grown : STEPS, TUNE_INK);
-    if (showFresh) { path(model.freshPath, now ? grown : STEPS, VARY_INK); }
+    // each drawn as far as it has grown, the one playing on top (the
+    // magenta when neither is). The tune's notes are dots ringed in black,
+    // all of them, as they are the marks the variation draws on; the
+    // variation's notes are dots ringed in magenta, as far as its path.
+    // the whole of the tune's path, always, thin and very light grey,
+    // under the rest, so the shape is there before anything plays
+    path(model.refPath, STEPS, '#d9d5e6', 0.8);
+    var tuneOnTop = playing && playing.which === 'tune';
+    if (tuneOnTop) { path(model.freshPath, grownTo.fresh, VARY_INK); }
+    path(model.refPath, grownTo.tune, TUNE_INK);
+    if (!tuneOnTop) { path(model.freshPath, grownTo.fresh, VARY_INK); }
+    var freshUpto = -1;
+    model.v.fresh.forEach(function (p, i) { if (p.k <= grownTo.fresh + 1e-9) { freshUpto = i; } });
     // the variation's dots smaller and on top, so where both paths have a
     // note in the same place it shows as the tune's note round the
     // variation's: one colour if they match, two if they differ
     var big = model.tune.length > 100 ? 3.8 : 5.5, small = model.tune.length > 100 ? 2.2 : 3.2;
     dots(model.refPath, model.v.ref, function (i) { return model.tune[i].midi; }, TUNE_INK, undefined, big);
-    if (showFresh) {
-      dots(model.freshPath, model.v.fresh, function (i) { return model.v.notes[i].midi; }, VARY_INK,
-           now ? now.j : undefined, small);
-    }
+    dots(model.freshPath, model.v.fresh, function (i) { return model.v.notes[i].midi; }, VARY_INK,
+         freshUpto, small);
 
     if (!view.turned && !now) {
       c.font = '12px system-ui, sans-serif'; c.fillStyle = '#8f88b0'; c.textAlign = 'right';
@@ -454,19 +477,22 @@
     });
 
     if (!now) { return; }
-    // the tune's note now: a black ring
+    // a black ring gliding along the tip of the tune's path, reaching
+    // each note's dot as the note sounds
     if (now.row !== 'variation') {
-      var tq = at(model.refPath, model.v.ref[now.j].k);
+      var tq = atK(model.refPath, grownTo.tune);
       // a little bigger than the variation's, so both show when they meet
       ring(c, tq[0], tq[1], 10, TUNE_INK, false);
     }
     if (now.row === 'tune') { markTick(now.j, TUNE_INK); return; }
-    // the variation's note now: a magenta ring, a dashed line down to its
-    // x, an arrow right to the first mark, and a dashed magenta ring on the
+    // the variation: a magenta ring gliding along the tip of its path; a
+    // dashed line from the dot of the note sounding down to its x; an
+    // arrow right to the first mark; and a dashed magenta ring on the
     // tune's dot it borrowed its note from
-    var fp = model.v.fresh[now.j], fq = at(model.freshPath, fp.k), ri = model.v.g[now.j];
+    var fp = model.v.fresh[now.j], fd = at(model.freshPath, fp.k), ri = model.v.g[now.j];
+    var fq = atK(model.freshPath, grownTo.fresh);
     c.setLineDash([3, 4]); c.strokeStyle = VARY_INK; c.lineWidth = 1.5;
-    c.beginPath(); c.moveTo(fq[0], fq[1]); c.lineTo(X(fp.x), axisY); c.stroke();
+    c.beginPath(); c.moveTo(fd[0], fd[1]); c.lineTo(X(fp.x), axisY); c.stroke();
     c.setLineDash([]);
     ring(c, fq[0], fq[1], 6, VARY_INK, false);
     c.beginPath();

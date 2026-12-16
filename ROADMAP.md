@@ -44,6 +44,12 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
+- **2026-12-16, Chaos Variations: paths show what has played**, at Andy's
+  request: a path shows only what has been played (both start empty),
+  Stop leaves it filled in as far as it got, and playing one track fills
+  only that one. The rings glide along the tips of
+  the growing paths, reaching each note's dot as it sounds. A thin, very
+  light grey line always shows the whole tune's path underneath.
 - **2026-12-16, Chaos Variations: how it works, above the picture**, at
   Andy's request: three numbered steps (the tune makes a keyboard on the
   line of x, the variation plays it from the magenta path's x, the paths

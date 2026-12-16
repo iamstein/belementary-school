@@ -194,7 +194,9 @@ Everything about the tune is in black: its path, its row of notes, its
 button and the ring on the note it is playing. Everything about the
 variation is in magenta. The magenta path is drawn over the black one, so
 where the two run together you see only magenta, and the black shows
-where they part. As a tune plays, its path grows along with it. Drag the butterfly to turn it round and see it
+where they part. A thin light grey line always shows the whole of the
+tune's path. Playing a track fills in its path, black or magenta, as it
+goes, and stopping leaves it filled in as far as it got. Drag the butterfly to turn it round and see it
 from the side or tilted, and press **Face front** to turn it back.
 
 Under the pictures, the page counts how many notes of the variation are
