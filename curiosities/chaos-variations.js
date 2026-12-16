@@ -23,10 +23,10 @@
 
   function lorenz(x0) {
     var x = x0, y = START.y, z = START.z;
-    var xs = new Array(STEPS + 1), zs = new Array(STEPS + 1);
+    var xs = new Array(STEPS + 1), ys = new Array(STEPS + 1), zs = new Array(STEPS + 1);
     function f(x, y, z) { return [SIGMA * (y - x), R * x - y - x * z, x * y - B * z]; }
     for (var k = 0; k <= STEPS; k++) {
-      xs[k] = x; zs[k] = z;
+      xs[k] = x; ys[k] = y; zs[k] = z;
       var a = f(x, y, z);
       var b = f(x + H / 2 * a[0], y + H / 2 * a[1], z + H / 2 * a[2]);
       var c = f(x + H / 2 * b[0], y + H / 2 * b[1], z + H / 2 * b[2]);
@@ -35,7 +35,7 @@
       y += H / 6 * (a[1] + 2 * b[1] + 2 * c[1] + d[1]);
       z += H / 6 * (a[2] + 2 * b[2] + 2 * c[2] + d[2]);
     }
-    return { xs: xs, zs: zs };
+    return { xs: xs, ys: ys, zs: zs };
   }
 
   /* n points of a path, one every [1000 / n] steps, their x rounded to two
@@ -139,7 +139,8 @@
   // each note's colour, as on the bells
   var COLORS = ['#e0352b', '#e8622a', '#f08c25', '#f5b51f', '#f2d91c', '#8cc63f',
                 '#3fae5a', '#1fa39a', '#2b7fc4', '#6c4fb5', '#a24bb0', '#e0679f'];
-  var INK = '#241c4a', ACCENT = '#5a4fcf';
+  // the tune is black, the variation magenta, wherever they are drawn
+  var TUNE_INK = '#16121f', VARY_INK = '#c2338a';
   function nameOf(midi) { return NAMES[midi % 12] + (Math.floor(midi / 12) - 1); }
   function colorOf(midi) { return COLORS[midi % 12]; }
 
@@ -179,7 +180,8 @@
     start: root.querySelector('.cv-start'),
     say: root.querySelector('.cv-say'),
     count: root.querySelector('.cv-count'),
-    step: root.querySelector('.cv-step')
+    step: root.querySelector('.cv-step'),
+    front: root.querySelector('.cv-front')
   };
 
   /* ---------- The model ---------- */
@@ -216,17 +218,16 @@
     showButtons();
   }
 
-  /* The notes of one or both rows, laid out in time from `t`. */
+  /* The notes of one row or both, laid out in time from `t`. Both play
+     together, as the rhythm is the same: where the variation keeps the
+     tune's note they sound as one, and where it changes they part. */
   function schedule(rows, t) {
     var tune = TUNES[settings.tune], spb = tune.beat * SPEED[settings.speed], events = [];
-    rows.forEach(function (row) {
-      var list = row === 'tune' ? model.tune : model.v.notes, end = 0;
-      list.forEach(function (n, j) {
-        var at = t + n.at * spb, dur = n.beats * spb;
-        events.push({ t: at, dur: dur, j: j, row: row, midi: n.midi });
-        end = Math.max(end, at + dur);
+    model.tune.forEach(function (n, j) {
+      rows.forEach(function (row) {
+        var midi = row === 'tune' ? n.midi : model.v.notes[j].midi;
+        events.push({ t: t + n.at * spb, dur: n.beats * spb, j: j, row: row, midi: midi });
       });
-      t = end + 1.2;
     });
     return events;
   }
@@ -241,8 +242,11 @@
     var rows = which === 'both' ? ['tune', 'variation'] : [which];
     var events = schedule(rows, a.ctx.currentTime + 0.4);
     var hold = TUNES[settings.tune].hold * SPEED[settings.speed];
+    var level = rows.length > 1 ? 0.6 : 0.8;
     var voices = events.map(function (e) {
-      var v = window.MusicToys.play(settings.sound, e.midi, e.t, 0.8);
+      // together, a note both play is played once, not twice as loud
+      if (rows.length > 1 && e.row === 'variation' && e.midi === model.tune[e.j].midi) { return null; }
+      var v = window.MusicToys.play(settings.sound, e.midi, e.t, level);
       window.MusicToys.stop(v, e.t + Math.max(e.dur * 0.95, hold), 0.35);
       return v;
     });
@@ -260,7 +264,8 @@
     if (i !== playing.at) {
       playing.at = i;
       var e = ev[i];
-      if (e.row === 'variation') { say(explain(e.j)); } else { say('The tune, note ' + (e.j + 1) + ': ' + nameOf(e.midi) + '.'); }
+      if (e.row === 'tune' && playing.which === 'tune') { say('The tune, note ' + (e.j + 1) + ': ' + nameOf(e.midi) + '.'); }
+      else { say(explain(e.j)); }
       draw();
     }
     var last = ev[ev.length - 1];
@@ -330,7 +335,7 @@
   function current() {
     if (playing && playing.at >= 0) {
       var e = playing.events[playing.at];
-      return { j: e.j, row: e.row };
+      return { j: e.j, row: playing.which };
     }
     if (step !== null) { return { j: step, row: 'variation' }; }
     return null;
@@ -342,40 +347,69 @@
     drawRoll();
   }
 
+  /* The butterfly turns: drag to swing it round its upright axis, or up
+     and down a little to tilt it. Facing front, across is x and up is z,
+     so each point sits straight above its x on the line below. */
+  var view = { yaw: 0, pitch: 0, turned: false };
+  var X_HALF = 25, Z_MID = 26, Z_HALF = 28;
+
   function drawMap() {
     var w = el.map.clientWidth;
-    var bh = Math.round(Math.min(300, Math.max(200, w * 0.5))), axisH = 64;
+    var bh = Math.round(Math.min(330, Math.max(220, w * 0.55))), axisH = 64;
     var s = fit(el.map, bh + axisH), c = s.c;
     var pad = 14;
-    var X = function (x) { return pad + (x + 21) / 42 * (s.W - 2 * pad); };
-    var Z = function (z) { return 8 + (50 - z) / 50 * (bh - 14); };
+    var X = function (x) { return pad + (x + X_HALF) / (2 * X_HALF) * (s.W - 2 * pad); };
+    var V = function (v) { return 6 + (Z_HALF - v) / (2 * Z_HALF) * (bh - 10); };
+    var cy = Math.cos(view.yaw), sy = Math.sin(view.yaw), cp = Math.cos(view.pitch), sp = Math.sin(view.pitch);
+    function at(p, k) {
+      var x = p.xs[k], y = p.ys[k], z = p.zs[k] - Z_MID;
+      var across = x * cy + y * sy, depth = -x * sy + y * cy;
+      return [X(across), V(z * cp - depth * sp)];
+    }
     var axisY = bh + 22;
     var now = current();
+    var showTune = !now || now.row !== 'variation';
+    var showFresh = !now || now.row !== 'tune';
 
-    // the tune's path, grey, and the new one, purple, up to the note playing
     function path(p, upto, style, width) {
       c.beginPath();
       for (var k = 0; k <= upto; k++) {
-        if (k === 0) { c.moveTo(X(p.xs[k]), Z(p.zs[k])); } else { c.lineTo(X(p.xs[k]), Z(p.zs[k])); }
+        var q = at(p, k);
+        if (k === 0) { c.moveTo(q[0], q[1]); } else { c.lineTo(q[0], q[1]); }
       }
       c.strokeStyle = style; c.lineWidth = width; c.lineJoin = 'round'; c.stroke();
     }
-    path(model.refPath, STEPS, '#cfc9e0', 1.4);
-    var showFresh = !now || now.row === 'variation';
-    if (showFresh) {
-      var upto = now ? model.v.fresh[now.j].k : STEPS;
-      path(model.freshPath, STEPS, 'rgba(90, 79, 207, 0.18)', 1.2);
-      path(model.freshPath, upto, 'rgba(90, 79, 207, 0.85)', 1.6);
+    function dots(p, points, midiAt, edge, upto) {
+      var r = points.length > 100 ? 2.6 : 4;
+      points.forEach(function (pt, i) {
+        if (upto !== undefined && i > upto) { return; }
+        var q = at(p, pt.k);
+        c.beginPath(); c.arc(q[0], q[1], r, 0, 2 * Math.PI);
+        c.fillStyle = colorOf(midiAt(i)); c.fill();
+        c.strokeStyle = edge; c.lineWidth = 1.2; c.stroke();
+      });
     }
 
-    // a dot of the note's colour where each note of the tune is pinned
-    var n = model.tune.length, r = n > 100 ? 2.6 : 4;
-    model.v.ref.forEach(function (p, i) {
-      c.beginPath();
-      c.arc(X(model.refPath.xs[p.k]), Z(model.refPath.zs[p.k]), r, 0, 2 * Math.PI);
-      c.fillStyle = colorOf(model.tune[i].midi);
-      c.fill();
-    });
+    // the tune's path in black, the variation's in magenta, each with a
+    // dot of the note's colour at every note, ringed in the path's colour
+    var tuneUpto = now && now.row !== 'variation' ? model.v.ref[now.j].k : STEPS;
+    var freshUpto = now && now.row !== 'tune' ? model.v.fresh[now.j].k : STEPS;
+    // magenta underneath and wider, so where the two paths run together
+    // the black one shows edged in magenta, and where they part each shows
+    path(model.freshPath, STEPS, 'rgba(194, 51, 138, 0.2)', 1.4);
+    if (showFresh) { path(model.freshPath, freshUpto, 'rgba(194, 51, 138, 0.8)', 2.6); }
+    path(model.refPath, STEPS, 'rgba(20, 16, 30, 0.2)', 1);
+    if (showTune) { path(model.refPath, tuneUpto, 'rgba(20, 16, 30, 0.8)', 1.1); }
+    if (showFresh) {
+      dots(model.freshPath, model.v.fresh, function (i) { return model.v.notes[i].midi; }, VARY_INK,
+           now ? now.j : undefined);
+    }
+    dots(model.refPath, model.v.ref, function (i) { return model.tune[i].midi; }, TUNE_INK);
+
+    if (!view.turned && !now) {
+      c.font = '12px system-ui, sans-serif'; c.fillStyle = '#8f88b0'; c.textAlign = 'right';
+      c.fillText('Drag to turn it', s.W - pad, 14);
+    }
 
     // the line of x, with every note of the tune marked at its x
     c.strokeStyle = '#8f88b0'; c.lineWidth = 1;
@@ -383,56 +417,66 @@
     c.font = '11px system-ui, sans-serif'; c.fillStyle = '#8f88b0'; c.textAlign = 'center';
     [-20, -10, 0, 10, 20].forEach(function (v) {
       c.beginPath(); c.moveTo(X(v), axisY + 3); c.lineTo(X(v), axisY + 7); c.stroke();
-      c.fillText(String(v), X(v), axisY + 19);
+      c.fillText(String(v).replace('-', '−'), X(v), axisY + 19);
     });
     c.textAlign = 'left';
-    c.fillText('x', X(21) - 6, axisY - 8);
+    c.fillText('x', X(21) + 4, axisY + 4);
     model.v.ref.forEach(function (p, i) {
       c.strokeStyle = colorOf(model.tune[i].midi); c.lineWidth = 2;
       c.beginPath(); c.moveTo(X(p.x), axisY - 12); c.lineTo(X(p.x), axisY); c.stroke();
     });
 
     if (!now) { return; }
-    var ri = now.row === 'tune' ? now.j : model.v.g[now.j];
-    if (now.row === 'variation') {
-      var fp = model.v.fresh[now.j], fx = X(model.freshPath.xs[fp.k]), fz = Z(model.freshPath.zs[fp.k]);
-      // straight down from the new path to the line of x
-      c.setLineDash([3, 4]); c.strokeStyle = ACCENT; c.lineWidth = 1.5;
-      c.beginPath(); c.moveTo(fx, fz); c.lineTo(X(fp.x), axisY); c.stroke();
-      c.setLineDash([]);
-      ring(c, fx, fz, 7, ACCENT);
-      // then right along it to the first mark
-      c.beginPath();
-      c.moveTo(X(fp.x), axisY + 26 - 18); c.lineTo(X(fp.x) - 6, axisY + 26 - 8); c.lineTo(X(fp.x) + 6, axisY + 26 - 8);
-      c.closePath(); c.fillStyle = ACCENT; c.fill();
-      if (ri >= 0 && X(model.v.ref[ri].x) - X(fp.x) > 3) {
-        var y = axisY - 18, x1 = X(fp.x), x2 = X(model.v.ref[ri].x);
-        c.strokeStyle = INK; c.lineWidth = 2;
-        c.beginPath(); c.moveTo(x1, y); c.lineTo(x2 - 2, y); c.stroke();
-        c.beginPath(); c.moveTo(x2, y); c.lineTo(x2 - 7, y - 4); c.lineTo(x2 - 7, y + 4); c.closePath();
-        c.fillStyle = INK; c.fill();
-      }
+    // the tune's note now: a black ring
+    if (now.row !== 'variation') {
+      var tq = at(model.refPath, model.v.ref[now.j].k);
+      ring(c, tq[0], tq[1], 7, TUNE_INK, false);
     }
-    if (ri >= 0) {
-      var rp = model.v.ref[ri], midi = model.tune[ri].midi;
-      ring(c, X(model.refPath.xs[rp.k]), Z(model.refPath.zs[rp.k]), 7, INK);
+    if (now.row === 'tune') { markTick(now.j, TUNE_INK); return; }
+    // the variation's note now: a magenta ring, a dashed line down to its
+    // x, an arrow right to the first mark, and a dashed magenta ring on the
+    // tune's dot it borrowed its note from
+    var fp = model.v.fresh[now.j], fq = at(model.freshPath, fp.k), ri = model.v.g[now.j];
+    c.setLineDash([3, 4]); c.strokeStyle = VARY_INK; c.lineWidth = 1.5;
+    c.beginPath(); c.moveTo(fq[0], fq[1]); c.lineTo(X(fp.x), axisY); c.stroke();
+    c.setLineDash([]);
+    ring(c, fq[0], fq[1], 7, VARY_INK, false);
+    c.beginPath();
+    c.moveTo(X(fp.x), axisY + 8); c.lineTo(X(fp.x) - 6, axisY + 18); c.lineTo(X(fp.x) + 6, axisY + 18);
+    c.closePath(); c.fillStyle = VARY_INK; c.fill();
+    if (ri < 0) { return; }
+    if (X(model.v.ref[ri].x) - X(fp.x) > 3) {
+      var y = axisY - 18, x1 = X(fp.x), x2 = X(model.v.ref[ri].x);
+      c.strokeStyle = VARY_INK; c.lineWidth = 2;
+      c.beginPath(); c.moveTo(x1, y); c.lineTo(x2 - 2, y); c.stroke();
+      c.beginPath(); c.moveTo(x2, y); c.lineTo(x2 - 7, y - 4); c.lineTo(x2 - 7, y + 4); c.closePath();
+      c.fillStyle = VARY_INK; c.fill();
+    }
+    var sq = at(model.refPath, model.v.ref[ri].k);
+    ring(c, sq[0], sq[1], 8, VARY_INK, true);
+    markTick(ri, VARY_INK);
+
+    function markTick(i, color) {
+      var rp = model.v.ref[i], midi = model.tune[i].midi;
       c.strokeStyle = colorOf(midi); c.lineWidth = 4;
       c.beginPath(); c.moveTo(X(rp.x), axisY - 14); c.lineTo(X(rp.x), axisY + 2); c.stroke();
-      c.font = 'bold 13px system-ui, sans-serif'; c.textAlign = 'center'; c.fillStyle = INK;
+      c.font = 'bold 13px system-ui, sans-serif'; c.textAlign = 'center'; c.fillStyle = color;
       var lx = Math.max(pad + 14, Math.min(s.W - pad - 14, X(rp.x)));
       c.fillText(nameOf(midi), lx, axisY - 24);
     }
   }
 
-  function ring(c, x, y, r, color) {
+  function ring(c, x, y, r, color, dashed) {
     c.beginPath(); c.arc(x, y, r, 0, 2 * Math.PI);
     c.strokeStyle = '#fff'; c.lineWidth = 5; c.stroke();
+    if (dashed) { c.setLineDash([3, 3]); }
     c.strokeStyle = color; c.lineWidth = 2.5; c.stroke();
+    c.setLineDash([]);
   }
 
   /* The tune and the variation as two rows of notes, high notes higher,
      long notes longer. A note of the variation that differs from the
-     tune's has a dark edge. */
+     tune's has a magenta edge. */
   function drawRoll() {
     var s = fit(el.roll, 132), c = s.c;
     var left = 74, right = 8, band = 58, gap = 8;
@@ -441,11 +485,14 @@
     tune.forEach(function (n) { lo = Math.min(lo, n.midi); hi = Math.max(hi, n.midi); });
     var T = function (b) { return left + b / total * (s.W - left - right); };
     var now = current();
-    [['Tune', tune, 'tune'], ['Variation', model.v.notes, 'variation']].forEach(function (row, k) {
+    [['Tune', tune, 'tune', TUNE_INK], ['Variation', model.v.notes, 'variation', VARY_INK]].forEach(function (row, k) {
       var top = 4 + k * (band + gap), bottom = top + band;
+      var lit = now && (now.row === row[2] || now.row === 'both');
       c.fillStyle = 'rgba(255,255,255,0.75)';
       c.fillRect(left - 4, top, s.W - left - right + 8, band);
-      c.fillStyle = INK; c.font = '600 13px system-ui, sans-serif'; c.textAlign = 'left';
+      c.fillStyle = row[3];
+      c.fillRect(left - 4, top, 3, band);
+      c.font = '700 13px system-ui, sans-serif'; c.textAlign = 'left';
       c.fillText(row[0], 4, top + band / 2 + 5);
       row[1].forEach(function (n, j) {
         var x = T(n.at), w = Math.max(2, T(n.at + n.beats) - x - 1.5);
@@ -453,14 +500,38 @@
         c.fillStyle = colorOf(n.midi);
         c.fillRect(x, y - 3, w, 6);
         if (row[2] === 'variation' && n.midi !== tune[j].midi) {
-          c.strokeStyle = INK; c.lineWidth = 1.2; c.strokeRect(x - 0.5, y - 3.5, w + 1, 7);
+          c.strokeStyle = VARY_INK; c.lineWidth = 1.4; c.strokeRect(x - 0.5, y - 3.5, w + 1, 7);
         }
-        if (now && now.row === row[2] && now.j === j) {
-          c.strokeStyle = INK; c.lineWidth = 2.5; c.strokeRect(x - 2.5, y - 5.5, w + 5, 11);
+        if (lit && now.j === j) {
+          c.strokeStyle = row[3]; c.lineWidth = 2.5; c.strokeRect(x - 2.5, y - 5.5, w + 5, 11);
         }
       });
     });
   }
+
+  /* ---------- Turning the butterfly ---------- */
+
+  var drag = null;
+  el.map.addEventListener('pointerdown', function (e) {
+    drag = { x: e.clientX, y: e.clientY, yaw: view.yaw, pitch: view.pitch, id: e.pointerId };
+    try { el.map.setPointerCapture(e.pointerId); } catch (err) { /* not offered */ }
+  });
+  el.map.addEventListener('pointermove', function (e) {
+    if (!drag || e.pointerId !== drag.id) { return; }
+    view.yaw = drag.yaw + (e.clientX - drag.x) * 0.012;
+    view.pitch = Math.max(-0.5, Math.min(0.5, drag.pitch + (e.clientY - drag.y) * 0.008));
+    view.turned = true;
+    el.front.hidden = false;
+    drawMap();
+  });
+  ['pointerup', 'pointercancel'].forEach(function (type) {
+    el.map.addEventListener(type, function () { drag = null; });
+  });
+  el.front.addEventListener('click', function () {
+    view.yaw = 0; view.pitch = 0;
+    el.front.hidden = true;
+    drawMap();
+  });
 
   /* ---------- Settings and buttons ---------- */
 

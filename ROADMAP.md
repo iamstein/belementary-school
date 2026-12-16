@@ -44,6 +44,13 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
+- **2026-12-16, Chaos Variations: together, colours and turning**, at
+  Andy's request: ▶ Both plays the tune and the variation at the same time
+  (a note both play sounds once). The tune is black and the variation
+  magenta everywhere: paths, dots' rings, rows of notes, the rings on the
+  notes playing, and the Play buttons (Both is half and half). The
+  butterfly is drawn in 3D and turns with a drag (sideways to swing it,
+  up and down to tilt it a little), with a Face front button.
 - **2026-12-16, Chaos Variations**, a new Curiosity after Triad Prism, at
   Andy's request after a colleague remembered the work: Diana Dabby's
   chaotic mapping (MIT thesis 1995, *Chaos* 1996), which pins a tune's

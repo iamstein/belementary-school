@@ -20,7 +20,8 @@ resources:
       <button type="button" data-tune="joy" aria-pressed="false">Ode to Joy</button>
       <button type="button" data-tune="sleeping" aria-pressed="false">Frère Jacques</button>
     </div>
-    <canvas class="cv-map" aria-label="The Lorenz butterfly. The grey path carries the tune, a dot of each note's colour where each note is pinned; the purple path starts a little way off. Below, the line of x with every note of the tune marked at its x."></canvas>
+    <canvas class="cv-map" aria-label="The Lorenz butterfly. The black path carries the tune, with a dot of each note's colour where each note is pinned; the magenta path starts a little way off and carries the variation. Drag to turn it. Below, the line of x with every note of the tune marked at its x."></canvas>
+    <button type="button" class="cv-front" hidden>Face front</button>
     <canvas class="cv-roll" aria-label="The tune and the variation as two rows of notes. Notes of the variation that differ from the tune have a dark edge."></canvas>
     <p class="cv-count"></p>
     <div class="cv-row cv-plays">
@@ -53,6 +54,8 @@ resources:
 .cv-tool {
   --cv-ink: #241c4a;
   --cv-accent: #5a4fcf;
+  --cv-tune: #16121f;
+  --cv-vary: #c2338a;
   max-width: 46rem;
   margin: 1.5rem auto;
   font-size: 1.05rem;
@@ -80,13 +83,26 @@ resources:
 .cv-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.4rem; }
 .cv-tunes { margin-bottom: 0.6rem; }
 .cv-map, .cv-roll { display: block; width: 100%; }
+.cv-map { touch-action: pan-y; cursor: grab; }
+.cv-map:active { cursor: grabbing; }
+.cv-tool .cv-front { display: block; margin: 0.2rem auto 0; min-height: 2rem; font-size: 0.9rem; }
+.cv-tool .cv-front[hidden] { display: none; }
 .cv-roll { margin-top: 0.3rem; }
 .cv-count { margin: 0.4rem 0 0.6rem; font-weight: 700; color: var(--cv-ink); }
 .cv-tool .cv-play {
-  min-height: 3rem; padding: 0 1.1rem; font-weight: 700;
-  background: var(--cv-accent); color: #fff; box-shadow: 0 4px 0 #352c8f;
+  min-height: 3rem; padding: 0 1.1rem; font-weight: 700; color: #fff;
 }
-.cv-tool .cv-play[aria-pressed="true"] { background: #fff; color: var(--cv-ink); }
+/* Each Play button in its track's colour: the tune black, the variation
+   magenta, and both half and half. */
+.cv-tool .cv-play[data-play="tune"] { --cv-c: var(--cv-tune); background: var(--cv-tune); border-color: var(--cv-tune); box-shadow: 0 4px 0 #000; }
+.cv-tool .cv-play[data-play="variation"] { --cv-c: var(--cv-vary); background: var(--cv-vary); border-color: var(--cv-vary); box-shadow: 0 4px 0 #7d1d57; }
+.cv-tool .cv-play[data-play="both"] {
+  --cv-c: var(--cv-vary);
+  background: linear-gradient(90deg, var(--cv-tune) 50%, var(--cv-vary) 50%);
+  border-color: var(--cv-tune) var(--cv-vary) var(--cv-vary) var(--cv-tune);
+  box-shadow: 0 4px 0 #3d1030;
+}
+.cv-tool .cv-play[aria-pressed="true"] { background: #fff; color: var(--cv-c); }
 .cv-say { min-height: 3.2em; margin: 0.7rem auto 0.4rem; max-width: 36rem; font-size: 0.95rem; color: var(--cv-ink); }
 .cv-nudges { display: grid; gap: 0.45rem; margin-top: 0.4rem; }
 .cv-label { font-weight: 600; min-width: 5.5rem; text-align: left; }
@@ -132,7 +148,10 @@ resources:
 ## How to Use It
 
 Pick a tune and press **▶ Tune** to hear it, then **▶ Variation** to hear
-the variation made from it, or **▶ Both** to hear one after the other.
+the variation made from it, or **▶ Both** to hear the two together.
+Together, they sound as one where the variation keeps the tune's note and
+part where it changes, so with a small nudge you can hear the moment the
+two paths come apart.
 **One note ▸** steps through the variation a note at a time and says where
 each note came from.
 
@@ -140,6 +159,11 @@ The **Nudge** buttons set how far from the tune's path the new path
 starts, and **Which way** sets whether it starts to the left or the right.
 **Anywhere** starts it somewhere new, up to 1 away, each time you press
 it, so every press makes a new variation.
+
+Everything about the tune is in black: its path, its row of notes, its
+button and the ring on the note it is playing. Everything about the
+variation is in magenta. Drag the butterfly to turn it round and see it
+from the side or tilted, and press **Face front** to turn it back.
 
 Under the pictures, the page counts how many notes of the variation are
 the same as the tune's. Try **Tiny** and then **Huge** on the same tune.
@@ -162,24 +186,25 @@ in Texas.
 
 ## How the Mapping Works
 
-1. The grey path starts on the butterfly, at x = −7, and runs for 1,000
-   small steps. The
-   tune's notes are pinned to it in order, evenly spaced, so the first
+1. The black path starts on the butterfly, at x = −7, and runs for 1,000
+   small steps. The tune's notes are pinned to it in order, evenly spaced, so the first
    note is at the start of the path and the last is near its end. Each
-   dot on the path is one note, in that note's colour.
+   dot on the path is one note, in that note's colour, ringed in black.
 2. Each note is also marked on the line of x at the bottom, at its dot's
    x: how far left or right it is. This line is a strange keyboard, with
    the tune's notes laid out in the order the path happened to visit
    them.
-3. The purple path starts a little way off and runs the same rules for
-   the same time. At each of its points, the variation drops straight
-   down to the line of x and goes right to the first mark it meets. It
-   plays that mark's note. The arrow on the line shows this for the note
-   playing.
+3. The magenta path starts a little way off and runs the same rules for
+   the same time. At each of its points, the variation drops down to the
+   line of x and goes right to the first mark it meets. It plays that
+   mark's note. The dashed line and the arrow show this for the note
+   playing, and a dashed magenta ring marks the black path's dot it took
+   the note from. Facing front, the dashed line goes straight down. Its
+   dots are the notes it plays, ringed in magenta.
 4. The rhythm stays the tune's. Only the notes change.
 
-While the two paths are close, the purple point drops down next to the
-grey point for the same note. When it lands just left of that note's mark,
+While the two paths are close, the magenta point drops down next to the
+black point for the same note. When it lands just left of that note's mark,
 going right finds that mark first, and the note stays. When it lands just
 right of it, going right passes it and finds some other note, often one
 from a different part of the tune. The further the paths drift apart, the
@@ -189,9 +214,9 @@ nudge at the start.
 ## Why It Still Sounds Like the Tune
 
 The variation can only play notes that are in the tune. Every one of them
-is a note pinned to the grey path. And the two paths run round the same
+is a note pinned to the black path. And the two paths run round the same
 butterfly, through the same places, so groups of notes that sat near each
-other on the grey path tend to come out near each other in the variation.
+other on the black path tend to come out near each other in the variation.
 A piece of the tune can turn up somewhere else, or backwards.
 
 With Bach, the result often sounds like a prelude Bach might have written,
