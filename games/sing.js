@@ -385,6 +385,7 @@
     sing: q('.sg-sing'),
     hear: q('.sg-hear'),
     next: q('.sg-next'),
+    back: q('.sg-back'),
     status: q('.sg-status'),
     result: q('.sg-result'),
     again: q('.sg-new')
@@ -846,6 +847,8 @@
     el.hear.disabled = busy && run.kind !== 'hear';
     el.next.hidden = game.done || !cur || !cur.tries.length;
     el.next.disabled = busy;
+    el.back.hidden = game.done || game.at === 0;
+    el.back.disabled = busy;
     el.next.textContent = game.at === PHRASES_PER_GAME - 1 ? 'See results ▶' : 'Next ▶';
     el.next.classList.toggle('is-ready', !!(cur && cur.passed));
     el.sing.classList.toggle('is-quiet', !!(cur && cur.passed));
@@ -1078,10 +1081,13 @@
       head = '<b>' + res.points + ' points.</b> No star this time; ' + PASS + ' points earns a bronze star.';
     }
     if (star) { cur.passed = true; }
-    var auto = settings.auto === 'on' && res.heard >= 0.1;
-    if (auto) {
+    /* On Automatic, a gold-star score goes on by itself; anything less
+       waits, so the phrase can be sung again. */
+    if (settings.auto === 'on' && res.points >= STARS[0].min) {
       head += game.at === PHRASES_PER_GAME - 1 ? ' The results are next.' : ' The next phrase is coming.';
       autoTimer = setTimeout(function () { autoTimer = 0; next(); }, AUTO_WAIT);
+    } else if (res.heard >= 0.1) {
+      head += ' Press <b>Try again</b>, or <b>Next</b> to go on.';
     }
     say(head);
     drawView({ timed: timed, reads: res.reads, lag: res.lag, playhead: null, playing: -1, tol: settings.tol });
@@ -1091,9 +1097,36 @@
     draw();
   }
 
+  /* Back, and Next to a phrase already sung, show that phrase as it was
+     left: its last try, with its graph and table. */
+  function showPhrase(i) {
+    game.at = i;
+    var cur = current(), last = cur.tries.length ? cur.tries[cur.tries.length - 1] : null;
+    el.cue.textContent = '';
+    showLast();
+    if (last) {
+      var timed = timeIt(cur.midis);
+      el.result.innerHTML = phraseLine(last, timed) + resultTable(last);
+      el.result.hidden = false;
+      say('Phrase ' + (i + 1) + ': <b>' + last.points + ' points</b> last time' +
+        (cur.star ? ', with a ' + cur.star + ' star' : '') + '. Press <b>' + (cur.passed ? 'Sing again' : 'Try again') + '</b> to practise it.');
+    } else {
+      el.result.hidden = true;
+      say('Press <b>Sing</b> to hear it and sing it back.');
+    }
+    draw();
+  }
+
+  function back() {
+    cancelAuto();
+    if (run || game.done || game.at === 0) { return; }
+    showPhrase(game.at - 1);
+  }
+
   function next() {
     cancelAuto();
     if (run) { return; }
+    if (game.at + 1 < game.phrases.length) { showPhrase(game.at + 1); return; }
     game.at += 1;
     if (game.at >= PHRASES_PER_GAME) {
       game.done = true;
@@ -1184,6 +1217,7 @@
     if (b === el.sing) { sing(); }
     else if (b === el.hear) { hear(); }
     else if (b === el.next) { next(); }
+    else if (b === el.back) { back(); }
     else if (b === el.again) { newGame(); }
     else if (b.dataset.phrase !== undefined) { replay(Number(b.dataset.phrase)); }
   });

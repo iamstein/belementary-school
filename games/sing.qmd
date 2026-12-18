@@ -34,6 +34,7 @@ resources:
     </div>
 
     <div class="sg-controls">
+      <button type="button" class="sg-back" hidden>◀ Back</button>
       <button type="button" class="sg-sing">🎤 Sing</button>
       <button type="button" class="sg-hear">👂 Hear it</button>
       <button type="button" class="sg-next" hidden>Next ▶</button>
@@ -358,8 +359,10 @@ resources:
   first note for the four clicks so you start on the right pitch, and
   **Clicks only** plays just the clicks.
 - **Next** sets what happens after you sing. On **Automatic** the next
-  phrase starts by itself a moment later, unless the game heard nothing.
-  On **Press Next** it waits for the Next button.
+  phrase starts by itself a moment later when the try scored 90 points
+  or more, enough for a gold star; below that the game waits, so you can
+  try again or press Next. On **Press Next** it always waits for the Next
+  button.
 - **Sound** is the instrument that plays the phrase. **Hum** is a soft,
   steady tone that holds each note to its end, the easiest to sing along
   with.
@@ -412,10 +415,13 @@ A game is 10 phrases:
   or more, **silver** for 75 or more, and **bronze** for 60 or more.
   **Try again** sings the phrase again, for practice; a later try earns
   no star.
-- On Automatic, the next phrase starts by itself a moment after you
-  sing. **Next** goes on at once, and **Try again** or **Hear it** stays
-  on this phrase. On Press Next, the game waits for **Next**, which
-  starts the next phrase as if Sing had been pressed.
+- On Automatic, after 90 points or more the next phrase starts by itself
+  a moment later. **Next** goes on at once, and **Try again** or **Hear
+  it** stays on this phrase. Otherwise the game waits for **Next**, which
+  starts a new phrase as if Sing had been pressed.
+- **◀ Back** goes to the phrase before, showing your last try at it, to
+  hear it and sing it again. A try there earns no new star. Next goes
+  forward through the phrases already sung before starting a new one.
 - At the end, the game counts the gold, silver and bronze stars.
 
 On a computer, S presses Sing, H presses Hear it, and Enter presses Next.

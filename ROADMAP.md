@@ -45,6 +45,12 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
+- **2026-12-18, Sing: Automatic only for gold, and Back**, at Andy's
+  request: on Automatic the next phrase starts by itself only after a
+  try of 90 points or more; below that the game waits for Try again or
+  Next. A ◀ Back button goes to the phrase before, showing its last try;
+  Next then steps forward through phrases already sung before making a
+  new one.
 - **2026-12-18, Sing: medals, Next by itself, a count over the
   phrase**, at Andy's request. The first try at a phrase earns a gold
   (90 points or more), silver (75) or bronze (60) star, and the end of
