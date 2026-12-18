@@ -33,6 +33,8 @@ screen. On a phone the picture moves to the foot of the page instead. -->
 [[📖]{.tile-pic} [Read and Play]{.tile-name} [Read a song and play it on bells]{.tile-note}](games/read-and-play.qmd){.tile-blue}
 
 [[🎚️]{.tile-pic} [Pitch Slider]{.tile-name} [Slide to the note you are asked for]{.tile-note}](games/pitch-slider.qmd){.tile-purple}
+
+[[🎤]{.tile-pic} [Sing]{.tile-name} [Sing it back and see your voice]{.tile-note}](games/sing.qmd){.tile-violet}
 :::
 
 ## Play
@@ -46,9 +48,7 @@ screen. On a phone the picture moves to the foot of the page instead. -->
 
 [[🎷]{.tile-pic} [Improv]{.tile-name} [Play along with a band]{.tile-note}](games/improv.qmd){.tile-green}
 
-[[🎤]{.tile-pic} [Sing]{.tile-name} [Sing it back and see your voice]{.tile-note}](games/sing.qmd){.tile-teal}
-
-[[🎸]{.tile-pic} [Uke Skywalker]{.tile-name} [Songs for Ukulele and Guitar]{.tile-note}](https://ukeskywalker.com){.tile-blue}
+[[🎸]{.tile-pic} [Uke Skywalker]{.tile-name} [Songs for Ukulele and Guitar]{.tile-note}](https://ukeskywalker.com){.tile-teal}
 :::
 
 ## Tools

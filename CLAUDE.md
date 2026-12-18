@@ -41,7 +41,7 @@ watch the publish run. Andy can revert.
   it rings is a finger, and a Mute button stills it; the pipe is only
   blown with Blow.
 - The navbar has an Exercises menu (Pitch, Note, Rhythm, Interval, Chord,
-  Read and Play, Pitch Slider), the Play menu, the Tools menu (Tuner,
+  Read and Play, Pitch Slider, Sing), the Play menu, the Tools menu (Tuner,
   Metronome), the Harmonics menu and the Curiosities menu. Curiosities
   (`curiosities/`, added 2026-12-14) holds pages of sound illusions and
   oddities, just for fun: Beat to Note, Missing Fundamental, Shepard Tone,

@@ -25,7 +25,7 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 | Bells | 3 shelves of C to C, C4 to C7 (from C2 to C5 up to C5 to C8), grandparents to babies; record, save, send |
 | Piano | Recorded grand piano, 1 to 3 octaves, pedal, one note at a time or several; record, save, send |
 | Improv (Play) | A band loops chords, bass and a beat from a well-known progression or a song with its tune; you play melody, chords or bass on a pad whose ringed keys fit the chord now; record a pass snapped to the nearest 16th, tap a bar to change its chord, and find chords for a recorded tune |
-| Sing (Play) | The game plays a note or phrase (8 levels, or steps, arpeggio, leaps or a little tune of 1 to 9 notes in a range you set), counts in, and you sing it back or along; your voice drawn over bars for the notes and as cents off, or a needle; each note scored for time in tune, time to get there, average high or low, wobble and overshoot, with timing; a summary of the 10 phrases with charts |
+| Sing | The game plays a note or phrase (8 levels, or steps, arpeggio, leaps or a little tune of 1 to 9 notes in a range you set, each note held 1 to 8 beats), counts in, and you sing it back or along; your voice drawn over bars for the notes and as cents off, or a needle; each note scored for time in tune, time to get there, average high or low, wobble and overshoot, with timing; a summary of the 10 phrases with a bar for each |
 | Tuner (Tools) | Listens through the microphone; guitar, ukulele (high or low G) and baritone ukulele; tap a string to hear it |
 | Why Chords Sound Good (Harmonics) | Two notes held together, the upper one moved by step buttons or a slider; a chart joins their matching harmonics in gold and clashing ones in red, and a curve shows how rough every step of the octave is; piano or pure tuning, with harmonics or pure tones |
 | Metronome (Tools) | 30 to 240 beats a minute with the Italian tempo name; 1 to 6 beats in a bar, the first accented; beats split in 2, 3 or 4; click, drum or wood block; tap to set the tempo |
@@ -45,6 +45,17 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
+- **2026-12-18, Sing: Hold, Lead-in, Next starts singing, one chart fewer**, at
+  Andy's request: a Hold setting sets how many beats each note lasts (1,
+  2, 3, 4, 6 or 8; the last note at least 2), and each level sets a
+  starting Hold (level 1 four beats, levels 2, 3, 4 and 7 two, levels 5,
+  6 and 8 one). Next starts the next phrase at once, as if Sing had been
+  pressed. The end-of-game chart of high or low by pitch is gone, since
+  the bars and table show it. Sing moved from Play to Exercises, after
+  Pitch Slider in the menu and the Practice tiles (violet), at Andy's
+  request; Uke Skywalker's tile is teal again. Sing along has a Lead-in setting: Whole phrase
+  (the default, so it is heard once before singing along), First note
+  (held through the four clicks), or Clicks only.
 - **2026-12-18, Sing**, a new Play page after Improv, at Andy's request.
   The game plays a phrase and the singer sings it back after four clicks
   (Listen, then sing) or sings along after them (Sing along, which needs

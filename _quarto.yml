@@ -46,6 +46,8 @@ website:
             text: Read and Play
           - href: games/pitch-slider.qmd
             text: Pitch Slider
+          - href: games/sing.qmd
+            text: Sing
       - text: Play
         menu:
           - href: games/bells.qmd
@@ -56,8 +58,6 @@ website:
             text: Chord Player
           - href: games/improv.qmd
             text: Improv
-          - href: games/sing.qmd
-            text: Sing
           - href: "https://ukeskywalker.com"
             text: Uke Skywalker
       - text: Tools

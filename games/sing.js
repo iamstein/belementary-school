@@ -119,12 +119,13 @@
     return best;
   }
 
-  /* The timing of a phrase, in beats: every note one beat and the last
-     note two, or three beats for a phrase of one note. */
-  function timePhrase(midis, beat) {
+  /* The timing of a phrase: every note held for `hold` beats, and the
+     last note for at least two. */
+  function timePhrase(midis, beat, hold) {
     var t = 0;
+    hold = hold || 1;
     var notes = midis.map(function (m, i) {
-      var len = midis.length === 1 ? 3 : (i === midis.length - 1 ? 2 : 1);
+      var len = i === midis.length - 1 ? Math.max(2, hold) : hold;
       var n = { m: m, t0: t * beat, t1: (t + len) * beat };
       t += len;
       return n;
@@ -314,21 +315,22 @@
 
   var PHRASES_PER_GAME = 10, PASS = 70;
 
-  /* The levels, each a kind of phrase and a number of notes. */
+  /* The levels, each a kind of phrase, a number of notes, and how many
+     beats each note is held to start with. */
   var LEVELS = [
-    { kind: 'steps', notes: 1, name: 'one note' },
-    { kind: 'steps', notes: 2, name: 'two notes, a step apart' },
-    { kind: 'steps', notes: 3, name: 'three notes in steps' },
-    { kind: 'arpeggio', notes: 3, name: 'three notes of a chord' },
-    { kind: 'steps', notes: 5, name: 'five notes in steps' },
-    { kind: 'arpeggio', notes: 5, name: 'five notes of a chord' },
-    { kind: 'leaps', notes: 3, name: 'three notes with leaps' },
-    { kind: 'tune', notes: 5, name: 'a little tune of five notes' }
+    { kind: 'steps', notes: 1, hold: 4, name: 'one note' },
+    { kind: 'steps', notes: 2, hold: 2, name: 'two notes, a step apart' },
+    { kind: 'steps', notes: 3, hold: 2, name: 'three notes in steps' },
+    { kind: 'arpeggio', notes: 3, hold: 2, name: 'three notes of a chord' },
+    { kind: 'steps', notes: 5, hold: 1, name: 'five notes in steps' },
+    { kind: 'arpeggio', notes: 5, hold: 1, name: 'five notes of a chord' },
+    { kind: 'leaps', notes: 3, hold: 2, name: 'three notes with leaps' },
+    { kind: 'tune', notes: 5, hold: 1, name: 'a little tune of five notes' }
   ];
   var KIND_NAMES = { steps: 'Steps', arpeggio: 'Arpeggio', leaps: 'Leaps', tune: 'Any notes' };
 
   var settings = { level: 1, kind: 'steps', notes: 1, low: 60, high: 72, mode: 'echo', sound: 'piano',
-    tempo: 70, clicks: 'in', show: 'bars', tol: 50, octave: 'any' };
+    tempo: 70, hold: 4, intro: 'phrase', clicks: 'in', show: 'bars', tol: 50, octave: 'any' };
 
   /* The settings are kept on this device, and each saved one is used only
      if it is still one of the choices. */
@@ -338,12 +340,13 @@
     try { saved = JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { saved = {}; }
     var has = function (attr, v) { return v !== undefined && !!opts.querySelector('[data-' + attr + '="' + v + '"]'); };
     var option = function (cls, v) { return v !== undefined && !!opts.querySelector('.' + cls + ' option[value="' + v + '"]'); };
-    ['kind', 'mode', 'sound', 'clicks', 'show', 'tol', 'octave'].forEach(function (k) {
+    ['kind', 'mode', 'intro', 'sound', 'clicks', 'show', 'tol', 'octave'].forEach(function (k) {
       if (has(k, saved[k])) { settings[k] = isNaN(Number(saved[k])) ? saved[k] : Number(saved[k]); }
     });
     if (saved.level === 0 || has('level', saved.level)) { settings.level = Number(saved.level); }
     if (option('sg-notes', saved.notes)) { settings.notes = Number(saved.notes); }
     if (option('sg-tempo', saved.tempo)) { settings.tempo = Number(saved.tempo); }
+    if (option('sg-hold', saved.hold)) { settings.hold = Number(saved.hold); }
     if (option('sg-low', saved.low) && option('sg-high', saved.high) && saved.high - saved.low >= 4) {
       settings.low = Number(saved.low);
       settings.high = Number(saved.high);
@@ -820,7 +823,7 @@
     var cur = { midis: p.midis, fits: p.fits, tries: [], best: null, star: false, passed: false };
     game.phrases.push(cur);
     el.result.hidden = true;
-    var view = { timed: timePhrase(cur.midis, 60 / settings.tempo), reads: [], lag: 0, playhead: null,
+    var view = { timed: timeIt(cur.midis), reads: [], lag: 0, playhead: null,
       playing: -1, tol: settings.tol };
     drawView(view);
     setNeedle(null, cur.midis[0]);
@@ -836,6 +839,8 @@
   }
 
   function current() { return game.phrases[game.at]; }
+
+  function timeIt(midis) { return timePhrase(midis, 60 / settings.tempo, settings.hold); }
 
   function draw() {
     var stars = '';
@@ -893,7 +898,7 @@
     if (run) { stopRun(); draw(); return; }
     var a = audioNow();
     if (!a) { say('This browser has no sound engine for the game.'); return; }
-    var cur = current(), timed = timePhrase(cur.midis, 60 / settings.tempo);
+    var cur = current(), timed = timeIt(cur.midis);
     run = { kind: 'hear', voices: [], frame: 0 };
     var mine = run;
     draw();
@@ -922,7 +927,7 @@
 
   /* After hearing, the chart goes back to the last try, if there was one. */
   function showLast() {
-    var cur = current(), timed = timePhrase(cur.midis, 60 / settings.tempo);
+    var cur = current(), timed = timeIt(cur.midis);
     var last = cur.tries.length ? cur.tries[cur.tries.length - 1] : null;
     drawView({ timed: timed, reads: last ? last.reads : [], lag: last ? last.lag : 0, playhead: null,
       playing: -1, tol: settings.tol });
@@ -931,14 +936,16 @@
 
   /* Sing: on Listen, then sing, the phrase plays, four clicks count in,
      and the singer sings it back while the bars go by. On Sing along, the
-     four clicks come first and the phrase plays while the singer sings.
+     lead-in comes first (the whole phrase, the first note held through the
+     four clicks, or the clicks alone), then the phrase plays while the
+     singer sings.
      The voice is recorded from half a second before the first note to
      half a second after the last. */
   function sing() {
     if (run) { stopRun(); showLast(); draw(); return; }
     var a = audioNow();
     if (!a) { say('This browser has no sound engine for the game.'); return; }
-    var cur = current(), beat = 60 / settings.tempo, timed = timePhrase(cur.midis, beat);
+    var cur = current(), beat = 60 / settings.tempo, timed = timeIt(cur.midis);
     run = { kind: 'sing', voices: [], frame: 0 };
     var mine = run;
     el.result.hidden = true;
@@ -949,25 +956,30 @@
       var ctx = a.ctx;
       var T = ctx.currentTime + 0.25;
       var echo = settings.mode === 'echo';
-      var listenEnd = echo ? T + timed.dur : T;
+      var intro = echo ? 'phrase' : settings.intro;
+      var listenEnd = intro === 'phrase' ? T + timed.dur : T;
       var countAt = listenEnd;
       var S = countAt + 4 * beat;            // the singer's first note
       var end = S + timed.dur;
-      mine.voices = playPhrase(a, timed, echo ? T : S);
+      if (intro === 'phrase') { mine.voices = mine.voices.concat(playPhrase(a, timed, T)); }
+      if (intro === 'note') {
+        mine.voices = mine.voices.concat(playPhrase(a, { notes: [{ m: timed.notes[0].m, t0: 0, t1: 4 * beat }] }, countAt));
+      }
+      if (!echo) { mine.voices = mine.voices.concat(playPhrase(a, timed, S)); }
       for (var k = 0; k < 4; k++) { mine.voices.push({ click: click(a, countAt + k * beat, k === 0) }); }
       if (settings.clicks === 'all') {
         for (k = 0; k < timed.beats; k++) { mine.voices.push({ click: click(a, S + k * beat, k % 4 === 0) }); }
-        if (echo) {
+        if (intro === 'phrase') {
           for (k = 0; k < timed.beats; k++) { mine.voices.push({ click: click(a, T + k * beat, k % 4 === 0) }); }
         }
       }
       var reads = [], shift = 0;
-      say(echo ? 'Listen…' : 'Get ready…');
+      say(intro === 'phrase' ? 'Listen…' : 'Get ready…');
       var tick = function () {
         if (run !== mine) { return; }
         var now = ctx.currentTime;
         var view = { timed: timed, reads: reads, lag: 0, playhead: null, playing: -1, tol: settings.tol };
-        if (echo && now < listenEnd) {
+        if (now < listenEnd) {
           var tl = now - T;
           view.playhead = tl >= 0 ? tl : null;
           view.playing = tl >= 0 ? noteAt(timed.notes, tl) : -1;
@@ -1071,7 +1083,9 @@
       draw();
       return;
     }
+    /* The next phrase starts at once, with no second press. */
     newPhrase();
+    sing();
   }
 
   /* ---------- The end of a game ---------- */
@@ -1117,57 +1131,14 @@
         '</span><span class="sg-bar-n">' + (i + 1) + '</span></button>';
     });
     html += '</div><p class="sg-hint">Tap a phrase to see its graph and its notes again.</p><div class="sg-replay"></div>';
-
-    html += '<h3 class="sg-h">High or low, note by note</h3>' + highLowChart(notes);
     el.result.innerHTML = html;
     el.result.hidden = false;
-  }
-
-  /* Every note sung, placed by its pitch across and by how high or low
-     it was sung up and down, with each pitch's average as a bar. */
-  function highLowChart(notes) {
-    var pitches = [];
-    notes.forEach(function (r) { if (r.mean !== null && pitches.indexOf(r.m) < 0) { pitches.push(r.m); } });
-    pitches.sort(function (a, b) { return a - b; });
-    if (!pitches.length) { return '<p>No note was held long enough to measure.</p>'; }
-    var W = 560, H = 220, L = 46, B = 30, T = 12;
-    var col = (W - L - 10) / pitches.length;
-    var y = function (c) { return T + (100 - Math.max(-100, Math.min(100, c))) / 200 * (H - T - B); };
-    var s = '<svg class="sg-hl" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="How high or low each note was sung">';
-    s += '<rect x="' + L + '" y="' + y(settings.tol) + '" width="' + (W - L - 10) + '" height="' +
-      (y(-settings.tol) - y(settings.tol)) + '" fill="rgba(63,174,90,0.18)"/>';
-    [-100, -50, 0, 50, 100].forEach(function (c) {
-      s += '<line x1="' + L + '" x2="' + (W - 10) + '" y1="' + y(c) + '" y2="' + y(c) + '" stroke="' +
-        (c ? 'rgba(60,70,100,0.12)' : 'rgba(60,70,100,0.4)') + '"/>';
-      s += '<text x="' + (L - 6) + '" y="' + (y(c) + 4) + '" class="sg-ax" text-anchor="end">' +
-        (c > 0 ? '+' : '') + c + '</text>';
-    });
-    s += '<text x="12" y="' + (y(70)) + '" class="sg-ax" transform="rotate(-90 12 ' + y(70) + ')" text-anchor="middle">high</text>';
-    s += '<text x="12" y="' + (y(-70)) + '" class="sg-ax" transform="rotate(-90 12 ' + y(-70) + ')" text-anchor="middle">low</text>';
-    pitches.forEach(function (m, i) {
-      var cx = L + col * (i + 0.5);
-      var mine = notes.filter(function (r) { return r.m === m && r.mean !== null; });
-      var avg = mine.reduce(function (a, r) { return a + r.mean; }, 0) / mine.length;
-      s += '<line x1="' + (cx - col * 0.3) + '" x2="' + (cx + col * 0.3) + '" y1="' + y(avg) + '" y2="' + y(avg) +
-        '" stroke="#24304a" stroke-width="3" stroke-linecap="round"/>';
-      mine.forEach(function (r, j) {
-        var dx = mine.length > 1 ? (j / (mine.length - 1) - 0.5) * col * 0.4 : 0;
-        s += '<circle cx="' + (cx + dx).toFixed(1) + '" cy="' + y(r.mean).toFixed(1) + '" r="5" fill="' +
-          COLORS[((m % 12) + 12) % 12] + '" stroke="#fff" stroke-width="1.5"/>';
-      });
-      if (col >= 26 || i % Math.ceil(26 / col) === 0) {
-        s += '<text x="' + cx + '" y="' + (H - 10) + '" class="sg-ax" text-anchor="middle">' + nameOf(m) + '</text>';
-      }
-    });
-    s += '</svg><p class="sg-hint">Each dot is one note, in cents: above the line was sung high, below it low. ' +
-      'The dark line is the average for that note. The green band is in tune.</p>';
-    return s;
   }
 
   function replay(i) {
     var p = game.phrases[i];
     if (!p || !p.best) { return; }
-    var timed = timePhrase(p.midis, 60 / settings.tempo);
+    var timed = timeIt(p.midis);
     el.chart.hidden = false;
     drawView({ timed: timed, reads: p.best.reads, lag: p.best.lag, playhead: null, playing: -1, tol: settings.tol });
     root.querySelectorAll('.sg-bar').forEach(function (b) {
@@ -1198,6 +1169,7 @@
       if (d.level) { on = Number(d.level) === settings.level; }
       else if (d.kind) { on = d.kind === settings.kind; }
       else if (d.mode) { on = d.mode === settings.mode; }
+      else if (d.intro) { on = d.intro === settings.intro; }
       else if (d.sound) { on = d.sound === settings.sound; }
       else if (d.clicks) { on = d.clicks === settings.clicks; }
       else if (d.show) { on = d.show === settings.show; }
@@ -1207,6 +1179,8 @@
     });
     opts.querySelector('.sg-notes').value = String(settings.notes);
     opts.querySelector('.sg-tempo').value = String(settings.tempo);
+    opts.querySelector('.sg-hold').value = String(settings.hold);
+    opts.querySelector('.sg-intro-row').hidden = settings.mode !== 'along';
     opts.querySelector('.sg-low').value = String(settings.low);
     opts.querySelector('.sg-high').value = String(settings.high);
   }
@@ -1227,6 +1201,7 @@
       settings.level = Number(d.level);
       settings.kind = LEVELS[settings.level - 1].kind;
       settings.notes = LEVELS[settings.level - 1].notes;
+      settings.hold = LEVELS[settings.level - 1].hold;
     } else if (d.kind) {
       settings.kind = d.kind;
       settings.level = 0;
@@ -1235,6 +1210,7 @@
     else if (d.tol) { settings.tol = Number(d.tol); drawGauge(); }
     /* These change what is heard or seen, not the game. */
     else if (d.sound) { settings.sound = d.sound; fresh = false; }
+    else if (d.intro) { settings.intro = d.intro; fresh = false; }
     else if (d.clicks) { settings.clicks = d.clicks; fresh = false; }
     else if (d.show) { settings.show = d.show; fresh = false; }
     else { return; }
@@ -1250,6 +1226,8 @@
       settings.level = 0;
     } else if (t.classList.contains('sg-tempo')) {
       settings.tempo = Number(t.value);
+    } else if (t.classList.contains('sg-hold')) {
+      settings.hold = Number(t.value);
     } else if (t.classList.contains('sg-low') || t.classList.contains('sg-high')) {
       /* The range is kept at least four half steps wide. */
       var low = Number(opts.querySelector('.sg-low').value), high = Number(opts.querySelector('.sg-high').value);
