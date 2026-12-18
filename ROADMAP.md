@@ -45,6 +45,22 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
+- **2026-12-18, Sing: medals, Next by itself, a count over the
+  phrase**, at Andy's request. The first try at a phrase earns a gold
+  (90 points or more), silver (75) or bronze (60) star, and the end of
+  the game counts each kind. A new Next setting, Automatic by default,
+  starts the next phrase 2.5 s after a try unless nothing was heard;
+  Press Next waits as before. The four count-in clicks now fall on the
+  last four beats of the phrase (or lead-in) as it plays, rather than
+  after it, and singing starts on the next beat; on Listen, then sing,
+  the phrase's last note stops 0.35 s early so the microphone does not
+  take it for the singer. The clicks are noise bursts with no pitch,
+  brighter on beat 1, and four circles light 1, 2, 3, 4 with them, as in
+  Rhythm Quiz, and keep counting while you sing.
+  The phrase played to listen to (before singing, the Whole phrase
+  lead-in, and Hear it) goes at one beat a note and two for the last,
+  whatever Hold is, so a long Hold does not make the listening long; the
+  playhead moves over the sung-length bars in step with it.
 - **2026-12-18, Sing: one graph, and a range of one note**, at Andy's
   request: the strip of cents under the bars is gone, leaving the bars
   with the voice over them (now a little taller). The range may be a

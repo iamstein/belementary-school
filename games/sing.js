@@ -313,7 +313,19 @@
   if (!root || !opts || !window.MusicToys || !window.TunerPitch) { return; }
   var Pitch = window.TunerPitch;
 
-  var PHRASES_PER_GAME = 10, PASS = 70;
+  var PHRASES_PER_GAME = 10, PASS = 60;
+
+  /* The star a first try earns, by its points: gold for 90 or more,
+     silver for 75 or more, bronze for 60 or more. */
+  var STARS = [
+    { kind: 'gold', min: 90, name: 'gold' },
+    { kind: 'silver', min: 75, name: 'silver' },
+    { kind: 'bronze', min: 60, name: 'bronze' }
+  ];
+  function starFor(points) {
+    for (var i = 0; i < STARS.length; i++) { if (points >= STARS[i].min) { return STARS[i]; } }
+    return null;
+  }
 
   /* The levels, each a kind of phrase, a number of notes, and how many
      beats each note is held to start with. */
@@ -330,7 +342,7 @@
   var KIND_NAMES = { steps: 'Steps', arpeggio: 'Arpeggio', leaps: 'Leaps', tune: 'Any notes' };
 
   var settings = { level: 1, kind: 'steps', notes: 1, low: 43, high: 64, mode: 'echo', sound: 'piano',
-    tempo: 70, hold: 4, intro: 'phrase', clicks: 'in', show: 'bars', tol: 50, octave: 'any' };
+    tempo: 70, hold: 4, intro: 'phrase', auto: 'on', clicks: 'in', show: 'bars', tol: 50, octave: 'any' };
 
   /* The settings are kept on this device, and each saved one is used only
      if it is still one of the choices. */
@@ -340,7 +352,7 @@
     try { saved = JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { saved = {}; }
     var has = function (attr, v) { return v !== undefined && !!opts.querySelector('[data-' + attr + '="' + v + '"]'); };
     var option = function (cls, v) { return v !== undefined && !!opts.querySelector('.' + cls + ' option[value="' + v + '"]'); };
-    ['kind', 'mode', 'intro', 'sound', 'clicks', 'show', 'tol', 'octave'].forEach(function (k) {
+    ['kind', 'mode', 'intro', 'auto', 'sound', 'clicks', 'show', 'tol', 'octave'].forEach(function (k) {
       if (has(k, saved[k])) { settings[k] = isNaN(Number(saved[k])) ? saved[k] : Number(saved[k]); }
     });
     if (saved.level === 0 || has('level', saved.level)) { settings.level = Number(saved.level); }
@@ -364,6 +376,7 @@
     count: q('.sg-count'),
     level: q('.sg-level'),
     cue: q('.sg-cue'),
+    beats: q('.sg-beats'),
     needleBox: q('.sg-needle-box'),
     gauge: q('.sg-gauge'),
     note: q('.sg-note'),
@@ -410,30 +423,46 @@
     return { osc: osc, gain: g };
   }
 
+  /* A click with no note in it: a burst of noise a fiftieth of a second
+     long, brighter and louder on the first beat of a bar, so it counts
+     the beat without giving a pitch to sing. */
+  var noise = { ctx: null, buf: null };
   function click(a, t, accent) {
-    var ctx = a.ctx, osc = ctx.createOscillator(), g = ctx.createGain();
-    osc.type = 'square';
-    osc.frequency.value = accent ? 1700 : 1150;
-    g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(accent ? 0.22 : 0.15, t + 0.002);
-    g.gain.exponentialRampToValueAtTime(0.0005, t + 0.04);
-    osc.connect(g);
+    var ctx = a.ctx;
+    if (noise.ctx !== ctx) {
+      var n = Math.round(ctx.sampleRate * 0.03);
+      noise.buf = ctx.createBuffer(1, n, ctx.sampleRate);
+      var d = noise.buf.getChannelData(0);
+      for (var i = 0; i < n; i++) { d[i] = Math.random() * 2 - 1; }
+      noise.ctx = ctx;
+    }
+    var src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+    src.buffer = noise.buf;
+    f.type = 'bandpass';
+    f.frequency.value = accent ? 4200 : 2800;
+    f.Q.value = 0.9;
+    g.gain.setValueAtTime(accent ? 1.1 : 0.7, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.02);
+    src.connect(f);
+    f.connect(g);
     g.connect(a.out);
-    osc.start(t);
-    osc.stop(t + 0.06);
-    return { osc: osc, gain: g };
+    src.start(t);
+    src.stop(t + 0.03);
+    return { osc: src, gain: g };
   }
 
   /* Plays the phrase from time `at` on the engine's clock. Returns the
      voices, so Stop can silence them. */
-  function playPhrase(a, timed, at) {
+  function playPhrase(a, timed, at, cut) {
     var voices = [];
-    timed.notes.forEach(function (n) {
+    timed.notes.forEach(function (n, i) {
+      /* cut ends the last note that many seconds early. */
+      var t1 = n.t1 - (cut && i === timed.notes.length - 1 ? cut : 0);
       if (settings.sound === 'tone') {
-        voices.push({ hum: humNote(a, n.m, at + n.t0, at + n.t1 - 0.02) });
+        voices.push({ hum: humNote(a, n.m, at + n.t0, at + t1 - 0.02) });
       } else {
         var v = window.MusicToys.play(settings.sound, n.m, at + n.t0);
-        window.MusicToys.stop(v, at + n.t1 - 0.03, 0.12);
+        window.MusicToys.stop(v, at + t1 - 0.03, 0.12);
         voices.push({ toy: v });
       }
     });
@@ -785,10 +814,24 @@
 
   function timeIt(midis) { return timePhrase(midis, 60 / settings.tempo, settings.hold); }
 
+  /* When the phrase is played to listen to, each note is one beat and
+     the last two, however long Hold makes them for singing. */
+  function timeListen(midis) { return timePhrase(midis, 60 / settings.tempo, 1); }
+
+  /* Where the playhead goes on the bars, which are timed for singing,
+     while the phrase plays at its listening pace: the same note, the
+     same share of the way along it. */
+  function listenSpot(timed, heard, tl) {
+    if (tl < 0 || tl >= heard.dur) { return { playhead: tl < 0 ? null : timed.dur, playing: -1 }; }
+    var i = noteAt(heard.notes, tl), h = heard.notes[i], n = timed.notes[i];
+    var share = Math.min(1, (tl - h.t0) / (h.t1 - h.t0));
+    return { playhead: n.t0 + share * (n.t1 - n.t0), playing: i };
+  }
+
   function draw() {
     var stars = '';
     for (var i = 0; i < PHRASES_PER_GAME; i++) {
-      stars += '<span class="sg-slot' + (game.marks[i] ? ' is-full' : '') + '">★</span>';
+      stars += '<span class="sg-slot' + (game.marks[i] ? ' is-' + game.marks[i] : '') + '">★</span>';
     }
     el.stars.innerHTML = stars;
     el.count.textContent = game.done ? 'Game over' : 'Phrase ' + (game.at + 1) + ' of ' + PHRASES_PER_GAME;
@@ -817,7 +860,23 @@
 
   /* ---------- Hearing and singing ---------- */
 
+  /* After a try, the next phrase starts by itself a moment later, unless
+     Next is set to Press Next or nothing was heard. */
+  var autoTimer = 0, AUTO_WAIT = 2500;
+  function cancelAuto() {
+    if (autoTimer) { clearTimeout(autoTimer); autoTimer = 0; }
+  }
+
+  function lightBeat(i) {
+    el.beats.querySelectorAll('.sg-beat').forEach(function (d, j) {
+      d.classList.toggle('is-on', j === i);
+      d.classList.toggle('is-first', j === i && i === 0);
+    });
+  }
+
   function stopRun() {
+    cancelAuto();
+    lightBeat(-1);
     if (!run) { return; }
     cancelAnimationFrame(run.frame);
     silence(run.voices);
@@ -838,25 +897,25 @@
 
   /* Hear it: plays the phrase with its bars lit as they sound. */
   function hear() {
+    cancelAuto();
     if (run) { stopRun(); draw(); return; }
     var a = audioNow();
     if (!a) { say('This browser has no sound engine for the game.'); return; }
-    var cur = current(), timed = timeIt(cur.midis);
+    var cur = current(), timed = timeIt(cur.midis), heard = timeListen(cur.midis);
     run = { kind: 'hear', voices: [], frame: 0 };
     var mine = run;
     draw();
     ready(a, cur.midis).then(function () {
       if (run !== mine) { return; }
       var at = a.ctx.currentTime + 0.15;
-      mine.voices = playPhrase(a, timed, at);
+      mine.voices = playPhrase(a, heard, at);
       var tick = function () {
         if (run !== mine) { return; }
         var t = a.ctx.currentTime - at;
-        var i = t >= 0 && t < timed.dur ? noteAt(timed.notes, t) : -1;
-        drawView({ timed: timed, reads: [], lag: 0, playhead: t >= 0 ? Math.min(t, timed.dur) : null,
-          playing: i, tol: settings.tol });
-        setNeedle(null, i >= 0 ? timed.notes[i].m : null);
-        if (t > timed.dur + 0.1) {
+        var spot = listenSpot(timed, heard, t);
+        drawView({ timed: timed, reads: [], lag: 0, playhead: spot.playhead, playing: spot.playing, tol: settings.tol });
+        setNeedle(null, spot.playing >= 0 ? timed.notes[spot.playing].m : null);
+        if (t > heard.dur + 0.1) {
           run = null;
           showLast();
           draw();
@@ -877,18 +936,20 @@
     setNeedle(null, null);
   }
 
-  /* Sing: on Listen, then sing, the phrase plays, four clicks count in,
-     and the singer sings it back while the bars go by. On Sing along, the
-     lead-in comes first (the whole phrase, the first note held through the
-     four clicks, or the clicks alone), then the phrase plays while the
+  /* Sing: on Listen, then sing, the phrase plays, four clicks count in
+     over its last four beats, and the singer sings it back on the next
+     beat while the bars go by. On Sing along, the lead-in comes first (the
+     whole phrase, the first note held for the four clicks, or the clicks
+     alone), counted in the same way, then the phrase plays while the
      singer sings.
      The voice is recorded from half a second before the first note to
      half a second after the last. */
   function sing() {
+    cancelAuto();
     if (run) { stopRun(); showLast(); draw(); return; }
     var a = audioNow();
     if (!a) { say('This browser has no sound engine for the game.'); return; }
-    var cur = current(), beat = 60 / settings.tempo, timed = timeIt(cur.midis);
+    var cur = current(), beat = 60 / settings.tempo, timed = timeIt(cur.midis), heard = timeListen(cur.midis);
     run = { kind: 'sing', voices: [], frame: 0 };
     var mine = run;
     el.result.hidden = true;
@@ -900,21 +961,27 @@
       var T = ctx.currentTime + 0.25;
       var echo = settings.mode === 'echo';
       var intro = echo ? 'phrase' : settings.intro;
-      var listenEnd = intro === 'phrase' ? T + timed.dur : T;
-      var countAt = listenEnd;
+      var leadBeats = intro === 'phrase' ? heard.beats : (intro === 'note' ? 4 : 0);
+      var listenEnd = T + leadBeats * beat;
+      /* The four clicks of the count fall on the last four beats of the
+         lead-in, or start with it if it is shorter. */
+      var countAt = T + Math.max(0, leadBeats - 4) * beat;
       var S = countAt + 4 * beat;            // the singer's first note
       var end = S + timed.dur;
-      if (intro === 'phrase') { mine.voices = mine.voices.concat(playPhrase(a, timed, T)); }
+      /* On Listen, then sing, the phrase's last note stops a moment
+         early, so the microphone does not hear it as the singer begins. */
+      if (intro === 'phrase') { mine.voices = mine.voices.concat(playPhrase(a, heard, T, echo ? 0.35 : 0)); }
       if (intro === 'note') {
-        mine.voices = mine.voices.concat(playPhrase(a, { notes: [{ m: timed.notes[0].m, t0: 0, t1: 4 * beat }] }, countAt));
+        mine.voices = mine.voices.concat(playPhrase(a, { notes: [{ m: timed.notes[0].m, t0: 0, t1: 4 * beat }] }, T));
       }
       if (!echo) { mine.voices = mine.voices.concat(playPhrase(a, timed, S)); }
-      for (var k = 0; k < 4; k++) { mine.voices.push({ click: click(a, countAt + k * beat, k === 0) }); }
+      var k;
+      if (settings.clicks === 'all') {
+        for (k = 0; T + k * beat < countAt - 0.01; k++) { mine.voices.push({ click: click(a, T + k * beat, k % 4 === 0) }); }
+      }
+      for (k = 0; k < 4; k++) { mine.voices.push({ click: click(a, countAt + k * beat, k === 0) }); }
       if (settings.clicks === 'all') {
         for (k = 0; k < timed.beats; k++) { mine.voices.push({ click: click(a, S + k * beat, k % 4 === 0) }); }
-        if (intro === 'phrase') {
-          for (k = 0; k < timed.beats; k++) { mine.voices.push({ click: click(a, T + k * beat, k % 4 === 0) }); }
-        }
       }
       var reads = [], shift = 0;
       say(intro === 'phrase' ? 'Listen…' : 'Get ready…');
@@ -922,17 +989,23 @@
         if (run !== mine) { return; }
         var now = ctx.currentTime;
         var view = { timed: timed, reads: reads, lag: 0, playhead: null, playing: -1, tol: settings.tol };
-        if (now < listenEnd) {
-          var tl = now - T;
-          view.playhead = tl >= 0 ? tl : null;
-          view.playing = tl >= 0 ? noteAt(timed.notes, tl) : -1;
-          el.cue.textContent = 'Listen…';
+        /* The circles light with the clicks of the count, and go on
+           counting the beats of each bar while the singer sings. */
+        var b = Math.floor((now - countAt) / beat + 0.02);
+        lightBeat(b >= 0 && now < end ? b % 4 : -1);
+        if (intro === 'phrase' && now < listenEnd && now < S) {
+          var spot = listenSpot(timed, heard, now - T);
+          view.playhead = spot.playhead;
+          view.playing = spot.playing;
           setNeedle(null, view.playing >= 0 ? timed.notes[view.playing].m : null);
         } else if (now < S) {
-          var left = Math.max(1, 4 - Math.floor((now - countAt) / beat));
-          el.cue.textContent = String(left);
-          say('Sing on the beat after 1.');
           setNeedle(null, timed.notes[0].m);
+        }
+        if (now < countAt) {
+          el.cue.textContent = 'Listen…';
+        } else if (now < S) {
+          el.cue.textContent = 'Ready…';
+          say('Sing on the beat after 4.');
         } else {
           el.cue.textContent = now < end ? 'Sing!' : '';
           say('Singing…');
@@ -940,7 +1013,7 @@
         /* The voice, timed from the singer's first note, with the delay
            of the sound taken off. */
         var t = now - delay(ctx) - S;
-        if (t >= -PAD && t <= timed.dur + PAD) {
+        if (t >= (echo ? LAG_MIN : -PAD) && t <= timed.dur + PAD) {
           var m = hearNow();
           var i = noteAt(timed.notes, t), target = timed.notes[i].m;
           if (m !== null) {
@@ -959,7 +1032,7 @@
             setNeedle(m === null ? null : (m - target) * 100, target);
           }
         }
-        if (now >= S - PAD) { drawView(view); }
+        if (now >= S - PAD || intro === 'phrase') { drawView(view); }
         if (t > timed.dur + PAD) {
           finish(cur, timed, reads, shift);
           return;
@@ -990,22 +1063,25 @@
     var first = !cur.tries.length;
     cur.tries.push(res);
     if (!cur.best || res.points > cur.best.points) { cur.best = res; }
-    var head;
+    var head, star = starFor(res.points);
     if (res.heard < 0.1) {
       head = 'I did not hear you. Sing a little louder, or move closer to the microphone.';
-    } else if (res.points >= PASS) {
-      if (first) {
-        cur.star = true;
-        game.marks[game.at] = true;
-        head = '<b>' + res.points + ' points.</b> ' + PRAISE[Math.floor(Math.random() * PRAISE.length)] + ' A gold star.';
-      } else if (!cur.passed) {
-        head = '<b>' + res.points + ' points.</b> You got it! No star for that one, since it took another try.';
-      } else {
-        head = '<b>' + res.points + ' points.</b>';
-      }
-      cur.passed = true;
+    } else if (star && first) {
+      cur.star = star.kind;
+      game.marks[game.at] = star.kind;
+      head = '<b>' + res.points + ' points.</b> ' +
+        (star.kind === 'gold' ? PRAISE[Math.floor(Math.random() * PRAISE.length)] + ' ' : '') +
+        'A ' + star.name + ' star.';
+    } else if (star) {
+      head = '<b>' + res.points + ' points.</b>' + (cur.passed ? '' : ' No star for that one, since it took another try.');
     } else {
-      head = '<b>' + res.points + ' points.</b> ' + PASS + ' or more passes. Press <b>Try again</b>, or <b>Next</b> to go on.';
+      head = '<b>' + res.points + ' points.</b> No star this time; ' + PASS + ' points earns a bronze star.';
+    }
+    if (star) { cur.passed = true; }
+    var auto = settings.auto === 'on' && res.heard >= 0.1;
+    if (auto) {
+      head += game.at === PHRASES_PER_GAME - 1 ? ' The results are next.' : ' The next phrase is coming.';
+      autoTimer = setTimeout(function () { autoTimer = 0; next(); }, AUTO_WAIT);
     }
     say(head);
     drawView({ timed: timed, reads: res.reads, lag: res.lag, playhead: null, playing: -1, tol: settings.tol });
@@ -1016,6 +1092,7 @@
   }
 
   function next() {
+    cancelAuto();
     if (run) { return; }
     game.at += 1;
     if (game.at >= PHRASES_PER_GAME) {
@@ -1038,13 +1115,18 @@
     var notes = [];
     sung.forEach(function (p) { notes = notes.concat(p.best.notes); });
     var stars = game.marks.filter(Boolean).length;
+    var count = function (kind) { return game.marks.filter(function (m) { return m === kind; }).length; };
+    var kinds = STARS.map(function (k) {
+      var c = count(k.kind);
+      return '<span class="sg-slot is-' + k.kind + '">★</span> ' + c + ' ' + k.name;
+    }).join(', ');
     var av = averages(notes);
     var lags = sung.filter(function (p) {
       return p.midis.some(function (m) { return m !== p.midis[0]; });
     }).map(function (p) { return p.best.lag; });
     var lag = lags.length ? lags.reduce(function (a, x) { return a + x; }, 0) / lags.length : null;
 
-    say('You got ' + stars + ' gold star' + (stars === 1 ? '' : 's') + '. Press <b>New game</b> to play again.');
+    say('You got ' + stars + ' star' + (stars === 1 ? '' : 's') + '. Press <b>New game</b> to play again.');
     var html = '<h3 class="sg-h">How the game went</h3>';
     if (!notes.length) {
       el.result.innerHTML = html + '<p>Nothing was sung this game.</p>';
@@ -1053,7 +1135,7 @@
     }
     var phrasePoints = sung.map(function (p) { return p.best.points; });
     html += '<ul class="sg-totals">' +
-      '<li><b>' + stars + '</b> gold star' + (stars === 1 ? '' : 's') + ' of ' + PHRASES_PER_GAME + '</li>' +
+      '<li>Stars: ' + kinds + ', and ' + (PHRASES_PER_GAME - stars) + ' with none</li>' +
       '<li><b>' + Math.round(phrasePoints.reduce(function (a, x) { return a + x; }, 0) / phrasePoints.length) +
       '</b> points a phrase on average</li>' +
       '<li>Notes reached: <b>' + Math.round(100 * av.reached) + '%</b>' +
@@ -1068,7 +1150,7 @@
     html += '<h3 class="sg-h">Points for each phrase</h3><div class="sg-bars" role="group" aria-label="Phrases">';
     game.phrases.forEach(function (p, i) {
       var pts = p.best ? p.best.points : 0;
-      html += '<button type="button" class="sg-bar' + (p.star ? ' is-star' : '') + '" data-phrase="' + i +
+      html += '<button type="button" class="sg-bar' + (p.star ? ' is-' + p.star : '') + '" data-phrase="' + i +
         '" aria-label="Phrase ' + (i + 1) + ', ' + pts + ' points"><span class="sg-bar-fill" style="height:' +
         Math.max(2, pts) + '%"></span><span class="sg-bar-pts">' + (p.best ? pts : '–') +
         '</span><span class="sg-bar-n">' + (i + 1) + '</span></button>';
@@ -1113,6 +1195,7 @@
       else if (d.kind) { on = d.kind === settings.kind; }
       else if (d.mode) { on = d.mode === settings.mode; }
       else if (d.intro) { on = d.intro === settings.intro; }
+      else if (d.auto) { on = d.auto === settings.auto; }
       else if (d.sound) { on = d.sound === settings.sound; }
       else if (d.clicks) { on = d.clicks === settings.clicks; }
       else if (d.show) { on = d.show === settings.show; }
@@ -1154,6 +1237,11 @@
     /* These change what is heard or seen, not the game. */
     else if (d.sound) { settings.sound = d.sound; fresh = false; }
     else if (d.intro) { settings.intro = d.intro; fresh = false; }
+    else if (d.auto) {
+      settings.auto = d.auto;
+      fresh = false;
+      if (d.auto === 'off') { cancelAuto(); }
+    }
     else if (d.clicks) { settings.clicks = d.clicks; fresh = false; }
     else if (d.show) { settings.show = d.show; fresh = false; }
     else { return; }
@@ -1204,6 +1292,7 @@
      microphone is let go as well. */
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) {
+      cancelAuto();
       if (run) { stopRun(); showLast(); draw(); }
       closeMic();
     }

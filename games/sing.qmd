@@ -22,6 +22,7 @@ resources:
       <span class="sg-level"></span>
     </div>
     <p class="sg-cue" aria-live="polite"></p>
+    <div class="sg-beats" aria-hidden="true"><span class="sg-beat">1</span><span class="sg-beat">2</span><span class="sg-beat">3</span><span class="sg-beat">4</span></div>
 
     <div class="sg-needle-box" hidden>
       <svg class="sg-gauge" viewBox="0 0 300 180" aria-hidden="true"></svg>
@@ -86,7 +87,9 @@ resources:
   padding: 0.3rem 0.4rem;
 }
 .sg-slot { font-size: clamp(1.1rem, 5vw, 1.5rem); line-height: 1; color: #d4d0e2; }
-.sg-slot.is-full { color: #f5b301; }
+.sg-slot.is-gold { color: #f5b301; }
+.sg-slot.is-silver { color: #9aa5b4; }
+.sg-slot.is-bronze { color: #c0773a; }
 .sg-meta {
   display: flex;
   flex-wrap: wrap;
@@ -97,6 +100,20 @@ resources:
   color: #24304a;
 }
 .sg-level { color: #5b4a86; }
+.sg-beats { display: flex; justify-content: center; gap: 0.5rem; margin: 0.2rem 0 0.6rem; }
+.sg-beat {
+  width: 1.9rem;
+  height: 1.9rem;
+  line-height: 1.9rem;
+  border-radius: 50%;
+  background: #fff;
+  color: #a99ccc;
+  font-weight: 700;
+  font-size: 0.95rem;
+  transition: background 0.05s, color 0.05s, transform 0.05s;
+}
+.sg-beat.is-on { background: #6a4bc4; color: #fff; transform: scale(1.15); }
+.sg-beat.is-first { background: #e07b24; }
 .sg-cue { min-height: 2.4rem; margin: 0.4rem 0 0.2rem; font-size: 1.9rem; font-weight: 800; color: var(--sg-ink); line-height: 1.2; }
 
 .sg-needle-box { max-width: 18rem; margin: 0 auto 0.4rem; }
@@ -159,7 +176,9 @@ resources:
 }
 .sg-game .sg-bar[aria-pressed="true"] { background: #fff; box-shadow: 0 0 0 2px var(--sg-accent); color: var(--sg-ink); }
 .sg-bar-fill { width: 70%; background: #b9addd; border-radius: 0.3rem 0.3rem 0 0; }
-.sg-bar.is-star .sg-bar-fill { background: #f5b301; }
+.sg-bar.is-gold .sg-bar-fill { background: #f5b301; }
+.sg-bar.is-silver .sg-bar-fill { background: #9aa5b4; }
+.sg-bar.is-bronze .sg-bar-fill { background: #c0773a; }
 .sg-bar-pts { position: absolute; top: 0.2rem; font-size: 0.8rem; font-weight: 700; }
 .sg-bar-n { position: absolute; bottom: 0.1rem; font-size: 0.85rem; color: #5b6478; }
 .sg-replay { margin-bottom: 0.6rem; }
@@ -236,6 +255,11 @@ resources:
     <button type="button" data-intro="phrase">Whole phrase</button>
     <button type="button" data-intro="note">First note</button>
     <button type="button" data-intro="none">Clicks only</button>
+  </div>
+  <div class="sg-row" role="group" aria-label="Next">
+    <span class="sg-label">Next</span>
+    <button type="button" data-auto="on">Automatic</button>
+    <button type="button" data-auto="off">Press Next</button>
   </div>
   <div class="sg-row" role="group" aria-label="Sound">
     <span class="sg-label">Sound</span>
@@ -324,25 +348,31 @@ resources:
   more than one note needs a wider range. On **Any octave** a voice can also sing a
   phrase in another octave.
 - **Sing** sets the way to sing. **Listen, then sing** plays the phrase,
-  counts in four clicks, and then you sing it back alone. **Sing along**
-  plays the lead-in, counts in four clicks, and then plays the phrase
-  while you sing with it. Use
+  with four clicks counting in over its last four beats, and then you
+  sing it back alone. **Sing along** plays the lead-in, counted in the
+  same way, and then plays the phrase while you sing with it. Use
   headphones for Sing along: through a speaker, the microphone hears the
   game's notes as well as you, and scores them.
 - **Lead-in**, shown on Sing along, is what comes before you sing:
   **Whole phrase** plays it through first, **First note** holds the
-  first note through the four clicks so you start on the right pitch,
-  and **Clicks only** plays just the clicks.
+  first note for the four clicks so you start on the right pitch, and
+  **Clicks only** plays just the clicks.
+- **Next** sets what happens after you sing. On **Automatic** the next
+  phrase starts by itself a moment later, unless the game heard nothing.
+  On **Press Next** it waits for the Next button.
 - **Sound** is the instrument that plays the phrase. **Hum** is a soft,
   steady tone that holds each note to its end, the easiest to sing along
   with.
 - **Tempo** is how fast the phrase goes, in beats a minute.
-- **Hold** is how many beats each note lasts, from 1 to 8. The last note
-  always lasts at least 2. Level 1 starts at 4 beats, levels 2, 3, 4
+- **Hold** is how many beats each note lasts when you sing it, from 1
+  to 8. The last note always lasts at least 2. When the phrase plays for
+  you to listen to, before you sing or on Hear it, it goes at one beat a
+  note and two for the last, so the listening stays short. Level 1 starts at 4 beats, levels 2, 3, 4
   and 7 at 2, and levels 5, 6 and 8 at 1. Longer notes are practice in
   holding a note steady.
 - **Clicks** sets when the clicks play: only the four that count in, or
-  on every beat, which helps keep time.
+  on every beat, which helps keep time. A click is a short tick with no
+  note in it, so it gives the beat without giving a pitch.
 - **Show** sets what you see while you sing: the **Bars** of the notes
   with your voice drawn over them, a **Needle** like the tuner's, or
   **Both**. The bars always show after you sing.
@@ -355,15 +385,17 @@ resources:
   octave** it has to be the octave played.
 
 Changing Level, Phrase, Notes, Range, Sing, Tempo, Hold, In tune within or
-Octave starts a new game. The game remembers the settings on this device.
+Octave starts a new game; Lead-in, Next, Sound, Clicks and Show do not. The game remembers the settings on this device.
 
 ## How a Game Goes
 
 Press **Sing** and let the browser use the microphone. On Listen, then
-sing, the game plays the phrase while its bars light up, then counts 4, 3,
-2, 1 with clicks. On Sing along, the lead-in comes before the clicks,
-and the phrase plays again as you sing. Start singing on the beat after 1, and sing each note as
-the line moving across the bars reaches it. Press **Hear it** to hear the
+sing, the game plays the phrase while its bars light up. Over its last
+four beats, four clicks count you in, and four circles light up 1, 2, 3,
+4 with them, the first in orange. On Sing along, the lead-in is counted
+in the same way, and the phrase plays again as you sing. Start singing on
+the beat after 4, and sing each note as the line moving across the bars
+reaches it. The circles go on counting the beats while you sing. Press **Hear it** to hear the
 phrase again at any time, without singing.
 
 While you sing, your voice is drawn as a line over the bars: green when it
@@ -376,10 +408,15 @@ A game is 10 phrases:
 
 - Each phrase scores up to 100 points, the share of its time you sang in
   tune. Getting to the note quickly and holding it steadily both count.
-- 70 points or more on the first try earns a gold star. **Try again**
-  sings the phrase again; a pass after a miss earns no star.
-- **Next** goes on to the next phrase, whether or not it passed, and
-  starts it at once, as if Sing had been pressed.
+- The first try at a phrase earns a star by its points: **gold** for 90
+  or more, **silver** for 75 or more, and **bronze** for 60 or more.
+  **Try again** sings the phrase again, for practice; a later try earns
+  no star.
+- On Automatic, the next phrase starts by itself a moment after you
+  sing. **Next** goes on at once, and **Try again** or **Hear it** stays
+  on this phrase. On Press Next, the game waits for **Next**, which
+  starts the next phrase as if Sing had been pressed.
+- At the end, the game counts the gold, silver and bronze stars.
 
 On a computer, S presses Sing, H presses Hear it, and Enter presses Next.
 

@@ -49,7 +49,8 @@ watch the publish run. Andy can revert.
 - A right answer on the first try earns a gold star, and a right answer
   after a miss earns none, except in Pitch Slider, where the first try
   earns a rainbow star, the second a yellow one and the third a blue one,
-  and the end of the game counts each kind.
+  and the end of the game counts each kind, and Sing, where the first
+  try earns a gold, silver or bronze star by its points (90, 75, 60).
 - Sound must work on an iPhone with the silent switch on, and after leaving
   the browser and coming back: every game gets its sound engine from
   `games/phone-audio.js`.
