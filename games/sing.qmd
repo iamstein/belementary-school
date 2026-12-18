@@ -30,7 +30,6 @@ resources:
 
     <div class="sg-chart">
       <canvas class="sg-roll" aria-label="The notes as bars, and your voice as a line over them"></canvas>
-      <canvas class="sg-cents" aria-label="How many cents high or low your voice was"></canvas>
     </div>
 
     <div class="sg-controls">
@@ -118,8 +117,7 @@ resources:
 .sg-needle-box.is-in-tune .sg-note { color: #2e8b47; }
 
 .sg-chart { background: #fff; border-radius: 0.8rem; padding: 0.3rem 0.2rem; margin: 0 0 0.8rem; }
-.sg-roll { display: block; width: 100%; height: 15rem; }
-.sg-cents { display: block; width: 100%; height: 5.5rem; border-top: 1px solid #ece9f4; }
+.sg-roll { display: block; width: 100%; height: 17rem; }
 
 .sg-controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; }
 .sg-controls button { min-height: 3rem; padding: 0 1.4rem; font-weight: 700; }
@@ -321,7 +319,9 @@ resources:
     leaps, and ends on the key note.
 - **Range** is the lowest and highest note a phrase may use. It starts at
   G~2~ to E~4~, which suits a low grown-up voice. A child might choose
-  C~4~ (middle C) to C~5~. On **Any octave** a voice can also sing a
+  C~4~ (middle C) to C~5~. Choosing the same note for both makes every
+  phrase that one note, to practise it again and again; a phrase of
+  more than one note needs a wider range. On **Any octave** a voice can also sing a
   phrase in another octave.
 - **Sing** sets the way to sing. **Listen, then sing** plays the phrase,
   counts in four clicks, and then you sing it back alone. **Sing along**
@@ -368,11 +368,9 @@ phrase again at any time, without singing.
 
 While you sing, your voice is drawn as a line over the bars: green when it
 is in tune, orange when it is close, and red when it is further off. Each
-bar is as tall as the in-tune band, so a line inside a bar is in tune. The
-strip under the bars shows the same voice in cents above or below the note
-it should be on, with the in-tune band in green. A line that rises and
-falls there is a wobble; a line that sits above the middle is singing
-high.
+bar is as tall as the in-tune band, so a line inside a bar is in tune. A line
+that rises and falls is a wobble; a line along the top of a bar is
+singing a little high.
 
 A game is 10 phrases:
 

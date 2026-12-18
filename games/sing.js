@@ -351,7 +351,7 @@
        saved as that gives way to the new one, G2 to E4. */
     var oldDefault = saved.low === 60 && saved.high === 72;
     var inRange = function (m) { return typeof m === 'number' && m >= 36 && m <= 84 && m === Math.round(m); };
-    if (!oldDefault && inRange(saved.low) && inRange(saved.high) && saved.high - saved.low >= 4) {
+    if (!oldDefault && inRange(saved.low) && inRange(saved.high) && saved.high >= saved.low) {
       settings.low = Number(saved.low);
       settings.high = Number(saved.high);
     }
@@ -369,7 +369,6 @@
     note: q('.sg-note'),
     chart: q('.sg-chart'),
     roll: q('.sg-roll'),
-    cents: q('.sg-cents'),
     sing: q('.sg-sing'),
     hear: q('.sg-hear'),
     next: q('.sg-next'),
@@ -690,71 +689,11 @@
     }
   }
 
-  /* The strip under the bars: cents off the note at each moment, from 100
-     low to 100 high, with the in-tune band in green. */
-  function drawCents(view) {
-    var f = fit(el.cents), g = f.g, w = f.w, h = f.h;
-    var notes = view.timed.notes, lag = view.lag || 0;
-    var mid = h / 2, span = h / 2 - 6;
-    var y = function (c) { return mid - Math.max(-100, Math.min(100, c)) / 100 * span; };
-    g.fillStyle = 'rgba(63, 174, 90, 0.18)';
-    g.fillRect(GUTTER, y(view.tol), w - GUTTER, y(-view.tol) - y(view.tol));
-    g.strokeStyle = 'rgba(60, 70, 100, 0.3)';
-    g.lineWidth = 1;
-    g.beginPath();
-    g.moveTo(GUTTER, Math.round(mid) + 0.5);
-    g.lineTo(w, Math.round(mid) + 0.5);
-    g.stroke();
-    notes.forEach(function (n, i) {
-      if (!i) { return; }
-      var x = Math.round(xOf(view, w, n.t0 + lag)) + 0.5;
-      g.setLineDash([3, 3]);
-      g.beginPath();
-      g.moveTo(x, 4);
-      g.lineTo(x, h - 4);
-      g.stroke();
-      g.setLineDash([]);
-    });
-    g.font = '600 11px system-ui, sans-serif';
-    g.textAlign = 'right';
-    g.textBaseline = 'middle';
-    g.fillStyle = '#4a5568';
-    g.fillText('High', GUTTER - 6, y(80));
-    g.fillText('Low', GUTTER - 6, y(-80));
-    g.fillText('0', GUTTER - 6, mid);
-
-    var reads = view.reads || [];
-    g.lineWidth = 2.5;
-    g.lineCap = 'round';
-    for (var i = 1; i < reads.length; i++) {
-      var a = reads[i - 1], b = reads[i];
-      if (b.t - a.t > 0.08) { continue; }
-      var ia = noteAt(notes, a.t - lag), ib = noteAt(notes, b.t - lag);
-      if (ia !== ib) { continue; }
-      var ca = (a.m - notes[ia].m) * 100, cb = (b.m - notes[ib].m) * 100;
-      g.strokeStyle = shade(cb);
-      g.beginPath();
-      g.moveTo(xOf(view, w, a.t), y(ca));
-      g.lineTo(xOf(view, w, b.t), y(cb));
-      g.stroke();
-    }
-    if (view.playhead !== null && view.playhead !== undefined) {
-      var px = xOf(view, w, view.playhead);
-      g.strokeStyle = 'rgba(36, 48, 74, 0.55)';
-      g.lineWidth = 2;
-      g.beginPath();
-      g.moveTo(px, 0);
-      g.lineTo(px, h);
-      g.stroke();
-    }
-  }
-
   var lastView = null;
   function drawView(view) {
     lastView = view;
     if (!el.chart.hidden) {
       drawRoll(view);
-      drawCents(view);
     }
   }
 
@@ -1233,11 +1172,11 @@
     } else if (t.classList.contains('sg-hold')) {
       settings.hold = Number(t.value);
     } else if (t.classList.contains('sg-low') || t.classList.contains('sg-high')) {
-      /* The range is kept at least four half steps wide. */
+      /* The range may be one note, with the lowest and highest the same.
+         A lowest note above the highest moves the other one to it. */
       var low = Number(opts.querySelector('.sg-low').value), high = Number(opts.querySelector('.sg-high').value);
-      if (high - low < 4) {
-        if (t.classList.contains('sg-low')) { high = Math.min(84, low + 4); low = high - 4; }
-        else { low = Math.max(36, high - 4); high = low + 4; }
+      if (high < low) {
+        if (t.classList.contains('sg-low')) { high = low; } else { low = high; }
       }
       settings.low = low;
       settings.high = high;

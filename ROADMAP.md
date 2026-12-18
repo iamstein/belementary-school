@@ -25,7 +25,7 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 | Bells | 3 shelves of C to C, C4 to C7 (from C2 to C5 up to C5 to C8), grandparents to babies; record, save, send |
 | Piano | Recorded grand piano, 1 to 3 octaves, pedal, one note at a time or several; record, save, send |
 | Improv (Play) | A band loops chords, bass and a beat from a well-known progression or a song with its tune; you play melody, chords or bass on a pad whose ringed keys fit the chord now; record a pass snapped to the nearest 16th, tap a bar to change its chord, and find chords for a recorded tune |
-| Sing | The game plays a note or phrase (8 levels, or steps, arpeggio, leaps or a little tune of 1 to 9 notes in a range you set, each note held 1 to 8 beats), counts in, and you sing it back or along; your voice drawn over bars for the notes and as cents off, or a needle; each note scored for time in tune, time to get there, average high or low, wobble and overshoot, with timing; a summary of the 10 phrases with a bar for each |
+| Sing | The game plays a note or phrase (8 levels, or steps, arpeggio, leaps or a little tune of 1 to 9 notes in a range you set, each note held 1 to 8 beats), counts in, and you sing it back or along; your voice drawn over bars for the notes, or a needle; each note scored for time in tune, time to get there, average high or low, wobble and overshoot, with timing; a summary of the 10 phrases with a bar for each |
 | Tuner (Tools) | Listens through the microphone; guitar, ukulele (high or low G) and baritone ukulele; tap a string to hear it |
 | Why Chords Sound Good (Harmonics) | Two notes held together, the upper one moved by step buttons or a slider; a chart joins their matching harmonics in gold and clashing ones in red, and a curve shows how rough every step of the octave is; piano or pure tuning, with harmonics or pure tones |
 | Metronome (Tools) | 30 to 240 beats a minute with the Italian tempo name; 1 to 6 beats in a bar, the first accented; beats split in 2, 3 or 4; click, drum or wood block; tap to set the tempo |
@@ -45,6 +45,11 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
+- **2026-12-18, Sing: one graph, and a range of one note**, at Andy's
+  request: the strip of cents under the bars is gone, leaving the bars
+  with the voice over them (now a little taller). The range may be a
+  single note, lowest and highest the same, to practise one pitch; it
+  was kept four half steps wide before.
 - **2026-12-18, Sing: range starts at G2 to E4**, at Andy's request, for
   now. A range saved as the old start, C4 to C5, gives way to it. A
   range of one's own is now remembered; it was not before, since the
