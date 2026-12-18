@@ -202,6 +202,16 @@ resources:
   cursor: pointer;
 }
 .sg-label { font-weight: 600; margin-right: 0.25rem; min-width: 6.5rem; }
+.sg-finder {
+  text-align: center;
+  padding: 0.7rem 1rem;
+  border: 2px solid var(--sg-accent);
+  border-radius: 0.8rem;
+  background: #f6f2ff;
+}
+.sg-find-say { margin: 0 0 0.3rem; font-size: 1.1rem; color: #1b2a40; }
+.sg-find-note { margin: 0 0 0.5rem; font-size: 2.2rem; font-weight: 800; color: var(--sg-ink); }
+.sg-finder button { min-height: 2.6rem; padding: 0 1.2rem; }
 </style>
 ```
 
@@ -246,6 +256,12 @@ resources:
     <select class="sg-low" aria-label="Lowest note"></select>
     <span>to</span>
     <select class="sg-high" aria-label="Highest note"></select>
+    <button type="button" class="sg-find">🎤 Find my range</button>
+  </div>
+  <div class="sg-finder" hidden>
+    <p class="sg-find-say" aria-live="polite"></p>
+    <p class="sg-find-note">–</p>
+    <button type="button" class="sg-find-stop">Cancel</button>
   </div>
   <div class="sg-row" role="group" aria-label="Way to sing">
     <span class="sg-label">Sing</span>
@@ -348,7 +364,11 @@ resources:
   G~2~ to E~4~, which suits a low grown-up voice. A child might choose
   C~4~ (middle C) to C~5~. Choosing the same note for both makes every
   phrase that one note, to practise it again and again; a phrase of
-  more than one note needs a wider range. On **Any octave** a voice can also sing a
+  more than one note needs a wider range.
+  **Find my range** sets it from your voice: sing the lowest note that
+  feels comfortable and hold it for a second, then the highest, and the
+  range becomes the notes from one to the other. Practising inside a
+  comfortable range is easier than straining at its edges. On **Any octave** a voice can also sing a
   phrase in another octave.
 - **Sing** sets the way to sing. **Listen, then sing** plays the phrase,
   with four clicks counting in over its last four beats, and then you

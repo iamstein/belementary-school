@@ -300,9 +300,24 @@
     };
   }
 
+  /* For Find my range: the pitch of a voice held steady for HOLD_FOR
+     seconds up to now, within 0.4 of a semitone and with no gap of more
+     than 0.15 s, as the middle of the readings; or null. reads are
+     { t, m }, oldest first. */
+  var HOLD_FOR = 1;
+  function steadyPitch(reads, now) {
+    var win = reads.filter(function (r) { return r.t >= now - HOLD_FOR; });
+    if (win.length < 5 || win[0].t > now - HOLD_FOR + 0.15 || now - win[win.length - 1].t > 0.15) { return null; }
+    for (var i = 1; i < win.length; i++) { if (win[i].t - win[i - 1].t > 0.15) { return null; } }
+    var ms = win.map(function (r) { return r.m; }).sort(function (a, b) { return a - b; });
+    var mid = ms[Math.floor(ms.length / 2)];
+    for (i = 0; i < ms.length; i++) { if (Math.abs(ms[i] - mid) > 0.4) { return null; } }
+    return mid;
+  }
+
   var api = { makePhrase: makePhrase, phraseShape: phraseShape, shapes: shapes, timePhrase: timePhrase,
     scoreNote: scoreNote, scorePhrase: scorePhrase, smooth: smooth, bestLag: bestLag, averages: averages,
-    semis: semis };
+    semis: semis, steadyPitch: steadyPitch };
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; }
   if (typeof document === 'undefined') { return; }
 
@@ -844,6 +859,7 @@
 
   /* Hear it: plays the phrase with its bars lit as they sound. */
   function hear() {
+    cancelFind();
     cancelAuto();
     if (run) { stopRun(); draw(); return; }
     var a = audioNow();
@@ -892,6 +908,7 @@
      The voice is recorded from half a second before the first note to
      half a second after the last. */
   function sing() {
+    cancelFind();
     cancelAuto();
     if (run) { stopRun(); showLast(); draw(); return; }
     var a = audioNow();
@@ -1176,6 +1193,7 @@
   function drawSettings() {
     opts.querySelectorAll('button').forEach(function (b) {
       var d = b.dataset, on = false;
+      if (!Object.keys(d).length) { return; }
       if (d.level) { on = Number(d.level) === settings.level; }
       else if (d.kind) { on = d.kind === settings.kind; }
       else if (d.mode) { on = d.mode === settings.mode; }
@@ -1204,9 +1222,94 @@
     opts.querySelector('.sg-high').innerHTML = html;
   })();
 
+  /* ---------- Find my range ----------
+     The singer holds the lowest note that is comfortable, then the
+     highest, each for a second, and the range becomes the notes from
+     one to the other. */
+  var finder = null;   // { ctx, frame, reads, step: 'low' or 'high', low }
+  var fd = {
+    box: opts.querySelector('.sg-finder'),
+    say: opts.querySelector('.sg-find-say'),
+    note: opts.querySelector('.sg-find-note'),
+    stop: opts.querySelector('.sg-find-stop')
+  };
+  var clampRange = function (m) { return Math.max(36, Math.min(84, Math.round(m))); };
+
+  function findSay(html) { fd.say.innerHTML = html; }
+
+  function findRange() {
+    stopFind();
+    cancelAuto();
+    if (run) { stopRun(); showLast(); draw(); }
+    var a = window.MusicToys.audio();
+    fd.box.hidden = false;
+    fd.stop.textContent = 'Cancel';
+    fd.note.textContent = '–';
+    if (!a) { findSay('This browser has no sound engine for the game.'); return; }
+    finder = { ctx: a.ctx, frame: 0, reads: [], step: 'low', low: null };
+    var mine = finder;
+    findSay('Getting the microphone ready…');
+    openMic(a.ctx).then(function () {
+      if (finder !== mine) { return; }
+      findSay('Sing the <b>lowest</b> note that feels comfortable, and hold it.');
+      var tick = function () {
+        if (finder !== mine) { return; }
+        var now = mine.ctx.currentTime, m = hearNow();
+        fd.note.innerHTML = m === null ? '–' : nameHtml(Math.round(m));
+        if (m !== null) { mine.reads.push({ t: now, m: m }); }
+        mine.reads = mine.reads.filter(function (r) { return r.t >= now - 2; });
+        var held = steadyPitch(mine.reads, now);
+        if (held !== null && mine.step === 'low') {
+          mine.low = clampRange(held);
+          mine.step = 'high';
+          mine.reads = [];
+          findSay('Lowest: <b>' + nameHtml(mine.low) + '</b>. Now sing the <b>highest</b> note ' +
+            'that feels comfortable, and hold it.');
+        } else if (held !== null && clampRange(held) > mine.low) {
+          var high = clampRange(held);
+          stopFind();
+          settings.low = mine.low;
+          settings.high = high;
+          save();
+          drawSettings();
+          newGame();
+          fd.box.hidden = false;
+          fd.note.innerHTML = nameHtml(mine.low) + ' to ' + nameHtml(high);
+          fd.stop.textContent = 'Done';
+          findSay('Your range is now ' + nameHtml(mine.low) + ' to ' + nameHtml(high) +
+            '. Every phrase stays inside it.');
+          return;
+        }
+        mine.frame = requestAnimationFrame(tick);
+      };
+      mine.frame = requestAnimationFrame(tick);
+    }, function (err) {
+      if (finder !== mine) { return; }
+      finder = null;
+      closeMic();
+      findSay(err && (err.name === 'NotAllowedError' || err.name === 'SecurityError')
+        ? 'The microphone is blocked. Allow it for this site in the browser\'s settings, then try again.'
+        : 'No microphone was found.');
+    });
+  }
+
+  /* Singing or hearing a phrase puts away a search for the range. */
+  function cancelFind() {
+    if (finder) { stopFind(); fd.box.hidden = true; }
+  }
+
+  /* Stops listening for the range; the panel stays until Cancel or Done. */
+  function stopFind() {
+    if (!finder) { return; }
+    cancelAnimationFrame(finder.frame);
+    finder = null;
+  }
+
   opts.addEventListener('click', function (e) {
     var b = e.target.closest('button');
     if (!b) { return; }
+    if (b.classList.contains('sg-find')) { findRange(); return; }
+    if (b === fd.stop) { stopFind(); fd.box.hidden = true; return; }
     var d = b.dataset, fresh = true;
     if (d.level) {
       settings.level = Number(d.level);
@@ -1277,12 +1380,13 @@
      microphone is let go as well. */
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) {
+      if (finder) { stopFind(); findSay('Stopped. Press Find my range to start again.'); }
       cancelAuto();
       if (run) { stopRun(); showLast(); draw(); }
       closeMic();
     }
   });
-  window.addEventListener('pagehide', function () { stopRun(); closeMic(); });
+  window.addEventListener('pagehide', function () { stopFind(); stopRun(); closeMic(); });
 
   var resizeTimer = 0;
   window.addEventListener('resize', function () {

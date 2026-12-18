@@ -45,6 +45,12 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
+- **2026-12-18, Sing: Find my range**, at Andy's request. A button by
+  the Range menus listens for the lowest comfortable note, held for a
+  second, then the highest, and sets the range to the notes between. A
+  highest note no higher than the lowest is not taken. Comes from a talk
+  about how to practise: a comfortable range, Sing along before Listen,
+  then sing, phrases as well as single notes.
 - **2026-12-18, Pitch Slider: answer by singing**, at Andy's request. A
   new Answer setting, Slide or Sing. On Sing, the knob follows the voice
   (moved by octaves to fit, no letters), and a pitch held within 40
@@ -1208,8 +1214,7 @@ data.
 
 ## Ideas for Later
 
-- **Sing, next.** A "Find my range" step that has the singer slide to
-  their lowest and highest comfortable notes and sets the range; minor
+- **Sing, next.** Minor
   keys and minor arpeggios; phrases with rhythms other than one beat a
   note; solfège names (do, re, mi) on the bars; songs from Read and Play
   to sing; stats kept across games on the device.
