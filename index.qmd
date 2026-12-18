@@ -46,7 +46,9 @@ screen. On a phone the picture moves to the foot of the page instead. -->
 
 [[🎷]{.tile-pic} [Improv]{.tile-name} [Play along with a band]{.tile-note}](games/improv.qmd){.tile-green}
 
-[[🎸]{.tile-pic} [Uke Skywalker]{.tile-name} [Songs for Ukulele and Guitar]{.tile-note}](https://ukeskywalker.com){.tile-teal}
+[[🎤]{.tile-pic} [Sing]{.tile-name} [Sing it back and see your voice]{.tile-note}](games/sing.qmd){.tile-teal}
+
+[[🎸]{.tile-pic} [Uke Skywalker]{.tile-name} [Songs for Ukulele and Guitar]{.tile-note}](https://ukeskywalker.com){.tile-blue}
 :::
 
 ## Tools

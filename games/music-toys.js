@@ -499,10 +499,19 @@
   /* audio() gives the engine and the output every note goes to, for a
      page that plays recordings of its own, and load() fetches every
      recording of one instrument ahead of time, and soundsAt() says where
-     the recordings are for a page outside games/. */
+     the recordings are for a page outside games/, and ready() waits for
+     some recordings to be decoded. */
   window.MusicToys = {
     start: start, play: startNote, bend: bendNote, stop: stopNote, audio: getAudio,
     load: function (inst) { var a = getAudio(); if (a) { preload(a, inst); } },
+    /* ready() waits until the recordings for these notes are decoded, so
+       notes set to start at a moment start on time. */
+    ready: function (inst, midis) {
+      var a = getAudio();
+      if (!a) { return Promise.resolve(); }
+      return Promise.all(midis.map(function (m) { return buffer(a, inst, nearest(inst, m)); }))
+        .then(function () {}, function () {});
+    },
     soundsAt: function (path) { soundBase = path; }
   };
 })();

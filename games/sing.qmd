@@ -1,0 +1,402 @@
+---
+title: "Sing"
+toc: false
+resources:
+  - phone-audio.js
+  - music-toys.js
+  - sing.js
+  - sounds/piano/**
+  - sounds/flute/**
+---
+
+::: {.back-link}
+[← Belementary School](../index.qmd)
+:::
+
+```{=html}
+<div id="sg-game" class="sg-game">
+  <div class="sg-board">
+    <div class="sg-stars" aria-live="polite"></div>
+    <div class="sg-meta">
+      <span class="sg-count"></span>
+      <span class="sg-level"></span>
+    </div>
+    <p class="sg-cue" aria-live="polite"></p>
+
+    <div class="sg-needle-box" hidden>
+      <svg class="sg-gauge" viewBox="0 0 300 180" aria-hidden="true"></svg>
+      <p class="sg-note">–</p>
+    </div>
+
+    <div class="sg-chart">
+      <canvas class="sg-roll" aria-label="The notes as bars, and your voice as a line over them"></canvas>
+      <canvas class="sg-cents" aria-label="How many cents high or low your voice was"></canvas>
+    </div>
+
+    <div class="sg-controls">
+      <button type="button" class="sg-sing">🎤 Sing</button>
+      <button type="button" class="sg-hear">👂 Hear it</button>
+      <button type="button" class="sg-next" hidden>Next ▶</button>
+    </div>
+    <p class="sg-status" role="status" aria-live="polite"></p>
+    <div class="sg-result" hidden></div>
+  </div>
+
+  <div class="sg-actions">
+    <button type="button" class="sg-new">New game</button>
+  </div>
+</div>
+
+<style>
+.sg-game {
+  --sg-ink: #4a2f8f;
+  --sg-accent: #7a5bd0;
+  max-width: 46rem;
+  margin: 1.5rem auto;
+  font-size: 1.1rem;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+.sg-game button {
+  font: inherit;
+  border: 2px solid var(--sg-accent);
+  background: #fff;
+  color: var(--sg-ink);
+  border-radius: 0.6rem;
+  cursor: pointer;
+}
+.sg-game button[hidden], .sg-game [hidden] { display: none; }
+.sg-game button[aria-pressed="true"] { background: var(--sg-accent); color: #fff; }
+.sg-game button:disabled { opacity: 0.5; cursor: default; }
+
+.sg-board {
+  background: linear-gradient(#ebe5fa, #f8f6fe);
+  border-radius: 1rem;
+  padding: 0.75rem 0.75rem 1rem;
+  text-align: center;
+}
+.sg-stars {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  justify-items: center;
+  max-width: 18rem;
+  margin: 0 auto;
+  background: rgba(255, 255, 255, 0.85);
+  border-radius: 0.8rem;
+  padding: 0.3rem 0.4rem;
+}
+.sg-slot { font-size: clamp(1.1rem, 5vw, 1.5rem); line-height: 1; color: #d4d0e2; }
+.sg-slot.is-full { color: #f5b301; }
+.sg-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.3rem 1rem;
+  margin-top: 0.4rem;
+  font-size: 0.95rem;
+  color: #24304a;
+}
+.sg-level { color: #5b4a86; }
+.sg-cue { min-height: 2.4rem; margin: 0.4rem 0 0.2rem; font-size: 1.9rem; font-weight: 800; color: var(--sg-ink); line-height: 1.2; }
+
+.sg-needle-box { max-width: 18rem; margin: 0 auto 0.4rem; }
+.sg-gauge { display: block; width: 100%; overflow: visible; }
+.sg-arc { fill: none; stroke: #cfc8e4; stroke-width: 14; stroke-linecap: round; }
+.sg-band { fill: none; stroke: #3fae5a; stroke-width: 14; }
+.sg-tick { stroke: #7a8799; stroke-width: 2; }
+.sg-end { font-size: 13px; font-weight: 700; fill: #4a5568; text-anchor: middle; }
+.sg-needle path { stroke: #9aa7b8; stroke-width: 5; stroke-linecap: round; }
+.sg-needle circle { fill: #9aa7b8; }
+.sg-needle { transition: transform 0.06s linear; }
+.sg-needle-box.is-hearing .sg-needle path { stroke: #d93025; }
+.sg-needle-box.is-hearing .sg-needle circle { fill: #d93025; }
+.sg-needle-box.is-in-tune .sg-needle path { stroke: #2e8b47; }
+.sg-needle-box.is-in-tune .sg-needle circle { fill: #2e8b47; }
+.sg-note { margin: -0.3rem 0 0; font-size: 2.6rem; font-weight: 800; line-height: 1; color: #24304a; }
+.sg-note sub { font-size: 0.5em; }
+.sg-needle-box.is-in-tune .sg-note { color: #2e8b47; }
+
+.sg-chart { background: #fff; border-radius: 0.8rem; padding: 0.3rem 0.2rem; margin: 0 0 0.8rem; }
+.sg-roll { display: block; width: 100%; height: 15rem; }
+.sg-cents { display: block; width: 100%; height: 5.5rem; border-top: 1px solid #ece9f4; }
+
+.sg-controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; }
+.sg-controls button { min-height: 3rem; padding: 0 1.4rem; font-weight: 700; }
+.sg-game .sg-sing, .sg-game .sg-next.is-ready {
+  background: #6a4bc4;
+  border-color: #6a4bc4;
+  color: #fff;
+  font-size: 1.3rem;
+  padding: 0 2rem;
+  box-shadow: 0 4px 0 #46308a;
+}
+.sg-game .sg-sing.is-quiet { background: #fff; color: var(--sg-ink); font-size: 1.1rem; padding: 0 1.4rem; box-shadow: none; }
+.sg-status { min-height: 2.8rem; margin: 0.6rem 0 0; font-size: 1.15rem; color: #1b2a40; }
+
+.sg-result { text-align: left; margin-top: 0.4rem; user-select: text; -webkit-user-select: text; }
+.sg-line { margin: 0.2rem 0 0.5rem; text-align: center; color: #24304a; }
+.sg-table-wrap { overflow-x: auto; }
+.sg-table { width: 100%; border-collapse: collapse; font-size: 0.95rem; background: rgba(255, 255, 255, 0.85); border-radius: 0.6rem; }
+.sg-table th, .sg-table td { padding: 0.3rem 0.5rem; text-align: center; border-bottom: 1px solid #e6e1f3; }
+.sg-table th { font-size: 0.8rem; color: #5b4a86; font-weight: 700; }
+.sg-table td.sg-tn { font-weight: 800; white-space: nowrap; }
+.sg-dot { display: inline-block; width: 0.7rem; height: 0.7rem; border-radius: 50%; margin-right: 0.35rem; vertical-align: 0.05rem; }
+.sg-h { font-size: 1.1rem; margin: 1rem 0 0.4rem; color: var(--sg-ink); text-align: center; }
+.sg-totals { list-style: none; padding: 0; margin: 0 auto; max-width: 30rem; }
+.sg-totals li { margin: 0.2rem 0; }
+.sg-hint { font-size: 0.85rem; color: #5b6478; text-align: center; margin: 0.3rem 0 0.6rem; }
+.sg-bars { display: flex; gap: 0.3rem; align-items: stretch; height: 9rem; max-width: 32rem; margin: 0 auto; }
+.sg-game .sg-bar {
+  flex: 1;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  padding: 0 0 1.3rem;
+  border: none;
+  border-radius: 0.4rem;
+  background: rgba(255, 255, 255, 0.7);
+}
+.sg-game .sg-bar[aria-pressed="true"] { background: #fff; box-shadow: 0 0 0 2px var(--sg-accent); color: var(--sg-ink); }
+.sg-bar-fill { width: 70%; background: #b9addd; border-radius: 0.3rem 0.3rem 0 0; }
+.sg-bar.is-star .sg-bar-fill { background: #f5b301; }
+.sg-bar-pts { position: absolute; top: 0.2rem; font-size: 0.8rem; font-weight: 700; }
+.sg-bar-n { position: absolute; bottom: 0.1rem; font-size: 0.85rem; color: #5b6478; }
+.sg-replay { margin-bottom: 0.6rem; }
+.sg-hl { display: block; width: 100%; max-width: 36rem; margin: 0 auto; background: #fff; border-radius: 0.6rem; }
+.sg-ax { font-size: 11px; fill: #4a5568; font-weight: 600; }
+
+.sg-actions { display: flex; justify-content: center; margin-top: 1rem; }
+.sg-actions button { min-height: 2.8rem; padding: 0 1.2rem; }
+
+.sg-settings { display: grid; gap: 0.5rem; margin-top: 0.5rem; }
+.sg-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; }
+.sg-row button { min-width: 2.6rem; min-height: 2.6rem; padding: 0 0.7rem; }
+.sg-row select {
+  font: inherit;
+  min-height: 2.6rem;
+  padding: 0 0.5rem;
+  border: 2px solid var(--sg-accent);
+  border-radius: 0.6rem;
+  background: #fff;
+  color: var(--sg-ink);
+  cursor: pointer;
+}
+.sg-label { font-weight: 600; margin-right: 0.25rem; min-width: 6.5rem; }
+</style>
+```
+
+## Settings
+
+```{=html}
+<div id="sg-options" class="sg-game sg-settings">
+  <div class="sg-row" role="group" aria-label="Level">
+    <span class="sg-label">Level</span>
+    <button type="button" data-level="1">1</button>
+    <button type="button" data-level="2">2</button>
+    <button type="button" data-level="3">3</button>
+    <button type="button" data-level="4">4</button>
+    <button type="button" data-level="5">5</button>
+    <button type="button" data-level="6">6</button>
+    <button type="button" data-level="7">7</button>
+    <button type="button" data-level="8">8</button>
+  </div>
+  <div class="sg-row" role="group" aria-label="Phrase">
+    <span class="sg-label">Phrase</span>
+    <button type="button" data-kind="steps">Steps</button>
+    <button type="button" data-kind="arpeggio">Arpeggio</button>
+    <button type="button" data-kind="leaps">Leaps</button>
+    <button type="button" data-kind="tune">Any notes</button>
+  </div>
+  <div class="sg-row" role="group" aria-label="Notes">
+    <span class="sg-label">Notes</span>
+    <select class="sg-notes" aria-label="Notes in a phrase">
+      <option value="1">1</option>
+      <option value="2">2</option>
+      <option value="3">3</option>
+      <option value="4">4</option>
+      <option value="5">5</option>
+      <option value="6">6</option>
+      <option value="7">7</option>
+      <option value="8">8</option>
+      <option value="9">9</option>
+    </select>
+  </div>
+  <div class="sg-row" role="group" aria-label="Range">
+    <span class="sg-label">Range</span>
+    <select class="sg-low" aria-label="Lowest note"></select>
+    <span>to</span>
+    <select class="sg-high" aria-label="Highest note"></select>
+  </div>
+  <div class="sg-row" role="group" aria-label="Way to sing">
+    <span class="sg-label">Sing</span>
+    <button type="button" data-mode="echo">Listen, then sing</button>
+    <button type="button" data-mode="along">Sing along</button>
+  </div>
+  <div class="sg-row" role="group" aria-label="Sound">
+    <span class="sg-label">Sound</span>
+    <button type="button" data-sound="piano">Piano</button>
+    <button type="button" data-sound="flute">Flute</button>
+    <button type="button" data-sound="tone">Hum</button>
+  </div>
+  <div class="sg-row" role="group" aria-label="Tempo">
+    <span class="sg-label">Tempo</span>
+    <select class="sg-tempo" aria-label="Beats a minute">
+      <option value="50">50</option>
+      <option value="60">60</option>
+      <option value="70">70</option>
+      <option value="80">80</option>
+      <option value="90">90</option>
+      <option value="100">100</option>
+      <option value="120">120</option>
+    </select>
+    <span>beats a minute</span>
+  </div>
+  <div class="sg-row" role="group" aria-label="Clicks">
+    <span class="sg-label">Clicks</span>
+    <button type="button" data-clicks="in">Count-in only</button>
+    <button type="button" data-clicks="all">All the way</button>
+  </div>
+  <div class="sg-row" role="group" aria-label="Show">
+    <span class="sg-label">Show</span>
+    <button type="button" data-show="bars">Bars</button>
+    <button type="button" data-show="needle">Needle</button>
+    <button type="button" data-show="both">Both</button>
+  </div>
+  <div class="sg-row" role="group" aria-label="In tune within">
+    <span class="sg-label">In tune within</span>
+    <button type="button" data-tol="50">50 cents</button>
+    <button type="button" data-tol="25">25 cents</button>
+    <button type="button" data-tol="10">10 cents</button>
+  </div>
+  <div class="sg-row" role="group" aria-label="Octave">
+    <span class="sg-label">Octave</span>
+    <button type="button" data-octave="any">Any octave</button>
+    <button type="button" data-octave="same">Same octave</button>
+  </div>
+</div>
+<script src="phone-audio.js"></script>
+<script src="music-toys.js"></script>
+<script src="../tools/tuner.js"></script>
+<script src="sing.js"></script>
+```
+
+- **Level** picks a kind of phrase and how many notes it has. Level 1 is
+  one note, held for three beats.
+  1. One note, any of the twelve
+  2. Two notes, a step apart
+  3. Three notes in steps
+  4. Three notes of a chord
+  5. Five notes in steps
+  6. Five notes of a chord
+  7. Three notes with leaps
+  8. A little tune of five notes
+- **Phrase** and **Notes** choose the phrase directly, with no level.
+  Every phrase uses the notes of a major scale, in a key picked to fit
+  the range.
+  - **Steps** goes up or down the scale one note at a time, or up and
+    back, as in C D E D C.
+  - **Arpeggio** goes up or down the notes of the key's chord, or up and
+    back, as in C E G E C.
+  - **Leaps** jumps a third to an octave from note to note.
+  - **Any notes** is a little tune that moves mostly by step, sometimes
+    leaps, and ends on the key note.
+- **Range** is the lowest and highest note a phrase may use. It starts at
+  C~4~ (middle C) to C~5~, which suits most children. A grown-up with a
+  low voice might choose C~3~ to C~4~. On **Any octave** a low voice can
+  also sing the high phrases an octave down.
+- **Sing** sets the way to sing. **Listen, then sing** plays the phrase,
+  counts in four clicks, and then you sing it back alone. **Sing along**
+  counts in first and then plays the phrase while you sing with it. Use
+  headphones for Sing along: through a speaker, the microphone hears the
+  game's notes as well as you, and scores them.
+- **Sound** is the instrument that plays the phrase. **Hum** is a soft,
+  steady tone that holds each note to its end, the easiest to sing along
+  with.
+- **Tempo** is how fast the phrase goes, in beats a minute. Each note is
+  one beat and the last note two.
+- **Clicks** sets when the clicks play: only the four that count in, or
+  on every beat, which helps keep time.
+- **Show** sets what you see while you sing: the **Bars** of the notes
+  with your voice drawn over them, a **Needle** like the tuner's, or
+  **Both**. The bars always show after you sing.
+- **In tune within** sets how close counts as in tune. A cent is a
+  hundredth of a half step. 50 cents means nearer this note than any
+  other, which is the place to start; 10 cents is as close as a careful
+  singer gets.
+- **Octave**: on **Any octave**, singing the right note in another octave
+  counts, so a grown-up can sing a child's phrase lower. On **Same
+  octave** it has to be the octave played.
+
+Changing Level, Phrase, Notes, Range, Sing, Tempo, In tune within or
+Octave starts a new game. The game remembers the settings on this device.
+
+## How a Game Goes
+
+Press **Sing** and let the browser use the microphone. On Listen, then
+sing, the game plays the phrase while its bars light up, then counts 4, 3,
+2, 1 with clicks. Start singing on the beat after 1, and sing each note as
+the line moving across the bars reaches it. Press **Hear it** to hear the
+phrase again at any time, without singing.
+
+While you sing, your voice is drawn as a line over the bars: green when it
+is in tune, orange when it is close, and red when it is further off. Each
+bar is as tall as the in-tune band, so a line inside a bar is in tune. The
+strip under the bars shows the same voice in cents above or below the note
+it should be on, with the in-tune band in green. A line that rises and
+falls there is a wobble; a line that sits above the middle is singing
+high.
+
+A game is 10 phrases:
+
+- Each phrase scores up to 100 points, the share of its time you sang in
+  tune. Getting to the note quickly and holding it steadily both count.
+- 70 points or more on the first try earns a gold star. **Try again**
+  sings the phrase again; a pass after a miss earns no star.
+- **Next** goes on to the next phrase, whether or not it passed.
+
+On a computer, S presses Sing, H presses Hear it, and Enter presses Next.
+
+## What the Numbers Mean
+
+After each try, a table gives each note's results:
+
+- **Points**: the share of the note sung in tune, out of 100.
+- **Got there in**: the time from the start of the note until your voice
+  came into the in-tune band and stayed there for a tenth of a second.
+  "Never" means it did not.
+- **Off by**: how high or low you sang on average once you got there. A
+  singer who is always a little high or a little low sees it here.
+- **Wobble**: how far your voice wandered about its average, in cents
+  either way. A steady held note has a small wobble; vibrato makes it
+  bigger.
+- **Overshoot**: how far your voice went past the note on its way to it,
+  as when sliding up to a note and going a little too high before
+  settling.
+
+The line above the table gives the timing: how early or
+late you came in. The game forgives a steady delay of up to a third of a
+second, scoring the phrase as if you had come in on time, and draws your
+line moved by that much so it lines up with the bars. A phrase that stays
+on one note has no timing.
+
+At the end of the game, the summary gives the stars, the average points,
+how many notes you reached and how quickly, how high or low you sang on
+average, the wobble and the timing. Each phrase counts its best try. A
+bar for each phrase shows its points, gold for a star; tap one to see that
+phrase's graph and table again. The last chart puts every note you sang
+by its pitch, above the line if you sang it high and below if low, which
+shows whether, say, your high notes tend to go flat.
+
+The microphone stays on from the first Sing until the game ends, you
+leave the page or you switch to another app, so the game does not have to ask again each time.
+The sound goes nowhere: the game works out the pitch inside the browser,
+and nothing is recorded or sent.
+
+The piano is the [Salamander Grand Piano](https://archive.org/details/SalamanderGrandPianoV3),
+recorded by Alexander Holm, and the flute is from the FluidR3 soundfont by
+Frank Wen, both licensed [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
+The pitch of your voice is found the same way as in the
+[Tuner](../tools/tuner.qmd).

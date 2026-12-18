@@ -25,6 +25,7 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 | Bells | 3 shelves of C to C, C4 to C7 (from C2 to C5 up to C5 to C8), grandparents to babies; record, save, send |
 | Piano | Recorded grand piano, 1 to 3 octaves, pedal, one note at a time or several; record, save, send |
 | Improv (Play) | A band loops chords, bass and a beat from a well-known progression or a song with its tune; you play melody, chords or bass on a pad whose ringed keys fit the chord now; record a pass snapped to the nearest 16th, tap a bar to change its chord, and find chords for a recorded tune |
+| Sing (Play) | The game plays a note or phrase (8 levels, or steps, arpeggio, leaps or a little tune of 1 to 9 notes in a range you set), counts in, and you sing it back or along; your voice drawn over bars for the notes and as cents off, or a needle; each note scored for time in tune, time to get there, average high or low, wobble and overshoot, with timing; a summary of the 10 phrases with charts |
 | Tuner (Tools) | Listens through the microphone; guitar, ukulele (high or low G) and baritone ukulele; tap a string to hear it |
 | Why Chords Sound Good (Harmonics) | Two notes held together, the upper one moved by step buttons or a slider; a chart joins their matching harmonics in gold and clashing ones in red, and a curve shows how rough every step of the octave is; piano or pure tuning, with harmonics or pure tones |
 | Metronome (Tools) | 30 to 240 beats a minute with the Italian tempo name; 1 to 6 beats in a bar, the first accented; beats split in 2, 3 or 4; click, drum or wood block; tap to set the tempo |
@@ -44,6 +45,28 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
+- **2026-12-18, Sing**, a new Play page after Improv, at Andy's request.
+  The game plays a phrase and the singer sings it back after four clicks
+  (Listen, then sing) or sings along after them (Sing along, which needs
+  headphones, since through a speaker the microphone hears the game's
+  notes too). Levels 1 to 8 run from one note to a five-note tune;
+  Phrase (Steps, Arpeggio, Leaps, Any notes) and Notes (1 to 9) can be
+  set directly, every phrase in a major key placed in the singer's range
+  (C4 to C5 to start). While singing, the voice is a line over the
+  notes' bars, each bar as tall as the in-tune band, with a strip of
+  cents off beneath, a tuner-style needle, or both. Each note is scored
+  every 20 ms: points (share in tune), got there in (into the band and
+  held 0.1 s), off by (average once there), wobble (standard deviation)
+  and overshoot. A steady delay from 0.15 s early to 0.35 s late is
+  forgiven and reported as timing. 70 points on the first try earns a
+  gold star. The end of a game sums each phrase's best try, with a bar
+  per phrase (tap for its graph again) and a chart of high or low by
+  pitch. Any octave (the default) moves a voice an octave or two away
+  onto the notes. Sound: piano, flute or Hum (a steady tone). Tested in
+  headless Chrome with a synthetic voice through a fake microphone;
+  `tools/tuner.js` now offers its detector as `window.TunerPitch`, and
+  `MusicToys.ready()` waits for recordings so scheduled notes start on
+  time.
 - **2026-12-16, Chaos Variations: overview moved down**, at Andy's
   request: his three paragraphs are now "Overview of How It Works", after
   Settings and before How to Use It, so the page opens with the picture
@@ -1118,12 +1141,22 @@ data.
 - **The other harmonics pages on a phone.** Check that the pipe's Blow
   sound holds steady without clicks, and that the pipe's holes, the bar's
   marks and the drum's face are easy to hit with a finger.
+- **Sing with a real voice.** Tested only with a synthetic voice in
+  headless Chrome. Check on Andy's iPhone that the phrase is loud enough
+  with the microphone on (iPhones can turn playback down while
+  recording), that the timing reads near "on time" when singing on the
+  beat, and that 70 points is a fair pass at 50 cents.
 - **The tuner with a real instrument.** Tested only with synthetic tones and
   the site's guitar samples. Andy found the first version clearly worse than
   tuner apps; the second has not been tried.
 
 ## Ideas for Later
 
+- **Sing, next.** A "Find my range" step that has the singer slide to
+  their lowest and highest comfortable notes and sets the range; minor
+  keys and minor arpeggios; phrases with rhythms other than one beat a
+  note; solfège names (do, re, mi) on the bars; songs from Read and Play
+  to sing; stats kept across games on the device.
 - **A hundred songs for Read and Play.** No ready-made collection of
   children's song melodies exists. The candidates: PDMX (about 250,000
   public-domain MusicXML scores from MuseScore, children's songs among them,

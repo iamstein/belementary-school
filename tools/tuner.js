@@ -215,6 +215,8 @@
     nearestString: nearestString, makeTracker: makeTracker, TUNINGS: TUNINGS };
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; }
   if (typeof document === 'undefined') { return; }
+  /* Sing finds the singer's pitch with the same method. */
+  window.TunerPitch = api;
 
   /* ---------- The page ---------- */
 

@@ -56,6 +56,8 @@ website:
             text: Chord Player
           - href: games/improv.qmd
             text: Improv
+          - href: games/sing.qmd
+            text: Sing
           - href: "https://ukeskywalker.com"
             text: Uke Skywalker
       - text: Tools

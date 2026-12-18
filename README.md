@@ -2,7 +2,8 @@
 
 Free music games for elementary-school children, with no ads and no account:
 Pitch Quiz, Note Quiz, Rhythm Quiz, Read and Play and Pitch Slider for
-learning, and Bells and Piano for playing and recording. They run in any browser at
+learning, Bells and Piano for playing and recording, and Sing, which
+listens to you sing a phrase back and scores each note. They run in any browser at
 [belementaryschool.com](https://belementaryschool.com), and an iPhone app is
 planned.
 
