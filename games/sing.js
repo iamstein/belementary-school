@@ -899,9 +899,9 @@
     setNeedle(null, null);
   }
 
-  /* Sing: on Listen, then sing, the phrase plays, four clicks count in
-     over its last four beats, and the singer sings it back on the next
-     beat while the bars go by. On Sing along, the lead-in comes first (the
+  /* Sing: on Listen, then sing, the phrase plays, its last note lands
+     on the first of four clicks and rings on through them, and the
+     singer sings it back on the next beat while the bars go by. On Sing along, the lead-in comes first (the
      whole phrase, the first note held for the four clicks, or the clicks
      alone), counted in the same way, then the phrase plays while the
      singer sings.
@@ -925,21 +925,23 @@
       var T = ctx.currentTime + 0.25;
       var echo = settings.mode === 'echo';
       var intro = echo ? 'phrase' : settings.intro;
-      var leadBeats = intro === 'phrase' ? heard.beats : (intro === 'note' ? 4 : 0);
-      var listenEnd = T + leadBeats * beat;
-      /* The four clicks of the count fall on the last four beats of the
-         lead-in, or start with it if it is shorter. */
-      var countAt = T + Math.max(0, leadBeats - 4) * beat;
+      /* The count of four starts with the lead-in's last note, which rings
+         on through it: the notes before it lead up to the 1, and a single
+         note sounds through all four clicks. */
+      var lastStart = intro === 'phrase' ? heard.notes[heard.notes.length - 1].t0 : 0;
+      var countAt = T + lastStart;
       var S = countAt + 4 * beat;            // the singer's first note
+      var listenEnd = intro === 'phrase' ? S : T;
       var end = S + timed.dur;
       /* On Listen, then sing, the phrase's last note stops a moment
          early, so the microphone does not hear it as the singer begins. */
       /* The last note of the lead-in rings on until the singing starts,
          so a short lead-in is still sounding through the count. */
+      var rung = heard.notes.slice();
+      var last = rung[rung.length - 1];
+      rung[rung.length - 1] = { m: last.m, t0: last.t0, t1: Math.max(last.t1, S - T) };
+      var rungHeard = { notes: rung, dur: S - T };
       if (intro === 'phrase') {
-        var rung = heard.notes.slice();
-        var last = rung[rung.length - 1];
-        rung[rung.length - 1] = { m: last.m, t0: last.t0, t1: Math.max(last.t1, S - T) };
         mine.voices = mine.voices.concat(playPhrase(a, { notes: rung }, T, echo ? 0.35 : 0));
       }
       if (intro === 'note') {
@@ -947,8 +949,10 @@
       }
       if (!echo) { mine.voices = mine.voices.concat(playPhrase(a, timed, S)); }
       var k;
+      /* On every beat, the clicks before the count are counted back from
+         its 1, so the bars line up with it. */
       if (settings.clicks === 'all') {
-        for (k = 0; T + k * beat < countAt - 0.01; k++) { mine.voices.push({ click: click(a, T + k * beat, k % 4 === 0) }); }
+        for (k = 1; countAt - k * beat > T - 0.01; k++) { mine.voices.push({ click: click(a, countAt - k * beat, k % 4 === 0) }); }
       }
       for (k = 0; k < 4; k++) { mine.voices.push({ click: click(a, countAt + k * beat, k === 0) }); }
       if (settings.clicks === 'all') {
@@ -958,6 +962,13 @@
       say(intro === 'phrase' ? 'Listen…' : 'Get ready…');
       var tick = function () {
         if (run !== mine) { return; }
+        if (Mic.stuck()) {
+          stopRun();
+          showLast();
+          draw();
+          say('The sound stopped when the microphone came on. Press Sing again.');
+          return;
+        }
         var now = ctx.currentTime;
         var view = { timed: timed, reads: reads, lag: 0, playhead: null, playing: -1, tol: settings.tol };
         /* The circles light with the clicks of the count, and go on
@@ -965,7 +976,7 @@
         var b = Math.floor((now - countAt) / beat + 0.02);
         lightBeat(b >= 0 && now < end ? b % 4 : -1);
         if (intro === 'phrase' && now < listenEnd && now < S) {
-          var spot = listenSpot(timed, heard, now - T);
+          var spot = listenSpot(timed, rungHeard, now - T);
           view.playhead = spot.playhead;
           view.playing = spot.playing;
           setNeedle(null, view.playing >= 0 ? timed.notes[view.playing].m : null);
@@ -1254,6 +1265,11 @@
       findSay('Sing the <b>lowest</b> note that feels comfortable, and hold it.');
       var tick = function () {
         if (finder !== mine) { return; }
+        if (Mic.stuck()) {
+          stopFind();
+          findSay('The sound stopped when the microphone came on. Press Find my range again.');
+          return;
+        }
         var now = mine.ctx.currentTime, m = hearNow();
         fd.note.innerHTML = m === null ? '–' : nameHtml(Math.round(m));
         if (m !== null) { mine.reads.push({ t: now, m: m }); }

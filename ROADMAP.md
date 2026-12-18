@@ -45,6 +45,18 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
+- **2026-12-18, Sing: the count starts on the lead-in's last note.**
+  Andy found the count-in wrong on arpeggios. On phrases of more than
+  one note the four clicks had played over the phrase itself, starting
+  with its first note when it was four beats long, or partway through
+  a longer one, so there was no count of its own and the clicks on
+  every beat fell out of step with the bars. Now the phrase leads up to
+  1, its last note rings through the four clicks, and the clicks before
+  it are counted back from that 1. On iPhones: if the sound engine
+  stops when the microphone comes on, Sing, Find my range and Pitch
+  Slider say so instead of waiting, and the engine's playback session
+  no longer cuts off an open microphone. The instructions recommend
+  wired headphones over Bluetooth for Sing along.
 - **2026-12-18, Sing: Find my range**, at Andy's request. A button by
   the Range menus listens for the lowest comfortable note, held for a
   second, then the highest, and sets the range to the notes between. A
@@ -1207,7 +1219,11 @@ data.
   headless Chrome. Check on Andy's iPhone that the phrase is loud enough
   with the microphone on (iPhones can turn playback down while
   recording), that the timing reads near "on time" when singing on the
-  beat, and that 70 points is a fair pass at 50 cents.
+  beat, and that 70 points is a fair pass at 50 cents. Also check that
+  the sound keeps going when the microphone comes on (if it stops, the
+  game now says so after a second and a half), and how Bluetooth
+  headphones fare: with the microphone on, an iPhone switches them to
+  their phone-call sound and microphone.
 - **The tuner with a real instrument.** Tested only with synthetic tones and
   the site's guitar samples. Andy found the first version clearly worse than
   tuner apps; the second has not been tried.

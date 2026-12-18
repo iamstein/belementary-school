@@ -119,7 +119,7 @@
      1 to 5, or 0 for no limit. */
   var settings = { steps: 'half', letter: 'white', number: '4', span: 12, tries: 3,
                    tonic: 'off',   // the Play C and Play scale buttons: 'off', 'c' or 'scale'
-                   answer: 'slide' };  // 'slide', or 'sing' to answer by singing  // the Play C and Play scale buttons: 'off', 'c' or 'scale'
+                   answer: 'slide' };  // 'slide', or 'sing' to answer by singing
   /* The settings are kept on this device, and each saved one is used only
      if it is still one of the choices. */
   var STORE = 'pitch-slider-1';
@@ -475,6 +475,12 @@
   function hearTick() {
     var L = listen;
     if (!L) { return; }
+    if (window.VoiceMic.stuck()) {
+      stopListening();
+      say('The sound stopped when the microphone came on. Press Sing again.');
+      draw();
+      return;
+    }
     var now = L.ctx.currentTime;
     var m = window.VoiceMic.hear();
     if (m !== null) {

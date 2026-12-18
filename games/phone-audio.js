@@ -40,9 +40,13 @@
     return 'data:audio/wav;base64,' + btoa(String.fromCharCode.apply(null, bytes));
   }
 
+  /* While a game listens to the microphone (games/voice-mic.js), the
+     session stays the one that records as well, so the microphone is not
+     cut off. */
   function claimPlayback() {
     try {
-      if (navigator.audioSession) { navigator.audioSession.type = 'playback'; }
+      var listening = window.VoiceMic && window.VoiceMic.isOpen && window.VoiceMic.isOpen();
+      if (navigator.audioSession) { navigator.audioSession.type = listening ? 'play-and-record' : 'playback'; }
     } catch (e) { /* not offered */ }
     try {
       if (!silent) {

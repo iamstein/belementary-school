@@ -371,11 +371,14 @@ resources:
   comfortable range is easier than straining at its edges. On **Any octave** a voice can also sing a
   phrase in another octave.
 - **Sing** sets the way to sing. **Listen, then sing** plays the phrase,
-  with four clicks counting in over its last four beats, and then you
-  sing it back alone. **Sing along** plays the lead-in, counted in the
+  and its last note rings on while four clicks count you in, starting
+  with that note; then you sing it back alone. **Sing along** plays the lead-in, counted in the
   same way, and then plays the phrase while you sing with it. Use
   headphones for Sing along: through a speaker, the microphone hears the
-  game's notes as well as you, and scores them.
+  game's notes as well as you, and scores them. Wired headphones are
+  best: with the microphone on, an iPhone switches Bluetooth headphones
+  such as AirPods to the sound they use for phone calls, which is much
+  poorer, and listens through their microphone instead.
 - **Lead-in**, shown on Sing along, is what comes before you sing:
   **Whole phrase** plays it through first, **First note** holds the
   first note for the four clicks so you start on the right pitch, and
@@ -393,7 +396,8 @@ resources:
   to 8. The last note always lasts at least 2. When the phrase plays for
   you to listen to, before you sing or on Hear it, it goes at one beat a
   note and two for the last, so the listening stays short. Before you
-  sing, its last note rings on through the count until you start. Level 1 starts at 4 beats, levels 2, 3, 4
+  sing, its last note rings on through the count until you start.
+  Level 1 starts at 4 beats, levels 2, 3, 4
   and 7 at 2, and levels 5, 6 and 8 at 1. Longer notes are practice in
   holding a note steady.
 - **Clicks** sets when the clicks play: only the four that count in, or
@@ -416,9 +420,9 @@ Octave starts a new game; Lead-in, Next, Sound, Clicks and Show do not. The game
 ## How a Game Goes
 
 Press **Sing** and let the browser use the microphone. On Listen, then
-sing, the game plays the phrase while its bars light up. Over its last
-four beats, four clicks count you in, and four circles light up 1, 2, 3,
-4 with them, the first in orange. On Sing along, the lead-in is counted
+sing, the game plays the phrase while its bars light up. Its last note
+lands on 1 of the count and rings on while four clicks count you in,
+and four circles light up 1, 2, 3, 4 with them, the first in orange. On Sing along, the lead-in is counted
 in the same way, and the phrase plays again as you sing. Start singing on
 the beat after 4, and sing each note as the line moving across the bars
 reaches it. The circles go on counting the beats while you sing. Press **Hear it** to hear the
