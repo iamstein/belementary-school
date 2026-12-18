@@ -4,6 +4,7 @@ toc: false
 resources:
   - phone-audio.js
   - music-toys.js
+  - voice-mic.js
   - pitch-slider.js
   - sounds/piano/**
 ---
@@ -21,7 +22,7 @@ resources:
       <span class="ps-tries" aria-hidden="true"></span>
     </div>
 
-    <p class="ps-ask">Find <span class="ps-target"></span></p>
+    <p class="ps-ask"><span class="ps-verb">Find</span> <span class="ps-target"></span></p>
 
     <div class="ps-track">
       <span class="ps-end">Low</span>
@@ -34,6 +35,7 @@ resources:
 
     <div class="ps-controls">
       <button type="button" class="ps-go">Go!</button>
+      <button type="button" class="ps-sing" hidden>🎤 Sing</button>
       <button type="button" class="ps-tonic" hidden>Play C</button>
       <button type="button" class="ps-scale" hidden>Play scale</button>
       <button type="button" class="ps-show">Show me</button>
@@ -198,7 +200,8 @@ resources:
 
 .ps-controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; }
 .ps-controls button { min-height: 3rem; padding: 0 1.4rem; font-weight: 700; }
-.ps-game .ps-go, .ps-game .ps-next {
+.ps-slide.is-sung { pointer-events: none; }
+.ps-game .ps-go, .ps-game .ps-sing, .ps-game .ps-next {
   background: #2c8f8a;
   border-color: #2c8f8a;
   color: #fff;
@@ -239,6 +242,11 @@ resources:
 
 ```{=html}
 <div id="ps-options" class="ps-game ps-settings">
+  <div class="ps-row" role="group" aria-label="Answer">
+    <span class="ps-label">Answer</span>
+    <button type="button" data-answer="slide">Slide</button>
+    <button type="button" data-answer="sing">Sing</button>
+  </div>
   <div class="ps-row" role="group" aria-label="Steps">
     <span class="ps-label">Steps</span>
     <button type="button" data-steps="half">Half steps</button>
@@ -297,9 +305,14 @@ resources:
 </div>
 <script src="phone-audio.js"></script>
 <script src="music-toys.js"></script>
+<script src="../tools/tuner.js"></script>
+<script src="voice-mic.js"></script>
 <script src="pitch-slider.js"></script>
 ```
 
+- **Answer** sets how you answer. **Slide** moves the slider and presses
+  Go. **Sing** answers by singing the note instead: see Answering by
+  Singing below.
 - **Steps** sets how far the slider moves at a time. **Half steps** moves
   from one piano key to the next, so every place on the slider is a real
   note. **Quarter steps** adds a place halfway between each pair of keys,
@@ -331,6 +344,33 @@ resources:
 
 Changing a setting starts a new game, except Hear C, which only shows or
 hides its buttons. The game remembers the settings on this device.
+
+## Answering by Singing
+
+With Answer set to **Sing**, press **🎤 Sing** and let the browser use the
+microphone. Then sing the note asked for, such as A4, and hold it steady.
+Once your voice has stayed on one pitch for a second, that pitch is your
+guess, and it is scored like a slide and Go, with the same tries and
+stars.
+
+- The slider shows your voice: its knob follows you as you sing. It
+  still has no letters on it, so it shows where you are, not where the
+  note is.
+- Any octave counts, since a voice may not reach the octave asked. A
+  grown-up can sing A3 for A4.
+- How close counts depends on **Steps**: on Half steps, the nearest note,
+  within 50 cents; on Quarter steps, within 25 cents; on Smooth, within
+  12 cents.
+- After a wrong guess the game says too high or too low, marks it on the
+  slider, and listens again once you have stopped to take a breath, so a
+  wrong note still being held does not use up the tries.
+- Play C and Play scale stop the listening, since the microphone would
+  hear the piano; press Sing again after them.
+- After the first note, each new note starts listening by itself.
+
+The microphone stays on until the game ends or you leave the page. The
+sound goes nowhere: the pitch is worked out inside the browser, and
+nothing is recorded or sent.
 
 ## How a Game Goes
 

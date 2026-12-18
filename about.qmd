@@ -15,8 +15,8 @@ music concepts. The name is "bell" plus "elementary school."
   scores for next time, the site keeps them in your browser's local
   storage, on your device only. They are never sent anywhere.
 - The tuner uses the microphone only while its Listen button is on, and
-  Sing from its first Sing button until the game ends or you leave the
-  page. Both work out the pitch inside the browser, and nothing is
+  Sing, and Pitch Slider when answered by singing, from the first Sing
+  button until the game ends or you leave the page. They work out the pitch inside the browser, and nothing is
   recorded or sent.
 
 ## Who Made It

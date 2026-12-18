@@ -21,7 +21,7 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 | Rhythm Quiz | Hear It, Tap It, Echo, Fill the Bar, or a mix; drum, wood block or tone |
 | Interval Quiz | Two notes ring, going up, going down or together; the child names the step between them, from a fifth and octave at level 1 to all twelve at level 6, with a song hint under each step; piano or bells |
 | Read and Play | A song on the staff, one note lit; the child taps its bell |
-| Pitch Slider | The game names a note; the child slides to it by ear and presses Go; half steps, quarter steps or smooth |
+| Pitch Slider | The game names a note; the child slides to it by ear and presses Go, or sings it; half steps, quarter steps or smooth |
 | Bells | 3 shelves of C to C, C4 to C7 (from C2 to C5 up to C5 to C8), grandparents to babies; record, save, send |
 | Piano | Recorded grand piano, 1 to 3 octaves, pedal, one note at a time or several; record, save, send |
 | Improv (Play) | A band loops chords, bass and a beat from a well-known progression or a song with its tune; you play melody, chords or bass on a pad whose ringed keys fit the chord now; record a pass snapped to the nearest 16th, tap a bar to change its chord, and find chords for a recorded tune |
@@ -45,6 +45,15 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
+- **2026-12-18, Pitch Slider: answer by singing**, at Andy's request. A
+  new Answer setting, Slide or Sing. On Sing, the knob follows the voice
+  (moved by octaves to fit, no letters), and a pitch held within 40
+  cents for a second is the guess, judged with the usual tries and
+  stars. Any octave counts; Steps sets how near (50, 25 or 12 cents).
+  After a wrong guess it listens again once the voice has stopped for
+  0.4 s; Play C and Play scale stop the listening; each new note listens
+  by itself once the microphone is allowed. The microphone code moved
+  from Sing into `games/voice-mic.js`, which both pages load.
 - **2026-12-18, Sing: the lead-in's last note rings through the count**,
   at Andy's request: when the phrase played before singing is shorter
   than the four-beat count (one or two notes), its last note now sounds

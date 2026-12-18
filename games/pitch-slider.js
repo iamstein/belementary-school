@@ -71,8 +71,37 @@
     return { right: false, off: off, high: off > 0, little: Math.abs(off) <= 1 };
   }
 
-  var api = { makeRound: makeRound, judge: judge, nameOf: nameOf, midiOf: midiOf,
-              STEPS: STEPS, LOWEST: LOWEST, HIGHEST: HIGHEST };
+  /* A sung guess against the note asked for. Any octave counts, since a
+     voice may not reach the octave asked, so the guess is moved to the
+     note's octave first. How near counts depends on Steps: the nearest
+     note on half steps, a quarter of a semitone on quarter steps, and
+     12 cents on smooth. */
+  var SING_NEAR = { half: 0.5, quarter: 0.25, smooth: 0.12 };
+  function judgeSung(guess, target, steps) {
+    var octaves = Math.round((guess - target) / 12);
+    var off = guess - 12 * octaves - target;
+    return { right: Math.abs(off) <= SING_NEAR[steps], off: off, octave: octaves,
+      high: off > 0, little: Math.abs(off) <= 1 };
+  }
+
+  /* The note being held, once the voice has stayed within 40 cents of
+     one pitch for a second with no gap longer than 0.15 s: the middle of
+     its readings. reads is a list of { t, m }, times in seconds and
+     pitches as MIDI numbers, oldest first; now is the time. Null until
+     then. */
+  var HOLD_FOR = 1;
+  function steadyPitch(reads, now) {
+    var win = reads.filter(function (r) { return r.t >= now - HOLD_FOR; });
+    if (win.length < 5 || win[0].t > now - HOLD_FOR + 0.15 || now - win[win.length - 1].t > 0.15) { return null; }
+    for (var i = 1; i < win.length; i++) { if (win[i].t - win[i - 1].t > 0.15) { return null; } }
+    var ms = win.map(function (r) { return r.m; }).sort(function (a, b) { return a - b; });
+    var mid = ms[Math.floor(ms.length / 2)];
+    for (i = 0; i < ms.length; i++) { if (Math.abs(ms[i] - mid) > 0.4) { return null; } }
+    return mid;
+  }
+
+  var api = { makeRound: makeRound, judge: judge, judgeSung: judgeSung, steadyPitch: steadyPitch,
+              nameOf: nameOf, midiOf: midiOf, STEPS: STEPS, LOWEST: LOWEST, HIGHEST: HIGHEST };
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = api;
     return;
@@ -89,7 +118,8 @@
   /* tries is how many wrong guesses on one note before it is shown, from
      1 to 5, or 0 for no limit. */
   var settings = { steps: 'half', letter: 'white', number: '4', span: 12, tries: 3,
-                   tonic: 'off' };  // the Play C and Play scale buttons: 'off', 'c' or 'scale'
+                   tonic: 'off',   // the Play C and Play scale buttons: 'off', 'c' or 'scale'
+                   answer: 'slide' };  // 'slide', or 'sing' to answer by singing  // the Play C and Play scale buttons: 'off', 'c' or 'scale'
   /* The settings are kept on this device, and each saved one is used only
      if it is still one of the choices. */
   var STORE = 'pitch-slider-1';
@@ -101,6 +131,7 @@
     if (has('steps', saved.steps)) { settings.steps = saved.steps; }
     if (has('span', saved.span)) { settings.span = saved.span; }
     if (has('tonic', saved.tonic)) { settings.tonic = saved.tonic; }
+    if (has('answer', saved.answer)) { settings.answer = saved.answer; }
     if (option('ps-letter', saved.letter)) { settings.letter = saved.letter; }
     if (option('ps-number', saved.number)) { settings.number = saved.number; }
     if (option('ps-tries-pick', saved.tries)) { settings.tries = saved.tries; }
@@ -146,6 +177,8 @@
     slider: root.querySelector('.ps-slider'),
     marks: root.querySelector('.ps-marks'),
     go: root.querySelector('.ps-go'),
+    sing: root.querySelector('.ps-sing'),
+    slide: root.querySelector('.ps-slide'),
     show: root.querySelector('.ps-show'),
     next: root.querySelector('.ps-next'),
     tonic: root.querySelector('.ps-tonic'),
@@ -202,12 +235,14 @@
 
   function playC() {
     if (state.done || settings.tonic === 'off') { return; }
+    pauseForPiano();
     hush();
     voice = window.MusicToys.play('piano', footC());
   }
 
   function playScale() {
     if (state.done || settings.tonic !== 'scale') { return; }
+    pauseForPiano();
     hush();
     var c = footC();
     SCALE.forEach(function (step, i) {
@@ -217,6 +252,14 @@
         voiceAt = performance.now();
       }, i * 380));
     });
+  }
+
+  /* The microphone would take the piano for the singer, so listening
+     stops while Play C or Play scale sounds. */
+  function pauseForPiano() {
+    if (!listen) { return; }
+    stopListening();
+    say('Press Sing when you are ready.');
   }
 
   /* ----- Drawing ----- */
@@ -241,9 +284,13 @@
     opts.querySelectorAll('[data-tonic]').forEach(function (b) {
       b.setAttribute('aria-pressed', String(b.dataset.tonic === settings.tonic));
     });
+    opts.querySelectorAll('[data-answer]').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.dataset.answer === settings.answer));
+    });
   }
 
   function newGame() {
+    stopListening();
     hush();
     state = { at: 0, marks: [], done: false, last: null };
     newRound();
@@ -273,10 +320,13 @@
     state.guesses = [];
     el.slider.min = 0;
     el.slider.max = settings.span;
-    el.slider.step = STEPS[settings.steps].size;
+    /* When singing, the slider shows the voice, so it moves smoothly. */
+    el.slider.step = singing() ? 0.01 : STEPS[settings.steps].size;
     el.slider.value = r.start;
     el.target.innerHTML = noteHtml(r.target);
-    say('Slide until you hear ' + nameOf(r.target) + ', then press Go.');
+    root.querySelector('.ps-verb').textContent = singing() ? 'Sing' : 'Find';
+    say(singing() ? 'Press Sing, then sing ' + nameOf(r.target) + ' and hold it.' :
+      'Slide until you hear ' + nameOf(r.target) + ', then press Go.');
     draw();
   }
 
@@ -299,7 +349,10 @@
       tries += '<span class="ps-try' + (t < state.wrong ? ' is-used' : '') + '"></span>';
     }
     el.tries.innerHTML = tries;
-    el.go.hidden = state.over || state.done;
+    el.go.hidden = state.over || state.done || singing();
+    el.sing.hidden = state.over || state.done || !singing();
+    el.sing.textContent = listen ? '■ Stop' : '🎤 Sing';
+    el.slide.classList.toggle('is-sung', singing());
     el.show.hidden = state.over || state.done;
     el.next.hidden = !state.over || state.done;
     el.tonic.hidden = settings.tonic === 'off' || state.done;
@@ -323,28 +376,44 @@
 
   /* ----- Playing ----- */
 
-  function go() {
+  /* A guess: the slider's pitch on Go, or `sung`, the pitch held when
+     answering by singing. */
+  function go(sung) {
     if (state.done || state.over) { return; }
     hush();
-    var p = pitch();
-    var r = judge(p, state.round.target, settings.steps);
+    var bySinging = typeof sung === 'number';
+    var p = bySinging ? sung : pitch();
+    var r = bySinging ? judgeSung(p, state.round.target, settings.steps) : judge(p, state.round.target, settings.steps);
     if (r.right) {
       state.marks.push(starFor(state.wrong));
       state.over = true;
       var off = Math.round(Math.abs(r.off) * 100) === 0 ? ' Right on it, 0 cents off.' :
           ' You were ' + cents(r.off) + ' ' + (r.off > 0 ? 'high' : 'low') + '.';
+      if (bySinging && r.octave) {
+        var k = Math.abs(r.octave);
+        off += ' You sang it ' + (k === 1 ? 'an octave' : k + ' octaves') + (r.octave < 0 ? ' lower' : ' higher') +
+          ', which counts.';
+      }
       off += centWord();
       var star = starFor(state.wrong);
       say((star === 1 ? pick(PRAISE, Math.random) : STAR_SAY[star]) +
           ' That’s ' + nameOf(state.round.target) + '.' + off);
-      sound(p, true);
+      if (bySinging) { el.slider.value = state.round.target - state.round.low; }
+      sound(bySinging ? state.round.target : p, true);
       draw();
       return;
     }
     state.wrong += 1;
-    state.guesses.push({ at: Number(el.slider.value), high: r.off > 0 });
+    state.guesses.push({ at: bySinging ? knobAt(p) : Number(el.slider.value), high: r.off > 0 });
     if (settings.tries && state.wrong >= settings.tries) {
       showNote('Here is ' + nameOf(state.round.target) + ', marked in gold. Listen, then press Next note.');
+      return;
+    }
+    if (bySinging) {
+      say((r.little ? 'A little too ' : 'Too ') + (r.high ? 'high' : 'low') + ', by ' + cents(r.off) +
+          '. Take a breath, then sing it again.' + centWord());
+      draw();
+      listenAgain();
       return;
     }
     if (r.octave) {
@@ -356,6 +425,95 @@
     }
     draw();
   }
+
+  /* ----- Answering by singing ----- */
+
+  function singing() { return settings.answer === 'sing'; }
+
+  /* Where a pitch sits on the slider, moved by whole octaves to fit on it
+     if it can, so the knob follows any voice without naming its octave. */
+  function knobAt(m) {
+    var pos = m - state.round.low;
+    while (pos < 0 && pos + 12 <= settings.span + 0.5) { pos += 12; }
+    while (pos > settings.span && pos - 12 >= -0.5) { pos -= 12; }
+    return Math.max(0, Math.min(settings.span, pos));
+  }
+
+  /* listen, while the microphone is listening: { ctx, frame, reads,
+     lastVoice, quiet }. quiet is set after a wrong guess: nothing is
+     judged until the voice has stopped for 0.4 s, so a wrong note still
+     being held does not use up the tries. */
+  var listen = null, micUsed = false;
+
+  function startListening(quiet) {
+    if (listen || state.done || state.over) { return; }
+    var a = window.MusicToys.audio();
+    if (!a) { say('This browser has no sound engine for the game.'); return; }
+    hush();
+    var mine = { ctx: a.ctx, frame: 0, reads: [], lastVoice: -1, quiet: !!quiet, holding: false };
+    listen = mine;
+    draw();
+    if (!quiet) { say('Getting the microphone ready…'); }
+    window.VoiceMic.open(a.ctx).then(function () {
+      if (listen !== mine) { return; }
+      micUsed = true;
+      mine.lastVoice = a.ctx.currentTime;
+      if (!quiet) { say('Listening. Sing ' + nameOf(state.round.target) + ' and hold it.'); }
+      mine.frame = requestAnimationFrame(hearTick);
+    }, function (err) {
+      if (listen !== mine) { return; }
+      listen = null;
+      if (err && (err.name === 'NotAllowedError' || err.name === 'SecurityError')) {
+        say('The microphone is blocked. Allow it for this site in the browser\'s settings, then press Sing again.');
+      } else {
+        say('No microphone was found. Choose Slide under Answer to play with the slider.');
+      }
+      draw();
+    });
+  }
+
+  function hearTick() {
+    var L = listen;
+    if (!L) { return; }
+    var now = L.ctx.currentTime;
+    var m = window.VoiceMic.hear();
+    if (m !== null) {
+      L.lastVoice = now;
+      L.reads.push({ t: now, m: m });
+      el.slider.value = knobAt(m);
+    }
+    while (L.reads.length && L.reads[0].t < now - 2) { L.reads.shift(); }
+    if (L.quiet) {
+      if (now - L.lastVoice > 0.4) {
+        L.quiet = false;
+        L.reads = [];
+        say('Sing ' + nameOf(state.round.target) + ' again and hold it.');
+      }
+    } else {
+      var held = steadyPitch(L.reads, now);
+      if (held !== null) {
+        stopListening();
+        go(held);
+        return;
+      }
+      var voiced = m !== null && L.reads.length > 3;
+      if (voiced && !L.holding) { say('Hold it…'); }
+      if (!voiced && L.holding) { say('Listening. Sing ' + nameOf(state.round.target) + ' and hold it.'); }
+      L.holding = voiced;
+    }
+    L.frame = requestAnimationFrame(hearTick);
+  }
+
+  function stopListening() {
+    if (!listen) { return; }
+    cancelAnimationFrame(listen.frame);
+    listen = null;
+    if (el.sing) { draw(); }
+  }
+
+  /* After a wrong sung guess the microphone keeps listening, waiting for
+     a breath before it judges again. */
+  function listenAgain() { startListening(true); }
 
   /* How far off a guess was, in cents: hundredths of a half step. */
   function cents(off) {
@@ -372,6 +530,7 @@
 
   /* Shows where the note is, moves the slider there and plays it. */
   function showNote(text) {
+    stopListening();
     if (!state.over) { state.marks.push(0); }
     state.over = true;
     el.slider.value = state.round.target - state.round.low;
@@ -386,12 +545,15 @@
     state.at += 1;
     if (state.at >= NOTES_PER_GAME) {
       state.done = true;
+      window.VoiceMic.close();
       var got = starCount(state.marks);
       say('You got ' + got + ' star' + (got === 1 ? '' : 's') + '. Press New game to play again.');
       draw();
       return;
     }
     newRound();
+    /* Once the microphone has been allowed, the next note listens at once. */
+    if (singing() && micUsed) { startListening(); }
   }
 
   el.slider.addEventListener('input', function () {
@@ -408,6 +570,7 @@
     var b = e.target.closest('button');
     if (!b || b.disabled) { return; }
     if (b === el.go) { go(); }
+    else if (b === el.sing) { if (listen) { stopListening(); say('Press Sing to try again.'); } else { startListening(); } }
     else if (b === el.show) { showNote('Here is ' + nameOf(state.round.target) + '. No star for that one.'); }
     else if (b === el.next) { next(); }
     else if (b === el.tonic) { playC(); }
@@ -420,6 +583,7 @@
     if (!b) { return; }
     if (b.dataset.steps) { settings.steps = b.dataset.steps; }
     else if (b.dataset.span) { settings.span = Number(b.dataset.span); }
+    else if (b.dataset.answer) { settings.answer = b.dataset.answer; }
     else if (b.dataset.tonic) {
       // The buttons come and go without starting a new game.
       settings.tonic = b.dataset.tonic;
@@ -449,7 +613,7 @@
   document.addEventListener('keydown', function (e) {
     if (e.target.closest && e.target.closest('input:not(.ps-slider), textarea, select')) { return; }
     if (e.metaKey || e.ctrlKey || e.altKey || state.done) { return; }
-    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    if (!singing() && (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
       var step = settings.steps === 'smooth' ? 0.1 : STEPS[settings.steps].size;
       var up = e.key === 'ArrowRight' || e.key === 'ArrowUp';
       var v = Math.min(settings.span, Math.max(0, Number(el.slider.value) + (up ? step : -step)));
@@ -462,7 +626,9 @@
       playScale();
     } else if (e.key === 'Enter') {
       if (e.target.closest && e.target.closest('button')) { return; }
-      if (state.over) { next(); } else { go(); }
+      if (state.over) { next(); }
+      else if (singing()) { if (listen) { stopListening(); } else { startListening(); } }
+      else { go(); }
       e.preventDefault();
     }
   });

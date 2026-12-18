@@ -310,7 +310,7 @@
 
   var root = document.getElementById('sg-game');
   var opts = document.getElementById('sg-options');
-  if (!root || !opts || !window.MusicToys || !window.TunerPitch) { return; }
+  if (!root || !opts || !window.MusicToys || !window.TunerPitch || !window.VoiceMic) { return; }
   var Pitch = window.TunerPitch;
 
   var PHRASES_PER_GAME = 10, PASS = 60;
@@ -487,65 +487,9 @@
 
   /* ---------- The microphone ---------- */
 
-  var mic = null;   // { ctx, stream, source, analyser, buf, inLat }
-
-  function setAudioSession(type) {
-    try { if (navigator.audioSession) { navigator.audioSession.type = type; } } catch (e) { /* not offered */ }
-  }
-
-  function openMic(ctx) {
-    if (mic && mic.ctx === ctx && mic.stream.active) { return Promise.resolve(mic); }
-    closeMic();
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      return Promise.reject(new Error('none'));
-    }
-    setAudioSession('play-and-record');
-    return navigator.mediaDevices.getUserMedia({
-      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
-    }).then(function (stream) {
-      if (document.hidden) {
-        stream.getTracks().forEach(function (t) { t.stop(); });
-        throw new Error('hidden');
-      }
-      var source = ctx.createMediaStreamSource(stream);
-      var analyser = ctx.createAnalyser();
-      analyser.fftSize = 2048;
-      source.connect(analyser);
-      if (ctx.state !== 'running') { try { ctx.resume(); } catch (e) { /* tapped later */ } }
-      var inLat = 0.01;
-      try {
-        var st = stream.getAudioTracks()[0].getSettings();
-        if (st && typeof st.latency === 'number') { inLat = st.latency; }
-      } catch (e) { /* not offered */ }
-      mic = { ctx: ctx, stream: stream, source: source, analyser: analyser,
-        buf: new Float32Array(analyser.fftSize), inLat: inLat };
-      return mic;
-    });
-  }
-
-  function closeMic() {
-    if (!mic) { return; }
-    mic.stream.getTracks().forEach(function (t) { t.stop(); });
-    try { mic.source.disconnect(); } catch (e) { /* gone */ }
-    mic = null;
-    setAudioSession('playback');
-  }
-
-  /* The pitch heard now, as a MIDI number, or null. */
-  function hearNow() {
-    mic.analyser.getFloatTimeDomainData(mic.buf);
-    var r = Pitch.analyse(mic.buf, mic.ctx.sampleRate, 60, 1200);
-    return r && r.clarity >= 0.8 ? Pitch.midiOf(r.freq) : null;
-  }
-
-  /* How long after a sound is played the game hears the singer answer
-     it, with no delay of the singer's own: the time to reach the ears,
-     the time from the microphone, and half the stretch the detector
-     looks at. */
-  function delay(ctx) {
-    var out = (ctx.outputLatency || 0) + (ctx.baseLatency || 0);
-    return out + mic.inLat + mic.analyser.fftSize / 2 / ctx.sampleRate;
-  }
+  /* From voice-mic.js, shared with Pitch Slider. */
+  var Mic = window.VoiceMic;
+  var openMic = Mic.open, closeMic = Mic.close, hearNow = Mic.hear, delay = Mic.delay;
 
   /* ---------- The needle ---------- */
 

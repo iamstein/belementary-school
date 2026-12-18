@@ -4,6 +4,7 @@ toc: false
 resources:
   - phone-audio.js
   - music-toys.js
+  - voice-mic.js
   - sing.js
   - sounds/piano/**
   - sounds/flute/**
@@ -319,6 +320,7 @@ resources:
 <script src="phone-audio.js"></script>
 <script src="music-toys.js"></script>
 <script src="../tools/tuner.js"></script>
+<script src="voice-mic.js"></script>
 <script src="sing.js"></script>
 ```
 
