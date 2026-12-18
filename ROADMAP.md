@@ -45,6 +45,16 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
+- **2026-12-18, a link preview for every page**, at Andy's request: a
+  link to Sing on Facebook showed the home page's picture. Every page
+  with a home-page tile now has its own picture, drawn by
+  `_scripts/make-share-image.py` from the tiles in `index.qmd`: the
+  same classroom, with the page's name in chalk on the board, the
+  tile's picture large in a ring of the tile's colour, the tile's line
+  beside it, and the teacher's pointer on the picture. After rendering,
+  `_scripts/share-pages.py` sets each page's preview picture and its
+  description (the tile's line, then the site's) in place of the home
+  page's. Pages with no tile (About, Explore) keep the home page's.
 - **2026-12-18, Sing: the count starts on the lead-in's last note.**
   Andy found the count-in wrong on arpeggios. On phrases of more than
   one note the four clicks had played over the phrase itself, starting

@@ -27,7 +27,12 @@ watch the publish run. Andy can revert.
   classes in `styles.css`), so a new tile takes the colour after the one
   before it, and a tile added in the middle moves the later colours of
   its section along. Every tile has its own
-  picture, on the home page and `explore.qmd` together.
+  picture, on the home page and `explore.qmd` together. A page with a
+  tile has its own link preview, the home page's classroom with the
+  tile's picture on the board: after adding or changing a tile, run
+  `python3 _scripts/make-share-image.py` on a Mac and commit
+  `images/share/`. The publish workflow's `_scripts/share-pages.py`
+  points each page's preview at its picture.
 - Then the game itself, with no paragraph above it; then `## Settings`, with
   the controls in their own `#xx-options` block; then the instructions.
   The six harmonics tools (String, Pipe, Bar, Drum, Gong and Bell

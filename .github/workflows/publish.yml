@@ -27,6 +27,9 @@ jobs:
       - name: Render site
         uses: quarto-dev/quarto-actions/render@v2
 
+      - name: Give each page its own link preview
+        run: python3 _scripts/share-pages.py _site
+
       - name: Fingerprint scripts and stylesheets
         run: python3 _scripts/version-assets.py _site
 

@@ -3,6 +3,7 @@ project:
   output-dir: _site
   resources:
     - images/share.png
+    - images/share/*.png
   render:
     - "*.qmd"
     - "games/*.qmd"

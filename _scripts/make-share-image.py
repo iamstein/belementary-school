@@ -1,21 +1,33 @@
-"""Draws the picture shown when a link to the site is shared on Facebook,
+"""Draws the pictures shown when a link to the site is shared on Facebook,
 LinkedIn, a text message and so on: the singing bells from the Bells game
 in a classroom, grandmas, grandpas, grown-ups and babies, learning their
 notes from a grandma bell at the chalkboard.
 
-Draws it as SVG, then has Chrome turn that into images/share.png at
-1200 by 630, the size those sites ask for. The fonts are macOS ones
-(Chalkduster for the chalk), so run it on a Mac:
+The home page's picture, images/share.png, has the site's name and a scale
+on the board. Every page with a tile on the home page gets its own,
+images/share/<folder>-<page>.png: the same classroom, with the page's name
+on the board, the tile's picture drawn large, the tile's line beside it,
+and the teacher's pointer on the picture. _scripts/share-pages.py, run
+after the site is rendered, points each page's link preview at its own.
+
+Draws each as SVG, then has Chrome turn it into a PNG at 1200 by 630, the
+size those sites ask for. The fonts are macOS ones (Chalkduster for the
+chalk, Apple Color Emoji for the tiles' pictures), so run it on a Mac
+after adding or changing a tile:
 
     python3 _scripts/make-share-image.py
 """
+import base64
+import html
+import importlib.util
 import math
 import os
 import subprocess
 import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(HERE, '..', 'images')
+ROOT = os.path.join(HERE, '..')
+OUT = os.path.join(ROOT, 'images')
 CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 
 W, H = 1200, 630
@@ -121,23 +133,14 @@ def note_char(x, y, ch, color, size=34, rot=0):
             f'transform="rotate({rot} {x} {y})">{ch}</text>')
 
 
-def scene():
-    p = []
-    # Wall, a stripe of wainscot, and the floor.
-    p.append(f'<rect width="{W}" height="{H}" fill="#fff4dc"/>')
-    p.append(f'<rect y="430" width="{W}" height="{H - 430}" fill="#f7dfb0"/>')
-    p.append(f'<rect y="426" width="{W}" height="8" fill="#e8c48a"/>')
-    p.append(f'<rect y="575" width="{W}" height="{H - 575}" fill="#d29a62"/>')
+CHALK = 'font-family="Chalkduster, Chalkboard SE, Comic Sans MS, sans-serif" fill="#f4f1e8"'
 
-    # The chalkboard.
-    bx, by, bw, bh = 262, 26, 760, 300
-    p.append(f'<rect x="{bx - 14}" y="{by - 14}" width="{bw + 28}" height="{bh + 28}" rx="10" fill="#a0673a"/>')
-    p.append(f'<rect x="{bx}" y="{by}" width="{bw}" height="{bh}" rx="4" fill="#2f5a45"/>')
-    p.append(f'<rect x="{bx - 24}" y="{by + bh + 10}" width="{bw + 48}" height="12" rx="4" fill="#8a5a2f"/>')
-    p.append(f'<rect x="{bx + 60}" y="{by + bh + 4}" width="34" height="8" rx="3" fill="#fff"/>')
-    p.append(f'<rect x="{bx + 110}" y="{by + bh + 4}" width="26" height="8" rx="3" fill="#f5b51f"/>')
-    p.append(f'<rect x="{bx + bw - 120}" y="{by + bh + 1}" width="56" height="12" rx="3" fill="#6b6b78"/>')
-    chalk = 'font-family="Chalkduster, Chalkboard SE, Comic Sans MS, sans-serif" fill="#f4f1e8"'
+
+def home_board(p, bx, by, bw, bh):
+    """The home page's board: the site's name, and C to C on a staff, each
+    note in its bell's colour. Returns where the pointer's tip goes: just
+    left of the low C."""
+    chalk = CHALK
     p.append(f'<text x="{bx + bw / 2}" y="{by + 74}" text-anchor="middle" font-size="62" {chalk}>Belementary School</text>')
 
     # A staff with C to C, each note in its bell's colour, its name beneath.
@@ -158,6 +161,65 @@ def scene():
         p.append(f'<ellipse cx="{nx}" cy="{ny}" rx="11.5" ry="8.5" transform="rotate(-20 {nx} {ny})" fill="{col}" stroke="#f4f1e8" stroke-width="1.5"/>')
         p.append(f'<line x1="{nx + 10.5}" x2="{nx + 10.5}" y1="{ny - 2}" y2="{ny - 44}" stroke="#f4f1e8" stroke-width="2.4"/>')
         p.append(f'<text x="{nx}" y="{by + bh - 22}" text-anchor="middle" font-size="34" font-family="Chalkduster, sans-serif" fill="{col}">{n}</text>')
+    return sx0 + 130 - 14, bottom + gap + 6
+
+
+HAND_AT = (278, 344)   # the teacher's hand, where the pointer starts
+
+
+def page_board(p, bx, by, bw, bh, page):
+    """A page's board: its name across the top in chalk, its tile's picture
+    large in a ring of chalk in the tile's colour, and the tile's line
+    beside it. Returns where the pointer's tip goes: on the ring, on the
+    side towards the teacher."""
+    p.append(f'<text class="fit" data-width="{bw - 60}" x="{bx + bw / 2}" y="{by + 72}" '
+             f'text-anchor="middle" font-size="58" {CHALK}>{html.escape(page["title"])}</text>')
+    cx, cy, r = bx + 215, by + 196, 92
+    p.append(f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="rgba(255,255,255,0.06)" stroke="{page["color"]}" '
+             'stroke-width="6" opacity="0.95"/>')
+    if page['pic'].endswith('.svg'):
+        with open(os.path.join(ROOT, page['pic']), 'rb') as f:
+            data = base64.b64encode(f.read()).decode()
+        side = 118   # a square that fits inside the ring, corners and all
+        p.append(f'<image href="data:image/svg+xml;base64,{data}" x="{cx - side / 2}" y="{cy - side / 2}" '
+                 f'width="{side}" height="{side}" preserveAspectRatio="xMidYMid meet"/>')
+    else:
+        p.append(f'<foreignObject x="{cx - r}" y="{cy - r}" width="{2 * r}" height="{2 * r}">'
+                 '<div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;display:flex;'
+                 'align-items:center;justify-content:center;font-size:112px;line-height:1;'
+                 f'font-family:\'Apple Color Emoji\'">{page["pic"]}</div></foreignObject>')
+    nx = cx + r + 34
+    p.append(f'<foreignObject x="{nx}" y="{by + 104}" width="{bx + bw - 26 - nx}" height="{bh - 118}">'
+             '<div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;display:flex;'
+             'align-items:center;font-family:Chalkduster,\'Chalkboard SE\',sans-serif;font-size:34px;'
+             f'line-height:1.35;color:#f4f1e8">{html.escape(page["note"])}</div></foreignObject>')
+    dx, dy = cx - HAND_AT[0], cy - HAND_AT[1]
+    d = math.hypot(dx, dy)
+    return cx - dx / d * (r + 6), cy - dy / d * (r + 6)
+
+
+def scene(page=None):
+    """The classroom. page is None for the home page's picture, or a tile:
+    { title, note, pic, color } for a page's own."""
+    p = []
+    # Wall, a stripe of wainscot, and the floor.
+    p.append(f'<rect width="{W}" height="{H}" fill="#fff4dc"/>')
+    p.append(f'<rect y="430" width="{W}" height="{H - 430}" fill="#f7dfb0"/>')
+    p.append(f'<rect y="426" width="{W}" height="8" fill="#e8c48a"/>')
+    p.append(f'<rect y="575" width="{W}" height="{H - 575}" fill="#d29a62"/>')
+
+    # The chalkboard.
+    bx, by, bw, bh = 262, 26, 760, 300
+    p.append(f'<rect x="{bx - 14}" y="{by - 14}" width="{bw + 28}" height="{bh + 28}" rx="10" fill="#a0673a"/>')
+    p.append(f'<rect x="{bx}" y="{by}" width="{bw}" height="{bh}" rx="4" fill="#2f5a45"/>')
+    p.append(f'<rect x="{bx - 24}" y="{by + bh + 10}" width="{bw + 48}" height="12" rx="4" fill="#8a5a2f"/>')
+    p.append(f'<rect x="{bx + 60}" y="{by + bh + 4}" width="34" height="8" rx="3" fill="#fff"/>')
+    p.append(f'<rect x="{bx + 110}" y="{by + bh + 4}" width="26" height="8" rx="3" fill="#f5b51f"/>')
+    p.append(f'<rect x="{bx + bw - 120}" y="{by + bh + 1}" width="56" height="12" rx="3" fill="#6b6b78"/>')
+    if page is None:
+        tip_xy = home_board(p, bx, by, bw, bh)
+    else:
+        tip_xy = page_board(p, bx, by, bw, bh, page)
 
     # A clock on the wall at eleven o'clock in the morning.
     cx, cy = 1112, 92
@@ -169,11 +231,11 @@ def scene():
              f'<path d="M{cx} {cy} L{cx - 10.8:.1f} {cy - 18.7:.1f}" stroke="{INK}" stroke-width="5" stroke-linecap="round"/>'
              f'<circle cx="{cx}" cy="{cy}" r="4" fill="{INK}"/>')
 
-    # The teacher: a grandma bell with glasses, singing, her pointer on the C.
+    # The teacher: a grandma bell with glasses, singing, her pointer on the
+    # board.
     t_col, ts, tx, ty = COLORS[8], 2.4, 0, 330
     hand = darker(t_col)
-    nx_c, ny_c = 296 + 130, 152 + 60 + 15
-    tip = ((nx_c - 14 - tx) / ts, (ny_c + 6 - ty) / ts)
+    tip = ((tip_xy[0] - tx) / ts, (tip_xy[1] - ty) / ts)
     pointer = (f'<path d="M84 66 Q102 46 116 6" stroke="{hand}" stroke-width="6" fill="none" stroke-linecap="round"/>'
                f'<line x1="112" y1="12" x2="{tip[0]:.1f}" y2="{tip[1]:.1f}" stroke="#7a4a22" stroke-width="3" stroke-linecap="round"/>'
                f'<circle cx="{tip[0]:.1f}" cy="{tip[1]:.1f}" r="2.6" fill="#e0352b"/>'
@@ -252,20 +314,56 @@ def scene():
     return f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">' + ''.join(p) + '</svg>'
 
 
+COLOR_OF = {'red': '#e0352b', 'orange': '#e8741c', 'yellow': '#e5b400', 'green': '#3fae5a',
+            'teal': '#1fa39a', 'blue': '#2b7fc4', 'purple': '#5a4fcf', 'violet': '#a24bb0',
+            'pink': '#d6407f'}   # the tile colours in styles.css
+
+
+def share_pages():
+    """_scripts/share-pages.py, which reads the tiles and names the pictures."""
+    spec = importlib.util.spec_from_file_location('share_pages', os.path.join(HERE, 'share-pages.py'))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def shoot(svg, png_path, tmp):
+    """Has Chrome draw the SVG, inline in a page so the chalk and pictures
+    can be laid out there, and save it as a PNG. A name too long for the
+    board is made smaller until it fits."""
+    page = os.path.join(tmp, 'share.html')
+    with open(page, 'w') as f:
+        f.write('<!DOCTYPE html><html><head><meta charset="utf-8"></head><body style="margin:0;overflow:hidden">'
+                + svg +
+                '<script>document.querySelectorAll("text.fit").forEach(function (t) {'
+                '  var max = Number(t.dataset.width), size = Number(t.getAttribute("font-size"));'
+                '  while (t.getComputedTextLength() > max && size > 20) { t.setAttribute("font-size", --size); }'
+                '});</script></body></html>')
+    subprocess.run([CHROME, '--headless', '--disable-gpu', '--hide-scrollbars',
+                    f'--window-size={W},{H}', f'--screenshot={png_path}', 'file://' + page],
+                   check=True, capture_output=True)
+
+
 def main():
-    os.makedirs(OUT, exist_ok=True)
+    os.makedirs(os.path.join(OUT, 'share'), exist_ok=True)
     png_path = os.path.abspath(os.path.join(OUT, 'share.png'))
     with tempfile.TemporaryDirectory() as tmp:
         with open(os.path.join(tmp, 'share.svg'), 'w') as f:
             f.write(scene())
-        html = os.path.join(tmp, 'share.html')
-        with open(html, 'w') as f:
+        page = os.path.join(tmp, 'home.html')
+        with open(page, 'w') as f:
             f.write('<!DOCTYPE html><html><body style="margin:0;overflow:hidden">'
                     f'<img src="share.svg" width="{W}" height="{H}" style="display:block"></body></html>')
         subprocess.run([CHROME, '--headless', '--disable-gpu', '--hide-scrollbars',
-                        f'--window-size={W},{H}', f'--screenshot={png_path}', 'file://' + html],
+                        f'--window-size={W},{H}', f'--screenshot={png_path}', 'file://' + page],
                        check=True, capture_output=True)
-    print('wrote', png_path)
+        print('wrote', png_path)
+        sp = share_pages()
+        for t in sp.tiles():
+            out = os.path.abspath(os.path.join(OUT, sp.share_name(t['href'])))
+            shoot(scene(dict(t, color=COLOR_OF[t['colour']])), out, tmp)
+            print('wrote', out)
+
 
 if __name__ == '__main__':
     main()
