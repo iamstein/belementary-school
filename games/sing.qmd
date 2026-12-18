@@ -370,7 +370,8 @@ resources:
 - **Hold** is how many beats each note lasts when you sing it, from 1
   to 8. The last note always lasts at least 2. When the phrase plays for
   you to listen to, before you sing or on Hear it, it goes at one beat a
-  note and two for the last, so the listening stays short. Level 1 starts at 4 beats, levels 2, 3, 4
+  note and two for the last, so the listening stays short. Before you
+  sing, its last note rings on through the count until you start. Level 1 starts at 4 beats, levels 2, 3, 4
   and 7 at 2, and levels 5, 6 and 8 at 1. Longer notes are practice in
   holding a note steady.
 - **Clicks** sets when the clicks play: only the four that count in, or

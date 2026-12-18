@@ -973,7 +973,14 @@
       var end = S + timed.dur;
       /* On Listen, then sing, the phrase's last note stops a moment
          early, so the microphone does not hear it as the singer begins. */
-      if (intro === 'phrase') { mine.voices = mine.voices.concat(playPhrase(a, heard, T, echo ? 0.35 : 0)); }
+      /* The last note of the lead-in rings on until the singing starts,
+         so a short lead-in is still sounding through the count. */
+      if (intro === 'phrase') {
+        var rung = heard.notes.slice();
+        var last = rung[rung.length - 1];
+        rung[rung.length - 1] = { m: last.m, t0: last.t0, t1: Math.max(last.t1, S - T) };
+        mine.voices = mine.voices.concat(playPhrase(a, { notes: rung }, T, echo ? 0.35 : 0));
+      }
       if (intro === 'note') {
         mine.voices = mine.voices.concat(playPhrase(a, { notes: [{ m: timed.notes[0].m, t0: 0, t1: 4 * beat }] }, T));
       }
@@ -1087,7 +1094,7 @@
       head += game.at === PHRASES_PER_GAME - 1 ? ' The results are next.' : ' The next phrase is coming.';
       autoTimer = setTimeout(function () { autoTimer = 0; next(); }, AUTO_WAIT);
     } else if (res.heard >= 0.1) {
-      head += ' Press <b>Try again</b>, or <b>Next</b> to go on.';
+      head += star ? ' Press <b>Next</b> to go on.' : ' Press <b>Try again</b>, or <b>Next</b> to go on.';
     }
     say(head);
     drawView({ timed: timed, reads: res.reads, lag: res.lag, playhead: null, playing: -1, tol: settings.tol });

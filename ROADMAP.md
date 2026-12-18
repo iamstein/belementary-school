@@ -45,6 +45,11 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
+- **2026-12-18, Sing: the lead-in's last note rings through the count**,
+  at Andy's request: when the phrase played before singing is shorter
+  than the four-beat count (one or two notes), its last note now sounds
+  until just before the singing starts, instead of stopping after two
+  beats. A piano note still fades as a piano does; Hum holds steady.
 - **2026-12-18, Sing: Automatic only for gold, and Back**, at Andy's
   request: on Automatic the next phrase starts by itself only after a
   try of 90 points or more; below that the game waits for Try again or
