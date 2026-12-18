@@ -45,6 +45,10 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
+- **2026-12-18, Sing: range starts at G2 to E4**, at Andy's request, for
+  now. A range saved as the old start, C4 to C5, gives way to it. A
+  range of one's own is now remembered; it was not before, since the
+  saved range was checked before the range menus were filled in.
 - **2026-12-18, Sing: Hold, Lead-in, Next starts singing, one chart fewer**, at
   Andy's request: a Hold setting sets how many beats each note lasts (1,
   2, 3, 4, 6 or 8; the last note at least 2), and each level sets a

@@ -320,9 +320,9 @@ resources:
   - **Any notes** is a little tune that moves mostly by step, sometimes
     leaps, and ends on the key note.
 - **Range** is the lowest and highest note a phrase may use. It starts at
-  C~4~ (middle C) to C~5~, which suits most children. A grown-up with a
-  low voice might choose C~3~ to C~4~. On **Any octave** a low voice can
-  also sing the high phrases an octave down.
+  G~2~ to E~4~, which suits a low grown-up voice. A child might choose
+  C~4~ (middle C) to C~5~. On **Any octave** a voice can also sing a
+  phrase in another octave.
 - **Sing** sets the way to sing. **Listen, then sing** plays the phrase,
   counts in four clicks, and then you sing it back alone. **Sing along**
   plays the lead-in, counts in four clicks, and then plays the phrase

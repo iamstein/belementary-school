@@ -329,7 +329,7 @@
   ];
   var KIND_NAMES = { steps: 'Steps', arpeggio: 'Arpeggio', leaps: 'Leaps', tune: 'Any notes' };
 
-  var settings = { level: 1, kind: 'steps', notes: 1, low: 60, high: 72, mode: 'echo', sound: 'piano',
+  var settings = { level: 1, kind: 'steps', notes: 1, low: 43, high: 64, mode: 'echo', sound: 'piano',
     tempo: 70, hold: 4, intro: 'phrase', clicks: 'in', show: 'bars', tol: 50, octave: 'any' };
 
   /* The settings are kept on this device, and each saved one is used only
@@ -347,7 +347,11 @@
     if (option('sg-notes', saved.notes)) { settings.notes = Number(saved.notes); }
     if (option('sg-tempo', saved.tempo)) { settings.tempo = Number(saved.tempo); }
     if (option('sg-hold', saved.hold)) { settings.hold = Number(saved.hold); }
-    if (option('sg-low', saved.low) && option('sg-high', saved.high) && saved.high - saved.low >= 4) {
+    /* C4 to C5 was the range to start with until 2026-12-18; a range
+       saved as that gives way to the new one, G2 to E4. */
+    var oldDefault = saved.low === 60 && saved.high === 72;
+    var inRange = function (m) { return typeof m === 'number' && m >= 36 && m <= 84 && m === Math.round(m); };
+    if (!oldDefault && inRange(saved.low) && inRange(saved.high) && saved.high - saved.low >= 4) {
       settings.low = Number(saved.low);
       settings.high = Number(saved.high);
     }
