@@ -6,6 +6,7 @@ resources:
   - music-toys.js
   - voice-mic.js
   - pitch-slider.js
+  - scores.js
   - sounds/piano/**
 ---
 
@@ -307,6 +308,7 @@ resources:
 <script src="music-toys.js"></script>
 <script src="../tools/tuner.js"></script>
 <script src="voice-mic.js"></script>
+<script src="scores.js"></script>
 <script src="pitch-slider.js"></script>
 ```
 
@@ -408,3 +410,10 @@ recorded by Alexander Holm and licensed
 [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), as in
 [Piano](piano.qmd). A note between two recordings plays the nearest one a
 little faster or slower.
+
+## Keeping Scores
+
+Each finished game is kept in [My Scores](../scores.qmd), on this device,
+with charts of how each game has gone. Choose who is playing under the
+game, once there is more than one player. My Scores can also download
+the scores as a spreadsheet, or send them to a Google Sheet of your own.

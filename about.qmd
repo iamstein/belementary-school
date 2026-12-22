@@ -11,9 +11,12 @@ music concepts. The name is "bell" plus "elementary school."
 
 - No ads.
 - No account or sign-in.
-- No data collected. To remember your settings, saved songs and quiz
+- No data collected. To remember your settings, saved songs and
   scores for next time, the site keeps them in your browser's local
-  storage, on your device only. They are never sent anywhere.
+  storage, on your device only. They are never sent anywhere, unless you
+  set up a Google Sheet of your own on [My Scores](scores.qmd): then each
+  finished game goes from your device straight to your sheet, and the
+  site still never sees it.
 - The tuner uses the microphone only while its Listen button is on, and
   Sing, and Pitch Slider when answered by singing, from the first Sing
   button until the game ends or you leave the page. They work out the pitch inside the browser, and nothing is

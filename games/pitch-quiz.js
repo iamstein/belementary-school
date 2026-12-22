@@ -541,6 +541,41 @@
     if (list.length > MAX_SCORES) { list = list.slice(list.length - MAX_SCORES); }
     try { localStorage.setItem(SCORES, JSON.stringify(list)); } catch (e) { /* private mode */ }
   }
+  /* Scores for My Scores (games/scores.js): the stars out of the notes,
+     for every game, with the games kept here before it began copied over
+     once. */
+  function levelWords(notes, octaves) {
+    var level = levelOf(notes, octaves);
+    return level ? 'Level ' + level : 'Notes ' + sorted(notes).map(function (pc) { return NOTES[pc].name; }).join(' ');
+  }
+  function keepScore(stars, length) {
+    if (!window.Scores) { return; }
+    window.Scores.record({
+      game: 'Pitch Quiz', level: levelWords(settings.notes, settings.octaves),
+      score: stars, outOf: length, stars: formatStars(stars) + ' gold',
+      settings: window.Scores.describe(opts)
+    });
+  }
+  function moveOldScores() {
+    var MOVED = 'pitch-quiz-scores-moved';
+    try { if (!window.Scores || localStorage.getItem(MOVED)) { return; } } catch (e) { return; }
+    var old = loadScores().map(function (g) {
+      var parts = String(g.mix || '').split('|');
+      var nums = function (t) { return t ? t.split(',').map(Number) : []; };
+      var row = window.Scores.makeRow({
+        player: '', game: 'Pitch Quiz', level: levelWords(nums(parts[0]), nums(parts[1])),
+        score: g.stars, outOf: g.of, stars: formatStars(g.stars) + ' gold',
+        settings: (HEAR_C_WORDS[g.hearC] || '') + (g.instrument ? '; Sound: ' + g.instrument : '') +
+          (g.clear === 'on' ? '; Clear the ear: on' : ''),
+        details: 'Kept by Pitch Quiz before My Scores began'
+      }, new Date(g.at));
+      row.id = 'pq-' + g.at;
+      return row;
+    });
+    window.Scores.add(old);
+    try { localStorage.setItem(MOVED, '1'); } catch (e) { /* private mode */ }
+  }
+
   var state;
   var PRAISE = ['Yes!', 'Nice!', 'You got it!', 'Great!', 'Right!', 'Super!'];
 
@@ -652,6 +687,7 @@
       done: false,
       heard: false     // the note has rung at least once
     };
+    if (window.Scores) { window.Scores.started(); }
     drawBells();
     say('Press Listen to hear a note, then pick its bell.');
     draw();
@@ -889,6 +925,7 @@
         state.done = true;
         var t = total();
         saveScore(t, state.game.length);
+        keepScore(t, state.game.length);
         drawHistory();
         say('You got ' + formatStars(t) + ' star' + (t === 1 ? '' : 's') + ' out of ' +
             state.game.length + '. Press New game to play again.');
@@ -999,4 +1036,8 @@
 
   drawSettings();
   newGame();
+  if (window.Scores) {
+    moveOldScores();
+    window.Scores.bar(root);
+  }
 })();

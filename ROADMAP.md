@@ -45,6 +45,22 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
+- **2026-12-22, My Scores**, at Andy's request: a record of scores across
+  the games, without the site holding anyone's data. `games/scores.js`
+  keeps a row for each finished game in the browser on the device (date,
+  player, game, level, score, stars, the game's settings in words), with
+  a "Playing as" choice and a link under each game that keeps scores.
+  The My Scores page (`scores.qmd`, in the navbar) has the players,
+  a chart for each game and a table, a CSV download and restore, and an
+  optional Google Sheet of the family's own: a short Apps Script they
+  paste into their sheet and deploy as a web app, whose link and secret
+  word are kept on each device and never in the site. A setup link
+  (scores.html#sheet=…&key=…) sets up another device, after asking;
+  only script.google.com links are accepted. Sing, Pitch Slider and
+  Pitch Quiz keep scores so far; Pitch Quiz's own earlier history was
+  copied in. Decided against: accounts or a server of the site's own
+  (passwords, privacy, and children's data), and a spreadsheet in git
+  (a GitHub token in the browser).
 - **2026-12-18, a link preview for every page**, at Andy's request: a
   link to Sing on Facebook showed the home page's picture. Every page
   with a home-page tile now has its own picture, drawn by
@@ -1243,7 +1259,11 @@ data.
 - **Sing, next.** Minor
   keys and minor arpeggios; phrases with rhythms other than one beat a
   note; solfège names (do, re, mi) on the bars; songs from Read and Play
-  to sing; stats kept across games on the device.
+  to sing.
+- **My Scores, next.** Keep scores from the other games with a score
+  (Note, Rhythm, Interval and Chord Quiz, Read and Play); read the
+  Google Sheet back so My Scores can chart a player's games from every
+  device; check the sheet's script with a real Google account.
 - **A hundred songs for Read and Play.** No ready-made collection of
   children's song melodies exists. The candidates: PDMX (about 250,000
   public-domain MusicXML scores from MuseScore, children's songs among them,

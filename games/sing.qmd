@@ -6,6 +6,7 @@ resources:
   - music-toys.js
   - voice-mic.js
   - sing.js
+  - scores.js
   - sounds/piano/**
   - sounds/flute/**
 ---
@@ -337,6 +338,7 @@ resources:
 <script src="music-toys.js"></script>
 <script src="../tools/tuner.js"></script>
 <script src="voice-mic.js"></script>
+<script src="scores.js"></script>
 <script src="sing.js"></script>
 ```
 
@@ -452,6 +454,13 @@ A game is 10 phrases:
 - At the end, the game counts the gold, silver and bronze stars.
 
 On a computer, S presses Sing, H presses Hear it, and Enter presses Next.
+
+## Keeping Scores
+
+Each finished game is kept in [My Scores](../scores.qmd), on this device,
+with charts of how each game has gone. Choose who is playing under the
+game, once there is more than one player. My Scores can also download
+the scores as a spreadsheet, or send them to a Google Sheet of your own.
 
 ## What the Numbers Mean
 

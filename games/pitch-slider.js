@@ -293,7 +293,24 @@
     stopListening();
     hush();
     state = { at: 0, marks: [], done: false, last: null };
+    if (window.Scores) { window.Scores.started(); }
     newRound();
+  }
+
+  /* The game's score for My Scores (games/scores.js): its stars of any
+     kind, out of the notes in a game. */
+  var STEP_WORDS = { half: 'half steps', quarter: 'quarter steps', smooth: 'smooth' };
+  function keepScore(got) {
+    if (!window.Scores) { return; }
+    var kinds = STAR_KINDS.map(function (k) {
+      return state.marks.filter(function (m) { return m === k.m; }).length + ' ' + k.name;
+    }).join(', ');
+    window.Scores.record({
+      game: 'Pitch Slider',
+      level: (singing() ? 'Sing' : 'Slide') + ', ' + STEP_WORDS[settings.steps],
+      score: got, outOf: NOTES_PER_GAME, stars: kinds,
+      settings: window.Scores.describe(opts)
+    });
   }
 
   /* The first note of a game is C4, middle C, whenever the Note lists
@@ -553,6 +570,7 @@
       state.done = true;
       window.VoiceMic.close();
       var got = starCount(state.marks);
+      keepScore(got);
       say('You got ' + got + ' star' + (got === 1 ? '' : 's') + '. Press New game to play again.');
       draw();
       return;
@@ -641,4 +659,5 @@
 
   drawSettings();
   newGame();
+  if (window.Scores) { window.Scores.bar(root); }
 })();

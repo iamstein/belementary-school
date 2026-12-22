@@ -1,0 +1,396 @@
+/* The My Scores page (scores.qmd): who is playing, a chart and a table of
+   the games played, a spreadsheet file to download or restore, and the
+   link to a Google Sheet. The scores themselves are kept by
+   games/scores.js. */
+(function () {
+  'use strict';
+  var S = window.Scores;
+  var page = document.querySelector('.sc') && document.body;
+  if (!S || !page) { return; }
+
+  var q = function (sel) { return page.querySelector(sel); };
+  function esc(t) {
+    return String(t === null || t === undefined ? '' : t).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+
+  /* ---------- Who is playing ---------- */
+
+  function drawPlayers() {
+    var p = S.players();
+    var html = '<button type="button" class="sc-pick" data-name="" aria-pressed="' + (p.current === '') + '">No name</button>';
+    p.list.forEach(function (n) {
+      html += '<span class="sc-player"><button type="button" class="sc-pick" data-name="' + esc(n) +
+        '" aria-pressed="' + (p.current === n) + '">' + esc(n) + '</button>' +
+        '<button type="button" class="sc-remove" data-name="' + esc(n) + '" aria-label="Take ' + esc(n) +
+        ' off the list">×</button></span>';
+    });
+    q('.sc-players').innerHTML = html;
+  }
+
+  q('.sc-players').addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b) { return; }
+    var p = S.players(), n = b.dataset.name;
+    if (b.classList.contains('sc-pick')) {
+      p.current = n;
+    } else if (b.classList.contains('sc-remove')) {
+      if (!confirm('Take ' + n + ' off the list? Their scores stay.')) { return; }
+      p.list = p.list.filter(function (x) { return x !== n; });
+      if (p.current === n) { p.current = ''; }
+    }
+    S.savePlayers(p);
+    drawPlayers();
+    drawFilters();
+  });
+
+  q('.sc-add').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var input = q('.sc-add input'), n = input.value.replace(/\s+/g, ' ').trim().slice(0, 30);
+    if (!n) { return; }
+    var p = S.players();
+    if (p.list.indexOf(n) < 0) { p.list.push(n); }
+    p.current = n;
+    S.savePlayers(p);
+    input.value = '';
+    drawPlayers();
+    drawFilters();
+  });
+
+  /* ---------- The games played ---------- */
+
+  var showAll = false;
+
+  function filtered() {
+    var who = q('.sc-who').value, game = q('.sc-game').value;
+    return S.rows().filter(function (r) {
+      return (who === '*' || r.player === who) && (game === '*' || r.game === game);
+    });
+  }
+
+  function drawFilters() {
+    var all = S.rows(), who = q('.sc-who'), game = q('.sc-game');
+    var wasWho = who.value || '*', wasGame = game.value || '*';
+    var names = S.players().list.slice();
+    all.forEach(function (r) { if (r.player && names.indexOf(r.player) < 0) { names.push(r.player); } });
+    who.innerHTML = '<option value="*">Everyone</option><option value="">No name</option>' +
+      names.map(function (n) { return '<option value="' + esc(n) + '">' + esc(n) + '</option>'; }).join('');
+    var games = [];
+    all.forEach(function (r) { if (games.indexOf(r.game) < 0) { games.push(r.game); } });
+    games.sort();
+    game.innerHTML = '<option value="*">All games</option>' +
+      games.map(function (g) { return '<option value="' + esc(g) + '">' + esc(g) + '</option>'; }).join('');
+    who.value = [].some.call(who.options, function (o) { return o.value === wasWho; }) ? wasWho : '*';
+    game.value = [].some.call(game.options, function (o) { return o.value === wasGame; }) ? wasGame : '*';
+    drawGames();
+  }
+
+  page.addEventListener('change', function (e) {
+    if (e.target.classList.contains('sc-who') || e.target.classList.contains('sc-game')) { drawGames(); }
+  });
+
+  var CHART_GAMES = 60;   // the most games one chart shows
+  var LINE = '#2b7fc4';
+
+  /* One small chart for each game: the percent of each game played, in
+     the order played, from 0 to 100. */
+  function chart(list) {
+    var shown = list.slice(-CHART_GAMES);
+    var W = 400, H = 150, L = 38, R = 10, T = 10, B = 24;
+    var x = function (i) { return shown.length < 2 ? (L + W - R) / 2 : L + i * (W - L - R) / (shown.length - 1); };
+    var y = function (p) { return T + (100 - p) * (H - T - B) / 100; };
+    var svg = '<svg class="sc-chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Percent for each game, in the order played">';
+    [0, 50, 100].forEach(function (p) {
+      svg += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(p) + '" y2="' + y(p) + '" class="sc-grid"/>' +
+        '<text x="' + (L - 8) + '" y="' + (y(p) + 4) + '" text-anchor="end" class="sc-axis">' + p + '%</text>';
+    });
+    var pts = shown.map(function (r, i) { return { r: r, x: x(i), y: y(Number(r.percent) || 0) }; });
+    if (pts.length > 1) {
+      svg += '<polyline fill="none" stroke="' + LINE + '" stroke-width="2" stroke-linejoin="round" points="' +
+        pts.map(function (p) { return p.x.toFixed(1) + ',' + p.y.toFixed(1); }).join(' ') + '"/>';
+    }
+    pts.forEach(function (p, i) {
+      svg += '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="4" fill="' + LINE +
+        '" stroke="#fff" stroke-width="2"/>' +
+        '<circle class="sc-hit" data-i="' + i + '" cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="12" fill="transparent"/>';
+    });
+    if (shown.length) {
+      svg += '<text x="' + L + '" y="' + (H - 6) + '" class="sc-axis">' + esc(shown[0].date.slice(0, 10)) + '</text>';
+      if (shown.length > 1) {
+        svg += '<text x="' + (W - R) + '" y="' + (H - 6) + '" text-anchor="end" class="sc-axis">' +
+          esc(shown[shown.length - 1].date.slice(0, 10)) + '</text>';
+      }
+    }
+    return { svg: svg + '</svg>', rows: shown };
+  }
+
+  function average(list) {
+    var v = list.map(function (r) { return Number(r.percent); }).filter(function (n) { return !isNaN(n); });
+    return v.length ? Math.round(v.reduce(function (a, n) { return a + n; }, 0) / v.length) : null;
+  }
+
+  var charted = [];   // the rows behind each chart, for the tooltips
+
+  function drawGames() {
+    var list = filtered();
+    var byGame = {};
+    list.forEach(function (r) { (byGame[r.game] = byGame[r.game] || []).push(r); });
+    var names = Object.keys(byGame).sort();
+    charted = [];
+    var html = '';
+    names.forEach(function (g, k) {
+      var rows = byGame[g];
+      var best = Math.max.apply(null, rows.map(function (r) { return Number(r.percent) || 0; }));
+      var last = average(rows.slice(-5));
+      var c = chart(rows);
+      charted.push(c.rows);
+      html += '<div class="sc-card" data-k="' + k + '"><h3>' + esc(g) + '</h3>' +
+        '<p class="sc-stat">' + rows.length + ' game' + (rows.length === 1 ? '' : 's') + ' · best ' + best + '%' +
+        (rows.length > 1 ? ' · last ' + Math.min(5, rows.length) + ' average ' + last + '%' : '') +
+        (rows.length > CHART_GAMES ? ' · the chart shows the last ' + CHART_GAMES : '') + '</p>' + c.svg + '</div>';
+    });
+    q('.sc-charts').innerHTML = html ||
+      '<p class="sc-empty">No games yet' + (S.rows().length ? ' for this choice' : '') +
+      '. Finish a game of Sing, Pitch Slider or Pitch Quiz and it will show here.</p>';
+    drawTable(list);
+  }
+
+  function drawTable(list) {
+    var newest = list.slice().reverse();
+    var shown = showAll ? newest : newest.slice(0, 30);
+    if (!newest.length) { q('.sc-table').innerHTML = ''; return; }
+    q('.sc-table').innerHTML = '<div class="sc-table-wrap"><table><thead><tr><th>Date</th><th>Player</th><th>Game</th>' +
+      '<th>Level</th><th>Score</th><th>Stars</th></tr></thead><tbody>' +
+      shown.map(function (r) {
+        return '<tr title="' + esc(r.settings) + '"><td>' + esc(r.date) + '</td><td>' + esc(r.player || '–') + '</td><td>' +
+          esc(r.game) + '</td><td>' + esc(r.level) + '</td><td>' + esc(r.score) + (r.outOf ? ' of ' + esc(r.outOf) : '') +
+          '</td><td>' + esc(r.stars) + '</td></tr>';
+      }).join('') + '</tbody></table></div>' +
+      (newest.length > 30 ? '<button type="button" class="sc-more">' +
+        (showAll ? 'Show the newest 30' : 'Show all ' + newest.length) + '</button>' : '');
+  }
+
+  page.addEventListener('click', function (e) {
+    if (e.target.classList.contains('sc-more')) { showAll = !showAll; drawGames(); }
+  });
+
+  /* The tooltip of a point on a chart, on hover or on a tap. */
+  var tip = q('.sc-tip');
+  function showTip(hit) {
+    var card = hit.closest('.sc-card');
+    var r = charted[Number(card.dataset.k)][Number(hit.dataset.i)];
+    tip.innerHTML = '<b>' + esc(r.date) + '</b><br>' + (r.player ? esc(r.player) + ' · ' : '') +
+      (r.level ? esc(r.level) + ' · ' : '') + esc(r.score) + (r.outOf ? ' of ' + esc(r.outOf) : '') +
+      ' (' + esc(r.percent) + '%)' + (r.stars ? '<br>' + esc(r.stars) : '');
+    tip.hidden = false;
+    var at = hit.getBoundingClientRect();
+    var left = at.left + at.width / 2 - tip.offsetWidth / 2;
+    tip.style.left = Math.max(4, Math.min(window.innerWidth - tip.offsetWidth - 4, left)) + 'px';
+    tip.style.top = Math.max(4, at.top - tip.offsetHeight - 6) + 'px';
+  }
+  page.addEventListener('pointerover', function (e) {
+    if (e.target.classList && e.target.classList.contains('sc-hit')) { showTip(e.target); }
+  });
+  page.addEventListener('pointerdown', function (e) {
+    if (e.target.classList && e.target.classList.contains('sc-hit')) { showTip(e.target); }
+    else { tip.hidden = true; }
+  });
+  window.addEventListener('scroll', function () { tip.hidden = true; }, { passive: true });
+  page.addEventListener('pointerout', function (e) {
+    if (e.target.classList && e.target.classList.contains('sc-hit') && e.pointerType === 'mouse') { tip.hidden = true; }
+  });
+
+  /* ---------- A spreadsheet file ---------- */
+
+  var HEADS = ['Date', 'Player', 'Game', 'Level', 'Score', 'Out of', 'Percent', 'Stars', 'Settings', 'Details', 'Id'];
+
+  function csvCell(v) {
+    v = v === null || v === undefined ? '' : String(v);
+    if (/^[=+\-@]/.test(v)) { v = "'" + v; }
+    return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+  }
+
+  function csv() {
+    return '\ufeff' + [HEADS].concat(S.rows().map(function (r) {
+      return S.COLUMNS.map(function (c) { return r[c]; });
+    })).map(function (line) { return line.map(csvCell).join(','); }).join('\r\n') + '\r\n';
+  }
+
+  /* A CSV file's lines as lists of cells, quotes and all. */
+  function parseCsv(text) {
+    text = text.replace(/^\ufeff/, '');
+    var out = [], row = [], cell = '', quoted = false;
+    for (var i = 0; i < text.length; i++) {
+      var ch = text[i];
+      if (quoted) {
+        if (ch === '"' && text[i + 1] === '"') { cell += '"'; i++; }
+        else if (ch === '"') { quoted = false; }
+        else { cell += ch; }
+      } else if (ch === '"') { quoted = true; }
+      else if (ch === ',') { row.push(cell); cell = ''; }
+      else if (ch === '\n' || ch === '\r') {
+        if (ch === '\r' && text[i + 1] === '\n') { i++; }
+        row.push(cell); out.push(row); row = []; cell = '';
+      } else { cell += ch; }
+    }
+    if (cell || row.length) { row.push(cell); out.push(row); }
+    return out;
+  }
+
+  function say(sel, text) { q(sel).textContent = text; }
+
+  q('.sc-download').addEventListener('click', function () {
+    var blob = new Blob([csv()], { type: 'text/csv;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'belementary-scores-' + S.makeRow({}).date.slice(0, 10) + '.csv';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
+    try { localStorage.setItem('scores-copied-1', String(Date.now())); } catch (e) { /* private mode */ }
+    drawCopyNote();
+  });
+
+  q('.sc-restore').addEventListener('click', function () { q('.sc-file').click(); });
+  q('.sc-file').addEventListener('change', function (e) {
+    var f = e.target.files[0];
+    e.target.value = '';
+    if (!f) { return; }
+    f.text().then(function (text) {
+      var lines = parseCsv(text);
+      var heads = (lines.shift() || []).map(function (h) { return h.trim(); });
+      var at = HEADS.map(function (h) { return heads.indexOf(h); });
+      if (at[0] < 0 || at[2] < 0) { say('.sc-copy-say', 'That file is not a My Scores spreadsheet.'); return; }
+      var rows = lines.filter(function (l) { return l.length > 1; }).map(function (l) {
+        var r = {};
+        S.COLUMNS.forEach(function (c, i) {
+          var v = at[i] < 0 ? '' : (l[at[i]] || '');
+          if (/^'[=+\-@]/.test(v)) { v = v.slice(1); }
+          r[c] = c === 'score' || c === 'outOf' || c === 'percent' ? (v === '' ? '' : Number(v)) : v;
+        });
+        if (!r.id) { r.id = S.newId(); }
+        return r;
+      });
+      var n = S.add(rows);
+      say('.sc-copy-say', n + ' game' + (n === 1 ? '' : 's') + ' added from the file' +
+        (rows.length > n ? ', and ' + (rows.length - n) + ' that were here already left as they were.' : '.'));
+      drawFilters();
+    });
+  });
+
+  q('.sc-delete').addEventListener('click', function () {
+    var n = S.rows().length;
+    if (!n || !confirm('Delete all ' + n + ' scores on this device? Download a copy first if you want to keep them.')) { return; }
+    S.saveRows([]);
+    say('.sc-copy-say', 'The scores on this device are deleted.');
+    drawFilters();
+  });
+
+  function drawCopyNote() {
+    var at = Number(localStorage.getItem('scores-copied-1')) || 0, n = S.rows().length;
+    var text = '';
+    if (n && !at) { text = 'No copy has been downloaded on this device yet.'; }
+    else if (n && Date.now() - at > 30 * 864e5) { text = 'The last copy was downloaded more than a month ago.'; }
+    say('.sc-copy-note', text);
+  }
+
+  /* ---------- The Google Sheet ---------- */
+
+  function drawSheet() {
+    var s = S.sheet();
+    q('.sc-url').value = s ? s.url : '';
+    q('.sc-key').value = s ? s.key : '';
+    q('.sc-sheet-on').hidden = !s;
+    var n = S.unsent();
+    say('.sc-sheet-state', s
+      ? 'This device sends each finished game to your Google Sheet.' + (n ? ' ' + n + ' waiting to go.' : '')
+      : 'This device keeps its scores to itself. No Google Sheet is set up here.');
+    q('.sc-invite-link').value = s ? Scores.HOME + 'scores.html#sheet=' + encodeURIComponent(s.url) +
+      '&key=' + encodeURIComponent(s.key) : '';
+  }
+
+  function result(answer) {
+    if (!answer) { return 'No Google Sheet is set up.'; }
+    if (answer.ok === false) {
+      return answer.error === 'wrong secret word'
+        ? 'The sheet turned it away: the secret word here is not the one in the script.'
+        : 'The sheet turned it away: ' + answer.error;
+    }
+    if (answer.ok) { return 'Done. The sheet added ' + answer.added + ' line' + (answer.added === 1 ? '' : 's') + '.'; }
+    return 'Sent. Look in the sheet: the browser could not read its answer.';
+  }
+
+  q('.sc-sheet-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var url = q('.sc-url').value.trim(), key = q('.sc-key').value.trim();
+    if (!S.setSheet(url, key)) {
+      say('.sc-sheet-say', 'That is not the link of a Google Apps Script web app. It starts with ' +
+        'https://script.google.com/macros/s/ and ends with /exec.');
+      return;
+    }
+    say('.sc-sheet-say', key === '' || key === 'change-me'
+      ? 'Saved, but choose a secret word of your own, in the script and here.'
+      : 'Saved. Press Send a test line to check it.');
+    drawSheet();
+  });
+
+  q('.sc-test').addEventListener('click', function () {
+    say('.sc-sheet-say', 'Sending…');
+    S.sendTest().then(function (a) { say('.sc-sheet-say', result(a)); },
+      function () { say('.sc-sheet-say', 'It could not be sent. Check the link, and that this device is online.'); });
+  });
+
+  q('.sc-send-all').addEventListener('click', function () {
+    var n = S.rows().length;
+    if (!n) { say('.sc-sheet-say', 'There are no games on this device to send.'); return; }
+    say('.sc-sheet-say', 'Sending ' + n + ' game' + (n === 1 ? '' : 's') + '…');
+    S.send(true).then(function (a) { say('.sc-sheet-say', result(a)); drawSheet(); },
+      function () { say('.sc-sheet-say', 'They could not be sent. Check that this device is online.'); });
+  });
+
+  q('.sc-stop').addEventListener('click', function () {
+    if (!confirm('Stop sending scores from this device to the Google Sheet? The sheet keeps what it has.')) { return; }
+    S.setSheet(null);
+    var rows = S.rows();
+    rows.forEach(function (r) { delete r.sent; });
+    S.saveRows(rows);
+    say('.sc-sheet-say', 'This device no longer sends scores.');
+    drawSheet();
+  });
+
+  q('.sc-copy-link').addEventListener('click', function () {
+    var input = q('.sc-invite-link');
+    input.select();
+    var done = function () { say('.sc-sheet-say', 'The setup link is copied. Send it only to people you trust with the sheet.'); };
+    if (navigator.clipboard) { navigator.clipboard.writeText(input.value).then(done, function () {}); }
+    else { try { document.execCommand('copy'); done(); } catch (e) { /* select it by hand */ } }
+  });
+
+  /* A setup link, scores.html#sheet=…&key=…, offers to send this device's
+     scores to that sheet. The link stays out of the address afterwards. */
+  (function () {
+    var m = location.hash.match(/^#sheet=([^&]+)&key=(.*)$/);
+    if (!m) { return; }
+    history.replaceState(null, '', location.pathname + location.search);
+    var url = decodeURIComponent(m[1]), key = decodeURIComponent(m[2]);
+    if (!S.SCRIPT_URL.test(url)) { return; }
+    var box = q('.sc-invite');
+    box.hidden = false;
+    box.querySelector('.sc-invite-yes').addEventListener('click', function () {
+      S.setSheet(url, key);
+      box.hidden = true;
+      say('.sc-sheet-say', 'This device now sends each finished game to the Google Sheet.');
+      drawSheet();
+      var sec = document.querySelector('.sc-sheet-section');
+      if (sec) { sec.scrollIntoView({ block: 'start' }); }
+    });
+    box.querySelector('.sc-invite-no').addEventListener('click', function () { box.hidden = true; });
+  })();
+
+  drawPlayers();
+  drawFilters();
+  drawCopyNote();
+  drawSheet();
+})();

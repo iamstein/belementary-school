@@ -743,6 +743,7 @@
   function newGame() {
     stopRun();
     game = { at: 0, phrases: [], marks: [], done: false };
+    if (window.Scores) { window.Scores.started(); }
     el.result.hidden = true;
     el.result.innerHTML = '';
     newPhrase();
@@ -1146,10 +1147,11 @@
       return;
     }
     var phrasePoints = sung.map(function (p) { return p.best.points; });
+    var meanPoints = Math.round(phrasePoints.reduce(function (a, x) { return a + x; }, 0) / phrasePoints.length);
+    keepScore(meanPoints, sung.length, av, STARS.map(function (k) { return count(k.kind) + ' ' + k.name; }).join(', '));
     html += '<ul class="sg-totals">' +
       '<li>Stars: ' + kinds + ', and ' + (PHRASES_PER_GAME - stars) + ' with none</li>' +
-      '<li><b>' + Math.round(phrasePoints.reduce(function (a, x) { return a + x; }, 0) / phrasePoints.length) +
-      '</b> points a phrase on average</li>' +
+      '<li><b>' + meanPoints + '</b> points a phrase on average</li>' +
       '<li>Notes reached: <b>' + Math.round(100 * av.reached) + '%</b>' +
       (av.reach !== null ? ', in <b>' + av.reach.toFixed(2) + ' s</b> on average' : '') + '</li>' +
       '<li>Once there, <b>' + centsWords(av.mean) + '</b> on average, and <b>' +
@@ -1170,6 +1172,22 @@
     html += '</div><p class="sg-hint">Tap a phrase to see its graph and its notes again.</p><div class="sg-replay"></div>';
     el.result.innerHTML = html;
     el.result.hidden = false;
+  }
+
+  /* The game's score for My Scores (games/scores.js): its points a
+     phrase on average, out of 100, once a game. */
+  function keepScore(points, sung, av, stars) {
+    if (!window.Scores || game.kept) { return; }
+    game.kept = true;
+    window.Scores.record({
+      game: 'Sing',
+      level: settings.level ? 'Level ' + settings.level
+        : KIND_NAMES[settings.kind] + ', ' + settings.notes + ' note' + (settings.notes === 1 ? '' : 's'),
+      score: points, outOf: 100, stars: stars,
+      details: sung + ' of ' + PHRASES_PER_GAME + ' phrases sung; notes reached ' + Math.round(100 * av.reached) +
+        '%; average pitch: ' + centsWords(av.mean) + (av.wobble !== null ? '; wobble ±' + Math.round(av.wobble) + ' cents' : ''),
+      settings: window.Scores.describe(opts)
+    });
   }
 
   function replay(i) {
@@ -1413,4 +1431,5 @@
   drawSettings();
   drawGauge();
   newGame();
+  if (window.Scores) { window.Scores.bar(root); }
 })();

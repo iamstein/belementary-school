@@ -102,6 +102,8 @@ website:
           - href: curiosities/chaos-variations.qmd
             text: Chaos Variations
     right:
+      - href: scores.qmd
+        text: My Scores
       - href: explore.qmd
         text: More
       - href: about.qmd

@@ -4,6 +4,7 @@ toc: false
 resources:
   - phone-audio.js
   - pitch-quiz.js
+  - scores.js
   - sounds/**
 ---
 
@@ -300,6 +301,7 @@ resources:
   <p class="pq-range"></p>
 </div>
 <script src="phone-audio.js"></script>
+<script src="scores.js"></script>
 <script src="pitch-quiz.js"></script>
 ```
 
@@ -392,6 +394,13 @@ computer, to see when it was played and with which Hear C setting and
 instrument. The scores are kept in this browser on this device and are sent
 nowhere, so a phone and a computer each keep their own; clearing the
 browser's data for this site clears them.
+
+## Keeping Scores
+
+Each finished game is kept in [My Scores](../scores.qmd), on this device,
+with charts of how each game has gone. Choose who is playing under the
+game, once there is more than one player. My Scores can also download
+the scores as a spreadsheet, or send them to a Google Sheet of your own.
 
 ## Sounds
 

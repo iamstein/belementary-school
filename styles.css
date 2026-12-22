@@ -68,3 +68,9 @@
 /* Past violet the rainbow turns back toward red through pink, so the
    tiles on the home page run in rainbow order from first to last. */
 .home-tiles a.tile-pink   { --gb: #d6407f; --gb-tint: #fce4ee; }
+
+/* "Playing as" and the link to My Scores, under a game that keeps scores
+   (games/scores.js). */
+.scores-bar { text-align: center; font-size: 0.9rem; color: #4b5563; margin: 0.6rem 0 0; }
+.scores-bar select { font: inherit; padding: 0.15rem 0.3rem; border-radius: 0.4rem; border: 1px solid #b9c6d8; }
+.scores-tick { color: #15803d; }

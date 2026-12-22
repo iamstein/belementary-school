@@ -1,0 +1,254 @@
+---
+title: "My Scores"
+toc: false
+resources:
+  - games/scores.js
+  - games/scores-page.js
+---
+
+::: {.back-link}
+[← Belementary School](index.qmd)
+:::
+
+```{=html}
+<style>
+.sc { --sc-accent: #2b7fc4; --sc-ink: #1b2a40; }
+.sc button, .sc input, .sc select { font: inherit; }
+.sc button {
+  min-height: 2.6rem; padding: 0 0.9rem; border: 2px solid var(--sc-accent); border-radius: 0.6rem;
+  background: #fff; color: var(--sc-ink); cursor: pointer;
+}
+.sc button[aria-pressed="true"] { background: var(--sc-accent); color: #fff; }
+.sc [hidden] { display: none !important; }
+.sc input[type="text"], .sc input[type="url"], .sc select {
+  min-height: 2.6rem; padding: 0 0.6rem; border: 2px solid #b9c6d8; border-radius: 0.6rem; background: #fff;
+}
+.sc-row { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; margin: 0.4rem 0; }
+.sc-players { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.sc-player { display: inline-flex; }
+.sc-player .sc-pick { border-radius: 0.6rem 0 0 0.6rem; }
+.sc .sc-remove { min-width: 2.4rem; padding: 0; border-left: none; border-radius: 0 0.6rem 0.6rem 0; color: #6b7280; }
+.sc-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); gap: 0.8rem; }
+.sc-card { border: 1px solid #dde3ec; border-radius: 0.8rem; padding: 0.6rem 0.8rem 0.3rem; background: #fff; }
+.sc-card h3 { font-size: 1.1rem; margin: 0; }
+.sc-stat { font-size: 0.85rem; color: #4b5563; margin: 0.15rem 0 0.2rem; }
+.sc-chart { width: 100%; height: auto; display: block; }
+.sc-grid { stroke: #e5e7eb; stroke-width: 1; }
+.sc-axis { font-size: 12px; fill: #6b7280; }
+.sc-hit { cursor: pointer; }
+.sc-tip {
+  position: fixed; z-index: 1100; pointer-events: none; background: #1b2a40; color: #fff;
+  font-size: 0.85rem; line-height: 1.35; padding: 0.4rem 0.6rem; border-radius: 0.5rem; max-width: 16rem;
+}
+.sc-empty { color: #4b5563; }
+.sc-table-wrap { overflow-x: auto; margin-top: 0.8rem; }
+.sc table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.sc th, .sc td { padding: 0.3rem 0.5rem; border-bottom: 1px solid #e5e7eb; text-align: left; white-space: nowrap; }
+.sc th { font-size: 0.8rem; color: #4b5563; }
+.sc .sc-more { margin-top: 0.5rem; }
+.sc-say { min-height: 1.4rem; color: #1b2a40; }
+.sc-note { color: #92400e; min-height: 1.2rem; }
+.sc .sc-url { flex: 1 1 22rem; }
+.sc .sc-key { flex: 0 1 12rem; }
+.sc .sc-invite-link { flex: 1 1 22rem; color: #4b5563; }
+.sc-invite { border: 2px solid #e8741c; background: #fff7ed; border-radius: 0.8rem; padding: 0.6rem 0.9rem; }
+</style>
+<div class="sc">
+  <div class="sc-invite" hidden>
+    <p>This link sets this device to send its scores, with the players' names, to a Google
+    Sheet. Say yes only if it came from someone you know and trust with them.</p>
+    <div class="sc-row">
+      <button type="button" class="sc-invite-yes">Yes, send scores there</button>
+      <button type="button" class="sc-invite-no">No</button>
+    </div>
+  </div>
+  <div class="sc-tip" hidden></div>
+</div>
+```
+
+## Who Is Playing
+
+```{=html}
+<div class="sc">
+  <div class="sc-players" aria-label="Who is playing"></div>
+  <form class="sc-add sc-row">
+    <input type="text" maxlength="30" placeholder="A name or nickname" aria-label="A new player's name">
+    <button type="submit">Add a player</button>
+  </form>
+</div>
+```
+
+Choose who is playing before a game, here or under the game itself, and
+the game's score is kept under that name. The names stay on this device,
+or go to your own Google Sheet if you set one up below. A nickname works
+as well as a name.
+
+## Games Played
+
+```{=html}
+<div class="sc">
+  <div class="sc-row">
+    <select class="sc-who" aria-label="Player"></select>
+    <select class="sc-game" aria-label="Game"></select>
+  </div>
+  <div class="sc-charts sc-cards"></div>
+  <div class="sc-table"></div>
+</div>
+```
+
+Each chart shows one game: a point for each game played, in order, at
+its score as a percent. Touch a point for its date, level and stars.
+Sing, Pitch Slider and Pitch Quiz keep scores here so far.
+
+## Keep a Copy
+
+```{=html}
+<div class="sc">
+  <div class="sc-row">
+    <button type="button" class="sc-download">Download a spreadsheet</button>
+    <button type="button" class="sc-restore">Restore from a file</button>
+    <button type="button" class="sc-delete">Delete all scores</button>
+    <input type="file" class="sc-file" accept=".csv,text/csv" hidden>
+  </div>
+  <p class="sc-say sc-copy-say" aria-live="polite"></p>
+  <p class="sc-note sc-copy-note"></p>
+</div>
+```
+
+The scores are kept in this browser, on this device only. Nothing is sent
+anywhere unless you set up a Google Sheet below.
+
+- **Download a spreadsheet** saves every score as a CSV file, which opens
+  in Excel, Numbers or Google Sheets. Keep it wherever you like.
+- **Restore from a file** adds the scores from a downloaded file, to move
+  them to a new device or bring them back. A score that is here already is
+  not added twice.
+- A browser can lose what it keeps: clearing its history or website data
+  deletes the scores, and Safari on an iPhone or iPad deletes them after
+  seven days without a visit to the site. A site added to the Home Screen
+  (in Safari, the Share button, then **Add to Home Screen**) is exempt, so
+  open it from there. Download a copy now and then.
+
+## Send Scores to a Google Sheet {.sc-sheet-section}
+
+```{=html}
+<div class="sc">
+  <p class="sc-sheet-state"></p>
+  <form class="sc-sheet-form">
+    <div class="sc-row">
+      <input type="url" class="sc-url" placeholder="https://script.google.com/macros/s/…/exec" aria-label="Web app link">
+      <input type="text" class="sc-key" placeholder="Secret word" aria-label="Secret word" autocomplete="off">
+      <button type="submit">Save</button>
+    </div>
+  </form>
+  <div class="sc-row">
+    <button type="button" class="sc-test">Send a test line</button>
+    <span class="sc-sheet-on sc-row">
+      <button type="button" class="sc-send-all">Send every saved game</button>
+      <button type="button" class="sc-stop">Stop sending</button>
+    </span>
+  </div>
+  <div class="sc-sheet-on">
+    <p>To set up another device, send this link to it and open it there:</p>
+    <div class="sc-row">
+      <input type="text" class="sc-invite-link" readonly aria-label="Setup link for another device">
+      <button type="button" class="sc-copy-link">Copy</button>
+    </div>
+  </div>
+  <p class="sc-say sc-sheet-say" aria-live="polite"></p>
+</div>
+```
+
+A family can keep everyone's scores together in a Google Sheet of their
+own: each device a child plays on sends each finished game to it, and
+anyone the sheet is shared with can see them all. The sheet is yours, in
+your Google account. Belementary School never sees it or the scores.
+
+Setting it up takes about five minutes, once:
+
+1. Make a new Google Sheet, and share it with anyone else who should see
+   the scores.
+2. In the sheet, choose **Extensions**, then **Apps Script**. Delete what
+   is there, and paste in the script below.
+3. Change `change-me` in the script's first lines to a secret word of
+   your own, and save.
+4. Choose **Deploy**, then **New deployment**. Under **Select type**,
+   choose **Web app**. Set **Execute as** to **Me** and **Who has access**
+   to **Anyone**, and press **Deploy**.
+5. Google asks you to allow the script to use your spreadsheets. Because
+   you wrote it yourself, it shows a warning that Google has not checked
+   it: choose **Advanced**, then **Go to** the project, then **Allow**.
+6. Copy the **Web app** link, which ends in `/exec`, and paste it above
+   with the secret word. Press **Save**, then **Send a test line**: a line
+   called Test appears in a tab named Scores. Delete it.
+7. To set up another device, open the setup link above on it, or paste
+   the link and secret word there by hand. Press **Send every saved game**
+   to send the games played before.
+
+Anyone who has the link and the secret word can add lines to the sheet,
+but no one can read the sheet through it. Keep the secret word to the
+people you would share the sheet with. A game finished while a device is
+offline is sent the next time a game ends with a connection.
+
+```javascript
+// Belementary School scores: adds the rows the site sends to the sheet
+// named Scores in this spreadsheet. Change the secret word below, then
+// type the same word on the My Scores page.
+var SECRET_WORD = 'change-me';
+
+var COLUMNS = ['Date', 'Player', 'Game', 'Level', 'Score', 'Out of', 'Percent',
+               'Stars', 'Settings', 'Details', 'Id'];
+var KEYS = ['date', 'player', 'game', 'level', 'score', 'outOf', 'percent',
+            'stars', 'settings', 'details', 'id'];
+
+function doPost(e) {
+  var data = JSON.parse(e.postData.contents);
+  if (data.key !== SECRET_WORD) { return answer({ ok: false, error: 'wrong secret word' }); }
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var book = SpreadsheetApp.getActiveSpreadsheet();
+    var sheet = book.getSheetByName('Scores') || book.insertSheet('Scores');
+    if (sheet.getLastRow() === 0) { sheet.appendRow(COLUMNS); sheet.setFrozenRows(1); }
+    var last = sheet.getLastRow(), seen = {};
+    if (last > 1) {
+      sheet.getRange(2, COLUMNS.length, last - 1, 1).getValues()
+        .forEach(function (r) { seen[String(r[0])] = true; });
+    }
+    var added = [];
+    (data.rows || []).forEach(function (row) {
+      if (!row || seen[String(row.id)]) { return; }
+      seen[String(row.id)] = true;
+      added.push(KEYS.map(function (k) { return cell(row[k]); }));
+    });
+    if (added.length) {
+      sheet.getRange(last + 1, 1, added.length, COLUMNS.length).setValues(added);
+    }
+    return answer({ ok: true, added: added.length });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// Opening the link in a browser shows that it works.
+function doGet() {
+  return ContentService.createTextOutput('This is the link for Belementary School scores. It works.');
+}
+
+// Text that starts like a formula is kept as text.
+function cell(v) {
+  if (v === null || v === undefined) { return ''; }
+  if (typeof v === 'string' && /^[=+\-@]/.test(v)) { return "'" + v; }
+  return v;
+}
+
+function answer(o) {
+  return ContentService.createTextOutput(JSON.stringify(o))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+```
+
+```{=html}
+<script src="games/scores.js"></script>
+<script src="games/scores-page.js"></script>
+```

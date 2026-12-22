@@ -56,6 +56,12 @@ watch the publish run. Andy can revert.
   earns a rainbow star, the second a yellow one and the third a blue one,
   and the end of the game counts each kind, and Sing, where the first
   try earns a gold, silver or bronze star by its points (90, 75, 60).
+- A game with a score records each finished game with
+  `Scores.record` from `games/scores.js`, calls `Scores.started()` when a
+  new game begins, and puts `Scores.bar(root)` under the game; its page
+  loads `scores.js` and says so under Keeping Scores. My Scores
+  (`scores.qmd`) shows them. Scores stay on the device, or go to a
+  family's own Google Sheet, never to anything of the site's.
 - Sound must work on an iPhone with the silent switch on, and after leaving
   the browser and coming back: every game gets its sound engine from
   `games/phone-audio.js`.
