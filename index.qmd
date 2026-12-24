@@ -57,6 +57,8 @@ screen. On a phone the picture moves to the foot of the page instead. -->
 [[🎯]{.tile-pic} [Tuner]{.tile-name} [Tune a guitar or ukulele]{.tile-note}](tools/tuner.qmd){.tile-red}
 
 [[⏱️]{.tile-pic} [Metronome]{.tile-name} [Keep a steady beat]{.tile-note}](tools/metronome.qmd){.tile-orange}
+
+[[📝]{.tile-pic} [Transcribe]{.tile-name} [Listen to a song and see its key, chords and tune]{.tile-note}](tools/transcribe.qmd){.tile-yellow}
 :::
 
 ## Harmonics

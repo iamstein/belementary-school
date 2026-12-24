@@ -1,0 +1,133 @@
+---
+title: "Transcribe"
+toc: false
+resources:
+  - transcribe.js
+  - tuner.js
+---
+
+::: {.back-link}
+[← Belementary School](../index.qmd)
+:::
+
+```{=html}
+<div id="tr-tool" class="tr-tool">
+  <div class="tr-board">
+    <div class="tr-now">
+      <div class="tr-card"><span class="tr-what">Key</span><span class="tr-key">–</span></div>
+      <div class="tr-card tr-chord-card"><span class="tr-what">Chord</span><span class="tr-chord">–</span></div>
+    </div>
+    <canvas class="tr-roll" aria-label="The melody as notes, and the chords along the bottom"></canvas>
+    <input type="range" class="tr-back" hidden aria-label="Look back through what was heard">
+    <p class="tr-chords" aria-live="off"></p>
+    <div class="tr-controls">
+      <button type="button" class="tr-listen" aria-pressed="false">🎤 Listen</button>
+      <button type="button" class="tr-file-btn">🎵 Play a song file</button>
+      <button type="button" class="tr-clear">Clear</button>
+      <input type="file" class="tr-file" accept="audio/*" hidden>
+    </div>
+    <p class="tr-status" role="status" aria-live="polite"></p>
+  </div>
+</div>
+
+<style>
+.tr-tool { --tr-ink: #1b2a40; --tr-accent: #2b7fc4; max-width: 46rem; margin: 0 auto; }
+.tr-tool button {
+  font: inherit; min-height: 2.8rem; padding: 0 1.1rem; border: 2px solid var(--tr-accent);
+  border-radius: 0.7rem; background: #fff; color: var(--tr-ink); cursor: pointer;
+}
+.tr-tool button[aria-pressed="true"] { background: var(--tr-accent); color: #fff; }
+.tr-tool [hidden] { display: none !important; }
+.tr-board { background: linear-gradient(#e7f0fb, #f7fafe); border-radius: 1rem; padding: 0.8rem; }
+.tr-now { display: flex; gap: 0.6rem; margin-bottom: 0.6rem; }
+.tr-card {
+  flex: 1; background: #fff; border-radius: 0.8rem; padding: 0.3rem 0.8rem 0.4rem;
+  border: 3px solid #dbe4ef; text-align: center; min-width: 0;
+}
+.tr-what { display: block; font-size: 0.8rem; color: #4b5563; font-weight: 600; letter-spacing: 0.04em; }
+.tr-key, .tr-chord { display: block; font-size: 1.9rem; font-weight: 800; color: var(--tr-ink); line-height: 1.2; }
+@media (max-width: 30rem) { .tr-key, .tr-chord { font-size: 1.4rem; } .tr-card { padding: 0.3rem 0.4rem; } }
+.tr-roll { display: block; width: 100%; height: 19rem; background: #fff; border-radius: 0.6rem; touch-action: pan-y; }
+.tr-back { width: 100%; margin: 0.4rem 0 0; }
+.tr-chords { min-height: 1.4rem; margin: 0.5rem 0 0; font-size: 1rem; color: var(--tr-ink); text-align: center; overflow-wrap: anywhere; }
+.tr-controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin-top: 0.6rem; }
+.tr-tool .tr-listen { font-weight: 700; }
+.tr-status { min-height: 1.6rem; margin: 0.5rem 0 0; text-align: center; color: var(--tr-ink); }
+.tr-settings { display: grid; gap: 0.5rem; }
+.tr-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; }
+.tr-label { font-weight: 600; min-width: 6.5rem; }
+.tr-settings button { min-height: 2.6rem; padding: 0 0.8rem; }
+</style>
+```
+
+## Settings
+
+```{=html}
+<div id="tr-options" class="tr-tool tr-settings">
+  <div class="tr-row" role="group" aria-label="Melody">
+    <span class="tr-label">Melody</span>
+    <button type="button" data-melody="song">Whole song</button>
+    <button type="button" data-melody="voice">One voice</button>
+  </div>
+  <div class="tr-row" role="group" aria-label="Note names">
+    <span class="tr-label">Names</span>
+    <button type="button" data-names="letters">Letters</button>
+    <button type="button" data-names="steps">Numbers</button>
+    <button type="button" data-names="solfa">Do re mi</button>
+  </div>
+  <div class="tr-row" role="group" aria-label="Chords">
+    <span class="tr-label">Chords</span>
+    <button type="button" data-sevenths="off">Major and minor</button>
+    <button type="button" data-sevenths="on">Sevenths too</button>
+  </div>
+</div>
+```
+
+- **Melody** sets how the tune is found. **Whole song** follows the
+  strongest tune through a recording with a band, usually the singer.
+  **One voice** is for one singer or one instrument playing alone, and is
+  much more exact there.
+- **Names** labels the notes with their letters, with numbers counting up
+  the key's scale from 1, or with do, re, mi, where do is the key's home
+  note. In a minor key, the numbers and syllables still count from the
+  home note, so the third is ♭3, or me.
+- **Chords** finds only major and minor chords, or sevenths and
+  diminished chords as well. Major and minor is right for most simple
+  songs, and makes fewer mistakes.
+
+## How It Works
+
+Press **Listen** and let the browser use the microphone, then play a song
+near the phone: from a speaker, another phone, or someone singing or
+playing. Or press **Play a song file** and choose a song saved on the
+device, such as an MP3. It plays aloud and is listened to straight from
+the file, which works better than the microphone. Songs bought from a
+music app cannot be opened this way; files saved in the Files app, or on
+a computer, can.
+
+- The **Key** shows once there have been a few seconds of music, and
+  changes only when the music clearly moves to another key.
+- The **Chord** is the one sounding now. Along the bottom of the picture,
+  each chord has a block, its edge in the colour of its root note's bell,
+  and the line under the picture lists the chords so far, ready to play
+  along with.
+- The **melody** is drawn as notes in the bells' colours, moving left as
+  the song goes on, with the faint dots showing the pitch heard at each
+  moment. The rows shaded light blue are the notes of the key, and the
+  home note is a little darker.
+- After **Stop**, or when a song file ends, slide along under the picture
+  to look back through what was heard. **Clear** starts again.
+
+It is guesswork, like a person writing down a song by ear, and it is best
+with simple songs: a clear voice, a few instruments, and chords that last
+a while. Fast chords, heavy drums and many instruments at once confuse it,
+and with Whole song the melody may jump to another instrument now and
+then. The microphone is used only while Listen is on. The sound is worked
+out inside the browser, and nothing is recorded or sent.
+
+```{=html}
+<script src="../games/phone-audio.js"></script>
+<script src="tuner.js"></script>
+<script src="../games/voice-mic.js"></script>
+<script src="transcribe.js"></script>
+```

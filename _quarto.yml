@@ -67,6 +67,8 @@ website:
             text: Tuner
           - href: tools/metronome.qmd
             text: Metronome
+          - href: tools/transcribe.qmd
+            text: Transcribe
       - text: Harmonics
         menu:
           - href: tools/harmonics-overview.qmd

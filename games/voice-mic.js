@@ -1,5 +1,5 @@
-/* The microphone for the games that listen to a voice: Sing, and Pitch
-   Slider when it is answered by singing. It finds the pitch with the
+/* The microphone for the games that listen to a voice: Sing, Pitch
+   Slider when it is answered by singing, and Transcribe. It finds the pitch with the
    tuner's method (tools/tuner.js, loaded first), and the sound goes
    nowhere else. */
 (function () {
@@ -76,6 +76,10 @@
 
   function isOpen() { return !!mic; }
 
+  /* The microphone as a sound node, for a page that looks at the sound
+     in its own ways, as Transcribe does; or null. */
+  function source() { return mic ? mic.source : null; }
+
   /* How long after a sound is played the game hears the singer answer
      it, with no delay of the singer's own: the time to reach the ears,
      the time from the microphone, and half the stretch the detector
@@ -91,5 +95,5 @@
   document.addEventListener('visibilitychange', function () { if (document.hidden) { close(); } });
   window.addEventListener('pagehide', close);
 
-  window.VoiceMic = { open: open, close: close, hear: hear, delay: delay, stuck: stuck, isOpen: isOpen };
+  window.VoiceMic = { open: open, close: close, hear: hear, delay: delay, stuck: stuck, isOpen: isOpen, source: source };
 })();

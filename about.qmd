@@ -17,7 +17,8 @@ music concepts. The name is "bell" plus "elementary school."
   set up a Google Sheet of your own on [My Scores](scores.qmd): then each
   finished game goes from your device straight to your sheet, and the
   site still never sees it.
-- The tuner uses the microphone only while its Listen button is on, and
+- The tuner and Transcribe use the microphone only while their Listen
+  button is on, and
   Sing, and Pitch Slider when answered by singing, from the first Sing
   button until the game ends or you leave the page. They work out the pitch inside the browser, and nothing is
   recorded or sent.

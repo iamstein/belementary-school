@@ -45,6 +45,27 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
+- **2026-12-24, Transcribe** (Tools), at Andy's request: listens to a
+  song through the microphone, or plays a song file and listens to it
+  straight from the file, and shows the key, the chord sounding now and
+  the melody as it goes. The key comes from the notes heard over the last
+  twenty seconds or so, matched to the Krumhansl-Kessler major and minor
+  profiles; the chord from the last third of a second, matched to chord
+  shapes with chords of the key a little preferred, a new chord shown
+  only after it has won three times running; the melody either from the
+  tuner's pitch (One voice) or from the strongest run of five harmonics
+  between E3 and E6 (Whole song). The picture is a scrolling roll of
+  notes in the bells' colours, the key's rows shaded, the chords along
+  the bottom, with a slider to look back after Stop. Notes can be named
+  by letter, scale number or do re mi. Andy weighed "Listen" and "Listen
+  and Transcribe" for the name; it is Transcribe in the menu for now. On
+  two made-up test songs in G major (G, D, Em and C, the tune above the
+  chords in one and among them in the other) it found the key, all twelve
+  chord changes and every melody note in the right octave; eight
+  softened harmonics, tried first, put a quarter of the notes an octave
+  low. `games/voice-mic.js` now gives Transcribe the microphone as a
+  sound node (`VoiceMic.source()`). Not yet tried on a real recording or
+  through a real microphone.
 - **2026-12-22, My Scores**, at Andy's request: a record of scores across
   the games, without the site holding anyone's data. `games/scores.js`
   keeps a row for each finished game in the browser on the device (date,
@@ -1222,6 +1243,10 @@ data.
 
 ## Not Yet Checked on a Real Device
 
+- **Transcribe on real music.** Tested only with made-up songs played
+  from a file in a headless browser. Check a simple real song from a
+  file, then the same song through the phone's microphone from a
+  speaker, and one voice singing with One voice on.
 - **Read and Play on a phone.** Tested with simulated taps only. Check that
   the staff is readable at phone width and that the bells, about 42 pixels
   wide there, are easy to tap.
@@ -1256,6 +1281,16 @@ data.
 
 ## Ideas for Later
 
+- **Transcribe, next: a chord sheet.** Andy would like the end result to
+  be a chord sheet like the ones song sites give: the lyrics with the
+  chords over them, and the melody. The chords and melody are there
+  already; a sheet needs the beat found, so the chords fall into bars,
+  and the words. Words cannot be heard reliably in the browser through
+  music, so the plan is for the lyrics to be typed or pasted in, the
+  chords placed over them by when each line is sung (a tap at the start
+  of each line while the song plays), and the sheet printed or saved to
+  Read and Play. Opening a song file to work through it at once, rather
+  than while it plays, belongs with this.
 - **Sing, next.** Minor
   keys and minor arpeggios; phrases with rhythms other than one beat a
   note; solfège names (do, re, mi) on the bars; songs from Read and Play
