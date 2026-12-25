@@ -14,6 +14,9 @@
      the strongest run of harmonics between E3 and E6, which follows the
      loudest tune, usually the singer, through the band.
 
+   What was heard can be played back, and written out as a song file in
+   the format of Uke Skywalker, Andy's song site.
+
    The pure parts are exported for testing. */
 (function () {
   'use strict';
@@ -250,7 +253,116 @@
     }
   }
 
-  var api = { findKey: findKey, findChord: findChord, chordName: chordName, keyName: keyName,
+  /* ---------- Export, as a Uke Skywalker song file ---------- */
+
+  /* Uke Skywalker (ukeskywalker.com) keeps each song as a file with its
+     details at the top and then a block of lines, "[G] [C] | 1 2 3":
+     chords in square brackets, a bar, and the melody as scale numbers. A
+     dot after a number is an octave lower, an apostrophe an octave higher,
+     and m a flat, as in 7m. Its chords are spelled with flats in flat keys,
+     with sharps in very sharp keys, and otherwise with sharps but for B
+     flat and E flat. */
+  var SONG_STEPS = ['1', '2m', '2', '3m', '3', '4', '#4', '5', '6m', '6', '7m', '7'];
+  var SONG_MAJOR = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
+  var SONG_MINOR = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'G#', 'A', 'Bb', 'B'];
+  var SONG_SHARPS = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+  var SONG_FLATS = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
+  var SONG_MIXED = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'G#', 'A', 'Bb', 'B'];
+
+  function songKey(key) { return (key.minor ? SONG_MINOR : SONG_MAJOR)[key.tonic] + (key.minor ? 'm' : ''); }
+  function songChord(c, key) {
+    var k = songKey(key), names = SONG_MIXED;
+    if (/^([A-G]b|F$|Dm|Gm|Cm|Fm)/.test(k)) { names = SONG_FLATS; }
+    else if (['E', 'B', 'F#', 'C#m', 'G#m'].indexOf(k) >= 0) { names = SONG_SHARPS; }
+    return names[c.root] + c.kind;
+  }
+
+  /* The home note of the middle octave: the one that leaves the fewest
+     dots and apostrophes. */
+  function middleHome(notes, tonic) {
+    var best = 60 + tonic, least = Infinity;
+    for (var home = 36 + tonic; home <= 84 + tonic; home += 12) {
+      var marks = 0;
+      notes.forEach(function (n) { marks += Math.abs(Math.floor((n.m - home) / 12)); });
+      if (marks < least) { least = marks; best = home; }
+    }
+    return best;
+  }
+  function songNumber(m, home) {
+    var oct = Math.floor((m - home) / 12);
+    return SONG_STEPS[(m - home) - 12 * oct] + new Array(Math.abs(oct) + 1).join(oct < 0 ? '.' : "'");
+  }
+
+  /* The chords worth playing or writing down: none shorter than half a
+     second, and the same chord twice running made one. */
+  function steadyChords(chords) {
+    var out = [];
+    chords.forEach(function (c) {
+      if (c.t1 - c.t0 < 0.5) { return; }
+      var last = out[out.length - 1];
+      if (last && sameChord(last, c) && c.t0 - last.t1 < 1) { last.t1 = c.t1; return; }
+      out.push({ root: c.root, kind: c.kind, t0: c.t0, t1: c.t1 });
+    });
+    return out;
+  }
+
+  /* The melody in phrases, one to a line. A phrase ends at a silence of
+     0.7 seconds, or at a shorter one once it is long. */
+  function phrases(notes) {
+    var out = [], line = null;
+    notes.forEach(function (n) {
+      var gap = line ? n.t0 - line[line.length - 1].t1 : 0;
+      if (!line || gap >= 0.7 || line.length >= 10 && gap >= 0.25 || line.length >= 20) {
+        line = [];
+        out.push(line);
+      }
+      line.push(n);
+    });
+    return out;
+  }
+
+  /* The lines of the song. Each opens with the chord already sounding, and
+     a chord that starts up to 0.4 seconds before a phrase goes with it.
+     Chords before the first phrase have a line of their own. */
+  function songLines(notes, chords, key) {
+    var home = middleHome(notes, key.tonic), lines = phrases(notes), list = steadyChords(chords);
+    var name = function (c) { return '[' + songChord(c, key) + ']'; };
+    if (!lines.length) {
+      var rows = [];
+      for (var i = 0; i < list.length; i += 8) { rows.push(list.slice(i, i + 8).map(name).join(' ')); }
+      return rows;
+    }
+    var from = function (i) { return i < lines.length ? lines[i][0].t0 - 0.4 : Infinity; };
+    var out = [], intro = list.filter(function (c) { return c.t0 < from(0); });
+    if (intro.length && (intro.length > 1 || intro[0].t1 <= from(0))) { out.push(intro.map(name).join(' ')); }
+    lines.forEach(function (line, i) {
+      var here = list.filter(function (c) {
+        return c.t0 >= from(i) && c.t0 < from(i + 1) || c.t0 < from(i) && c.t1 > line[0].t0 + 0.2;
+      });
+      var tune = line.map(function (n, j) {
+        var gap = j ? n.t0 - line[j - 1].t1 : 0;
+        return (j ? (gap >= 0.3 ? '  ' : ' ') : '') + songNumber(n.m, home);
+      }).join('');
+      out.push((here.length ? here.map(name).join(' ') + ' ' : '') + '| ' + tune);
+    });
+    return out;
+  }
+
+  /* The details at the top. A leading The, A or An goes to the end of the
+     title for sorting. */
+  function songHead(title, artist) {
+    var m = /^(The|An?)\s+(.+)$/i.exec(title);
+    return 'title: ' + JSON.stringify(title) + '\n' +
+      'sort_title: ' + JSON.stringify(m ? m[2] + ', ' + m[1] : title) + '\n' +
+      'artist: ' + JSON.stringify(artist) + '\n';
+  }
+  function songFile(o) {
+    return '---\n' + songHead(o.title, o.artist) +
+      'key: "' + songKey(o.key) + '"\nlibraries: [all]\nadded: "' + o.added + '"\n---\n\n' +
+      '```{.song}\n' + songLines(o.notes, o.chords, o.key).join('\n') + '\n```\n';
+  }
+
+  var api = { songFile: songFile, songLines: songLines, findKey: findKey, findChord: findChord, chordName: chordName, keyName: keyName,
     noteName: noteName, chromaOf: chromaOf, predominant: predominant, addReading: addReading,
     close: close, followChord: followChord, midiOf: midiOf, freqOf: freqOf };
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; }
@@ -261,16 +373,19 @@
 
   var root = document.getElementById('tr-tool');
   var opts = document.getElementById('tr-options');
-  if (!root || !opts || !window.PhoneAudio || !window.TunerPitch || !window.VoiceMic) { return; }
+  if (!root || !opts || !window.PhoneAudio || !window.TunerPitch || !window.VoiceMic || !window.MusicToys) { return; }
+  window.MusicToys.soundsAt('../games/sounds/');
 
   var q = function (s) { return root.querySelector(s); };
   var el = {
     key: q('.tr-key'), chord: q('.tr-chord'), roll: q('.tr-roll'), listen: q('.tr-listen'),
     file: q('.tr-file'), fileBtn: q('.tr-file-btn'), clear: q('.tr-clear'), status: q('.tr-status'),
-    back: q('.tr-back'), chords: q('.tr-chords')
+    back: q('.tr-back'), chords: q('.tr-chords'), play: q('.tr-play'), exportBtn: q('.tr-export'),
+    sheet: q('.tr-sheet'), title: q('.tr-title'), artist: q('.tr-artist'), text: q('.tr-text'),
+    copy: q('.tr-copy'), save: q('.tr-save')
   };
 
-  var settings = { melody: 'song', names: 'letters', sevenths: 'off' };
+  var settings = { melody: 'song', names: 'letters', sevenths: 'off', playMelody: true, playChords: false };
   var STORE = 'transcribe-1';
   (function () {
     var saved = {};
@@ -278,6 +393,8 @@
     if (saved.melody === 'voice' || saved.melody === 'song') { settings.melody = saved.melody; }
     if (['letters', 'steps', 'solfa'].indexOf(saved.names) >= 0) { settings.names = saved.names; }
     if (saved.sevenths === 'on' || saved.sevenths === 'off') { settings.sevenths = saved.sevenths; }
+    if (typeof saved.playMelody === 'boolean') { settings.playMelody = saved.playMelody; }
+    if (typeof saved.playChords === 'boolean') { settings.playChords = saved.playChords; }
   })();
   function save() { try { localStorage.setItem(STORE, JSON.stringify(settings)); } catch (e) { /* private mode */ } }
 
@@ -314,6 +431,9 @@
 
   function start(ctx, node, file) {
     stop(true);
+    stopPlaying();
+    playFrom = 0;
+    el.sheet.hidden = true;
     var an = analysers(ctx);
     node.connect(an.time);
     node.connect(an.mel);
@@ -482,6 +602,11 @@
       }
     });
 
+    if (playing && playing.at >= left && playing.at <= right) {
+      g.fillStyle = '#c2410c';
+      g.fillRect(x(playing.at) - 1, top, 2, h - top);
+    }
+
     /* The chords, along the bottom. */
     g.font = '600 14px system-ui, sans-serif';
     heard.chords.forEach(function (c) {
@@ -522,6 +647,9 @@
     if (el.key.textContent !== k) { el.key.textContent = k; }
     var last = heard.chords[heard.chords.length - 1];
     var chord = last && last.open && run ? last : null;
+    if (playing) {
+      chord = heard.chords.filter(function (ch) { return ch.t0 <= playing.at && ch.t1 > playing.at; })[0] || null;
+    }
     var c = chord ? chordName(chord, key) : '–';
     if (el.chord.textContent !== c) { el.chord.textContent = c; }
     el.chord.style.borderColor = chord ? COLORS[chord.root] : '';
@@ -540,11 +668,18 @@
     el.listen.textContent = mic ? '■ Stop' : '🎤 Listen';
     el.listen.setAttribute('aria-pressed', String(!!mic));
     el.fileBtn.textContent = song ? '■ Stop the song' : '🎵 Play a song file';
+    var some = !run && (heard.melody.notes.length > 0 || heard.chords.length > 0);
+    el.play.disabled = !some;
+    el.exportBtn.disabled = !some;
+    el.play.textContent = playing ? '■ Stop' : '▶ Play it back';
+    root.querySelectorAll('[data-part]').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(settings[b.dataset.part]));
+    });
   }
 
   /* When stopped, a slider goes back through what was heard. */
   function drawBack() {
-    var can = !run && heard.end > WINDOW;
+    var can = !run && !playing && heard.end > WINDOW;
     el.back.hidden = !can;
     if (can) {
       el.back.min = String(WINDOW);
@@ -554,13 +689,204 @@
     }
   }
 
+  /* ---------- Playing it back ---------- */
+
+  var LEAD = 0.25;      // seconds ahead that notes are given to the engine
+  var playing = null;   // { ctx, base, at, events, voices, timer, frame }
+  var playFrom = 0;     // where Play starts, moved by the slider and by Stop
+
+  /* What there is to play: the melody on the piano, and each chord on the
+     guitar, its root between C3 and B3. */
+  function playEvents() {
+    var out = heard.melody.notes.map(function (n) {
+      return { part: 'playMelody', inst: 'piano', midis: [n.m], t0: n.t0, t1: n.t1, level: 1 };
+    });
+    steadyChords(heard.chords).forEach(function (c) {
+      var tones = KINDS.filter(function (k) { return k.kind === c.kind; })[0].tones;
+      out.push({ part: 'playChords', inst: 'guitar', midis: tones.map(function (t) { return 48 + c.root + t; }),
+        t0: c.t0, t1: c.t1, level: 0.5 });
+    });
+    return out.sort(function (a, b) { return a.t0 - b.t0; });
+  }
+
+  function startPlaying() {
+    var ctx = window.PhoneAudio.context(), events = playEvents();
+    if (!ctx) { say('This browser has no sound engine.'); return; }
+    if (!events.length) { say('There is nothing to play back yet.'); return; }
+    var first = Math.max(0, events[0].t0 - 0.2), end = 0;
+    events.forEach(function (e) { end = Math.max(end, e.t1); });
+    var from = Math.max(first, playFrom);
+    if (from >= end - 0.1) { from = first; }
+    var p = playing = { ctx: ctx, base: null, at: from, events: events, voices: [], end: end, timer: 0, frame: 0 };
+    say('Getting the sounds ready…');
+    drawButtons();
+    drawBack();
+    var midis = function (inst) {
+      var all = [];
+      events.forEach(function (e) { if (e.inst === inst) { all = all.concat(e.midis); } });
+      return all;
+    };
+    Promise.all([window.MusicToys.ready('piano', midis('piano')), window.MusicToys.ready('guitar', midis('guitar'))])
+      .then(function () {
+        if (playing !== p) { return; }
+        p.base = ctx.currentTime + 0.1 - from;
+        sayParts();
+        p.timer = setInterval(feed, 60);
+        feed();
+        p.frame = requestAnimationFrame(follow);
+      });
+  }
+
+  function sayParts() {
+    var m = settings.playMelody, c = settings.playChords;
+    say(m && c ? 'Playing the melody and the chords.' : m ? 'Playing the melody.'
+      : c ? 'Playing the chords.' : 'Turn on Melody or Chords to hear something.');
+  }
+
+  /* Gives the engine the notes about to start, of the parts that are on.
+     A part turned on partway through joins in at once, with the note or
+     chord sounding then. */
+  function feed() {
+    var p = playing;
+    if (!p || p.base === null) { return; }
+    var now = p.ctx.currentTime - p.base;
+    p.events.forEach(function (e) {
+      if (e.on || !settings[e.part] || e.t0 > now + LEAD || e.t1 <= now + 0.05) { return; }
+      e.on = true;
+      e.midis.forEach(function (m) {
+        var v = window.MusicToys.play(e.inst, m, p.base + Math.max(e.t0, now), e.level);
+        if (!v) { return; }
+        window.MusicToys.stop(v, p.base + e.t1, 0.15);
+        p.voices.push({ v: v, e: e });
+      });
+    });
+    p.voices = p.voices.filter(function (x) { return x.e.t1 > now - 0.5; });
+    if (now > p.end + 0.3) {
+      stopPlaying();
+      playFrom = 0;
+      say('That is all of it.');
+    }
+  }
+
+  function hush(part) {
+    playing.voices = playing.voices.filter(function (x) {
+      if (part && x.e.part !== part) { return true; }
+      window.MusicToys.stop(x.v, 0, 0.05);
+      x.e.on = false;
+      return false;
+    });
+  }
+
+  /* The picture follows, with a line at the moment being played. */
+  function follow() {
+    var p = playing;
+    if (!p) { return; }
+    p.at = Math.max(p.at, Math.min(p.end, p.ctx.currentTime - p.base));
+    view = Math.max(WINDOW, Math.min(p.at + WINDOW / 2, Math.max(heard.end, WINDOW)));
+    paint();
+    p.frame = requestAnimationFrame(follow);
+  }
+
+  function stopPlaying() {
+    var p = playing;
+    if (!p) { return; }
+    clearInterval(p.timer);
+    cancelAnimationFrame(p.frame);
+    hush();
+    playFrom = p.at;
+    playing = null;
+    drawButtons();
+    drawBack();
+    paint();
+  }
+
+  /* ---------- Export ---------- */
+
+  var songName = '';   // from the song file's name, to start the title with
+
+  /* Before the key is sure, the best guess from what there is. */
+  function exportKey() {
+    if (heard.key) { return heard.key; }
+    var chroma = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+    heard.melody.notes.forEach(function (n) { chroma[pc(n.m)] += n.t1 - n.t0; });
+    heard.chords.forEach(function (c) { chroma[c.root] += c.t1 - c.t0; });
+    return findKey(chroma);
+  }
+
+  function openExport() {
+    var d = new Date();
+    el.title.value = songName;
+    el.artist.value = '';
+    el.text.value = songFile({ title: songName, artist: '', key: exportKey(),
+      notes: heard.melody.notes, chords: heard.chords,
+      added: d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) });
+    el.sheet.hidden = false;
+    say('The song is written out below, in Uke Skywalker\'s format.');
+  }
+
+  /* Typing a title or artist changes only those lines, so words already
+     typed into the song stay. */
+  function retitle() {
+    var head = songHead(el.title.value.trim(), el.artist.value.trim());
+    el.text.value = el.text.value.replace(/^title: .*\nsort_title: .*\nartist: .*\n/m, function () { return head; });
+  }
+
+  function slug(t) {
+    var s = t.toLowerCase();
+    if (s.normalize) { s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+    return s.replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'transcribed-song';
+  }
+
+  el.exportBtn.addEventListener('click', function () {
+    if (el.sheet.hidden) { openExport(); } else { el.sheet.hidden = true; say(''); }
+  });
+  el.title.addEventListener('input', retitle);
+  el.artist.addEventListener('input', retitle);
+  el.copy.addEventListener('click', function () {
+    var byHand = function () {
+      el.text.focus();
+      el.text.select();
+      say('The text is selected. Copy it from there.');
+    };
+    if (!navigator.clipboard || !navigator.clipboard.writeText) { byHand(); return; }
+    navigator.clipboard.writeText(el.text.value).then(function () { say('Copied.'); }, byHand);
+  });
+  el.save.addEventListener('click', function () {
+    var a = document.createElement('a');
+    var url = URL.createObjectURL(new Blob([el.text.value], { type: 'text/plain' }));
+    a.href = url;
+    a.download = slug(el.title.value) + '.qmd';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 10000);
+    say('Saved as ' + a.download + '.');
+  });
+
   /* ---------- Controls ---------- */
+
+  el.play.addEventListener('click', function () {
+    if (playing) { stopPlaying(); say('Stopped. Play goes on from here.'); } else { startPlaying(); }
+  });
+  root.querySelectorAll('[data-part]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var part = b.dataset.part;
+      settings[part] = !settings[part];
+      save();
+      drawButtons();
+      if (!playing) { return; }
+      if (!settings[part]) { hush(part); }
+      feed();
+      if (playing && playing.base !== null) { sayParts(); }
+    });
+  });
 
   el.listen.addEventListener('click', function () {
     if (run && !run.file) { stop(); say('Stopped. Slide along under the picture to look back.'); return; }
     var ctx = window.PhoneAudio.context();
     if (!ctx) { say('This browser has no sound engine.'); return; }
     stop(true);
+    stopPlaying();
     say('Getting the microphone ready…');
     window.VoiceMic.open(ctx).then(function () {
       var node = window.VoiceMic.source();
@@ -598,6 +924,7 @@
     }).then(function (buf) {
       window.VoiceMic.close();
       clear();
+      songName = name.replace(/\.[^.]+$/, '').replace(/_+/g, ' ').trim();
       var src = ctx.createBufferSource();
       src.buffer = buf;
       src.connect(ctx.destination);
@@ -616,8 +943,13 @@
 
   function clear() {
     if (run) { stop(true); }
+    stopPlaying();
     fresh();
     view = null;
+    playFrom = 0;
+    songName = '';
+    el.sheet.hidden = true;
+    drawButtons();
     drawBack();
     paint();
   }
@@ -630,6 +962,7 @@
 
   el.back.addEventListener('input', function () {
     view = Number(el.back.value);
+    playFrom = view - WINDOW;
     if (view >= heard.end - 0.05) { view = null; }
     paint();
   });
@@ -658,9 +991,13 @@
 
   /* A phone pauses the sound engine when the page is hidden. */
   document.addEventListener('visibilitychange', function () {
-    if (document.hidden && run) { stop(); say('Stopped while the page was hidden.'); }
+    if (document.hidden && (run || playing)) {
+      stop();
+      stopPlaying();
+      say('Stopped while the page was hidden.');
+    }
   });
-  window.addEventListener('pagehide', function () { stop(); });
+  window.addEventListener('pagehide', function () { stop(); stopPlaying(); });
   var resizeTimer = 0;
   window.addEventListener('resize', function () {
     clearTimeout(resizeTimer);

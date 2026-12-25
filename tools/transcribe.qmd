@@ -26,7 +26,24 @@ resources:
       <button type="button" class="tr-clear">Clear</button>
       <input type="file" class="tr-file" accept="audio/*" hidden>
     </div>
+    <div class="tr-controls" role="group" aria-label="Play back and export">
+      <button type="button" class="tr-play" disabled>▶ Play it back</button>
+      <button type="button" data-part="playMelody" aria-pressed="true">Melody</button>
+      <button type="button" data-part="playChords" aria-pressed="false">Chords</button>
+      <button type="button" class="tr-export" disabled>Export</button>
+    </div>
     <p class="tr-status" role="status" aria-live="polite"></p>
+    <div class="tr-sheet" hidden>
+      <div class="tr-fields">
+        <label>Title <input type="text" class="tr-title" autocomplete="off"></label>
+        <label>Artist <input type="text" class="tr-artist" autocomplete="off"></label>
+      </div>
+      <textarea class="tr-text" rows="14" spellcheck="false" aria-label="The song file"></textarea>
+      <div class="tr-controls">
+        <button type="button" class="tr-copy">Copy</button>
+        <button type="button" class="tr-save">Save as a file</button>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -53,6 +70,14 @@ resources:
 .tr-controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin-top: 0.6rem; }
 .tr-tool .tr-listen { font-weight: 700; }
 .tr-status { min-height: 1.6rem; margin: 0.5rem 0 0; text-align: center; color: var(--tr-ink); }
+.tr-tool button:disabled { opacity: 0.45; cursor: default; }
+.tr-fields { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.5rem; }
+.tr-fields label { flex: 1 1 12rem; font-weight: 600; color: var(--tr-ink); }
+.tr-fields input, .tr-text {
+  display: block; width: 100%; box-sizing: border-box; font-size: 1rem; padding: 0.5rem;
+  border: 2px solid #dbe4ef; border-radius: 0.5rem; background: #fff; color: var(--tr-ink);
+}
+.tr-text { font-family: ui-monospace, Menlo, Consolas, monospace; white-space: pre; overflow-x: auto; }
 .tr-settings { display: grid; gap: 0.5rem; }
 .tr-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; }
 .tr-label { font-weight: 600; min-width: 6.5rem; }
@@ -118,6 +143,34 @@ a computer, can.
 - After **Stop**, or when a song file ends, slide along under the picture
   to look back through what was heard. **Clear** starts again.
 
+### Play It Back
+
+**Play it back** plays the notes and chords that were found, the melody
+on a piano and the chords on a guitar, with a line moving over the
+picture. **Melody** and **Chords** turn each part on and off, also while it
+plays; it starts with the melody on and the chords off. After looking back
+with the slider, it plays from the left edge of the picture, and after
+**Stop** it goes on from where it was.
+
+### Export
+
+**Export** writes the song out as text, always with both the chords and the
+melody, in the format of the song files on
+[Uke Skywalker](https://www.ukeskywalker.com). Each phrase of the melody is
+a line, its chords in square brackets and then the tune as numbers:
+
+    [G] [C] | 1 1 2 3  5 6 5 3
+
+- The numbers count up the key's scale from 1. A dot is an octave lower
+  (`6.`), an apostrophe an octave higher (`1'`), an `m` a half step lower
+  (`7m` is a flat 7), and a wider space is a short rest.
+- There are no words, since the page cannot hear them. Type them in among
+  the chords, in the box or later.
+- **Copy** copies the text, and **Save as a file** saves it as a `.qmd`
+  file, ready for the site's `songs` folder.
+
+## What to Expect
+
 It is guesswork, like a person writing down a song by ear, and it is best
 with simple songs: a clear voice, a few instruments, and chords that last
 a while. Fast chords, heavy drums and many instruments at once confuse it,
@@ -127,6 +180,7 @@ out inside the browser, and nothing is recorded or sent.
 
 ```{=html}
 <script src="../games/phone-audio.js"></script>
+<script src="../games/music-toys.js"></script>
 <script src="tuner.js"></script>
 <script src="../games/voice-mic.js"></script>
 <script src="transcribe.js"></script>

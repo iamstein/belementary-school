@@ -45,6 +45,14 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
+- **2026-12-25, Transcribe: play back and export**, at Andy's request.
+  Play it back plays what was found, melody on the piano and chords on the
+  guitar, each turned on and off beside it, melody on and chords off at
+  first. Export writes both, whatever is switched on, as a Uke Skywalker
+  song file (`songs/*.qmd` in that repository): title, artist, key, then a
+  line for each phrase, `[G] [C] | 1 2 3  5. 1`, with that site's number
+  marks and chord spelling, to copy or save. A phrase ends at a silence of
+  0.7 seconds. The words are left to be typed in.
 - **2026-12-24, Transcribe** (Tools), at Andy's request: listens to a
   song through the microphone, or plays a song file and listens to it
   straight from the file, and shows the key, the chord sounding now and
