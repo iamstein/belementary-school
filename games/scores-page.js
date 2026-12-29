@@ -152,7 +152,7 @@
     });
     q('.sc-charts').innerHTML = html ||
       '<p class="sc-empty">No games yet' + (S.rows().length ? ' for this choice' : '') +
-      '. Finish a game of Sing, Pitch Slider or Pitch Quiz and it will show here.</p>';
+      '. Finish a game, such as Note Quiz or Pitch Slider, and it will show here.</p>';
     drawTable(list);
   }
 

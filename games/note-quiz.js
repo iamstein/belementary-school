@@ -257,6 +257,7 @@
     stopClock();
     state = { running: false, done: false, left: settings.seconds, used: 0, note: null,
               wrong: 0, tried: [], marks: [], missed: [] };
+    if (window.Scores) { window.Scores.started(); }
     el.start.textContent = 'Start';
     el.start.hidden = false;
     el.stop.hidden = true;
@@ -301,9 +302,31 @@
     say((settings.seconds ? 'Time! ' : 'Done! ') + formatStars(t) + ' star' + (t === 1 ? '' : 's') + ' from ' +
         state.marks.length + ' note' + (state.marks.length === 1 ? '' : 's') + '.' +
         (beat && best > 0 ? ' A new best!' : ''));
+    keepScore(t);
     el.start.textContent = 'Play again';
     el.start.hidden = false;
     draw();
+  }
+
+  /* The game's score for My Scores (games/scores.js): its stars, out of
+     the notes named. A game stopped before any note was named is not
+     kept. */
+  function keepScore(t) {
+    if (!window.Scores || !state.marks.length) { return; }
+    var words = function (group) {
+      var b = opts.querySelector('[data-' + group + '][aria-pressed="true"]');
+      return b ? b.getAttribute('aria-label') || b.textContent.trim() : '';
+    };
+    window.Scores.record({
+      game: 'Note Quiz',
+      level: [words('clef') === 'Both' ? 'Both clefs' : words('clef'), words('range') || 'Own range',
+        words('seconds')].join(', '),
+      score: t, outOf: state.marks.length, stars: formatStars(t) + ' gold',
+      settings: window.Scores.describe(opts),
+      details: state.missed.length ? 'To practice: ' + groupMissed(state.missed).map(function (g) {
+        return nameOf(g.note.step) + ' ' + g.note.clef;
+      }).join(', ') : ''
+    });
   }
 
   function total() {
@@ -334,7 +357,7 @@
       };
       html += '<div class="nq-row" role="group" aria-label="' + c + ' range">' +
         '<span class="nq-label">' + (c === 'treble' ? 'Treble' : 'Bass') + '</span>' +
-        stepper(0) + '<span class="nq-to">to</span>' + stepper(1) + '</div>';
+        stepper(0) + ' <span class="nq-to">to</span> ' + stepper(1) + '</div>';
     });
     el.ranges.innerHTML = html;
     pick('range', presetOf(settings.ranges, settings.clefs));
@@ -454,6 +477,7 @@
     }
   }
 
+  if (window.Scores) { window.Scores.bar(root); }
   root.addEventListener('click', onClick);
   opts.addEventListener('click', onClick);
 

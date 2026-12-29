@@ -322,6 +322,7 @@
     advance = null;
     hush();
     state = { at: 0, marks: [], done: false, last: null };
+    if (window.Scores) { window.Scores.started(); }
     newRound(false);
   }
 
@@ -418,6 +419,17 @@
     draw();
   }
 
+  /* The game's score for My Scores (games/scores.js): its stars, out of
+     the progressions in a game. */
+  function keepScore(got) {
+    if (!window.Scores) { return; }
+    window.Scores.record({
+      game: 'Chord Quiz', level: 'Level ' + settings.level + ', ' + LEVELS[settings.level - 1].name,
+      score: got, outOf: ROUNDS, stars: got + ' gold',
+      settings: window.Scores.describe(opts)
+    });
+  }
+
   function next() {
     if (!state.over) { return; }
     state.at += 1;
@@ -426,12 +438,14 @@
       state.done = true;
       var got = state.marks.reduce(function (a, b) { return a + b; }, 0);
       say('You got ' + got + ' star' + (got === 1 ? '' : 's') + ' of ' + ROUNDS + '. Press New game to play again.');
+      keepScore(got);
       draw();
       return;
     }
     newRound(true);
   }
 
+  if (window.Scores) { window.Scores.bar(root); }
   root.addEventListener('click', function (e) {
     var b = e.target.closest('button');
     if (!b || b.disabled) { return; }

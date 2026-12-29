@@ -5,6 +5,7 @@ resources:
   - phone-audio.js
   - music-toys.js
   - chord-quiz.js
+  - scores.js
   - chord-songs.js
   - sounds/piano/**
 ---
@@ -145,6 +146,7 @@ resources:
 <script src="phone-audio.js"></script>
 <script src="music-toys.js"></script>
 <script src="chord-songs.js"></script>
+<script src="scores.js"></script>
 <script src="chord-quiz.js"></script>
 ```
 
@@ -186,6 +188,13 @@ A game is 10 progressions, with three tries at each:
 
 On a computer, Space or L listens, the number keys enter chords by their
 numbers (7 for B♭), and Backspace takes the last one back.
+
+## Keeping Scores
+
+Each finished game is kept in [My Scores](../scores.qmd), on this device,
+with charts of how each game has gone. Choose who is playing under the
+game, once there is more than one player. My Scores can also download
+the scores as a spreadsheet, or send them to a Google Sheet of your own.
 
 ## Chords as Numbers
 

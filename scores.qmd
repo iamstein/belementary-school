@@ -98,7 +98,8 @@ as well as a name.
 
 Each chart shows one game: a point for each game played, in order, at
 its score as a percent. Touch a point for its date, level and stars.
-Sing, Pitch Slider and Pitch Quiz keep scores here so far.
+Every game with a score keeps it here: Pitch Quiz, Note Quiz, Rhythm
+Quiz, Interval Quiz, Chord Quiz, Read and Play, Pitch Slider and Sing.
 
 ## Keep a Copy
 

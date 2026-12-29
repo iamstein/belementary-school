@@ -3,6 +3,7 @@ title: "Note Quiz"
 toc: false
 resources:
   - note-quiz.js
+  - scores.js
 ---
 
 ::: {.back-link}
@@ -206,6 +207,7 @@ resources:
     <button type="button" data-seconds="0" aria-pressed="false" aria-label="No clock">∞</button>
   </div>
 </div>
+<script src="scores.js"></script>
 <script src="note-quiz.js"></script>
 ```
 
@@ -260,3 +262,12 @@ every note not named on the first try, most missed first. A note missed once
 shows the letter pressed, and a note missed more than once shows how many times.
 The best score for each mix of settings is kept in the browser, on that device
 only, and shows beside the clock. A game with no clock keeps no best score.
+
+## Keeping Scores
+
+Each finished game is kept in [My Scores](../scores.qmd), on this device,
+with charts of how each game has gone. Choose who is playing under the
+game, once there is more than one player. My Scores can also download
+the scores as a spreadsheet, or send them to a Google Sheet of your own.
+Its percent is the share of notes named on the first try, and a game
+stopped before any note is named is not kept.

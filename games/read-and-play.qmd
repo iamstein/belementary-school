@@ -4,6 +4,7 @@ toc: false
 resources:
   - phone-audio.js
   - read-and-play.js
+  - scores.js
   - songs.js
   - bells.js
   - music-toys.js
@@ -192,6 +193,7 @@ resources:
 <script src="music-toys.js"></script>
 <script src="bells.js"></script>
 <script src="songs.js"></script>
+<script src="scores.js"></script>
 <script src="read-and-play.js"></script>
 ```
 
@@ -230,6 +232,13 @@ The shelf holds a bell for every note from the song's lowest to its highest,
 and at least eight. Each bell's family goes by the octave it sounds in, as in
 [Bells](bells.qmd): with **Octave up**, middle C is a baby's bell, and with
 **As written** a grown-up's.
+
+## Keeping Scores
+
+Each finished game is kept in [My Scores](../scores.qmd), on this device,
+with charts of how each game has gone. Choose who is playing under the
+game, once there is more than one player. My Scores can also download
+the scores as a spreadsheet, or send them to a Google Sheet of your own.
 
 ## Harder Songs
 

@@ -266,6 +266,7 @@
     advance = null;
     hush();
     state = { at: 0, marks: [], log: [], done: false, last: null, past: [], view: null };
+    if (window.Scores) { window.Scores.started(); }
     drawChoices();
     newRound(false);
   }
@@ -335,6 +336,18 @@
     draw();
   }
 
+  /* The game's score for My Scores (games/scores.js): its stars, out of
+     the steps in a game. */
+  function keepScore(got) {
+    if (!window.Scores) { return; }
+    window.Scores.record({
+      game: 'Interval Quiz', level: 'Level ' + settings.level + ', ' + LEVELS[settings.level - 1].name,
+      score: got, outOf: ROUNDS, stars: got + ' gold',
+      settings: window.Scores.describe(opts),
+      details: review().replace(/<[^>]*>/g, '')
+    });
+  }
+
   function next() {
     if (!state.over || viewing()) { return; }
     state.at += 1;
@@ -344,6 +357,7 @@
       var got = state.marks.reduce(function (a, b) { return a + b; }, 0);
       state.ending = 'You got ' + got + ' star' + (got === 1 ? '' : 's') + ' of ' + ROUNDS + '. Press New game to play again.';
       say(state.ending);
+      keepScore(got);
       draw();
       return;
     }
@@ -385,6 +399,7 @@
     draw();
   }
 
+  if (window.Scores) { window.Scores.bar(root); }
   root.addEventListener('click', function (e) {
     var b = e.target.closest('button');
     if (!b || b.disabled) { return; }

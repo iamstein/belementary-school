@@ -95,7 +95,8 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
   word are kept on each device and never in the site. A setup link
   (scores.html#sheet=…&key=…) sets up another device, after asking;
   only script.google.com links are accepted. Sing, Pitch Slider and
-  Pitch Quiz keep scores so far; Pitch Quiz's own earlier history was
+  Pitch Quiz kept scores first, and Note, Rhythm, Interval and Chord
+  Quiz and Read and Play since 2026-12-29; Pitch Quiz's own earlier history was
   copied in. Decided against: accounts or a server of the site's own
   (passwords, privacy, and children's data), and a spreadsheet in git
   (a GitHub token in the browser).
@@ -1312,10 +1313,8 @@ data.
   keys and minor arpeggios; phrases with rhythms other than one beat a
   note; solfège names (do, re, mi) on the bars; songs from Read and Play
   to sing.
-- **My Scores, next.** Keep scores from the other games with a score
-  (Note, Rhythm, Interval and Chord Quiz, Read and Play); read the
-  Google Sheet back so My Scores can chart a player's games from every
-  device; check the sheet's script with a real Google account.
+- **My Scores, next.** Read the Google Sheet back so My Scores can chart
+  a player's games from every device; check the sheet's script with a real Google account.
 - **A hundred songs for Read and Play.** No ready-made collection of
   children's song melodies exists. The candidates: PDMX (about 250,000
   public-domain MusicXML scores from MuseScore, children's songs among them,

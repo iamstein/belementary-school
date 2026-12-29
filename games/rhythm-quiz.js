@@ -743,6 +743,7 @@
   function newGame() {
     stopAll();
     state = { at: 0, marks: [], kinds: [], done: false, last: null };
+    if (window.Scores) { window.Scores.started(); }
     el.review.hidden = true;
     nextQuestion();
   }
@@ -1047,6 +1048,7 @@
     state.q = null;
     var total = state.marks.reduce(function (a, b) { return a + b; }, 0);
     say('You got ' + total + ' star' + (total === 1 ? '' : 's') + ' out of ' + LENGTH + '.');
+    keepScore(total);
     draw();
     var html = '';
     if (settings.mode === 'mix') {
@@ -1061,6 +1063,18 @@
     }
     el.review.innerHTML = html + '<p>Press New game to play again.</p>';
     el.review.hidden = false;
+  }
+
+  /* The game's score for My Scores (games/scores.js): its stars, out of
+     the rhythms in a game. */
+  function keepScore(total) {
+    if (!window.Scores) { return; }
+    window.Scores.record({
+      game: 'Rhythm Quiz',
+      level: MODES.filter(function (m) { return m.id === settings.mode; })[0].name + ', level ' + settings.level,
+      score: total, outOf: LENGTH, stars: total + ' gold',
+      settings: window.Scores.describe(opts)
+    });
   }
 
   /* ----- Drawing the game ----- */
@@ -1295,6 +1309,7 @@
     }
   }
 
+  if (window.Scores) { window.Scores.bar(root); }
   root.addEventListener('click', onClick);
   opts.addEventListener('click', onClick);
   el.pad.addEventListener('pointerdown', function (e) {

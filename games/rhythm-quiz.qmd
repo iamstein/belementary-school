@@ -4,6 +4,7 @@ toc: false
 resources:
   - phone-audio.js
   - rhythm-quiz.js
+  - scores.js
   - sounds/rhythm/**
 ---
 
@@ -214,6 +215,7 @@ resources:
   </div>
 </div>
 <script src="phone-audio.js"></script>
+<script src="scores.js"></script>
 <script src="rhythm-quiz.js"></script>
 ```
 
@@ -282,3 +284,10 @@ by the same amount, and the game allows for that.
 
 On a computer, the space bar presses Listen or Start and taps during your bar,
 and the number keys 1 to 3 pick a choice.
+
+## Keeping Scores
+
+Each finished game is kept in [My Scores](../scores.qmd), on this device,
+with charts of how each game has gone. Choose who is playing under the
+game, once there is more than one player. My Scores can also download
+the scores as a spreadsheet, or send them to a Google Sheet of your own.

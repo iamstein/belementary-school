@@ -498,6 +498,7 @@
     var notes = parse(song());
     state = { notes: notes, at: nextNote(notes, 0), stars: 0, missed: false, done: false, playing: -1,
       total: notes.filter(function (n) { return !n.rest; }).length };
+    if (window.Scores) { window.Scores.started(); }
     el.title.textContent = song().name;
     el.done.hidden = true;
     say('Find this note on the bells.');
@@ -616,10 +617,24 @@
       state.done = true;
       say('You played ' + song().name + '! ★ ' + state.stars + ' of ' + state.total);
       el.done.hidden = false;
+      keepScore();
     } else {
       say(PRAISE[state.at % PRAISE.length]);
     }
     drawStaff();
+  }
+
+  /* The game's score for My Scores (games/scores.js): its stars, out of
+     the notes in the song, with the song as its level. */
+  function keepScore() {
+    if (!window.Scores) { return; }
+    var s = written();
+    window.Scores.record({
+      game: 'Read and Play',
+      level: s.name + (settings.key < 0 ? '' : ', in ' + keyLabel((isMinor(s) ? MINOR : MAJOR)[settings.key])),
+      score: state.stars, outOf: state.total, stars: state.stars + ' gold',
+      settings: window.Scores.describe(opts).replace(/ [▾▴]/g, '')
+    });
   }
 
   /* Plays the whole song through, a quarter note to 0.55 seconds, lighting
@@ -656,6 +671,7 @@
     if (b) { tap(Number(b.dataset.midi)); }
   });
 
+  if (window.Scores) { window.Scores.bar(root); }
   el.hear.addEventListener('click', hear);
   root.querySelector('[data-again]').addEventListener('click', newGame);
 
