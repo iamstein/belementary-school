@@ -578,7 +578,7 @@
       }
     } else {
     // the frame it hangs from
-    c.strokeStyle = '#6b4226';
+    c.strokeStyle = Shade('#6b4226', '#a87850');
     c.lineWidth = 6;
     c.beginPath();
     c.moveTo(cx - R * 1.25, cy + R * 1.1);
@@ -586,7 +586,7 @@
     c.lineTo(cx + R * 1.25, cy - R * 1.22);
     c.lineTo(cx + R * 1.25, cy + R * 1.1);
     c.stroke();
-    c.strokeStyle = '#8a6a4a';
+    c.strokeStyle = Shade('#8a6a4a', '#b0906e');
     c.lineWidth = 2;
     c.beginPath();
     c.moveTo(cx - R * 0.45, cy - R * 1.22);

@@ -72,7 +72,7 @@
     string: function (c, W, H, t) {
       var a = Math.cos(2 * Math.PI * SLOW * t), b = Math.cos(2 * Math.PI * 3 * SLOW * t);
       var x0 = W * 0.08, x1 = W * 0.92, y0 = H / 2, amp = H * 0.28;
-      c.fillStyle = '#6b4226';
+      c.fillStyle = Shade('#6b4226', '#a87850');
       c.fillRect(x0 - 6, y0 - 16, 6, 32);
       c.fillRect(x1, y0 - 16, 6, 32);
       c.lineWidth = 2;
@@ -83,7 +83,7 @@
       line(c, W, function (s) { return 0.3 * b * Math.sin(3 * Math.PI * s); }, y0, amp, x0, x1);
       c.stroke();
       c.lineWidth = 4;
-      c.strokeStyle = '#3b2314';
+      c.strokeStyle = Shade('#3b2314', '#f3d7c7');
       line(c, W, function (s) { return 0.7 * a * Math.sin(Math.PI * s) + 0.3 * b * Math.sin(3 * Math.PI * s); }, y0, amp, x0, x1);
       c.stroke();
     },
@@ -113,7 +113,7 @@
       var a = Math.cos(2 * Math.PI * SLOW * t), b = Math.cos(2 * Math.PI * 4 * SLOW * t);
       var x0 = W * 0.06, x1 = W * 0.94, y0 = H * 0.42, amp = H * 0.2;
       var f = function (s) { return 0.75 * a * BAR1(s) + 0.25 * b * BAR2(s); };
-      c.strokeStyle = '#8a6a4a';
+      c.strokeStyle = Shade('#8a6a4a', '#b0906e');
       c.lineWidth = 2;
       CORDS.forEach(function (s) {
         c.beginPath();
@@ -148,7 +148,7 @@
     bell: function (c, W, H, t) {
       var a = Math.cos(2 * Math.PI * SLOW * t), b = Math.cos(2 * Math.PI * 2 * SLOW * t);
       var cx = W / 2, cy = H / 2, R = H * 0.36;
-      c.strokeStyle = '#d9c6aa';
+      c.strokeStyle = Shade('#d9c6aa', '#7a6a54');
       c.lineWidth = 1;
       c.setLineDash([3, 4]);
       c.beginPath();
@@ -164,10 +164,10 @@
       c.closePath();
       c.fillStyle = 'rgba(196, 146, 72, 0.35)';
       c.fill();
-      c.strokeStyle = '#8a5a1e';
+      c.strokeStyle = Shade('#8a5a1e', '#c08c48');
       c.lineWidth = 7;
       c.stroke();
-      c.fillStyle = '#6b4226';
+      c.fillStyle = Shade('#6b4226', '#a87850');
       c.beginPath();
       c.arc(cx, cy, R * 0.14, 0, 2 * Math.PI);
       c.fill();

@@ -449,7 +449,7 @@
       cx.stroke();
     }
     // the far walls, seen from inside: darker grey
-    faces.forEach(function (f) { if (!f.front) { fillFace(f, 'hsl(270, 6%, ' + Math.round(55 + 38 * f.lit) + '%)'); } });
+    faces.forEach(function (f) { if (!f.front) { fillFace(f, 'hsl(270, 6%, ' + Math.round(Shade(55 + 38 * f.lit, 20 + 20 * f.lit)) + '%)'); } });
 
     // the one edge, where all three notes are the same: three times round
     var edges = [];
@@ -461,7 +461,7 @@
       }
     }
     function strokeEdges(near) {
-      cx.strokeStyle = '#444444';
+      cx.strokeStyle = Shade('#444444', '#b3adbf');
       cx.lineWidth = small ? 1.5 : 2.5;
       cx.lineCap = 'round';
       cx.beginPath();
@@ -472,7 +472,7 @@
 
     // the triangle at twelve places round, each a quarter of a half step
     // further along, turning as it goes
-    cx.strokeStyle = 'rgba(70, 55, 95, 0.6)';
+    cx.strokeStyle = Shade('rgba(70, 55, 95, 0.6)', 'rgba(190, 178, 214, 0.5)');
     cx.lineWidth = small ? 1 : 1.6;
     cx.lineJoin = 'round';
     for (var sl = 0; sl < 12; sl++) { triangleAt(sc, sl / 12); cx.stroke(); }
@@ -491,7 +491,7 @@
 
     // the track
     if (track.length > 1) {
-      cx.strokeStyle = '#111111';
+      cx.strokeStyle = Shade('#111111', '#ffffff');
       cx.globalAlpha = 0.75;
       cx.lineWidth = small ? 2 : 3;
       cx.lineCap = 'round';
@@ -530,7 +530,7 @@
       cx.globalAlpha = 1;
       if (it.named && !small && settings.names === 'show') {
         cx.font = '600 10px system-ui, sans-serif';
-        cx.fillStyle = '#2a1a40';
+        cx.fillStyle = Shade('#2a1a40', '#e6d9fe');
         cx.textAlign = 'left';
         cx.textBaseline = 'middle';
         cx.fillText(noteName(it.ch.k.root) + KIND_MARK[kind], it.p.sx + rad + 2, it.p.sy);
@@ -539,7 +539,7 @@
 
     // the near walls, like glass: a shine where the light falls on them
     faces.forEach(function (f) {
-      if (f.front) { fillFace(f, f.lit > 0.35 ? 'rgba(255, 255, 255, ' + (0.1 + 0.32 * f.lit).toFixed(3) + ')' : 'rgba(60, 45, 85, ' + (0.1 - 0.15 * f.lit).toFixed(3) + ')'); }
+      if (f.front) { fillFace(f, f.lit > 0.35 ? 'rgba(255, 255, 255, ' + Shade(0.1 + 0.32 * f.lit, 0.03 + 0.1 * f.lit).toFixed(3) + ')' : 'rgba(60, 45, 85, ' + (0.1 - 0.15 * f.lit).toFixed(3) + ')'); }
     });
     strokeEdges(true);
 
@@ -551,7 +551,7 @@
 
     // the chord playing: a black ring, and an arrow along the track
     var me = project(placeOf(chord), sc), ringR = small ? 6 : 10;
-    cx.strokeStyle = '#111111';
+    cx.strokeStyle = Shade('#111111', '#ffffff');
     cx.lineWidth = small ? 2 : 3;
     cx.beginPath();
     cx.arc(me.sx, me.sy, ringR, 0, 2 * Math.PI);
@@ -561,7 +561,7 @@
       var ahead = project(placeOf(canon(between(voice, next, 0.25))), sc);
       var dx = ahead.sx - me.sx, dy = ahead.sy - me.sy, len = Math.hypot(dx, dy);
       if (len > 0.5) {
-        cx.fillStyle = '#111111';
+        cx.fillStyle = Shade('#111111', '#ffffff');
         pointer(cx, me.sx, me.sy, dx / len, dy / len, ringR);
       }
     }
@@ -569,9 +569,9 @@
       var k2 = kindOf(chord), label = KIND_NAMES[k2.kind] ? noteName(rootFor(k2)) + KIND_MARK[k2.kind] : chord.x.map(noteName).join(' ');
       cx.font = '700 13px system-ui, sans-serif';
       var wTxt = cx.measureText(label).width;
-      cx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+      cx.fillStyle = Shade('rgba(255, 255, 255, 0.9)', 'rgba(30, 33, 41, 0.92)');
       cx.fillRect(me.sx + 13, me.sy - 22, wTxt + 10, 18);
-      cx.fillStyle = '#2a1a40';
+      cx.fillStyle = Shade('#2a1a40', '#e6d9fe');
       cx.textAlign = 'left';
       cx.textBaseline = 'middle';
       cx.fillText(label, me.sx + 18, me.sy - 13);
@@ -608,7 +608,7 @@
     cx.beginPath();
     cs.forEach(function (p, n) { if (n) { cx.lineTo(p.sx, p.sy); } else { cx.moveTo(p.sx, p.sy); } });
     cx.closePath();
-    cx.fillStyle = 'hsl(270, 6%, 88%)';
+    cx.fillStyle = Shade('hsl(270, 6%, 88%)', 'hsl(270, 6%, 27%)');
     cx.fill();
     cx.strokeStyle = 'rgba(162, 75, 176, 0.9)';
     cx.lineWidth = 2;
@@ -629,7 +629,7 @@
       cx.globalAlpha = 1;
       if (named && settings.names === 'show') {
         cx.font = '600 9px system-ui, sans-serif';
-        cx.fillStyle = '#2a1a40';
+        cx.fillStyle = Shade('#2a1a40', '#e6d9fe');
         cx.textAlign = 'left';
         cx.textBaseline = 'middle';
         cx.fillText(noteName(ch.k.root) + KIND_MARK[kind], p.sx + rad + 1.5, p.sy);
@@ -637,7 +637,7 @@
       if (ch.key === here) { me = p; }
     });
     if (me) {
-      cx.strokeStyle = '#111111';
+      cx.strokeStyle = Shade('#111111', '#ffffff');
       cx.lineWidth = 2;
       cx.beginPath();
       cx.arc(me.sx, me.sy, 7, 0, 2 * Math.PI);
@@ -659,7 +659,7 @@
     c.restore();
     c.beginPath();
     c.arc(x, y, r, 0, 2 * Math.PI);
-    c.strokeStyle = 'rgba(0, 0, 0, 0.3)';
+    c.strokeStyle = Shade('rgba(0, 0, 0, 0.3)', 'rgba(255, 255, 255, 0.35)');
     c.lineWidth = 0.8;
     c.stroke();
   }

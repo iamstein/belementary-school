@@ -63,7 +63,7 @@ resources:
       <figure><canvas class="tp-still" aria-label="The ring cut across at the chord playing: a triangle, with the chords there."></canvas><figcaption>Cut across at this chord</figcaption></figure>
       <figure><canvas class="tp-still" aria-label="The ring seen at a slant, from the other side."></canvas><figcaption>At a slant</figcaption></figure>
     </div>
-    <p class="tp-caption">Dark lines: one note three times. Dashed line: augmented chords, with the notes evenly spaced.</p>
+    <p class="tp-caption">Thick lines: one note three times. Dashed line: augmented chords, with the notes evenly spaced.</p>
   </div>
 </div>
 
@@ -179,7 +179,7 @@ chord, coloured in three bands: the top note's bell colour at the top, the
 middle note's in the middle and the bottom note's at the bottom. The big
 dots are the major and minor chords, the slightly smaller ones the
 diminished chords. Tap a dot to hear it, and drag the ring to turn it any
-way. The chord playing has a black ring round it.
+way. The chord playing has a black ring round it (white in dark mode).
 
 **Pick a chord** chooses one by its root and its kind. **Move one note**
 moves the top, middle or bottom note a half step down or up, holding the
@@ -202,7 +202,7 @@ The thin triangles drawn round the ring are this triangle at twelve
 places along it.
 
 - At the **corners** two gaps are nothing: one note three times, such as
-  C, C and C. The corners make the dark lines.
+  C, C and C. The corners make the thick lines.
 - Along the **sides** one gap is nothing: a note twice, such as C, C and
   E. These chords are on the ring's three flat faces.
 - In the **middle** the gaps are equal, 4, 4 and 4: the augmented chords,
@@ -227,7 +227,7 @@ turned a third of the way round. That is the twist. Going round three
 times is twelve half steps, an octave, and brings every chord back to
 itself.
 
-Because of the twist the three dark lines are really one line that goes
+Because of the twist the three thick lines are really one line that goes
 round the ring three times, and the three flat faces are one face.
 
 ## Major and Minor Round the Middle

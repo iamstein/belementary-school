@@ -229,7 +229,7 @@
   function drawClock(x0, w, p) {
     var r = Math.min(w * 0.4, H * 0.36), cxm = x0 + w / 2, cym = H / 2 - 4;
     cx.lineWidth = 2;
-    cx.strokeStyle = '#d6d0e6';
+    cx.strokeStyle = Shade('#d6d0e6', '#4a4456');
     cx.beginPath();
     cx.arc(cxm, cym, r, 0, 2 * Math.PI);
     cx.stroke();
@@ -244,7 +244,7 @@
       cx.globalAlpha = big ? 1 : 0.55;
       cx.fill();
       cx.globalAlpha = 1;
-      if (big) { cx.lineWidth = 3; cx.strokeStyle = '#2a1a40'; cx.stroke(); }
+      if (big) { cx.lineWidth = 3; cx.strokeStyle = Shade('#2a1a40', '#ffffff'); cx.stroke(); }
       cx.fillStyle = k === 4 || k === 3 || k === 5 ? '#2a1a40' : '#fff';
       cx.font = (big ? '700 13px' : '600 11px') + ' system-ui, sans-serif';
       cx.textAlign = 'center';
@@ -253,7 +253,7 @@
     }
     // the hand points to the sound's note, between notes in a glide
     var a = -Math.PI / 2 + mod(p, 12) * Math.PI / 6;
-    cx.strokeStyle = '#2a1a40';
+    cx.strokeStyle = Shade('#2a1a40', '#e6d9fe');
     cx.lineWidth = 3;
     cx.lineCap = 'round';
     cx.beginPath();
@@ -264,16 +264,16 @@
     var steps = Math.round(p);
     cx.beginPath();
     cx.arc(cxm, cym, Math.min(27, r * 0.36), 0, 2 * Math.PI);
-    cx.fillStyle = '#fff';
+    cx.fillStyle = Shade('#fff', '#282b33');
     cx.fill();
     cx.lineWidth = 2;
-    cx.strokeStyle = '#d6d0e6';
+    cx.strokeStyle = Shade('#d6d0e6', '#4a4456');
     cx.stroke();
-    cx.fillStyle = '#2a1a40';
+    cx.fillStyle = Shade('#2a1a40', '#e6d9fe');
     cx.font = '800 ' + (r < 75 ? 17 : 20) + 'px system-ui, sans-serif';
     cx.fillText(String(Math.abs(steps)), cxm, cym - 5);
     cx.font = '600 ' + (r < 75 ? 9 : 10) + 'px system-ui, sans-serif';
-    cx.fillStyle = '#6b5a82';
+    cx.fillStyle = Shade('#6b5a82', '#cabbe1');
     cx.fillText(steps < 0 ? 'down' : 'up', cxm, cym + 11);
     cx.font = '600 12px system-ui, sans-serif';
     cx.fillText('Which note', cxm, H - 10);
@@ -292,15 +292,15 @@
     }
     cx.lineTo(axis, yOf(LAYERS));
     cx.closePath();
-    cx.fillStyle = '#efe9f8';
+    cx.fillStyle = Shade('#efe9f8', '#3a3450');
     cx.fill();
-    cx.strokeStyle = '#2a1a40';
+    cx.strokeStyle = Shade('#2a1a40', '#e6d9fe');
     cx.lineWidth = 1.5;
     cx.beginPath();
     cx.moveTo(axis, top - 4);
     cx.lineTo(axis, bottom + 4);
     cx.stroke();
-    cx.fillStyle = '#6b5a82';
+    cx.fillStyle = Shade('#6b5a82', '#cabbe1');
     cx.font = '600 11px system-ui, sans-serif';
     cx.textAlign = 'left';
     cx.textBaseline = 'middle';
@@ -319,17 +319,17 @@
       var x = heightOf(i, p), y = yOf(x);
       var loud = weight(x, settings.trick) / (settings.trick === 'one' ? 2.5 : 1);
       var len = Math.max(3, barMax * loud);
-      cx.fillStyle = loud > 0.01 ? COLORS[pc] : '#cfc6dc';
+      cx.fillStyle = loud > 0.01 ? COLORS[pc] : Shade('#cfc6dc', '#4b4456');
       cx.globalAlpha = 0.35 + 0.65 * loud;
       cx.fillRect(axis, y - 4, len, 8);
       cx.globalAlpha = 1;
-      cx.fillStyle = loud > 0.15 ? '#2a1a40' : '#a99cbb';
+      cx.fillStyle = loud > 0.15 ? Shade('#2a1a40', '#e6d9fe') : Shade('#a99cbb', '#7d758e');
       cx.font = '600 11px system-ui, sans-serif';
       cx.textAlign = 'left';
       cx.fillText(NAMES[pc] + (Math.floor(x + 0.5 / 12) + 1), axis + len + 5, y);
     }
     cx.textAlign = 'center';
-    cx.fillStyle = '#6b5a82';
+    cx.fillStyle = Shade('#6b5a82', '#cabbe1');
     cx.font = '600 12px system-ui, sans-serif';
     cx.fillText('Loudness →', axis + barMax / 2, H - 10);
   }

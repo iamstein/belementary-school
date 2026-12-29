@@ -1,6 +1,7 @@
 project:
   type: website
   output-dir: _site
+  post-render: _scripts/dark-mode.py
   resources:
     - images/share.png
     - images/share/*.png
@@ -119,6 +120,12 @@ website:
 
 format:
   html:
-    theme: cosmo
+    # A sun and moon button in the navbar switches modes. A first visit
+    # follows the phone's or computer's own setting.
+    theme:
+      light: cosmo
+      dark: [cosmo, dark.scss]
+    respect-user-color-scheme: true
+    include-in-header: theme-switch.html
     css: styles.css
     toc: false

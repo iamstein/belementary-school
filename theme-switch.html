@@ -1,0 +1,20 @@
+<script>
+/* Dark mode for what scripts draw. Shade(light, dark) is the colour for the
+   mode the page is in now. Switching modes sends a resize event, on which
+   every canvas on the site draws itself again. The rest of dark mode is
+   dark.scss (Quarto's parts of the page) and _scripts/dark-mode.py (the
+   games' own styles). */
+(function () {
+  'use strict';
+  function dark() { return !!document.body && document.body.classList.contains('quarto-dark'); }
+  window.Shade = function (light, night) { return dark() ? night : light; };
+  document.addEventListener('DOMContentLoaded', function () {
+    var was = dark();
+    new MutationObserver(function () {
+      if (dark() === was) { return; }
+      was = dark();
+      window.dispatchEvent(new Event('resize'));
+    }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  });
+})();
+</script>

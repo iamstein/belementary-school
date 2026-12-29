@@ -71,7 +71,7 @@
   /* The name sits on a round tag above the bell, given room by starting
      the picture 9 units higher than the bell's top. */
   function bellSvg(color, label, group, n) {
-    return '<svg viewBox="0 -9 100 119" aria-hidden="true">' +
+    return '<svg class="bell-face" viewBox="0 -9 100 119" aria-hidden="true">' +
       '<path d="M50 24 C30 24 27 46 24 64 C22 76 12 80 12 92 C12 102 30 106 50 106 ' +
       'C70 106 88 102 88 92 C88 80 78 76 76 64 C73 46 70 24 50 24 Z" fill="' + color + '"/>' +
       '<path d="M22 94 Q26 100 34 101" stroke="rgba(255,255,255,0.55)" stroke-width="3" fill="none" stroke-linecap="round"/>' +

@@ -1,0 +1,30 @@
+/*-- scss:defaults --*/
+// The dark theme for Quarto's parts of the page: the navbar, text, links,
+// tables, menus and search. The games' own colours come from
+// _scripts/dark-mode.py.
+$body-bg: #15181e;
+$body-color: #dfe3ea;
+$link-color: #7cbcf2;
+$primary: #2b7fc4;
+$border-color: #3a404b;
+$navbar-bg: #1e232c;
+$navbar-fg: #dfe3ea;
+$navbar-hl: #ffffff;
+$footer-bg: #15181e;
+$footer-fg: #a9b1bd;
+$dropdown-bg: #232833;
+$dropdown-color: #dfe3ea;
+$dropdown-link-color: #dfe3ea;
+$dropdown-link-hover-bg: #323946;
+$dropdown-link-hover-color: #ffffff;
+$input-bg: #272b33;
+$input-color: #dfe3ea;
+$code-color: #e3b7f0;
+$code-bg: #272b33;
+$code-block-bg: #1e232c;
+$pre-color: #dfe3ea;
+$text-muted: #a9b1bd;
+
+/*-- scss:rules --*/
+:root { color-scheme: dark; }
+pre, pre code { color: #dfe3ea; }

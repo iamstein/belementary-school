@@ -45,6 +45,15 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 
 ## Status
 
+- **2026-12-29, Dark mode for the whole site**, at Andy's request. A
+  switch in the navbar turns it on and off, remembered on the device; a
+  first visit follows the phone's or computer's own setting. Quarto's
+  parts of the page come from `dark.scss`. The games' colours are still
+  written once, for light mode: `_scripts/dark-mode.py` runs after each
+  render and gives every rule a dark twin. The bells, the piano keys and
+  the instruments keep their colours. What scripts draw on a canvas picks
+  its colour with `Shade(light, dark)` from `theme-switch.html`, and SVG
+  drawn by scripts has its dark colours at the end of `styles.css`.
 - **2026-12-25, Transcribe: play back and export**, at Andy's request.
   Play it back plays what was found, melody on the piano and chords on the
   guitar, each turned on and off beside it, melody on and chords off at

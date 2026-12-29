@@ -444,6 +444,8 @@
   /* ---------- Drawing ---------- */
 
   function fit(canvas, h) {
+    TUNE_INK = Shade('#16121f', '#f1eefa');
+    VARY_INK = Shade('#c2338a', '#f06cb8');
     var dpr = window.devicePixelRatio || 1, w = canvas.clientWidth;
     if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
       canvas.width = Math.round(w * dpr);
@@ -528,7 +530,7 @@
     // variation's notes are dots ringed in magenta, as far as its path.
     // the whole of the tune's path, always, thin and very light grey,
     // under the rest, so the shape is there before anything plays
-    path(model.refPath, STEPS, '#d9d5e6', 0.8);
+    path(model.refPath, STEPS, Shade('#d9d5e6', '#494553'), 0.8);
     var tuneOnTop = playing && playing.which === 'tune';
     if (tuneOnTop) { path(model.freshPath, grownTo.fresh, VARY_INK); }
     path(model.refPath, grownTo.tune, TUNE_INK);
@@ -544,14 +546,14 @@
          freshUpto, small);
 
     if (!view.turned && !now) {
-      c.font = '12px system-ui, sans-serif'; c.fillStyle = '#8f88b0'; c.textAlign = 'right';
+      c.font = '12px system-ui, sans-serif'; c.fillStyle = Shade('#8f88b0', '#a9a3c6'); c.textAlign = 'right';
       c.fillText('Drag to turn it', s.W - pad, 14);
     }
 
     // the line of x, with every note of the tune marked at its x
-    c.strokeStyle = '#8f88b0'; c.lineWidth = 1;
+    c.strokeStyle = Shade('#8f88b0', '#a9a3c6'); c.lineWidth = 1;
     c.beginPath(); c.moveTo(X(-21), axisY); c.lineTo(X(21), axisY); c.stroke();
-    c.font = '11px system-ui, sans-serif'; c.fillStyle = '#8f88b0'; c.textAlign = 'center';
+    c.font = '11px system-ui, sans-serif'; c.fillStyle = Shade('#8f88b0', '#a9a3c6'); c.textAlign = 'center';
     [-20, -10, 0, 10, 20].forEach(function (v) {
       c.beginPath(); c.moveTo(X(v), axisY + 3); c.lineTo(X(v), axisY + 7); c.stroke();
       c.fillText(String(v).replace('-', '−'), X(v), axisY + 19);
@@ -608,7 +610,7 @@
 
   function ring(c, x, y, r, color, dashed) {
     c.beginPath(); c.arc(x, y, r, 0, 2 * Math.PI);
-    c.strokeStyle = '#fff'; c.lineWidth = 5; c.stroke();
+    c.strokeStyle = Shade('#fff', '#23252e'); c.lineWidth = 5; c.stroke();
     if (dashed) { c.setLineDash([3, 3]); }
     c.strokeStyle = color; c.lineWidth = 2.5; c.stroke();
     c.setLineDash([]);
@@ -628,7 +630,7 @@
     [['Tune', tune, 'tune', TUNE_INK], ['Variation', model.v.notes, 'variation', VARY_INK]].forEach(function (row, k) {
       var top = 4 + k * (band + gap), bottom = top + band;
       var lit = now && (now.row === row[2] || now.row === 'both');
-      c.fillStyle = 'rgba(255,255,255,0.75)';
+      c.fillStyle = Shade('rgba(255,255,255,0.75)', 'rgba(255,255,255,0.06)');
       c.fillRect(left - 4, top, s.W - left - right + 8, band);
       c.fillStyle = row[3];
       c.fillRect(left - 4, top, 3, band);

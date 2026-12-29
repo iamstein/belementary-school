@@ -417,7 +417,7 @@
       c.fillText(String(m.n), mx, boardTop - mr - 1.5);
     });
     // fret numbers under the board, where the dots are
-    c.fillStyle = '#6b4a2b';
+    c.fillStyle = Shade('#6b4a2b', '#e5c3a6');
     c.font = '600 ' + Math.max(10, Math.min(13, H * 0.075)) + 'px system-ui, sans-serif';
     c.textAlign = 'center';
     c.textBaseline = 'top';

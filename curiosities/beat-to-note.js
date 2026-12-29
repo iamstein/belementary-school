@@ -182,12 +182,12 @@
   /* One strip of clicks: the last span seconds, the newest at the right. */
   function strip(y, h, span, now, label) {
     var left = 10, right = W - 10;
-    cx.fillStyle = '#ffffff';
+    cx.fillStyle = Shade('#ffffff', '#282b33');
     cx.fillRect(left, y, right - left, h);
-    cx.strokeStyle = '#b9dcd6';
+    cx.strokeStyle = Shade('#b9dcd6', '#2f4f4a');
     cx.lineWidth = 1;
     cx.strokeRect(left + 0.5, y + 0.5, right - left - 1, h - 1);
-    cx.strokeStyle = '#11695e';
+    cx.strokeStyle = Shade('#11695e', '#5fd0bf');
     cx.lineWidth = 1.5;
     cx.beginPath();
     if (now !== null) {
@@ -201,7 +201,7 @@
       }
     }
     cx.stroke();
-    cx.fillStyle = '#3d5f5a';
+    cx.fillStyle = Shade('#3d5f5a', '#b0d0ca');
     cx.font = '600 12px system-ui, sans-serif';
     cx.textAlign = 'left';
     cx.textBaseline = 'bottom';

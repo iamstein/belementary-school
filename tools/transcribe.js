@@ -570,14 +570,14 @@
     g.textBaseline = 'middle';
     for (var m = lo; m <= hi; m++) {
       var inKey = !scale || scale.indexOf(pc(m)) >= 0;
-      g.fillStyle = !inKey ? '#ffffff' : key && pc(m) === key.tonic ? '#eaf0fb' : '#f6f8fb';
+      g.fillStyle = !inKey ? Shade('#ffffff', '#1d2027') : key && pc(m) === key.tonic ? Shade('#eaf0fb', '#343c4d') : Shade('#f6f8fb', '#282c35');
       g.fillRect(LABEL, y(m) - rowH / 2, w - LABEL, rowH);
       if (inKey && rowH >= 9) {
-        g.fillStyle = '#4b5563';
+        g.fillStyle = Shade('#4b5563', '#c0cad8');
         g.fillText(label(m, true), 4, y(m));
       }
     }
-    g.strokeStyle = '#e5e7eb';
+    g.strokeStyle = Shade('#e5e7eb', '#3a3f4a');
     g.lineWidth = 1;
     for (var s = Math.max(0, Math.ceil(left)); s <= right; s++) {
       g.beginPath(); g.moveTo(x(s) + 0.5, top); g.lineTo(x(s) + 0.5, bottom); g.stroke();
@@ -585,7 +585,7 @@
 
     /* The pitch heard, as a faint trace, and the notes found, as bars in
        the bells' colours. */
-    g.fillStyle = 'rgba(55, 65, 81, 0.35)';
+    g.fillStyle = Shade('rgba(55, 65, 81, 0.35)', 'rgba(205, 215, 235, 0.4)');
     heard.reads.forEach(function (r) {
       if (r.m === null || r.t < left || r.t > right || r.m < lo - 0.5 || r.m > hi + 0.5) { return; }
       g.fillRect(x(r.t) - 1, y(r.m) - 1, 2, 2);
@@ -603,7 +603,7 @@
     });
 
     if (playing && playing.at >= left && playing.at <= right) {
-      g.fillStyle = '#c2410c';
+      g.fillStyle = Shade('#c2410c', '#ff8a4c');
       g.fillRect(x(playing.at) - 1, top, 2, h - top);
     }
 
@@ -613,14 +613,14 @@
       if (c.t1 < left || c.t0 > right) { return; }
       var x0 = Math.max(LABEL, x(c.t0)), x1 = Math.min(w - 2, x(c.t1));
       if (x1 - x0 < 3) { return; }
-      g.fillStyle = '#eef2f7';
+      g.fillStyle = Shade('#eef2f7', '#343a46');
       roundRect(g, x0 + 1, h - STRIP, x1 - x0 - 2, STRIP - 4, 5);
       g.fill();
       g.fillStyle = COLORS[c.root];
       g.fillRect(x0 + 1, h - STRIP, 4, STRIP - 4);
       var name = chordName(c, key);
       if (x1 - x0 > g.measureText(name).width + 14) {
-        g.fillStyle = '#1b2a40';
+        g.fillStyle = Shade('#1b2a40', '#cedff8');
         g.fillText(name, x0 + 9, h - STRIP / 2 - 2);
       }
     });

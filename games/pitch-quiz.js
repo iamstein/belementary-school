@@ -611,7 +611,7 @@
       ? '<circle cx="40" cy="58" r="3.5" fill="#3b2314"/><circle cx="60" cy="58" r="3.5" fill="#3b2314"/>' +
         '<path d="M41 70 Q50 79 59 70" stroke="#3b2314" stroke-width="3" fill="none" stroke-linecap="round"/>'
       : '';
-    return '<svg viewBox="0 0 100 110" aria-hidden="true">' +
+    return '<svg class="bell-face" viewBox="0 0 100 110" aria-hidden="true">' +
       '<path d="M50 24 C30 24 27 46 24 64 C22 76 12 80 12 92 C12 102 30 106 50 106 ' +
       'C70 106 88 102 88 92 C88 80 78 76 76 64 C73 46 70 24 50 24 Z" fill="' + color + '"/>' +
       '<path d="M22 94 Q26 100 34 101" stroke="rgba(255,255,255,0.55)" stroke-width="3" fill="none" stroke-linecap="round"/>' +

@@ -414,7 +414,7 @@
   function drawPipe(t) {
     var c = c2, sw = swings(t), steps = 160, gp = H * 0.34, pushPx = (x1 - x0) * 0.08;
     // the graph's middle line
-    c.strokeStyle = '#d9c6aa';
+    c.strokeStyle = Shade('#d9c6aa', '#7a6a54');
     c.lineWidth = 1;
     c.setLineDash([4, 4]);
     c.beginPath();
@@ -422,7 +422,7 @@
     c.lineTo(x1, graphY);
     c.stroke();
     c.setLineDash([]);
-    c.fillStyle = '#8a6a4a';
+    c.fillStyle = Shade('#8a6a4a', '#d5b79a');
     c.font = '600 ' + Math.max(11, Math.min(14, H * 0.055)) + 'px system-ui, sans-serif';
     c.textAlign = 'left';
     c.textBaseline = 'top';
@@ -445,7 +445,7 @@
         c.globalAlpha = 1;
       }
     }
-    c.strokeStyle = '#3b2314';
+    c.strokeStyle = Shade('#3b2314', '#f3d7c7');
     c.lineWidth = 4;
     c.lineCap = 'round';
     c.beginPath();
@@ -457,13 +457,13 @@
     c.stroke();
     // the tube
     var top = midY - tubeH / 2, closed = settings.pipe === 'closed';
-    c.fillStyle = closed ? '#2f2a2a' : '#c9ccd1';
+    c.fillStyle = closed ? Shade('#2f2a2a', '#6b6464') : '#c9ccd1';
     c.fillRect(x0 - 4, top - 5, x1 - x0 + 8, tubeH + 10);
     c.fillStyle = '#f6efe2';
     c.fillRect(x0, top, x1 - x0, tubeH);
     // the mouthpiece: a cap for the closed pipe, a lip plate for the open one
     if (closed) {
-      c.fillStyle = '#1d1a1a';
+      c.fillStyle = Shade('#1d1a1a', '#565050');
       c.beginPath();
       c.moveTo(x0 - 4, top - 5);
       c.lineTo(x0 - 4, top + tubeH + 5);
@@ -493,7 +493,7 @@
     var mr = Math.max(7, Math.min(10, tubeH * 0.3));
     shown(mr).forEach(function (m) { drawMark(m, top - mr - 9, mr); });
     if (finger != null && !MARKS.some(function (m) { return Math.abs(m.x - finger) < 1e-6; })) {
-      c.fillStyle = '#1d120a';
+      c.fillStyle = Shade('#1d120a', '#ffffff');
       c.beginPath();
       c.arc(xOf(finger), top - mr - 9, mr * 0.8, 0, 2 * Math.PI);
       c.fill();
@@ -518,7 +518,7 @@
     }
     // the cord's posts
     var cords = zeros(P[0].shape);
-    c.strokeStyle = '#8a6a4a';
+    c.strokeStyle = Shade('#8a6a4a', '#b0906e');
     c.lineWidth = 3;
     cords.forEach(function (x) {
       c.beginPath();

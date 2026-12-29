@@ -175,7 +175,7 @@
   }
 
   function pegs(c, w, h, pad) {
-    c.fillStyle = '#6b4a2b';
+    c.fillStyle = Shade('#6b4a2b', '#b98a5e');
     [pad, w - pad].forEach(function (x) {
       c.beginPath();
       c.arc(x, h / 2, 6, 0, 2 * Math.PI);
@@ -195,14 +195,14 @@
     s.c.clearRect(0, 0, s.w, s.h);
     var bound = Math.max(1, size.reduce(function (x, y) { return x + y; }, 0));
     var scale = 0.42 * s.h / bound;
-    s.c.strokeStyle = 'rgba(107, 74, 43, 0.25)';
+    s.c.strokeStyle = Shade('rgba(107, 74, 43, 0.25)', 'rgba(230, 200, 170, 0.3)');
     s.c.lineWidth = 1;
     s.c.beginPath(); s.c.moveTo(PAD, s.h / 2); s.c.lineTo(s.w - PAD, s.h / 2); s.c.stroke();
     drawWave(s.c, s.w, s.h, PAD, function (x) {
       var y = 0;
       for (var i = 0; i < MODES; i++) { y += amt[i] * Math.sin((i + 1) * Math.PI * x); }
       return scale * y;
-    }, '#3b2314', 4);
+    }, Shade('#3b2314', '#f3d7c7'), 4);
     pegs(s.c, s.w, s.h, PAD);
 
     /* One row per mode. A smaller mode is drawn smaller, but by the square
@@ -218,7 +218,7 @@
         // what it would do.
         drawWave(r.c, r.w, r.h, 6, function (x) {
           return full * Math.sin((i + 1) * Math.PI * x);
-        }, 'rgba(0, 0, 0, 0.12)', 2);
+        }, Shade('rgba(0, 0, 0, 0.12)', 'rgba(255, 255, 255, 0.16)'), 2);
       } else {
         var biggest = Math.max.apply(null, size);
         var k = full * Math.sqrt(size[i] / biggest) * (amt[i] / size[i]);

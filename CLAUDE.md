@@ -65,6 +65,12 @@ watch the publish run. Andy can revert.
 - Sound must work on an iPhone with the silent switch on, and after leaving
   the browser and coming back: every game gets its sound engine from
   `games/phone-audio.js`.
+- Every page has a dark mode. Write a page's styles for light mode only;
+  `_scripts/dark-mode.py` adds the dark ones after each render. In a
+  script, a canvas colour that is not a bell's or an instrument's is
+  `Shade('light', 'dark')`, evaluated while drawing, and a new colour in
+  drawn SVG may need a line at the end of `styles.css`. Look at a new
+  page in both modes.
 - Never link to a game or app that shows ads.
 - Nothing may copy Prodigies (Preschool Prodigies), and their name never
   appears in the site or an app listing.

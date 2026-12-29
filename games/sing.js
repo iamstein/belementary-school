@@ -613,17 +613,17 @@
     for (var m = Math.ceil(lo); m <= Math.floor(hi); m++) {
       var pc = ((m % 12) + 12) % 12, black = [1, 3, 6, 8, 10].indexOf(pc) >= 0;
       if (black) {
-        g.fillStyle = 'rgba(80, 90, 120, 0.07)';
+        g.fillStyle = Shade('rgba(80, 90, 120, 0.07)', 'rgba(170, 185, 220, 0.08)');
         g.fillRect(GUTTER, y(m) - row / 2, w - GUTTER, row);
       }
-      g.strokeStyle = pc === 0 ? 'rgba(60, 70, 100, 0.35)' : 'rgba(60, 70, 100, 0.1)';
+      g.strokeStyle = pc === 0 ? Shade('rgba(60, 70, 100, 0.35)', 'rgba(190, 200, 230, 0.4)') : Shade('rgba(60, 70, 100, 0.1)', 'rgba(190, 200, 230, 0.13)');
       g.lineWidth = 1;
       g.beginPath();
       g.moveTo(GUTTER, Math.round(y(m - 0.5)) + 0.5);
       g.lineTo(w, Math.round(y(m - 0.5)) + 0.5);
       g.stroke();
       if (!black || row >= 15) {
-        g.fillStyle = black ? '#8a94a6' : '#4a5568';
+        g.fillStyle = black ? '#8a94a6' : Shade('#4a5568', '#bfcadd');
         g.fillText(nameOf(m), GUTTER - 6, y(m));
       }
     }
@@ -643,11 +643,11 @@
       roundRect(g, x0, y(n.m) - band / 2, x1 - x0, band, 4);
       g.fill();
       g.globalAlpha = 1;
-      g.strokeStyle = view.playing === i ? '#24304a' : colour;
+      g.strokeStyle = view.playing === i ? Shade('#24304a', '#ffffff') : colour;
       g.lineWidth = view.playing === i ? 2.5 : 1.5;
       g.stroke();
       g.globalAlpha = 1;
-      g.fillStyle = '#24304a';
+      g.fillStyle = Shade('#24304a', '#ccdaf7');
       g.fillText(nameOf(n.m), x0 + 2, y(n.m) - band / 2 - 2);
     });
 
@@ -669,7 +669,7 @@
 
     if (view.playhead !== null && view.playhead !== undefined) {
       var px = xOf(view, w, view.playhead);
-      g.strokeStyle = 'rgba(36, 48, 74, 0.55)';
+      g.strokeStyle = Shade('rgba(36, 48, 74, 0.55)', 'rgba(215, 225, 245, 0.7)');
       g.lineWidth = 2;
       g.beginPath();
       g.moveTo(px, 0);

@@ -74,3 +74,38 @@
 .scores-bar { text-align: center; font-size: 0.9rem; color: #4b5563; margin: 0.6rem 0 0; }
 .scores-bar select { font: inherit; padding: 0.15rem 0.3rem; border-radius: 0.4rem; border: 1px solid #b9c6d8; }
 .scores-tick { color: #15803d; }
+
+/* Dark mode for the SVG that the scripts draw, whose colours are written in
+   the drawing: the graphs, and the music on its staff. The games' styles
+   get theirs from _scripts/dark-mode.py. The bells with faces are left as
+   they are, marked bell-face. */
+/* the bell with a question mark in Pitch Quiz */
+.quarto-dark .bell-face [fill="#24304a"] { fill: #5d6d99; }
+.quarto-dark svg:not(.bell-face) [fill="#3b2314"] { fill: #f3d7c7; }
+.quarto-dark svg:not(.bell-face) [fill="#6b4a2b"] { fill: #e5c3a6; }
+.quarto-dark svg:not(.bell-face) [stroke="#3b2314"] { stroke: #f3d7c7; }
+.quarto-dark svg:not(.bell-face) [stroke="#6b4a2b"],
+.quarto-dark svg:not(.bell-face) [stroke="#9a8a74"],
+.quarto-dark svg:not(.bell-face) [stroke="#b9a88f"],
+.quarto-dark svg:not(.bell-face) [stroke="#b9a58a"] { stroke: #b39a80; }
+.quarto-dark svg:not(.bell-face) [stroke="#7a4a22"] { stroke: #bd8450; }
+.quarto-dark svg:not(.bell-face) [stroke="#6b7079"] { stroke: #a5abb5; }
+.quarto-dark svg:not(.bell-face) [stroke="#d9c6aa"],
+.quarto-dark svg:not(.bell-face) [stroke="#e7d8c2"],
+.quarto-dark svg:not(.bell-face) [stroke="#eadcc6"] { stroke: #55452c; }
+.quarto-dark svg:not(.bell-face) text[stroke="#fdf3e3"] { stroke: #262119; }
+.quarto-dark svg:not(.bell-face) [fill="#222"],
+.quarto-dark svg:not(.bell-face) [fill="#111"],
+.quarto-dark svg:not(.bell-face) [fill="#1d2433"],
+.quarto-dark svg:not(.bell-face) [fill="#555"] { fill: #e6e9f0; }
+.quarto-dark svg:not(.bell-face) [stroke="#222"],
+.quarto-dark svg:not(.bell-face) [stroke="#111"],
+.quarto-dark svg:not(.bell-face) [stroke="#1d2433"],
+.quarto-dark svg:not(.bell-face) [stroke="#555"] { stroke: #c9ced8; }
+/* notes already played, dimmer than those to come */
+.quarto-dark svg:not(.bell-face) [fill="#b3b3b3"] { fill: #646b78; }
+.quarto-dark svg:not(.bell-face) [stroke="#b3b3b3"] { stroke: #646b78; }
+.quarto-dark svg:not(.bell-face) [fill="#bfe4f7"] { fill: #1f4a66; }
+.quarto-dark svg:not(.bell-face) [fill="#fff7d6"] { fill: #3d3415; }
+.quarto-dark svg:not(.bell-face) [fill="#e9e4dc"] { fill: #343230; }
+.quarto-dark svg:not(.bell-face) [fill="#8a7f70"] { fill: #b9ae9f; }

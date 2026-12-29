@@ -610,10 +610,10 @@
     fx.clearRect(0, 0, FW, FH);
     // the strip, with a band for each step
     for (var y = 0; y <= 12; y++) {
-      fx.fillStyle = y % 2 ? '#f1edf5' : '#f8f6fa';
+      fx.fillStyle = y % 2 ? Shade('#f1edf5', '#b4aebf') : Shade('#f8f6fa', '#beb8c9');
       var top = Math.max(fg.T, fg.y(y) - fg.rh / 2), bot = Math.min(fg.B, fg.y(y) + fg.rh / 2);
       fx.fillRect(fg.L, top, fg.R - fg.L, bot - top);
-      fx.fillStyle = '#4a3d60';
+      fx.fillStyle = Shade('#4a3d60', '#d6c9ed');
       fx.font = (y === 6 ? '700 ' : '600 ') + '11px system-ui, sans-serif';
       fx.textAlign = 'right';
       fx.textBaseline = 'middle';
@@ -635,7 +635,7 @@
     fx.stroke();
     fx.setLineDash([]);
     // the ends, joined upside down: up the left, down the right
-    fx.strokeStyle = '#2a1a40';
+    fx.strokeStyle = Shade('#2a1a40', '#e6d9fe');
     fx.lineWidth = 2;
     arrow(fg.L, fg.B - 10, fg.T + 10);
     arrow(fg.R, fg.T + 10, fg.B - 10);
@@ -922,7 +922,7 @@
     pieces.sort(function (p, q) { return q.d - p.d; });
     pieces.forEach(function (it) {
       var light = 0.6 + 0.28 * it.face - 0.1 * Math.max(0, Math.min(1, (it.d + 1.5) / 3));
-      var col = it.front ? 'hsl(0, 0%, ' + Math.round(68 + 26 * light) + '%)'
+      var col = it.front ? 'hsl(0, 0%, ' + Math.round(Shade(68 + 26 * light, 58 + 22 * light)) + '%)'
                          : 'hsl(0, 0%, ' + Math.round(26 + 26 * light) + '%)';
       cx.fillStyle = col;
       cx.strokeStyle = col;
@@ -1003,9 +1003,9 @@
       cx.textBaseline = 'middle';
       var w = cx.measureText(label).width + 10;
       var lx = Math.min(sc.W - w - 2, it.p.sx + 13), ly = it.p.sy - 14;
-      cx.fillStyle = 'rgba(255,255,255,0.9)';
+      cx.fillStyle = Shade('rgba(255,255,255,0.9)', 'rgba(30,33,41,0.92)');
       cx.fillRect(lx, ly - 10, w, 20);
-      cx.fillStyle = '#2a1a40';
+      cx.fillStyle = Shade('#2a1a40', '#e6d9fe');
       cx.fillText(label, lx + 5, ly);
     });
   }

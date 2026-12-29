@@ -120,6 +120,13 @@ resources:
 .cv-say { min-height: 3.2em; margin: 0.8rem auto 0; max-width: 36rem; font-size: 0.95rem; color: var(--cv-ink); }
 .cv-nudges { display: grid; gap: 0.45rem; margin-top: 0.4rem; }
 .cv-label { font-weight: 600; min-width: 5.5rem; text-align: left; }
+/* In dark mode the tune is white, as its path is in chaos-variations.js. */
+.quarto-dark .cv-tool { --cv-tune: #f1eefa; }
+.quarto-dark .cv-tool .cv-play[data-play="tune"] { color: #16121f; box-shadow: 0 4px 0 #8d88a0; }
+.quarto-dark .cv-tool .cv-play[data-play="tune"][aria-pressed="true"] { background: #16121f; color: #f1eefa; }
+.quarto-dark .cv-tool .cv-play[data-play="both"]:not([aria-pressed="true"]) {
+  background: linear-gradient(90deg, #6f6a86 50%, var(--cv-vary) 50%) border-box;
+}
 .cv-start { margin: 0.2rem 0 0; font-size: 0.95rem; color: #5b5480; }
 .cv-settings { display: grid; gap: 0.5rem; margin-top: 0.5rem; }
 .cv-settings .cv-row { justify-content: flex-start; }
@@ -200,7 +207,7 @@ starts, and **Which way** sets whether it starts to the left or the right.
 **Anywhere** starts it somewhere new, up to 1 away, each time you press
 it, so every press makes a new variation.
 
-Everything about the tune is in black: its path, its row of notes, its
+Everything about the tune is in black (white in dark mode): its path, its row of notes, its
 button and the ring on the note it is playing. Everything about the
 variation is in magenta. The magenta path is drawn over the black one, so
 where the two run together you see only magenta, and the black shows

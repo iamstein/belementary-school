@@ -216,13 +216,13 @@
         cx.strokeRect(mid - bw / 2 + 1, base - tall + 1, bw - 2, tall - 2);
         cx.setLineDash([]);
       }
-      cx.fillStyle = on[hh] ? '#2a1a40' : '#a99cbb';
+      cx.fillStyle = on[hh] ? Shade('#2a1a40', '#e6d9fe') : Shade('#a99cbb', '#6f6780');
       cx.font = '800 14px system-ui, sans-serif';
       cx.fillText(String(hh), mid, base + 12);
       cx.font = '600 ' + (slot < 34 ? 9 : 11) + 'px system-ui, sans-serif';
       cx.fillText(near.name, mid, base + 27);
     }
-    cx.fillStyle = '#6b5a82';
+    cx.fillStyle = Shade('#6b5a82', '#cabbe1');
     cx.font = '600 12px system-ui, sans-serif';
     cx.fillText('Harmonics: tap one to turn it on or off', W / 2, 10);
 
@@ -237,7 +237,7 @@
       most = Math.max(most, Math.abs(s));
     }
     // a line at each repeat
-    cx.strokeStyle = '#d6cbe6';
+    cx.strokeStyle = Shade('#d6cbe6', '#4c4359');
     cx.lineWidth = 1;
     for (k = 0; k <= 3; k++) {
       var rx = left + (right - left) * k / 3;
@@ -246,7 +246,7 @@
       cx.lineTo(rx, wBot);
       cx.stroke();
     }
-    cx.strokeStyle = '#2a1a40';
+    cx.strokeStyle = Shade('#2a1a40', '#e6d9fe');
     cx.lineWidth = 2;
     cx.beginPath();
     pts.forEach(function (v, i) {
@@ -254,7 +254,7 @@
       if (i === 0) { cx.moveTo(left + i, py); } else { cx.lineTo(left + i, py); }
     });
     cx.stroke();
-    cx.fillStyle = '#6b5a82';
+    cx.fillStyle = Shade('#6b5a82', '#cabbe1');
     cx.font = '600 12px system-ui, sans-serif';
     cx.fillText('The wave they make: it repeats at each grey line', W / 2, wTop - 12);
   }

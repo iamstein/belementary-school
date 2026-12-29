@@ -211,16 +211,16 @@
     }
     cx.lineTo(left, yOf(BEATS));
     cx.closePath();
-    cx.fillStyle = '#ffe3c2';
+    cx.fillStyle = Shade('#ffe3c2', '#4a3520');
     cx.fill();
-    cx.strokeStyle = '#2a1a40';
+    cx.strokeStyle = Shade('#2a1a40', '#e6d9fe');
     cx.lineWidth = 1.5;
     cx.beginPath();
     cx.moveTo(left, top - 4);
     cx.lineTo(left, bottom + 4);
     cx.lineTo(right, bottom + 4);
     cx.stroke();
-    cx.fillStyle = '#6b5a82';
+    cx.fillStyle = Shade('#6b5a82', '#cabbe1');
     cx.font = '600 12px system-ui, sans-serif';
     cx.textAlign = 'center';
     cx.textBaseline = 'middle';
@@ -236,7 +236,7 @@
       beatsOf(e.n).forEach(function (k) {
         var x = k + e.p, loud = weight(x, settings.trick) / (settings.trick === 'flat' ? 0.6 : 1);
         cx.globalAlpha = 0.15 + 0.85 * loud;
-        cx.fillStyle = loud > 0.02 ? COLORS[Math.min(4, Math.floor(x))] : '#cfc6dc';
+        cx.fillStyle = loud > 0.02 ? COLORS[Math.min(4, Math.floor(x))] : Shade('#cfc6dc', '#4b4456');
         cx.beginPath();
         cx.arc(px, yOf(x), 2.5 + 5 * loud, 0, 2 * Math.PI);
         cx.fill();
