@@ -5,6 +5,7 @@ resources:
   - phone-audio.js
   - pitch-quiz.js
   - scores.js
+  - note-tries.js
   - sounds/**
 ---
 
@@ -253,6 +254,27 @@ resources:
 @media (prefers-reduced-motion: reduce) {
   .is-ringing { animation: none; }
 }
+.pq-mine { margin: 0.5rem auto 1rem; text-align: center; }
+.pq-mine-notes {
+  display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 0.35rem 0.25rem;
+  max-width: 34rem; margin: 0 auto;
+}
+.pq-game .pq-mine-note { min-height: 2.8rem; padding: 0; font-weight: 700; border-width: 2px; }
+.pq-game .pq-mine-note.is-weak, .pq-mine-dot.is-weak { background: #c94a12; border-color: #c94a12; color: #fff; }
+.pq-game .pq-mine-note.is-fair, .pq-mine-dot.is-fair { background: #e5b400; border-color: #e5b400; color: #2a2a2a; }
+.pq-game .pq-mine-note.is-solid, .pq-mine-dot.is-solid { background: #2b7fc4; border-color: #2b7fc4; color: #fff; }
+.pq-game .pq-mine-note.is-new { background: #fff; border-color: #8a93a0; color: #444; }
+.pq-game .pq-mine-note[aria-pressed="true"] { outline: 3px solid #1e9ad6; outline-offset: 2px; }
+.pq-mine-key {
+  list-style: none; padding: 0; margin: 0.7rem 0 0.4rem; font-size: 0.95rem;
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 0.2rem 1rem;
+}
+.pq-mine-dot {
+  display: inline-block; width: 0.85rem; height: 0.85rem; border-radius: 50%;
+  margin-right: 0.35rem; vertical-align: -0.08rem; border: 2px solid #8a93a0;
+}
+.pq-mine-say { min-height: 1.8rem; margin: 0.3rem 0; }
+.pq-game .pq-mine-clear { font-size: 0.9rem; padding: 0.3rem 0.8rem; min-height: 2.4rem; }
 </style>
 ```
 
@@ -300,9 +322,6 @@ resources:
   </div>
   <p class="pq-range"></p>
 </div>
-<script src="phone-audio.js"></script>
-<script src="scores.js"></script>
-<script src="pitch-quiz.js"></script>
 ```
 
 - **Level** sets the notes and the octaves together, from C, G and high C up
@@ -355,6 +374,32 @@ the settings says which level matches, if one does.
 | 6 | All twelve, and high C | 4 |
 | 7 | All twelve, and high C | 3 to 5 |
 | 8 | All twelve, and high C | 2 to 6 |
+
+## My Notes
+
+```{=html}
+<div id="pq-mine" class="pq-game pq-mine"></div>
+<script src="phone-audio.js"></script>
+<script src="scores.js"></script>
+<script src="note-tries.js"></script>
+<script src="pitch-quiz.js"></script>
+```
+
+Every note in play, coloured by how it has gone for whoever is playing. Tap
+a note for its numbers, and for the note it is most often taken for. They
+come from the first answer on each of the note's last 20 tries, in any
+octave, on any instrument, and with or without Hear C.
+
+- **Needs practice**: right less than 70% of the time, or close to twice as
+  slow as the player's other notes.
+- **Solid**: right at least 90% of the time, and not much slower than the
+  others.
+- **Getting there**: in between.
+- **Not enough tries yet**: fewer than 3 tries.
+
+The time runs from the note's first ring to the first answer, and does not
+count if the page was out of sight. These are kept on this device only, and
+are not sent to a Google Sheet.
 
 ## How a Game Goes
 

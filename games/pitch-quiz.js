@@ -593,6 +593,7 @@
     status: root.querySelector('.pq-status'),
     review: root.querySelector('.pq-review'),
     again: root.querySelector('.pq-new'),
+    mine: document.getElementById('pq-mine'),
     history: root.querySelector('.pq-history'),
     clearButtons: opts.querySelector('.pq-clear-buttons'),
     noteButtons: opts.querySelector('.pq-note-buttons'),
@@ -685,13 +686,16 @@
       marks: [],       // stars earned on each note: 1 or 0
       revealed: false, // the mystery bell shows its note, between notes
       done: false,
-      heard: false     // the note has rung at least once
+      heard: false,    // the note has rung at least once
+      timed: false,    // the clock on this note has started
+      session: Date.now().toString(36)
     };
     if (window.Scores) { window.Scores.started(); }
     drawBells();
     say('Press Listen to hear a note, then pick its bell.');
     draw();
     drawHistory();
+    drawMine();
   }
 
   /* The last games played with these notes and octaves, newest first, in
@@ -820,6 +824,75 @@
     el.review.innerHTML = html + '</ul>';
   }
 
+  /* ---- My Notes ----
+
+     How each note in play is going for whoever is playing, by the shared
+     rules in note-tries.js, laid out like the bells. */
+  var Tries = window.NoteTries;
+  var mine = Tries.store('pitch-quiz-tries-1');
+  var clock = Tries.timer();   // from a note's first ring to the first answer
+  var chosen = null;           // the note whose numbers show
+
+  /* Over several octaves the high C of one is the C of the next, so they
+     count as one note, as they do in the game. */
+  function keyOf(pc) { return settings.octaves.length > 1 ? pc % 12 : pc; }
+  function keepTry(note, said) {
+    mine.add(String(keyOf(note.pc)), { said: said, right: isRight(said, note, settings.octaves), ms: clock.read(),
+      session: state.session, how: { octave: note.octave, hearC: settings.tonic, sound: instrument, clear: settings.clear } });
+  }
+
+  /* The note most often answered in place of this one, or ''. */
+  function mixedUp(tries) {
+    var counts = {}, best = null;
+    (tries || []).slice(-Tries.RULES.recent).forEach(function (t) {
+      if (!t.right) { counts[t.said] = (counts[t.said] || 0) + 1; }
+    });
+    Object.keys(counts).forEach(function (k) { if (best === null || counts[k] > counts[best]) { best = k; } });
+    if (best === null || counts[best] < 2 || !NOTES[best]) { return ''; }
+    return ' Most often taken for ' + wordOf(Number(best)) + ', ' + counts[best] + ' times.';
+  }
+
+  function drawMine() {
+    if (!el.mine) { return; }
+    var tries = mine.read(), usual = Tries.usualTime(tries);
+    var notes = sorted(settings.notes).map(keyOf).filter(function (pc, i, all) { return all.indexOf(pc) === i; });
+    var sharps = notes.some(function (pc) { return NOTES[pc].alt; });
+    if (notes.indexOf(chosen) < 0) { chosen = null; }
+    var html = '<div class="pq-mine-notes" role="group" aria-label="Your notes">' + notes.map(function (pc) {
+      var status = Tries.statusOf(Tries.sumUp(tries[pc]), usual);
+      return '<button type="button" class="pq-mine-note is-' + status + '" data-mine="' + pc + '" aria-pressed="' +
+        (pc === chosen) + '" aria-label="' + wordOf(pc) + ', ' + Tries.STATUS[status] + '" style="grid-column: ' +
+        START_COLUMN[pc] + ' / span 2; grid-row: ' + (NOTES[pc].alt || !sharps ? 1 : 2) + '">' + NOTES[pc].name + '</button>';
+    }).join('') + '</div><ul class="pq-mine-key">' + ['weak', 'fair', 'solid', 'new'].map(function (s) {
+      return '<li><span class="pq-mine-dot is-' + s + '"></span>' + Tries.STATUS[s] + '</li>';
+    }).join('') + '</ul><p class="pq-mine-say" role="status">' + (chosen === null ? 'Tap a note to see how it is going.'
+      : '<b>' + wordOf(chosen).replace(/^h/, 'H') + ':</b> ' + Tries.describe(Tries.sumUp(tries[chosen]), usual) + mixedUp(tries[chosen])) + '</p>' +
+      (Object.keys(tries).length ? '<button type="button" class="pq-mine-clear">' + Tries.clearLabel() + '</button>' : '');
+    el.mine.innerHTML = html;
+  }
+
+  if (el.mine) {
+    el.mine.addEventListener('click', function (e) {
+      var b = e.target.closest('button');
+      if (!b) { return; }
+      if (b.dataset.mine !== undefined) {
+        var pc = Number(b.dataset.mine);
+        chosen = chosen === pc ? null : pc;
+        drawMine();
+        el.mine.querySelector('[data-mine="' + pc + '"]').focus({ preventScroll: true });
+      } else if (confirm('Clear how each note is going' + (Tries.player() ? ' for ' + Tries.player() : '') +
+          '? The scores in My Scores stay.')) {
+        mine.clear();
+        chosen = null;
+        drawMine();
+      }
+    });
+    /* Another player chosen under the game has notes of their own. */
+    document.addEventListener('change', function (e) {
+      if (e.target.classList && e.target.classList.contains('scores-who')) { drawMine(); }
+    });
+  }
+
   function say(text) { el.status.textContent = text; }
 
   function swing(node) {
@@ -835,6 +908,7 @@
     state.clearing = false;
     ring(current().midi);
     swing(el.mystery);
+    if (!state.timed && !state.revealed) { state.timed = true; clock.start(); }
     if (!state.heard) {
       state.heard = true;
       say('Which note is it?');
@@ -883,6 +957,7 @@
     if (!state.heard) { listen(); return; }
     var note = current();
     var bell = root.querySelector('.pq-bell[data-pc="' + pc + '"]');
+    if (state.wrong === 0) { keepTry(note, pc); }
     /* The guessed bell rings its own note in the octave the mystery note
        came from, so a wrong guess can be heard against the right one. */
     ring(midiOf(pc, note.octave));
@@ -893,6 +968,7 @@
       say(mark === 1 ? PRAISE[Math.floor(Math.random() * PRAISE.length)]
                      : 'You got it! No star for that one.');
       reveal();
+      drawMine();
     } else {
       if (state.tried.indexOf(pc) < 0) { state.tried.push(pc); }
       state.wrong += 1;
@@ -921,6 +997,7 @@
       state.wrong = 0;
       state.tried = [];
       state.revealed = false;
+      state.timed = false;
       if (state.at >= state.game.length) {
         state.done = true;
         var t = total();

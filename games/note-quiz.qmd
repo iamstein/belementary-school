@@ -4,6 +4,7 @@ toc: false
 resources:
   - note-quiz.js
   - scores.js
+  - note-tries.js
 ---
 
 ::: {.back-link}
@@ -271,6 +272,7 @@ above the bass staff.
 ```{=html}
 <div id="nq-mine" class="nq-game nq-mine"></div>
 <script src="scores.js"></script>
+<script src="note-tries.js"></script>
 <script src="note-quiz.js"></script>
 ```
 

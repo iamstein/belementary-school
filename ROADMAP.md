@@ -89,6 +89,11 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 - **2026-12-30, Bells side by side**, at Andy's request: a Shelves setting
   puts the two lower shelves in one row, low to high, with the babies
   above, on any screen at least 600 pixels wide. Stacked is still the start.
+- **2026-12-30, Pitch Quiz follows each note too**, at Andy's request: My
+  Notes under its settings, laid out like the bells, with the note each is
+  most often taken for (`pitch-quiz-tries-1`). `games/note-tries.js` holds
+  the rules and the keeping of tries for both quizzes. Pitch Quiz still
+  deals its notes evenly.
 - **2026-12-30, Note Quiz follows each note**, at Andy's request. Every
   first answer is kept by player, clef and note (`note-quiz-tries-1` in
   the browser, the newest 50 for each note), with its time, unless the
@@ -97,7 +102,7 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
   before, or My tricky notes, which draws notes 40% evenly and 60% by
   misses and slowness over the last 20 tries, slowness being against the
   player's own usual time. The numbers to adjust are in `TRICKY` in
-  `games/note-quiz.js`. Tricky games have their own best score and chart.
+  `games/note-quiz.js` and `RULES` in `games/note-tries.js`. Tricky games have their own best score and chart.
   Decided against: a table with chances and time windows, and sending
   each try to the Google Sheet.
 - **2026-12-30, what the My Scores charts measure**, at Andy's request.
