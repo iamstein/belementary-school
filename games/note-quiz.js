@@ -309,8 +309,9 @@
   }
 
   /* The game's score for My Scores (games/scores.js): its stars, out of
-     the notes named. A game stopped before any note was named is not
-     kept. */
+     the notes named. A game with no clock also keeps its time, for the
+     right answers a minute on My Scores. A game stopped before any note
+     was named is not kept. */
   function keepScore(t) {
     if (!window.Scores || !state.marks.length) { return; }
     var words = function (group) {
@@ -323,9 +324,10 @@
         words('seconds')].join(', '),
       score: t, outOf: state.marks.length, stars: formatStars(t) + ' gold',
       settings: window.Scores.describe(opts),
-      details: state.missed.length ? 'To practice: ' + groupMissed(state.missed).map(function (g) {
-        return nameOf(g.note.step) + ' ' + g.note.clef;
-      }).join(', ') : ''
+      details: [settings.seconds ? '' : 'Time: ' + clockText(Math.max(1, state.used)),
+        state.missed.length ? 'To practice: ' + groupMissed(state.missed).map(function (g) {
+          return nameOf(g.note.step) + ' ' + g.note.clef;
+        }).join(', ') : ''].filter(Boolean).join('; ')
     });
   }
 

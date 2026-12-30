@@ -83,6 +83,15 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
   low. `games/voice-mic.js` now gives Transcribe the microphone as a
   sound node (`VoiceMic.source()`). Not yet tried on a real recording or
   through a real microphone.
+- **2026-12-30, what the My Scores charts measure**, at Andy's request.
+  Note Quiz's chart shows notes named a minute times the share right.
+  The games with levels show the level times the share right, so a harder
+  level counts for more and a poor game on it does not. Pitch Slider's
+  three step sizes stand in for levels, and hand-picked Pitch Quiz notes
+  and Sing exercises count as the nearest level. Read and Play stays a
+  percent, as its songs have no level. The numbers are worked out from
+  the kept rows, so older games are charted too, except Note Quiz games
+  with no clock, which only keep their time from this date.
 - **2026-12-22, My Scores**, at Andy's request: a record of scores across
   the games, without the site holding anyone's data. `games/scores.js`
   keeps a row for each finished game in the browser on the device (date,

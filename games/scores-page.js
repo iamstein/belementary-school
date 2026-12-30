@@ -93,19 +93,106 @@
   var CHART_GAMES = 60;   // the most games one chart shows
   var LINE = '#2b7fc4';
 
-  /* One small chart for each game: the percent of each game played, in
-     the order played, from 0 to 100. */
-  function chart(list) {
+  /* ---------- What a chart shows ----------
+
+     Note Quiz: right answers a minute, which is the notes named a minute
+     times the share of them right. The games with levels: the level times
+     the share right, so 80% on level 3 is 2.4. Read and Play, whose songs
+     have no level: the percent. All are worked out from the kept row, so
+     games played before the charts changed are drawn the same way. */
+
+  /* The minutes a Note Quiz game took: the clock's setting, at the end of
+     the level, or with no clock the time kept in the details. Games with
+     no clock did not keep their time before 2026-12-30, and give null. */
+  function minutesOf(r) {
+    var m = /(\d+) minutes?$/.exec(r.level);
+    if (m) { return Number(m[1]); }
+    m = /Time: (\d+):(\d\d)/.exec(r.details);
+    var min = m ? Number(m[1]) + Number(m[2]) / 60 : 0;
+    return min > 0 ? min : null;
+  }
+
+  /* Notes picked by hand in Pitch Quiz count as the highest level whose
+     notes are all among them, over at least as many octaves. */
+  var WHITE = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
+  var ALL = WHITE.concat(['C♯', 'D♯', 'F♯', 'G♯', 'A♯']);
+  var PITCH_LEVELS = [[['C', 'G'], 1], [['C', 'E', 'G'], 1], [['C', 'D', 'E', 'G', 'A'], 1], [WHITE, 1],
+    [WHITE, 3], [ALL, 1], [ALL, 3], [ALL, 5]];
+  function pitchLevel(r) {
+    var notes = r.level.replace(/^Notes /, '').split(' ');
+    var o = /Octaves: ([\d, ]+)/.exec(r.settings);
+    var octaves = o ? o[1].split(',').length : 1, level = 1;
+    PITCH_LEVELS.forEach(function (l, i) {
+      if (octaves >= l[1] && l[0].every(function (n) { return notes.indexOf(n) >= 0; })) { level = i + 1; }
+    });
+    return level;
+  }
+
+  /* An exercise of one's own in Sing counts as the level nearest it: one
+     or two notes as levels 1 and 2, and longer ones by their kind. */
+  function singLevel(r) {
+    var m = /^(.*), (\d+) notes?$/.exec(r.level);
+    if (!m) { return null; }
+    var n = Number(m[2]);
+    if (n <= 2) { return n; }
+    return { Steps: n < 5 ? 3 : 5, Arpeggio: n < 5 ? 4 : 6, Leaps: 7, 'Any notes': 8 }[m[1]] || null;
+  }
+
+  function levelNumber(r) {
+    var m = /\blevel (\d+)/i.exec(r.level);
+    if (m) { return Number(m[1]); }
+    if (r.game === 'Pitch Quiz') { return pitchLevel(r); }
+    if (r.game === 'Sing') { return singLevel(r); }
+    if (r.game === 'Pitch Slider') {
+      return /half steps/.test(r.level) ? 1 : /quarter steps/.test(r.level) ? 2 : /smooth/.test(r.level) ? 3 : null;
+    }
+    return null;
+  }
+
+  var LEVEL_GAMES = ['Pitch Quiz', 'Rhythm Quiz', 'Interval Quiz', 'Chord Quiz', 'Pitch Slider', 'Sing'];
+  function measureOf(game) {
+    return game === 'Note Quiz' ? 'minute' : LEVEL_GAMES.indexOf(game) >= 0 ? 'level' : 'percent';
+  }
+  var MEASURE_NAMES = { minute: 'Right answers a minute', level: 'Level × share right', percent: 'Percent right' };
+
+  /* The number a chart draws for a game, or null when it has none. */
+  function valueOf(r) {
+    var kind = measureOf(r.game);
+    var share = r.outOf ? Number(r.score) / Number(r.outOf) : Number(r.percent) / 100;
+    if (!isFinite(share)) { return null; }
+    if (kind === 'percent') { return 100 * share; }
+    var times = kind === 'minute' ? minutesOf(r) : levelNumber(r);
+    if (!times) { return null; }
+    return kind === 'minute' ? Number(r.score) / times : times * share;
+  }
+  function valueText(v, kind) {
+    return kind === 'percent' ? Math.round(v) + '%' : String(Math.round(v * 10) / 10);
+  }
+
+  /* The top of a chart: 100 for a percent, and otherwise the first of
+     these that the best game fits under. */
+  function topOf(values, kind) {
+    if (kind === 'percent') { return 100; }
+    var most = Math.max.apply(null, values);
+    return [1, 2, 4, 6, 8, 10, 20, 30, 40, 60, 80, 100, 200].filter(function (n) { return n >= most; })[0] ||
+      Math.ceil(most / 100) * 100;
+  }
+
+  /* One small chart for each game: its number for each game played, in
+     the order played, from 0 up. Every row given has a number. */
+  function chart(list, kind) {
     var shown = list.slice(-CHART_GAMES);
+    var top = topOf(shown.map(valueOf), kind);
     var W = 400, H = 150, L = 38, R = 10, T = 10, B = 24;
     var x = function (i) { return shown.length < 2 ? (L + W - R) / 2 : L + i * (W - L - R) / (shown.length - 1); };
-    var y = function (p) { return T + (100 - p) * (H - T - B) / 100; };
-    var svg = '<svg class="sc-chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Percent for each game, in the order played">';
-    [0, 50, 100].forEach(function (p) {
-      svg += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(p) + '" y2="' + y(p) + '" class="sc-grid"/>' +
-        '<text x="' + (L - 8) + '" y="' + (y(p) + 4) + '" text-anchor="end" class="sc-axis">' + p + '%</text>';
+    var y = function (v) { return T + (top - v) * (H - T - B) / top; };
+    var svg = '<svg class="sc-chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' +
+      MEASURE_NAMES[kind] + ' for each game, in the order played">';
+    [0, top / 2, top].forEach(function (v) {
+      svg += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '" class="sc-grid"/>' +
+        '<text x="' + (L - 8) + '" y="' + (y(v) + 4) + '" text-anchor="end" class="sc-axis">' + valueText(v, kind) + '</text>';
     });
-    var pts = shown.map(function (r, i) { return { r: r, x: x(i), y: y(Number(r.percent) || 0) }; });
+    var pts = shown.map(function (r, i) { return { r: r, x: x(i), y: y(valueOf(r)) }; });
     if (pts.length > 1) {
       svg += '<polyline fill="none" stroke="' + LINE + '" stroke-width="2" stroke-linejoin="round" points="' +
         pts.map(function (p) { return p.x.toFixed(1) + ',' + p.y.toFixed(1); }).join(' ') + '"/>';
@@ -125,9 +212,8 @@
     return { svg: svg + '</svg>', rows: shown };
   }
 
-  function average(list) {
-    var v = list.map(function (r) { return Number(r.percent); }).filter(function (n) { return !isNaN(n); });
-    return v.length ? Math.round(v.reduce(function (a, n) { return a + n; }, 0) / v.length) : null;
+  function average(values) {
+    return values.reduce(function (a, n) { return a + n; }, 0) / values.length;
   }
 
   var charted = [];   // the rows behind each chart, for the tooltips
@@ -141,14 +227,19 @@
     var html = '';
     names.forEach(function (g, k) {
       var rows = byGame[g];
-      var best = Math.max.apply(null, rows.map(function (r) { return Number(r.percent) || 0; }));
-      var last = average(rows.slice(-5));
-      var c = chart(rows);
+      var kind = measureOf(g);
+      var drawn = rows.filter(function (r) { return valueOf(r) !== null; });
+      var values = drawn.map(valueOf), left = rows.length - drawn.length;
+      var c = drawn.length ? chart(drawn, kind) : { svg: '', rows: [] };
       charted.push(c.rows);
       html += '<div class="sc-card" data-k="' + k + '"><h3>' + esc(g) + '</h3>' +
-        '<p class="sc-stat">' + rows.length + ' game' + (rows.length === 1 ? '' : 's') + ' · best ' + best + '%' +
-        (rows.length > 1 ? ' · last ' + Math.min(5, rows.length) + ' average ' + last + '%' : '') +
-        (rows.length > CHART_GAMES ? ' · the chart shows the last ' + CHART_GAMES : '') + '</p>' + c.svg + '</div>';
+        '<p class="sc-stat">' + rows.length + ' game' + (rows.length === 1 ? '' : 's') +
+        (drawn.length ? ' · best ' + valueText(Math.max.apply(null, values), kind) : '') +
+        (drawn.length > 1 ? ' · last ' + Math.min(5, drawn.length) + ' average ' +
+          valueText(average(values.slice(-5)), kind) : '') +
+        (drawn.length > CHART_GAMES ? ' · the chart shows the last ' + CHART_GAMES : '') +
+        (left ? ' · ' + left + ' not charted, with no ' + (kind === 'minute' ? 'time' : 'level') + ' kept' : '') + '</p>' +
+        '<p class="sc-stat">' + MEASURE_NAMES[kind] + '</p>' + c.svg + '</div>';
     });
     q('.sc-charts').innerHTML = html ||
       '<p class="sc-empty">No games yet' + (S.rows().length ? ' for this choice' : '') +
@@ -179,10 +270,11 @@
   var tip = q('.sc-tip');
   function showTip(hit) {
     var card = hit.closest('.sc-card');
-    var r = charted[Number(card.dataset.k)][Number(hit.dataset.i)];
+    var r = charted[Number(card.dataset.k)][Number(hit.dataset.i)], kind = measureOf(r.game);
     tip.innerHTML = '<b>' + esc(r.date) + '</b><br>' + (r.player ? esc(r.player) + ' · ' : '') +
       (r.level ? esc(r.level) + ' · ' : '') + esc(r.score) + (r.outOf ? ' of ' + esc(r.outOf) : '') +
-      ' (' + esc(r.percent) + '%)' + (r.stars ? '<br>' + esc(r.stars) : '');
+      ' (' + esc(r.percent) + '%)' + (kind === 'percent' ? '' : '<br><b>' + valueText(valueOf(r), kind) + '</b>' +
+        (kind === 'minute' ? ' right a minute' : ': level ' + levelNumber(r) + ' × ' + esc(r.percent) + '%')) + (r.stars ? '<br>' + esc(r.stars) : '');
     tip.hidden = false;
     var at = hit.getBoundingClientRect();
     var left = at.left + at.width / 2 - tip.offsetWidth / 2;

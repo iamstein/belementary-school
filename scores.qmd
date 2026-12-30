@@ -96,8 +96,22 @@ as well as a name.
 </div>
 ```
 
-Each chart shows one game: a point for each game played, in order, at
-its score as a percent. Touch a point for its date, level and stars.
+Each chart shows one game, with a point for each time it was played, in
+order. Touch a point for its date, level and stars. What the chart
+measures depends on the game:
+
+- **Note Quiz** shows right answers a minute: the notes named a minute,
+  times the share of them named on the first try. 20 notes in a minute
+  with 90% right is 18.
+- **Pitch Quiz, Rhythm Quiz, Interval Quiz, Chord Quiz, Pitch Slider and
+  Sing** show the level times the share right, so 80% on level 3 is 2.4,
+  and a perfect game is the level itself. Sing uses its points out of 100
+  as the share. In Pitch Slider, half steps count as level 1, quarter
+  steps as 2 and smooth as 3. Notes chosen by hand in Pitch Quiz, and an
+  exercise of your own in Sing, count as the nearest level.
+- **Read and Play** shows the percent of notes right, since its songs
+  have no level.
+
 Every game with a score keeps it here: Pitch Quiz, Note Quiz, Rhythm
 Quiz, Interval Quiz, Chord Quiz, Read and Play, Pitch Slider and Sing.
 

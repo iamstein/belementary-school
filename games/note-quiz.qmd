@@ -269,5 +269,6 @@ Each finished game is kept in [My Scores](../scores.qmd), on this device,
 with charts of how each game has gone. Choose who is playing under the
 game, once there is more than one player. My Scores can also download
 the scores as a spreadsheet, or send them to a Google Sheet of your own.
-Its percent is the share of notes named on the first try, and a game
-stopped before any note is named is not kept.
+Its chart shows right answers a minute: the notes named a minute, times
+the share of them named on the first try. A game stopped before any note
+is named is not kept.
