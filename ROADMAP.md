@@ -83,6 +83,9 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
   low. `games/voice-mic.js` now gives Transcribe the microphone as a
   sound node (`VoiceMic.source()`). Not yet tried on a real recording or
   through a real microphone.
+- **2026-12-30, two octaves of Bells on a phone on its side**, at Andy's
+  request. The bells shrink to fit two shelves in the screen's height, the
+  shelves' names go, and the menu bar scrolls away with the page.
 - **2026-12-30, Note Quiz follows each note**, at Andy's request. Every
   first answer is kept by player, clef and note (`note-quiz-tries-1` in
   the browser, the newest 50 for each note), with its time, unless the

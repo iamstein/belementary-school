@@ -97,6 +97,15 @@ resources:
 .bl-row-opt button:disabled { opacity: 0.35; cursor: default; }
 .bl-range { min-width: 6.5rem; text-align: center; font-weight: 700; color: #145f97; }
 .bl-opt-label { font-weight: 600; min-width: 5rem; }
+/* A phone on its side: the bells are sized so that two shelves fit the
+   screen, about 8.9 columns' width in height, with the shelves' names left
+   out. The menu bar scrolls away with the page and does not come back
+   over the bells. */
+@media (orientation: landscape) and (max-height: 500px) {
+  #quarto-header.fixed-top { position: absolute; }
+  .bl-label { display: none; }
+  .bl-row { grid-template-columns: repeat(16, minmax(0, min(2.5rem, calc((100svh - 3.2rem) / 8.9)))); }
+}
 @media (prefers-reduced-motion: reduce) { .bl-bell.is-ringing { animation: none; } }
 </style>
 ```
@@ -166,6 +175,9 @@ sings the same note as the bottom C of the next:
 | Top | C6 to C7 | Babies |
 | Middle | C5 to C6 | Grown-ups |
 | Bottom | C4 to C5, from middle C | Grandmas and grandpas |
+
+With a phone turned on its side, two shelves fit on the screen at once.
+Scroll to choose which two.
 
 Each shelf is laid out like a piano: the white-key notes along the bottom and
 each sharp above, between its two neighbours. A bell has the same colour on
