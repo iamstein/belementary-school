@@ -81,6 +81,105 @@
     return { clef: clef, step: s };
   }
 
+  /* ---- How each note is going ----
+
+     Every first answer is kept as a try: { at, said, right, ms, session,
+     pick }, where ms is how long it took, or null when the page was hidden
+     while the note showed. A player's tries are lists by note, such as
+     treble33, oldest first. */
+  var TRICKY = {
+    recent: 20,       // the newest tries of a note that count
+    kept: 50,         // the newest tries of a note that are kept
+    enoughTimes: 3,   // right answers needed before a note's speed counts
+    unknownSpeed: 0.5, // the speed score until then
+    slowest: 2,       // this many times the player's usual time scores 1
+    error: 0.6,       // the weights of misses and of slowness, adding to 1
+    speed: 0.4,
+    even: 0.4,        // the share of the choice left as an even mix
+    minTries: 3,      // fewer tries than this and a note is not judged
+    weakRight: 0.7,   // below this share right, or
+    weakSpeed: 0.75,  //   above this speed score, a note needs practice
+    solidRight: 0.9,  // from this share right, and
+    solidSpeed: 0.35  //   up to this speed score, a note is solid
+  };
+
+  function keyOf(note) { return note.clef + note.step; }
+  function clamp(x) { return Math.max(0, Math.min(1, x)); }
+  function median(list) {
+    if (!list.length) { return null; }
+    var s = list.slice().sort(function (a, b) { return a - b; }), m = Math.floor(s.length / 2);
+    return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+  }
+
+  /* A note's newest tries added up: how many, how many right, and the
+     middle time of the right ones, or null with too few to say. */
+  function sumUp(tries) {
+    var last = (tries || []).slice(-TRICKY.recent);
+    var right = last.filter(function (t) { return t.right; });
+    var times = right.map(function (t) { return t.ms; }).filter(function (ms) { return ms !== null; });
+    return { tries: last.length, right: right.length,
+             ms: times.length >= TRICKY.enoughTimes ? median(times) : null };
+  }
+
+  /* The player's usual time: the middle one of their notes' own times, so
+     a slow note that comes up often does not pull it up. */
+  function usualTime(tries) {
+    return median(Object.keys(tries).map(function (k) { return sumUp(tries[k]).ms; })
+      .filter(function (ms) { return ms !== null; }));
+  }
+
+  /* 0 for a note named in the usual time or faster, 1 for slowest times
+     as long or more. */
+  function speedScore(ms, usual) {
+    if (ms === null || !usual) { return TRICKY.unknownSpeed; }
+    return clamp((ms / usual - 1) / (TRICKY.slowest - 1));
+  }
+
+  /* How tricky a note is, from 0 to 1. The added 2 and 4 keep a note with
+     few tries near the middle. */
+  function difficulty(sum, usual) {
+    var error = 1 - (sum.right + 2) / (sum.tries + 4);
+    return TRICKY.error * error + TRICKY.speed * speedScore(sum.ms, usual);
+  }
+
+  function statusOf(sum, usual) {
+    if (sum.tries < TRICKY.minTries) { return 'new'; }
+    var share = sum.right / sum.tries, slow = speedScore(sum.ms, usual);
+    if (share < TRICKY.weakRight || (sum.ms !== null && slow > TRICKY.weakSpeed)) { return 'weak'; }
+    return share >= TRICKY.solidRight && (sum.ms === null || slow <= TRICKY.solidSpeed) ? 'solid' : 'fair';
+  }
+
+  /* Every note the settings allow, each with its chance of coming up: an
+     even mix for part of it, and the rest shared out by how tricky each
+     note is. The chances add up to 1. */
+  function chances(settings, tries) {
+    var usual = usualTime(tries), out = [], total = 0;
+    settings.clefs.forEach(function (clef) {
+      var r = settings.ranges[clef];
+      for (var s = r[0]; s <= r[1]; s++) {
+        var d = difficulty(sumUp(tries[clef + s]), usual);
+        total += d;
+        out.push({ note: { clef: clef, step: s }, even: 1 / settings.clefs.length / (r[1] - r[0] + 1), hard: d });
+      }
+    });
+    out.forEach(function (c) { c.chance = TRICKY.even * c.even + (1 - TRICKY.even) * c.hard / total; });
+    return out;
+  }
+
+  /* The next note when practicing tricky notes: drawn by those chances
+     from every note but the one before. */
+  function nextTricky(settings, prev, tries, rng) {
+    var list = chances(settings, tries);
+    var others = list.filter(function (c) { return !prev || keyOf(c.note) !== keyOf(prev); });
+    if (others.length) { list = others; }
+    var x = (rng || Math.random)() * list.reduce(function (a, c) { return a + c.chance; }, 0);
+    for (var i = 0; i < list.length - 1; i++) {
+      x -= list[i].chance;
+      if (x < 0) { break; }
+    }
+    return list[i].note;
+  }
+
   /* Where a note sits: its offset in half staff-spaces above the bottom line,
      and the ledger lines it needs, as offsets of the same kind. Lines sit at
      even offsets; 0 to 8 are the staff. */
@@ -123,7 +222,8 @@
   var api = { LETTERS: LETTERS, CLEFS: CLEFS, step: step, nameOf: nameOf, letterOf: letterOf,
               presetRanges: presetRanges, presetOf: presetOf, moveRange: moveRange,
               nextNote: nextNote, placement: placement, groupMissed: groupMissed, starsFor: starsFor,
-              formatStars: formatStars };
+              formatStars: formatStars, TRICKY: TRICKY, sumUp: sumUp, usualTime: usualTime,
+              difficulty: difficulty, statusOf: statusOf, chances: chances, nextTricky: nextTricky };
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = api;
     return;
@@ -135,9 +235,10 @@
   var opts = document.getElementById('nq-options');
   if (!root || !opts) { return; }
 
-  /* seconds: the length of a game, or 0 for no clock, when the game runs
+  /* pick: 'even' for every note as often, or 'tricky' for the player's
+     tricky notes more often. seconds: the length of a game, or 0 for no clock, when the game runs
      until Stop is pressed. */
-  var settings = { clefs: ['treble'], ranges: presetRanges('one'), seconds: 60 };
+  var settings = { clefs: ['treble'], ranges: presetRanges('one'), seconds: 60, pick: 'even' };
   /* The settings are kept on this device, and each saved one is used only
      if it still makes sense: a known clef, a range inside the clef's
      limits, and a game length that is one of the choices. */
@@ -152,8 +253,50 @@
       return Array.isArray(r) && r.length === 2 && r[0] >= lim[0] && r[1] <= lim[1] && r[0] <= r[1];
     })) { settings.ranges = { treble: saved.ranges.treble.slice(), bass: saved.ranges.bass.slice() }; }
     if (opts.querySelector('[data-seconds="' + saved.seconds + '"]')) { settings.seconds = saved.seconds; }
+    if (saved.pick === 'tricky') { settings.pick = 'tricky'; }
   })();
   function save() { try { localStorage.setItem(STORE, JSON.stringify(settings)); } catch (e) { /* private mode */ } }
+  /* Each player's tries, on this device only: by player's name, then by
+     note, each try as a short list to save room. */
+  var TRIES = 'note-quiz-tries-1';
+  function player() { return window.Scores ? window.Scores.players().current : ''; }
+  function readAll() {
+    try {
+      var all = JSON.parse(localStorage.getItem(TRIES));
+      return all && typeof all === 'object' && !Array.isArray(all) ? all : {};
+    } catch (e) { return {}; }
+  }
+  function writeAll(all) { try { localStorage.setItem(TRIES, JSON.stringify(all)); } catch (e) { /* private mode */ } }
+  /* A name goes in with a mark in front, so none is a word of the
+     language's own. */
+  function slot() { return '@' + player(); }
+  function readTries() {
+    var mine = readAll()[slot()] || {}, out = {};
+    Object.keys(mine).forEach(function (k) {
+      if (!Array.isArray(mine[k])) { return; }
+      out[k] = mine[k].map(function (t) {
+        return { at: t[0], said: t[1], right: t[2] === 1, ms: t[3], session: t[4], pick: t[5] };
+      });
+    });
+    return out;
+  }
+  function keepTry(note, said, ms) {
+    var all = readAll(), mine = all[slot()] = all[slot()] || {}, k = keyOf(note);
+    var list = Array.isArray(mine[k]) ? mine[k] : [];
+    list.push([Date.now(), said, said === letterOf(note.step) ? 1 : 0, ms, state.session, settings.pick]);
+    mine[k] = list.slice(-TRICKY.kept);
+    writeAll(all);
+  }
+
+  /* The next note by the Practice setting, and the moment it shows. */
+  var shownAt = null;
+  function showNext(prev) {
+    state.note = settings.pick === 'tricky' ? nextTricky(settings, prev, readTries()) : nextNote(settings, prev);
+    shownAt = document.hidden ? null : performance.now();
+  }
+  /* A note's time does not count once the page has been out of sight. */
+  document.addEventListener('visibilitychange', function () { if (document.hidden) { shownAt = null; } });
+
   var state;
   var timer = null;
   var PRAISE = ['Yes!', 'Nice!', 'You got it!', 'Great!', 'Right!', 'Super!'];
@@ -169,7 +312,8 @@
     review: root.querySelector('.nq-review'),
     start: root.querySelector('.nq-start'),
     stop: root.querySelector('.nq-stop'),
-    ranges: opts.querySelector('.nq-ranges')
+    ranges: opts.querySelector('.nq-ranges'),
+    mine: document.getElementById('nq-mine')
   };
 
   /* The staff, in SVG units: lines 12 apart, the bottom line at y = 92,
@@ -229,12 +373,13 @@
     el.keys.innerHTML = html;
   }
 
-  /* The best score is kept for each mix of clefs, ranges and time. A game
+  /* The best score is kept for each mix of clefs, ranges, time and
+     practice. A game
      with no clock has no best, since its length is up to the player. */
   function bestKey() {
     return 'note-quiz-best:' + settings.clefs.slice().sort().map(function (c) {
       return c + '=' + settings.ranges[c].join('-');
-    }).join('+') + ':' + settings.seconds;
+    }).join('+') + ':' + settings.seconds + (settings.pick === 'tricky' ? ':tricky' : '');
   }
 
   function readBest() {
@@ -264,6 +409,7 @@
     say(settings.seconds ? 'Press Start, then name each note as fast as you can.'
                          : 'Press Start, then name each note. Press Stop to finish.');
     draw();
+    drawMine();
   }
 
   /* A timed game counts down to 0:00 and ends there. A game with no clock
@@ -271,7 +417,9 @@
   function start() {
     reset();
     state.running = true;
-    state.note = nextNote(settings, null);
+    state.session = Date.now().toString(36);
+    showNext(null);
+    drawMine();
     el.start.hidden = true;
     el.stop.hidden = !!settings.seconds;
     say('What note is this?');
@@ -306,6 +454,7 @@
     el.start.textContent = 'Play again';
     el.start.hidden = false;
     draw();
+    drawMine();
   }
 
   /* The game's score for My Scores (games/scores.js): its stars, out of
@@ -321,7 +470,7 @@
     window.Scores.record({
       game: 'Note Quiz',
       level: [words('clef') === 'Both' ? 'Both clefs' : words('clef'), words('range') || 'Own range',
-        words('seconds')].join(', '),
+        settings.pick === 'tricky' ? 'My tricky notes' : '', words('seconds')].filter(Boolean).join(', '),
       score: t, outOf: state.marks.length, stars: formatStars(t) + ' gold',
       settings: window.Scores.describe(opts),
       details: [settings.seconds ? '' : 'Time: ' + clockText(Math.max(1, state.used)),
@@ -410,17 +559,121 @@
     el.review.innerHTML = html + '</ul>';
   }
 
+  /* ---- My Notes ----
+
+     The staffs in play with every note of their range on them, coloured by
+     how it is going. They are put away during a game, since each note has
+     its name under it. */
+  var STATUS = { weak: 'Needs practice', fair: 'Getting there', solid: 'Solid', 'new': 'Not enough tries yet' };
+  var chosen = '';   // the note whose numbers show, such as treble33
+
+  function secondsText(ms) { return (ms / 1000).toFixed(1) + ' seconds'; }
+
+  function mineSvg(clef, tries, usual) {
+    var r = settings.ranges[clef], STEP = 28, LEFT = 56;
+    var width = LEFT + STEP * (r[1] - r[0] + 1) + 8;
+    var html = '<div class="nq-mine-scroll"><svg viewBox="0 0 ' + width + ' 164" style="min-width:' +
+      Math.round(width * 0.8) + 'px;max-width:' + Math.round(width * 1.25) + 'px" role="group" aria-label="Your notes on the ' + clef + ' staff">';
+    for (var i = 0; i < 5; i++) {
+      html += '<line x1="8" x2="' + (width - 8) + '" y1="' + yOf(2 * i) + '" y2="' + yOf(2 * i) + '" stroke="#222" stroke-width="1.2"/>';
+    }
+    html += clef === 'treble'
+      ? '<text class="nq-clef" x="10" y="' + yOf(-1.5) + '" font-size="115">𝄞</text>'
+      : '<text class="nq-clef" x="10" y="' + yOf(1.5) + '" font-size="62">𝄢</text>';
+    for (var s = r[0]; s <= r[1]; s++) {
+      var note = { clef: clef, step: s }, k = keyOf(note), p = placement(note);
+      var status = statusOf(sumUp(tries[k]), usual);
+      var x = LEFT + STEP * (s - r[0] + 0.5);
+      html += '<g class="nq-mine-note is-' + status + (k === chosen ? ' is-chosen' : '') + '" data-note="' + k +
+        '" role="button" tabindex="0" aria-pressed="' + (k === chosen) + '" aria-label="' + nameOf(s) + ', ' + STATUS[status] + '">' +
+        '<rect x="' + (x - STEP / 2) + '" y="2" width="' + STEP + '" height="160" rx="6"/>';
+      p.ledgers.forEach(function (l) {
+        html += '<line x1="' + (x - 13) + '" x2="' + (x + 13) + '" y1="' + yOf(l) + '" y2="' + yOf(l) + '" stroke="#222" stroke-width="1.2"/>';
+      });
+      html += '<ellipse cx="' + x + '" cy="' + yOf(p.offset) + '" rx="8.6" ry="6"/>' +
+        '<text x="' + x + '" y="156" text-anchor="middle">' + nameOf(s) + '</text></g>';
+    }
+    return html + '</svg></div>';
+  }
+
+  function drawMine() {
+    if (!el.mine) { return; }
+    if (state.running) {
+      el.mine.innerHTML = '<p>Your notes come back when the game ends.</p>';
+      return;
+    }
+    var tries = readTries(), usual = usualTime(tries), html = '';
+    settings.clefs.forEach(function (c) { html += mineSvg(c, tries, usual); });
+    html += '<ul class="nq-mine-key">' + ['weak', 'fair', 'solid', 'new'].map(function (s) {
+      return '<li><span class="nq-dot is-' + s + '"></span>' + STATUS[s] + '</li>';
+    }).join('') + '</ul>';
+    var clef = chosen.replace(/\d+/, ''), at = Number(chosen.replace(/\D+/, ''));
+    var inPlay = chosen && settings.clefs.indexOf(clef) >= 0 &&
+      at >= settings.ranges[clef][0] && at <= settings.ranges[clef][1];
+    var text = 'Tap a note to see how it is going.';
+    if (inPlay) {
+      var sum = sumUp(tries[chosen]);
+      text = '<b>' + nameOf(at) + ', ' + clef + ':</b> ' + (sum.tries
+        ? STATUS[statusOf(sum, usual)].toLowerCase() + '. Right on ' + sum.right + ' of the last ' +
+          (sum.tries === 1 ? 'try' : sum.tries + ' tries') + (sum.ms === null ? '' : ', usually in ' + secondsText(sum.ms)) + '.'
+        : 'no tries yet.');
+    }
+    html += '<p class="nq-mine-say" role="status">' + text + '</p>';
+    if (Object.keys(tries).length) {
+      html += '<button type="button" class="nq-mine-clear">Clear ' +
+        (player() ? player().replace(/&/g, '&amp;').replace(/</g, '&lt;') + '’s notes' : 'these notes') + '</button>';
+    }
+    el.mine.innerHTML = html;
+  }
+
+  function choose(g) {
+    chosen = chosen === g.dataset.note ? '' : g.dataset.note;
+    var left = [].map.call(el.mine.querySelectorAll('.nq-mine-scroll'), function (d) { return d.scrollLeft; });
+    drawMine();
+    el.mine.querySelectorAll('.nq-mine-scroll').forEach(function (d, i) { d.scrollLeft = left[i]; });
+  }
+  if (el.mine) {
+    el.mine.addEventListener('click', function (e) {
+      var g = e.target.closest('[data-note]');
+      if (g) { choose(g); return; }
+      if (!e.target.closest('.nq-mine-clear')) { return; }
+      if (!confirm('Clear how each note is going' + (player() ? ' for ' + player() : '') +
+          ', on both staffs? The scores in My Scores stay.')) { return; }
+      var all = readAll();
+      delete all[slot()];
+      writeAll(all);
+      chosen = '';
+      drawMine();
+    });
+    el.mine.addEventListener('keydown', function (e) {
+      var g = e.target.closest('[data-note]');
+      if (!g || (e.key !== 'Enter' && e.key !== ' ')) { return; }
+      e.preventDefault();
+      e.stopPropagation();
+      var k = g.dataset.note;
+      choose(g);
+      el.mine.querySelector('[data-note="' + k + '"]').focus({ preventScroll: true });
+    });
+    /* Another player chosen under the game has notes of their own. */
+    document.addEventListener('change', function (e) {
+      if (e.target.classList && e.target.classList.contains('scores-who')) { drawMine(); }
+    });
+  }
+
   function say(text) { el.status.textContent = text; }
 
   function guess(i) {
     if (!state.running) { return; }
     var note = state.note;
+    if (state.wrong === 0) {
+      keepTry(note, i, shownAt === null ? null : Math.round(performance.now() - shownAt));
+    }
     if (i === letterOf(note.step)) {
       var mark = starsFor(state.wrong);
       state.marks.push(mark);
       say(mark === 1 ? PRAISE[Math.floor(Math.random() * PRAISE.length)]
                      : 'You got it! No star for that one.');
-      state.note = nextNote(settings, note);
+      showNext(note);
       state.wrong = 0;
       state.tried = [];
       draw();
@@ -471,6 +724,11 @@
       save();
       drawRanges();
       reset();
+    } else if (b.dataset.pick) {
+      settings.pick = b.dataset.pick;
+      pick('pick', settings.pick);
+      save();
+      reset();
     } else if (b.dataset.seconds !== undefined) {
       settings.seconds = Number(b.dataset.seconds);
       pick('seconds', b.dataset.seconds);
@@ -500,6 +758,7 @@
   });
 
   pick('clef', settings.clefs.length > 1 ? 'both' : settings.clefs[0]);
+  pick('pick', settings.pick);
   pick('seconds', String(settings.seconds));
   drawKeys();
   drawRanges();

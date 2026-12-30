@@ -17,7 +17,7 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 | Game | What it does |
 |---|---|
 | Pitch Quiz | A bell rings, the child names it; 8 levels, perfect-pitch practice, or relative with Play C and Play scale; bells an octave above the written note |
-| Note Quiz | A whole note on treble or bass staff, the child names it, against a clock |
+| Note Quiz | A whole note on treble or bass staff, the child names it, against a clock; each note's record on a staff, and a choice to practice the tricky ones more |
 | Rhythm Quiz | Hear It, Tap It, Echo, Fill the Bar, or a mix; drum, wood block or tone |
 | Interval Quiz | Two notes ring, going up, going down or together; the child names the step between them, from a fifth and octave at level 1 to all twelve at level 6, with a song hint under each step; piano or bells |
 | Read and Play | A song on the staff, one note lit; the child taps its bell |
@@ -83,6 +83,17 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
   low. `games/voice-mic.js` now gives Transcribe the microphone as a
   sound node (`VoiceMic.source()`). Not yet tried on a real recording or
   through a real microphone.
+- **2026-12-30, Note Quiz follows each note**, at Andy's request. Every
+  first answer is kept by player, clef and note (`note-quiz-tries-1` in
+  the browser, the newest 50 for each note), with its time, unless the
+  page was hidden. My Notes, under the settings, colours each note on the
+  staff by how it is going. Practice, a new setting, is an even mix, as
+  before, or My tricky notes, which draws notes 40% evenly and 60% by
+  misses and slowness over the last 20 tries, slowness being against the
+  player's own usual time. The numbers to adjust are in `TRICKY` in
+  `games/note-quiz.js`. Tricky games have their own best score and chart.
+  Decided against: a table with chances and time windows, and sending
+  each try to the Google Sheet.
 - **2026-12-30, what the My Scores charts measure**, at Andy's request.
   Note Quiz's chart shows notes named a minute times the share right.
   The games with levels show the level times the share right, so a harder

@@ -150,8 +150,14 @@
   }
 
   var LEVEL_GAMES = ['Pitch Quiz', 'Rhythm Quiz', 'Interval Quiz', 'Chord Quiz', 'Pitch Slider', 'Sing'];
+  /* Note Quiz games of a player's tricky notes are harder, so they are
+     charted apart from the even mix. */
+  var TRICKY_NOTES = 'Note Quiz, my tricky notes';
+  function chartOf(r) {
+    return r.game === 'Note Quiz' && /My tricky notes/.test(r.level) ? TRICKY_NOTES : r.game;
+  }
   function measureOf(game) {
-    return game === 'Note Quiz' ? 'minute' : LEVEL_GAMES.indexOf(game) >= 0 ? 'level' : 'percent';
+    return game === 'Note Quiz' || game === TRICKY_NOTES ? 'minute' : LEVEL_GAMES.indexOf(game) >= 0 ? 'level' : 'percent';
   }
   var MEASURE_NAMES = { minute: 'Right answers a minute', level: 'Level × share right', percent: 'Percent right' };
 
@@ -221,7 +227,7 @@
   function drawGames() {
     var list = filtered();
     var byGame = {};
-    list.forEach(function (r) { (byGame[r.game] = byGame[r.game] || []).push(r); });
+    list.forEach(function (r) { var g = chartOf(r); (byGame[g] = byGame[g] || []).push(r); });
     var names = Object.keys(byGame).sort();
     charted = [];
     var html = '';
