@@ -97,6 +97,22 @@ resources:
 .bl-row-opt button:disabled { opacity: 0.35; cursor: default; }
 .bl-range { min-width: 6.5rem; text-align: center; font-weight: 700; color: #145f97; }
 .bl-opt-label { font-weight: 600; min-width: 5rem; }
+/* The two lower shelves side by side, low notes on the left, and the top
+   one above them. The bells spread past the page's column to the width of
+   the screen. */
+@media (min-width: 600px) {
+  .bl-game.is-side {
+    --bl-wide: min(84rem, 100vw - 2rem);
+    width: var(--bl-wide);
+    max-width: none;
+    margin-left: calc(50% - var(--bl-wide) / 2);
+  }
+  .is-side .bl-shelves { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .is-side .bl-shelf.is-baby { grid-area: 1 / 1 / 2 / 3; width: 50%; justify-self: center; }
+  .is-side .bl-shelf.is-grand { grid-area: 2 / 1; }
+  .is-side .bl-shelf.is-adult { grid-area: 2 / 2; }
+  .is-side .bl-row { padding-left: 0; padding-right: 0; }
+}
 /* A phone on its side: the bells are sized so that two shelves fit the
    screen, about 8.9 columns' width in height, with the shelves' names left
    out. The menu bar scrolls away with the page and does not come back
@@ -119,6 +135,11 @@ resources:
     <button type="button" data-move="-1" aria-label="Lower">◀</button>
     <span class="bl-range">C4 to C7</span>
     <button type="button" data-move="1" aria-label="Higher">▶</button>
+  </div>
+  <div class="bl-row-opt" role="group" aria-label="Shelves">
+    <span class="bl-opt-label">Shelves</span>
+    <button type="button" data-side="off" aria-pressed="true">Stacked</button>
+    <button type="button" data-side="on" aria-pressed="false">Side by side</button>
   </div>
   <div class="bl-row-opt" role="group" aria-label="Sound">
     <span class="bl-opt-label">Sound</span>
@@ -149,6 +170,10 @@ resources:
   piano. The
   same bells sing on each shelf; only their notes change, and the computer
   keys follow.
+- **Shelves** stacks the three shelves, or puts the two lower ones side by
+  side, low notes on the left, as on a piano, with the babies above. A
+  phone held upright is too narrow for that, so it stacks them until it is
+  turned on its side.
 - **Sharps** shows or hides the five sharps on each shelf, the bells in the
   row above that a piano plays on its black keys. With them hidden, each shelf
   holds just C, D, E, F, G, A, B and C, which is all a lot of first songs

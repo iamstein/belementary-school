@@ -91,6 +91,7 @@
   if (!root) { return; }
   var keys = root.querySelector('.bl-shelves');
   var sharps = true;   // whether the sharp bells are out
+  var side = false;    // the two lower shelves side by side, on a screen with room
   /* Octaves moved up or down from C3 to C6. The shelves start one up, at
      C4 to C7, nearer the sound of real bells; the lowest reaches C2 and the
      highest C8, the top of a piano. */
@@ -106,11 +107,12 @@
     if (SOUNDS.indexOf(saved.sound) >= 0) { sound = saved.sound; }
     if (typeof saved.shift === 'number' && saved.shift >= LOWEST_SHIFT && saved.shift <= HIGHEST_SHIFT) { shift = saved.shift; }
     if (typeof saved.sharps === 'boolean') { sharps = saved.sharps; }
+    if (typeof saved.side === 'boolean') { side = saved.side; }
     var hideNames = saved.names === 'hide';
   } catch (e) { /* private mode */ }
   function save() {
     try {
-      localStorage.setItem(STORE, JSON.stringify({ sound: sound, shift: shift, sharps: sharps,
+      localStorage.setItem(STORE, JSON.stringify({ sound: sound, shift: shift, sharps: sharps, side: side,
         names: root.classList.contains('hide-names') ? 'hide' : 'show' }));
     } catch (e) { /* private mode */ }
   }
@@ -154,7 +156,7 @@
   /* The settings buttons show what is chosen, saved or not. */
   function drawOptions() {
     if (!opts) { return; }
-    var pressed = { sound: sound, sharps: sharps ? 'show' : 'hide',
+    var pressed = { sound: sound, sharps: sharps ? 'show' : 'hide', side: side ? 'on' : 'off',
                     names: root.classList.contains('hide-names') ? 'hide' : 'show' };
     Object.keys(pressed).forEach(function (k) {
       opts.querySelectorAll('[data-' + k + ']').forEach(function (x) {
@@ -163,6 +165,7 @@
     });
   }
   root.classList.toggle('hide-names', !!hideNames);
+  root.classList.toggle('is-side', side);
   drawOptions();
 
   /* Hiding the sharps takes their bells off the shelves altogether, so
@@ -170,7 +173,7 @@
      places. */
   if (opts) {
     opts.addEventListener('click', function (e) {
-      var b = e.target.closest('[data-names], [data-sharps], [data-move], [data-sound]');
+      var b = e.target.closest('[data-names], [data-sharps], [data-move], [data-sound], [data-side]');
       if (!b) { return; }
       if (b.dataset.move) {
         shift = Math.max(LOWEST_SHIFT, Math.min(HIGHEST_SHIFT, shift + Number(b.dataset.move)));
@@ -185,7 +188,10 @@
         save();
         return;
       }
-      if (b.dataset.names) {
+      if (b.dataset.side) {
+        side = b.dataset.side === 'on';
+        root.classList.toggle('is-side', side);
+      } else if (b.dataset.names) {
         root.classList.toggle('hide-names', b.dataset.names === 'hide');
       } else {
         sharps = b.dataset.sharps === 'show';

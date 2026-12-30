@@ -86,6 +86,9 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 - **2026-12-30, two octaves of Bells on a phone on its side**, at Andy's
   request. The bells shrink to fit two shelves in the screen's height, the
   shelves' names go, and the menu bar scrolls away with the page.
+- **2026-12-30, Bells side by side**, at Andy's request: a Shelves setting
+  puts the two lower shelves in one row, low to high, with the babies
+  above, on any screen at least 600 pixels wide. Stacked is still the start.
 - **2026-12-30, Note Quiz follows each note**, at Andy's request. Every
   first answer is kept by player, clef and note (`note-quiz-tries-1` in
   the browser, the newest 50 for each note), with its time, unless the
