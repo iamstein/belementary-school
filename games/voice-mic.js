@@ -6,7 +6,7 @@
   'use strict';
   if (window.VoiceMic) { return; }
 
-  var mic = null;   // { ctx, stream, source, analyser, buf, inLat }
+  var mic = null;   // { ctx, stream, source, analyzer, buf, inLat }
   var clock = { at: -1, wall: 0 };   // the engine's time when last seen to move
 
   function setAudioSession(type) {
@@ -31,17 +31,17 @@
         throw new Error('hidden');
       }
       var source = ctx.createMediaStreamSource(stream);
-      var analyser = ctx.createAnalyser();
-      analyser.fftSize = 2048;
-      source.connect(analyser);
+      var analyzer = ctx.createAnalyser();
+      analyzer.fftSize = 2048;
+      source.connect(analyzer);
       if (ctx.state !== 'running') { try { ctx.resume(); } catch (e) { /* tapped later */ } }
       var inLat = 0.01;
       try {
         var st = stream.getAudioTracks()[0].getSettings();
         if (st && typeof st.latency === 'number') { inLat = st.latency; }
       } catch (e) { /* not offered */ }
-      mic = { ctx: ctx, stream: stream, source: source, analyser: analyser,
-        buf: new Float32Array(analyser.fftSize), inLat: inLat };
+      mic = { ctx: ctx, stream: stream, source: source, analyzer: analyzer,
+        buf: new Float32Array(analyzer.fftSize), inLat: inLat };
       clock = { at: -1, wall: 0 };
       return mic;
     });
@@ -58,8 +58,8 @@
   /* The pitch heard now, as a MIDI number, or null. */
   function hear() {
     if (!mic || !window.TunerPitch) { return null; }
-    mic.analyser.getFloatTimeDomainData(mic.buf);
-    var r = window.TunerPitch.analyse(mic.buf, mic.ctx.sampleRate, 60, 1200);
+    mic.analyzer.getFloatTimeDomainData(mic.buf);
+    var r = window.TunerPitch.analyze(mic.buf, mic.ctx.sampleRate, 60, 1200);
     return r && r.clarity >= 0.8 ? window.TunerPitch.midiOf(r.freq) : null;
   }
 
@@ -87,7 +87,7 @@
   function delay(ctx) {
     if (!mic) { return 0; }
     var out = (ctx.outputLatency || 0) + (ctx.baseLatency || 0);
-    return out + mic.inLat + mic.analyser.fftSize / 2 / ctx.sampleRate;
+    return out + mic.inLat + mic.analyzer.fftSize / 2 / ctx.sampleRate;
   }
 
   /* A phone pauses the sound engine when the page is hidden, so the

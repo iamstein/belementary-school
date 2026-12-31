@@ -101,7 +101,7 @@ def change(text, how):
     if not c:
         return text
     L, C, h = to_lch(c[:3])
-    if C < 0.012:   # greys lean a little to blue, as the page does
+    if C < 0.012:   # grays lean a little to blue, as the page does
         C, h = 0.012, math.radians(265)
     new = None
     if how == 'paper' and L > 0.75 and C < 0.1:

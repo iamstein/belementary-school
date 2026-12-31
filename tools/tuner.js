@@ -34,7 +34,7 @@
      rings; a quiet sound with a clear period is still read. */
   var STRICT = 0.1, LOOSE = 0.25;
 
-  function analyse(x, sr, lo, hi) {
+  function analyze(x, sr, lo, hi) {
     lo = lo || 70;
     hi = hi || 1100;
     /* At 44,100 or 48,000 samples a second, each pair of samples is
@@ -111,7 +111,7 @@
   }
 
   function detect(x, sr, lo, hi) {
-    var r = analyse(x, sr, lo, hi);
+    var r = analyze(x, sr, lo, hi);
     return r ? r.freq : 0;
   }
 
@@ -211,7 +211,7 @@
     };
   }
 
-  var api = { analyse: analyse, detect: detect, midiOf: midiOf, freqOf: freqOf, offset: offset,
+  var api = { analyze: analyze, detect: detect, midiOf: midiOf, freqOf: freqOf, offset: offset,
     nearestString: nearestString, makeTracker: makeTracker, TUNINGS: TUNINGS };
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; }
   if (typeof document === 'undefined') { return; }
@@ -351,7 +351,7 @@
 
   /* ---------- Listening ---------- */
 
-  var listening = null;   // { ctx, stream, source, analyser, buf }
+  var listening = null;   // { ctx, stream, source, analyzer, buf }
   var tracker = makeTracker();
   var inTune = false;
   var lastRead = 0;
@@ -383,11 +383,11 @@
       listenBtn.disabled = false;
       if (document.hidden) { stream.getTracks().forEach(function (t) { t.stop(); }); return; }
       var source = ctx.createMediaStreamSource(stream);
-      var analyser = ctx.createAnalyser();
-      analyser.fftSize = 4096;
-      source.connect(analyser);
+      var analyzer = ctx.createAnalyser();
+      analyzer.fftSize = 4096;
+      source.connect(analyzer);
       if (ctx.state !== 'running') { try { ctx.resume(); } catch (e) { /* tapped later */ } }
-      listening = { ctx: ctx, stream: stream, source: source, analyser: analyser, buf: new Float32Array(analyser.fftSize) };
+      listening = { ctx: ctx, stream: stream, source: source, analyzer: analyzer, buf: new Float32Array(analyzer.fftSize) };
       tracker.reset();
       listenBtn.textContent = '■ Stop';
       listenBtn.setAttribute('aria-pressed', 'true');
@@ -444,8 +444,8 @@
     lastRead = now;
 
     var L = listening;
-    L.analyser.getFloatTimeDomainData(L.buf);
-    var r = analyse(L.buf, L.ctx.sampleRate, 70, 1100);
+    L.analyzer.getFloatTimeDomainData(L.buf);
+    var r = analyze(L.buf, L.ctx.sampleRate, 70, 1100);
     var state = tracker.update(r ? midiOf(r.freq) : null, now, TUNINGS[instrument], pinned, r ? r.clarity : 1);
 
     if (!state) {

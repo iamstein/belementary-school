@@ -231,7 +231,7 @@ resources:
   gap: 0.35rem;
 }
 /* The note buttons sit like piano keys: natural notes along the bottom and
-   each sharp above, between its neighbours. */
+   each sharp above, between its neighbors. */
 .pq-note-buttons {
   display: grid;
   grid-template-columns: repeat(16, minmax(0, 1.6rem));
@@ -338,7 +338,7 @@ resources:
   on. At least two stay on. The bells sit where the keys of a piano would, so
   each keeps its place at every level: the natural notes along the bottom from
   C to high C, with a gap for each one that is off, and any sharp a level up
-  between its two neighbours. The Notes buttons sit the same way.
+  between its two neighbors. The Notes buttons sit the same way.
 - **Octaves** sets where the notes can ring. Octave 4 runs from middle C up to
   the B above it, and its high C is the C above that. A note in any octave
   counts as the same note, so C3 and C5 are both C. The bells ring an
@@ -360,7 +360,7 @@ resources:
   at a time. Either can be pressed as often as wanted and costs no star;
   pressing Listen or a bell stops a scale partway. On a computer the C key
   plays C and the S key plays the scale. Hear C starts on C and scale, for
-  someone new to music; Off hides both buttons, for practising perfect
+  someone new to music; Off hides both buttons, for practicing perfect
   pitch.
 - **Clear the ear** plays a quick jumble of random notes before each new
   note, then a pause. It makes the last note hard to hold on to, so each

@@ -10,7 +10,7 @@
 
   /* The twelve notes from C, as pitch classes 0 to 11, and 12 for the C at
      the top of the octave. Each bell carries the color of its note, red for
-     C round to pink for B, with each sharp between its neighbours. `word` is
+     C round to pink for B, with each sharp between its neighbors. `word` is
      what the game calls a note where its name alone would be unclear. */
   var NOTES = [
     { name: 'C',  alt: '',   color: '#e0352b' },
@@ -307,7 +307,7 @@
 
   /* A guitar: a plucked string simulated sample by sample (the
      Karplus-Strong method). A burst of noise runs round a loop one period
-     long, and blending each sample with its neighbour on every pass takes
+     long, and blending each sample with its neighbor on every pass takes
      the high harmonics out first, as a real string loses them. High notes
      go round the loop thousands of times a second, so they blend less, or
      they would die away at once. The loop can only be a whole number of
@@ -806,7 +806,7 @@
   /* The bells sit where the keys of a piano would, so they keep their places
      whatever the level: the eight natural notes from C to high C in a row,
      with a gap for each one that is off, and, with any sharp in play, each
-     sharp a level up between its two neighbours. The grid has sixteen
+     sharp a level up between its two neighbors. The grid has sixteen
      columns, two per natural note, and each bell spans two, starting at the
      column below. */
   var START_COLUMN = [1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 15];

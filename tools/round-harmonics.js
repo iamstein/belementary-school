@@ -130,7 +130,7 @@
     return sum;
   }
 
-  /* A gong partial's shape across the radius, from 0 at the centre to 1 at
+  /* A gong partial's shape across the radius, from 0 at the center to 1 at
      the edge, at most 1 in size. With no still ring it grows toward the
      edge; with rings it is a Bessel function with zeros where they are. */
   function radialMaker(p) {
@@ -151,12 +151,12 @@
   /* The nearest note to `midi`, spelled by its step above `base`. */
   function noteOf(midi, base) {
     var near = Math.round(midi);
-    var spelt = spellAbove(((base % 12) + 12) % 12, near - base);
+    var spelled = spellAbove(((base % 12) + 12) % 12, near - base);
     return {
       midi: near,
       cents: Math.round((midi - near) * 100),
-      name: spelt.name,
-      octave: Math.floor((near - spelt.acc) / 12) - 1,
+      name: spelled.name,
+      octave: Math.floor((near - spelled.acc) / 12) - 1,
       color: COLORS[((near % 12) + 12) % 12]
     };
   }
@@ -189,7 +189,7 @@
   var settings = {
     parts: saved.parts === 'hide' ? 'hide' : 'show',
     sound: saved.sound === 'off' ? 'off' : 'on',
-    spot: saved.spot === 'centre' ? 'centre' : 'edge'
+    spot: saved.spot === 'center' || saved.spot === 'centre' ? 'center' : 'edge'   // 'centre' was saved before 2027
   };
   function save() {
     try { localStorage.setItem(STORE, JSON.stringify(settings)); } catch (e) { /* private mode */ }
@@ -200,7 +200,7 @@
   var strikeAngle = Math.PI, strikeR = 0.55;
   function setSpot() {
     if (FACE) {
-      strikeR = settings.spot === 'centre' ? 0 : (KIND === 'drum' ? 0.7 : 0.55);
+      strikeR = settings.spot === 'center' ? 0 : (KIND === 'drum' ? 0.7 : 0.55);
       strikeAngle = Math.PI * 1.15;
     } else {
       strikeAngle = Math.PI;
@@ -763,7 +763,7 @@
       '" font-weight="800" fill="' + letterOn(h.color) + '">' + h.name + '</text>';
   }
 
-  /* The partials' frequencies beside a string's harmonics: grey dashed
+  /* The partials' frequencies beside a string's harmonics: gray dashed
      lines for a string whose open note is the lowest partial. */
   function compareSvg() {
     var low = P[0].ratio, top = P[N - 1].ratio / low + 0.6;

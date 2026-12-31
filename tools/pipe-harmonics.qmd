@@ -86,7 +86,7 @@ even harmonics are weak rather than missing.
 
 ```{=html}
 <div class="hv-graph" id="rh-compare"></div>
-<p class="hv-graph-note">Grey dashed lines: every whole-number harmonic. Switch Pipe above to see the closed pipe's gaps.</p>
+<p class="hv-graph-note">Gray dashed lines: every whole-number harmonic. Switch Pipe above to see the closed pipe's gaps.</p>
 ```
 
 The cards show how each harmonic squeezes the air along the tube, with the
@@ -139,7 +139,7 @@ on the still points and open all the way, which real ones do not quite.
 ## The Voice Is a Pipe Too
 
 From the vocal folds to the lips, the throat and mouth are a tube about
-17 centimetres long in a grown-up, closed at the vocal folds and open at
+17 centimeters long in a grown-up, closed at the vocal folds and open at
 the lips: a closed pipe. Its own odd harmonics, near 500, 1500 and 2500
 vibrations a second, make the harmonics of the voice near those
 frequencies louder. Moving the tongue and lips changes the tube's shape and

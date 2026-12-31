@@ -382,7 +382,7 @@ touches fret 12:
 
 ```{=html}
 <div class="hv-graph" id="hv-spectrum-12"></div>
-<p class="hv-graph-note">The grey dashed lines are the harmonics the finger stopped.</p>
+<p class="hv-graph-note">The gray dashed lines are the harmonics the finger stopped.</p>
 ```
 
 Fret 7 is a third of the way along. Harmonics 3, 6, 9 and 12 have still

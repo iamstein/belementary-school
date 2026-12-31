@@ -365,11 +365,11 @@ resources:
 - **Range** is the lowest and highest note a phrase may use. It starts at
   G~2~ to E~4~, which suits a low grown-up voice. A child might choose
   C~4~ (middle C) to C~5~. Choosing the same note for both makes every
-  phrase that one note, to practise it again and again; a phrase of
+  phrase that one note, to practice it again and again; a phrase of
   more than one note needs a wider range.
   **Find my range** sets it from your voice: sing the lowest note that
   feels comfortable and hold it for a second, then the highest, and the
-  range becomes the notes from one to the other. Practising inside a
+  range becomes the notes from one to the other. Practicing inside a
   comfortable range is easier than straining at its edges. On **Any octave** a voice can also sing a
   phrase in another octave.
 - **Sing** sets the way to sing. **Listen, then sing** plays the phrase,

@@ -81,7 +81,7 @@ lowest one.
 
 ## All the Partials on One Chart
 
-Each row is one instrument, with its lowest partial at 1. The grey dashed
+Each row is one instrument, with its lowest partial at 1. The gray dashed
 lines are the whole numbers, where a string's harmonics are. Each dot is
 colored as the note it would be if the lowest partial were a C, in the
 same bell colors as the bars on every instrument's page.

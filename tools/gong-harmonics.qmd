@@ -34,8 +34,8 @@ touches. **Mute** stops the whole gong at once, like a hand laid on it.
 <div id="rh-options" class="rh-tool rh-settings">
   <div class="rh-row" role="group" aria-label="Strike">
     <span class="rh-label">Strike</span>
-    <button type="button" data-spot="edge">Off centre</button>
-    <button type="button" data-spot="centre">Centre</button>
+    <button type="button" data-spot="edge">Off center</button>
+    <button type="button" data-spot="center">Center</button>
   </div>
   <div class="rh-row" role="group" aria-label="Sound">
     <span class="rh-label">Sound</span>
@@ -79,7 +79,7 @@ fall between the keys of a piano, as the cents under the bars show. That is
 why a flat gong has no clear note: it sounds like a crash or a shimmer more
 than a tune.
 
-The grey dashed lines in this graph are the harmonics of a string tuned to
+The gray dashed lines in this graph are the harmonics of a string tuned to
 the gong's lowest partial, and the colored lines are the gong's partials:
 
 ```{=html}
@@ -91,7 +91,7 @@ the gong's lowest partial, and the colored lines are the gong's partials:
 A strike starts each partial by as much as the metal moves where the
 mallet lands. Struck in the very middle, only partials 2 and 8 start, the
 ones with still rings and no still lines, since every still line crosses
-the middle. Try **Strike: Centre** and watch the pattern stay round.
+the middle. Try **Strike: Center** and watch the pattern stay round.
 
 A finger works the other way. It stops every partial that moves under it
 and leaves the ones that are still there. A finger in the middle stops

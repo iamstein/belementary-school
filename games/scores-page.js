@@ -62,6 +62,13 @@
 
   var showAll = false;
 
+  /* Whose scores show is remembered on this device, so the page opens on
+     them the next time. '*' is everyone and '' is games with no name. */
+  var SHOWN = 'scores-shown-1';
+  function shownPlayer() {
+    try { var v = localStorage.getItem(SHOWN); return v === null ? '*' : v; } catch (e) { return '*'; }
+  }
+
   function filtered() {
     var who = q('.sc-who').value, game = q('.sc-game').value;
     return S.rows().filter(function (r) {
@@ -71,7 +78,7 @@
 
   function drawFilters() {
     var all = S.rows(), who = q('.sc-who'), game = q('.sc-game');
-    var wasWho = who.value || '*', wasGame = game.value || '*';
+    var wasWho = shownPlayer(), wasGame = game.value || '*';
     var names = S.players().list.slice();
     all.forEach(function (r) { if (r.player && names.indexOf(r.player) < 0) { names.push(r.player); } });
     who.innerHTML = '<option value="*">Everyone</option><option value="">No name</option>' +
@@ -87,6 +94,9 @@
   }
 
   page.addEventListener('change', function (e) {
+    if (e.target.classList.contains('sc-who')) {
+      try { localStorage.setItem(SHOWN, e.target.value); } catch (err) { /* private mode */ }
+    }
     if (e.target.classList.contains('sc-who') || e.target.classList.contains('sc-game')) { drawGames(); }
   });
 
@@ -94,7 +104,7 @@
   var LINE = '#9aa3b2';
   /* A point's color is its game's level, the same on every chart: a
      rainbow, red for level 1 up to violet for level 8, near the home
-     page's tiles but with neighbours easier to tell apart. Games with no level are grey. */
+     page's tiles but with neighbors easier to tell apart. Games with no level are gray. */
   var LEVEL_COLORS = ['#d6293a', '#ee7a1a', '#e5b400', '#4fa32a', '#18a7a7', '#2b7fc4', '#5a45c8', '#b84fb8'];
   var NO_LEVEL = '#7d8594';
   function colorOf(r) {
@@ -515,7 +525,7 @@
   });
 
   /* A setup link, scores.html#sheet=…&key=…, offers to send this device's
-     scores to that sheet. The link stays out of the address afterwards. */
+     scores to that sheet. The link stays out of the address afterward. */
   (function () {
     var m = location.hash.match(/^#sheet=([^&]+)&key=(.*)$/);
     if (!m) { return; }

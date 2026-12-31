@@ -193,7 +193,7 @@ A game is 15 steps, with three tries at each:
   themselves a moment later.
 - A right answer on the first try earns a star.
 - A wrong answer says whether the real step is wider or narrower, and
-  greys out the one you picked. **Again** plays the two notes once more.
+  grays out the one you picked. **Again** plays the two notes once more.
 - A right answer after a miss earns no star.
 - After three wrong tries the game shows the answer, plays it again, and
   then moves on.

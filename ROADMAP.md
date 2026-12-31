@@ -83,6 +83,8 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
   low. `games/voice-mic.js` now gives Transcribe the microphone as a
   sound node (`VoiceMic.source()`). Not yet tried on a real recording or
   through a real microphone.
+- **2026-12-31, My Scores remembers whose scores to show**, at Andy's
+  request, on each device.
 - **2026-12-31, a Note Quiz chart for each clef**, at Andy's request:
   treble, bass, and games with both.
 - **2026-12-31, scores wait until the sheet has them**, at Andy's request:
@@ -97,13 +99,13 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
   same Practice setting as Note Quiz, by the same rule, now shared in
   `games/note-tries.js`. Each note is drawn as it comes up, so a miss
   counts at once. Its games are on Pitch Quiz's one chart.
-- **2026-12-31, American spelling of color** through the whole site, its
-  code and these notes, at Andy's request.
+- **2026-12-31, American spelling** through the whole site, its code and
+  these notes, at Andy's request.
 - **2026-12-31, chart points colored by level**, at Andy's request: one
   rainbow for every game on My Scores, red for level 1
   to violet for level 8, with a key above the charts. Pitch Slider's step
   sizes and hand-picked notes take the levels they stand in for. Note Quiz
-  and Read and Play have no levels, and are grey.
+  and Read and Play have no levels, and are gray.
 - **2026-12-31, one Note Quiz chart**, at Andy's request: games of My
   tricky notes are charted with the even mix, no longer apart. A point's
   tooltip still says which it was.
@@ -190,7 +192,7 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
   the Range menus listens for the lowest comfortable note, held for a
   second, then the highest, and sets the range to the notes between. A
   highest note no higher than the lowest is not taken. Comes from a talk
-  about how to practise: a comfortable range, Sing along before Listen,
+  about how to practice: a comfortable range, Sing along before Listen,
   then sing, phrases as well as single notes.
 - **2026-12-18, Pitch Slider: answer by singing**, at Andy's request. A
   new Answer setting, Slide or Sing. On Sing, the knob follows the voice
@@ -231,7 +233,7 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 - **2026-12-18, Sing: one graph, and a range of one note**, at Andy's
   request: the strip of cents under the bars is gone, leaving the bars
   with the voice over them (now a little taller). The range may be a
-  single note, lowest and highest the same, to practise one pitch; it
+  single note, lowest and highest the same, to practice one pitch; it
   was kept four half steps wide before.
 - **2026-12-18, Sing: range starts at G2 to E4**, at Andy's request, for
   now. A range saved as the old start, C4 to C5, gives way to it. A
@@ -300,7 +302,7 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
   Stop leaves it filled in as far as it got, and playing one track fills
   only that one. The rings sit on the dot of the note sounding (gliding
   rings were tried and dropped). A thin, very
-  light grey line always shows the whole tune's path underneath.
+  light gray line always shows the whole tune's path underneath.
 - **2026-12-16, Chaos Variations: how it works, above the picture**, at
   Andy's request: three numbered steps (the tune makes a keyboard on the
   line of x, the variation plays it from the magenta path's x, the paths
@@ -315,9 +317,9 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 - **2026-12-16, Chaos Variations: two plain colors, paths that grow**, at
   Andy's request: the paths are solid black and solid magenta at one
   width, magenta drawn over black, with no faint previews (which had made
-  grey, pink and a blended dark red). A path playing grows smoothly
+  gray, pink and a blended dark red). A path playing grows smoothly
   between notes rather than a note at a time. The tune buttons moved down
-  into a labelled Tune row with the nudge buttons.
+  into a labeled Tune row with the nudge buttons.
 - **2026-12-16, Chaos Variations: together, colors and turning**, at
   Andy's request: ▶ Both plays the tune and the variation at the same time
   (a note both play sounds once). The tune is black and the variation
@@ -378,7 +380,7 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
   note moves up with it). After a tune it still reads "↻ Again, a half
   step higher" and replays the tune. The button now always shows.
 - **2026-12-15, Möbius Chords: spots seen from the back are easier to
-  see.** They were drawn at 30% opacity, which on the dark grey turned
+  see.** They were drawn at 30% opacity, which on the dark gray turned
   their colors muddy; now 80%, still a little smaller than on the front,
   so they keep their own colors and still read as seen through the paper.
 - **2026-12-14, Missing Fundamental: vibrato off to start with.** Andy
@@ -454,7 +456,7 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
   plays it again). The right side holds only the arrow pad and the
   direction's name; the chord's name sits above the map; the tunes are one
   row under the map (Drone, Thirds, Power chords, Smoke on the Water) with
-  the tune's name and the grey ↻ half-step button below. Then, at Andy's
+  the tune's name and the gray ↻ half-step button below. Then, at Andy's
   request, the controls on the right were made the height of the map: the
   arrow pad, the direction's name, and the four tunes two to a row with
   the tune's name and the ↻ button under them.
@@ -470,7 +472,7 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
   songs (Mary Had a Little Lamb, Jingle Bells, Frère Jacques). Tunes are
   now two voices with their own rhythms, so a bass holds under a moving
   tune. Again, a half step higher moved under the tune's name as a small
-  grey ↻ button, since it changes the tune playing instead of choosing one.
+  gray ↻ button, since it changes the tune playing instead of choosing one.
 - **2026-12-14, Möbius Chords tunes to follow.** Andy found single-line
   songs made no sense on the map (one note at a time stays on the bottom
   row), so a Follow a tune row plays five short pieces in two voices and
@@ -489,7 +491,7 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
   Geometry of Musical Chords" (*Science* 313, 2006, 72–74) with a link to
   its DOI.
 - **2026-12-14, Möbius Chords track dark all the way round.** Andy found
-  the track turning light where it crossed onto the strip's dark grey
+  the track turning light where it crossed onto the strip's dark gray
   back. It is now drawn black everywhere it can be seen, and so are the
   ring and arrow at the chord playing: a spot seen from the back is the
   same spot, the same chord.
@@ -503,8 +505,8 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
   are split in bell colors, top half the higher note and bottom half the
   lower, matching Pitch Quiz and Bells; moving one note changes one half.
   The row stripes are plain, the edge a dark line, and the strip light
-  grey on its front and dark grey on its back, so the only colors are the
-  notes'. Faint lines join each spot to its four one-note neighbours, on
+  gray on its front and dark gray on its back, so the only colors are the
+  notes'. Faint lines join each spot to its four one-note neighbors, on
   the map and the strip, to show the strip is the same diamond lattice
   stretched about eight times lengthwise (it is widened a little, BAND
   0.62). In place of the fading trail, the whole track Walk will follow
@@ -565,7 +567,7 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
   C4, falling as 1/n or all as loud; tap a bar to turn one off or on, or
   use All, No 1, No 1 2 or 3, Only 4 5 6 (a major chord implying a low C)
   and Only 1. Take away one by one drops harmonics 1 to 5, two seconds
-  apart. The wave below repeats at the same grey lines with or without
+  apart. The wave below repeats at the same gray lines with or without
   harmonic 1. The text covers phone speakers, old telephones and organ
   pipes, and links to Why Chords Sound Good, the Harmonics Overview and
   Shepard Tone. Nothing on the four pages has been heard by ear yet.
@@ -949,7 +951,7 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
   Drum Harmonics adds a drumhead to `tools/round-harmonics.js`: nine
   partials at the ratios of the Bessel zeros (1, 1.59, 2.14, 2.30, 2.65,
   2.92, 3.16, 3.50, 3.60) on G3, the rim always still, a cream skin
-  shaded as the gong is, struck near the rim or in the centre. Pipe
+  shaded as the gong is, struck near the rim or in the center. Pipe
   Harmonics and Marimba Harmonics share the new `tools/line-harmonics.js`.
   The pipe is blown, not struck: while Blow is on, each harmonic grows to
   a steady size, and an open hole lowers it for every harmonic that
@@ -972,7 +974,7 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
   with the nine partials of a well-tuned church bell (hum, prime, tierce,
   quint, nominal, deciem, undeciem, duodeciem, upper octave) on a C5
   prime; numbered marks on the rim keep the partials with that many bumps.
-  Only the rim is modelled, so the still rings up a bell's side are
+  Only the rim is modeled, so the still rings up a bell's side are
   described, not simulated. The gong is a flat plate seen from the front,
   shaded lighter and darker as it moves, with nine partials at a free
   plate's ratios (1, 1.73, 2.33, 3.91, 4.11, 6.30, 6.71, 7.34, 8.94) on C3;
@@ -1102,24 +1104,24 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
   games for music practice".
 - **2026-12-06, colored marks.** Pitch Slider marks a guess that was too
   low in blue and one too high in red, each with a white edge; the note
-  itself stays gold. The track turned grey, dark to light, so those three
+  itself stays gold. The track turned gray, dark to light, so those three
   are the only colors on it.
 - **2026-12-06, C4 first.** The first note of every Pitch Slider game is
   C4, middle C, whenever the Note lists allow it; the rest are drawn at
   random, from any white key in octave 4 to start with.
 - **2026-12-06, tries.** Pitch Slider has a Tries list: 1 to 5 wrong
   guesses before a note is shown, or Unlimited; it starts on 3.
-- **2026-12-06, one note to practise.** Pitch Slider's Notes and Octaves
+- **2026-12-06, one note to practice.** Pitch Slider's Notes and Octaves
   buttons became one Note row with two lists: a letter (any white key, any
   of the twelve, or one note) and an octave number (2 to 6, or any of 3 to
-  5), so one note such as A4 can be practised every round.
+  5), so one note such as A4 can be practiced every round.
 - **2026-12-06, Hear C for beginners.** Pitch Quiz's Hear C now starts on
   C and scale, so Play C and Play scale show from the first note for
   someone new to music. Pitch Slider gained the same setting, starting
   off: Play C rings the C at the foot of the asked note's octave, and Play
   scale rings C up to high C from it.
 - **2026-12-06, a new game.** Pitch Slider, for perfect pitch: the game
-  names a note such as A4, and the child moves an unlabelled slider until
+  names a note such as A4, and the child moves an unlabeled slider until
   the piano plays it. The slider covers a different stretch each round.
   Steps sets half steps, quarter steps or smooth (right within a quarter
   of a half step); Notes, Octaves (3 to 5) and Slider width (one or two
@@ -1211,7 +1213,7 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 - **2026-12-05, later.** Live at <https://belementaryschool.com>, with HTTPS;
   `www` and the old github.io address forward to it. TrinityMetrics links
   here from its Kids menu, home page and Other Games, and each of its old
-  music pages forwards to the same game, keeping a shared song's `#song=`
+  music pages forward to the same game, keeping a shared song's `#song=`
   part. The game files are gone from TrinityMetrics. Steps 1 and 2 below are
   done.
 - **2026-12-05.** The games moved here from `music-with-kids/` in
@@ -1299,7 +1301,7 @@ These three matter only if the iPhone app comes back.
   will live here too.
 - **No privacy-check hook in this repository** (2026-12-05), at Andy's
   request. The rule against naming family members stays in `CLAUDE.md`.
-- **Distance from Prodigies** (2026-12-05). Pitch Quiz was modelled on their
+- **Distance from Prodigies** (2026-12-05). Pitch Quiz was modeled on their
   What Note Is It game, so its bells moved from sky and grass onto the wooden
   shelf Bells uses. Their name appears nowhere in the site or a listing.
 - **A star or nothing** (2026-12-05). A right answer after a miss earns no

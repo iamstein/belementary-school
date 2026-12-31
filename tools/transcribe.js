@@ -150,7 +150,7 @@
   }
 
   /* The chroma of a spectrum from loHz to hiHz: each peak that stands well
-     above its neighbours adds to its note, at its pitch found between the
+     above its neighbors adds to its note, at its pitch found between the
      bins. Returns { chroma, level, top }: level the peaks' sum, and top
      the loudest bin in decibels. */
   function chromaOf(db, sampleRate, loHz, hiHz) {
@@ -419,7 +419,7 @@
      a song file, or null for the microphone), an, frame, lastChroma }. */
   var run = null;
 
-  function analysers(ctx) {
+  function analyzers(ctx) {
     var mk = function (size) {
       var x = ctx.createAnalyser();
       x.fftSize = size;
@@ -434,7 +434,7 @@
     stopPlaying();
     playFrom = 0;
     el.sheet.hidden = true;
-    var an = analysers(ctx);
+    var an = analyzers(ctx);
     node.connect(an.time);
     node.connect(an.mel);
     node.connect(an.chord);
@@ -476,7 +476,7 @@
     var m = null;
     if (settings.melody === 'voice') {
       r.an.time.getFloatTimeDomainData(r.timeBuf);
-      var p = window.TunerPitch.analyse(r.timeBuf, r.ctx.sampleRate, 70, 1400);
+      var p = window.TunerPitch.analyze(r.timeBuf, r.ctx.sampleRate, 70, 1400);
       if (p && p.clarity >= 0.8) { m = midiOf(p.freq); }
     } else {
       r.an.mel.getFloatFrequencyData(r.melBuf);

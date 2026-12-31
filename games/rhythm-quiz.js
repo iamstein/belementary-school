@@ -1,4 +1,4 @@
-/* Rhythm Quiz: four ways to practise reading and hearing rhythm.
+/* Rhythm Quiz: four ways to practice reading and hearing rhythm.
 
    Hear It      a rhythm plays, and the child picks its notation from three.
    Tap It       a rhythm is shown, and the child taps it after a count-in.
@@ -522,7 +522,7 @@
     return barEvents(bar).some(function (e) { return e.d === 0.25; }) ? 96 : 64;
   }
 
-  /* An oval as an SVG path: centre, half-width, half-height, tilt. */
+  /* An oval as an SVG path: center, half-width, half-height, tilt. */
   function ovalPath(cx, cy, rx, ry, deg) {
     var r = deg * Math.PI / 180, c = Math.cos(r), s = Math.sin(r);
     var pts = [];

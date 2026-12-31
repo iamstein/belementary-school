@@ -32,7 +32,7 @@ CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 
 W, H = 1200, 630
 INK = '#3b2314'
-GREY, GREY_LINE = '#ececf1', '#9d9da8'
+GRAY, GRAY_LINE = '#ececf1', '#9d9da8'
 COLORS = ['#e0352b', '#e8622a', '#f08c25', '#f5b51f', '#f2d91c', '#8cc63f',
           '#3fae5a', '#1fa39a', '#2b7fc4', '#6c4fb5', '#a24bb0', '#e0679f']
 WHITE_KEYS = {'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'B': 11}
@@ -62,20 +62,20 @@ GLASSES = (f'<circle cx="40" cy="58" r="8" fill="rgba(255,255,255,0.3)" stroke="
 
 def grandma(glasses=True, mouth=SMILE):
     curls = ''.join(
-        f'<circle cx="{x}" cy="{y}" r="8.5" fill="{GREY}" stroke="{GREY_LINE}" stroke-width="1.5"/>'
+        f'<circle cx="{x}" cy="{y}" r="8.5" fill="{GRAY}" stroke="{GRAY_LINE}" stroke-width="1.5"/>'
         for x, y in [(30, 47), (34, 36), (42, 29), (58, 29), (66, 36), (70, 47)])
     return curls + CHEEKS + eyes() + (GLASSES if glasses else '') + mouth
 
 
 def grandpa(glasses=False):
-    return (f'<ellipse cx="26" cy="49" rx="6.5" ry="10" fill="{GREY}" stroke="{GREY_LINE}" stroke-width="1.5"/>'
-            f'<ellipse cx="74" cy="49" rx="6.5" ry="10" fill="{GREY}" stroke="{GREY_LINE}" stroke-width="1.5"/>'
+    return (f'<ellipse cx="26" cy="49" rx="6.5" ry="10" fill="{GRAY}" stroke="{GRAY_LINE}" stroke-width="1.5"/>'
+            f'<ellipse cx="74" cy="49" rx="6.5" ry="10" fill="{GRAY}" stroke="{GRAY_LINE}" stroke-width="1.5"/>'
             '<path d="M42 35 Q48 32 54 34" stroke="rgba(255,255,255,0.5)" stroke-width="3" fill="none" stroke-linecap="round"/>'
             + eyes() + (GLASSES if glasses else '') +
-            f'<path d="M33 49 L46 50" stroke="{GREY}" stroke-width="4.5" stroke-linecap="round"/>'
-            f'<path d="M54 50 L67 49" stroke="{GREY}" stroke-width="4.5" stroke-linecap="round"/>'
+            f'<path d="M33 49 L46 50" stroke="{GRAY}" stroke-width="4.5" stroke-linecap="round"/>'
+            f'<path d="M54 50 L67 49" stroke="{GRAY}" stroke-width="4.5" stroke-linecap="round"/>'
             f'<path d="M50 76 Q45 80 41 76" stroke="{INK}" stroke-width="2.5" fill="none" stroke-linecap="round"/>'
-            f'<path d="M36 71 Q43 63 50 68 Q57 63 64 71 Q57 75 50 72 Q43 75 36 71 Z" fill="{GREY}" stroke="{GREY_LINE}" stroke-width="1.5"/>')
+            f'<path d="M36 71 Q43 63 50 68 Q57 63 64 71 Q57 75 50 72 Q43 75 36 71 Z" fill="{GRAY}" stroke="{GRAY_LINE}" stroke-width="1.5"/>')
 
 
 def baby(dummy=False):
@@ -171,7 +171,7 @@ def page_board(p, bx, by, bw, bh, page):
     """A page's board: its name across the top in chalk, its tile's picture
     large in a ring of chalk in the tile's color, and the tile's line
     beside it. Returns where the pointer's tip goes: on the ring, on the
-    side towards the teacher."""
+    side toward the teacher."""
     p.append(f'<text class="fit" data-width="{bw - 60}" x="{bx + bw / 2}" y="{by + 72}" '
              f'text-anchor="middle" font-size="58" {CHALK}>{html.escape(page["title"])}</text>')
     cx, cy, r = bx + 215, by + 196, 92
@@ -270,8 +270,8 @@ def scene(page=None):
 
     # C, a grandpa, has his music on a little stand.
     d = x0
-    p.append(f'<g transform="translate({d + 2} 462) rotate(-8)"><rect width="40" height="28" rx="2" fill="#fff" stroke="{GREY_LINE}"/>'
-             + ''.join(f'<line x1="4" x2="36" y1="{6 + k * 4}" y2="{6 + k * 4}" stroke="{GREY_LINE}" stroke-width="1"/>' for k in range(5))
+    p.append(f'<g transform="translate({d + 2} 462) rotate(-8)"><rect width="40" height="28" rx="2" fill="#fff" stroke="{GRAY_LINE}"/>'
+             + ''.join(f'<line x1="4" x2="36" y1="{6 + k * 4}" y2="{6 + k * 4}" stroke="{GRAY_LINE}" stroke-width="1"/>' for k in range(5))
              + f'<circle cx="12" cy="12" r="2.6" fill="{INK}"/><circle cx="22" cy="16" r="2.6" fill="{INK}"/><circle cx="31" cy="10" r="2.6" fill="{INK}"/></g>')
     # D, a baby, has building blocks.
     c = corner(1)
@@ -280,8 +280,8 @@ def scene(page=None):
                  f'<text x="{c + bxk + 12}" y="{byk + 18}" text-anchor="middle" font-size="16" font-weight="800" font-family="Arial Rounded MT Bold, sans-serif" fill="#fff">{ch}</text>')
     # E, a grandma, has a cup of tea.
     c = corner(2)
-    p.append(f'<path d="M{c - 30} 474 h22 v10 q0 8 -11 8 q-11 0 -11 -8 Z" fill="#fff" stroke="{GREY_LINE}" stroke-width="2"/>'
-             f'<path d="M{c - 8} 477 q8 0 6 6 q-2 4 -6 3" stroke="{GREY_LINE}" stroke-width="2" fill="none"/>'
+    p.append(f'<path d="M{c - 30} 474 h22 v10 q0 8 -11 8 q-11 0 -11 -8 Z" fill="#fff" stroke="{GRAY_LINE}" stroke-width="2"/>'
+             f'<path d="M{c - 8} 477 q8 0 6 6 q-2 4 -6 3" stroke="{GRAY_LINE}" stroke-width="2" fill="none"/>'
              f'<path d="M{c - 24} 468 q-4 -6 0 -12 M{c - 16} 468 q-4 -6 0 -12" stroke="#b9b9c6" stroke-width="2" fill="none"/>')
     # G, a baby, has a rattle.
     c = corner(4)

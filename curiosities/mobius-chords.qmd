@@ -53,7 +53,7 @@ resources:
       <figure><canvas class="mb-still" aria-label="The strip seen from the side."></canvas><figcaption>From the side</figcaption></figure>
       <figure><canvas class="mb-still" aria-label="The strip seen at a slant, from the other side."></canvas><figcaption>At a slant</figcaption></figure>
     </div>
-    <p class="mb-caption">The same map with its ends joined: light grey on the front, dark grey on the back.</p>
+    <p class="mb-caption">The same map with its ends joined: light gray on the front, dark gray on the back.</p>
   </div>
 </div>
 
@@ -187,7 +187,7 @@ half step:
 | ↘ ↖ | The bottom note up, or down, the top note held | On a slant, down and right or up and left |
 
 **Walk** keeps stepping the way of the last arrow you pressed, until you
-press **Stop**; press another arrow while it walks to turn. A grey line
+press **Stop**; press another arrow while it walks to turn. A gray line
 shows the whole track the walk will follow from the chord playing until it
 comes back, the same track on the map and on the strip, and a black arrow
 at the chord playing points the way it is going. To follow a tune instead,
@@ -240,14 +240,14 @@ lines side by side: one through the major thirds, one through the minor
 sixths. Follow the black arrow round it.
 
 The joined picture is drawn as if the map were printed on the front of a
-paper strip, light grey, with a dark grey back. Follow the light grey round
-the strip and, where the ends join, it runs straight into dark grey: going
+paper strip, light gray, with a dark gray back. Follow the light gray round
+the strip and, where the ends join, it runs straight into dark gray: going
 once round takes you from the front onto the back, because a Möbius strip
 has only one side. The spots are printed on the front, so where you see
 the strip's back they show a little smaller and dimmer, as through the
 paper. The track is
 drawn dark all the way round, so you can follow it onto the back.
-Drag the strip to turn it any way and look for the place where light grey
+Drag the strip to turn it any way and look for the place where light gray
 meets dark. The chord playing is a black ring with an arrow. A spot seen
 from the back is still the same spot, the same chord, just seen through
 the paper, so the ring and the track stay black on both sides. Three smaller pictures show the
@@ -315,7 +315,7 @@ strip, standing on C and F♯, on the dashed tritone line, carrying a flag
 that points up the map, to chords with their notes further apart. It walks
 to the right along the tritone line: C♯ and G, D and G♯, and so on. After
 six steps it is back on C and F♯, the same chord on the same spot, but on
-the other face of the paper, and its flag points the other way: towards
+the other face of the paper, and its flag points the other way: toward
 notes closer together. There is no way to paint an
 arrow meaning "up" on the whole strip that agrees with itself all the way
 round. Mathematicians call a surface like this non-orientable.

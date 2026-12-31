@@ -69,7 +69,7 @@
 
   /* The MIDI notes for one part of a strip. A chord part puts each of the
      chord's notes in the octave starting at that part's note, which gives
-     whichever inversion falls there, so neighbouring chords move little. */
+     whichever inversion falls there, so neighboring chords move little. */
   function notesFor(ch, part) {
     /* The top note is the chord's root alone, counted up from the key's
        home note, which sits between F♯4 and F5, so across the strips the

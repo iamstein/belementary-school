@@ -11,7 +11,7 @@
 
    Leaving the browser and coming back is where sound used to stop: the
    phone pauses the engine, may hand the audio session to another app, and
-   an engine woken afterwards can stay stuck or run without a sound. So the
+   an engine woken afterward can stay stuck or run without a sound. So the
    engine is paused when the page is hidden, and the first tap after coming
    back closes it and builds a new one, claiming the session again. An
    engine that will not start at other times is replaced the same way on

@@ -786,13 +786,13 @@
   /* ---------- The strip, joined ---------- */
 
   /* The map as if printed on the front of a paper strip whose ends are
-     joined with a half twist. The front is light grey and the back dark;
+     joined with a half twist. The front is light gray and the back dark;
      where the ends join, light meets dark, since going once round the
      strip leads from the front onto the back. The spots, the lattice of
      one-note steps and the line of chords played are on the front: seen
      from the back they show a little dimmer and smaller, as through the
      paper, in the same colors, and behind the strip they are not drawn. The chord playing is a ring,
-     black on the front and grey seen from the back.
+     black on the front and gray seen from the back.
 
      The strip is drawn once turning, which can be dragged, and three
      times standing still, which are redrawn only when the chord changes.
@@ -849,7 +849,7 @@
   }
 
   /* Whether the front of the strip faces the viewer, from the corner a
-     and its neighbours along (b) and across (c) the map. */
+     and its neighbors along (b) and across (c) the map. */
   function frontShows(a, b, c) {
     var ux = b.x - a.x, uy = b.y - a.y, uz = b.z - a.z, vx = c.x - a.x, vy = c.y - a.y, vz = c.z - a.z;
     var ny = uz * vx - ux * vz;

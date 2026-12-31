@@ -100,7 +100,7 @@ harmonics 2, 3 and 4 of a string. The ear hears the note they have in
 common even after the prime itself has faded. The hum lasts longest: listen
 for it after the rest has died away.
 
-The grey dashed lines in this graph are the harmonics of a string tuned to
+The gray dashed lines in this graph are the harmonics of a string tuned to
 the bell's hum, and the colored lines are the bell's partials. Most of
 the partials sit on a string harmonic; the tierce and the undeciem do not.
 

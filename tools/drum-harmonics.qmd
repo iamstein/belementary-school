@@ -36,7 +36,7 @@ hand laid on it.
   <div class="rh-row" role="group" aria-label="Strike">
     <span class="rh-label">Strike</span>
     <button type="button" data-spot="edge">Near the rim</button>
-    <button type="button" data-spot="centre">Centre</button>
+    <button type="button" data-spot="center">Center</button>
   </div>
   <div class="rh-row" role="group" aria-label="Sound">
     <span class="rh-label">Sound</span>
@@ -78,7 +78,7 @@ They make a thump with a pitch you can only call high or low. The
 partials also fade fast, in half a second or less, and the round ones, with no
 still line across, fade fastest, since they push the most air.
 
-The grey dashed lines in this graph are the harmonics of a string tuned to
+The gray dashed lines in this graph are the harmonics of a string tuned to
 the drum's lowest partial, and the colored lines are the drum's partials:
 
 ```{=html}

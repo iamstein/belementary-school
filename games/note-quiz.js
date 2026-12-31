@@ -225,7 +225,7 @@
 
   function yOf(offset) { return BOTTOM - offset * GAP / 2; }
 
-  /* An oval as an SVG path: centre (cx, cy), half-width rx, half-height ry,
+  /* An oval as an SVG path: center (cx, cy), half-width rx, half-height ry,
      turned by deg degrees. */
   function ovalPath(cx, cy, rx, ry, deg) {
     var t = deg * Math.PI / 180;

@@ -124,7 +124,7 @@ $a_n$ is how big mode *n* is.
 The mix of modes is what makes a sound bright or mellow. Try these:
 
 - **Pluck in the exact middle.** The even modes all have a still point in the
-  middle, so a pluck there cannot start them, and their rows stay grey. The
+  middle, so a pluck there cannot start them, and their rows stay gray. The
   sound is softer and hollower.
 - **Pluck near one end.** Every mode starts, the high ones larger than before,
   and the sound is brighter, as on a guitar played near the bridge.

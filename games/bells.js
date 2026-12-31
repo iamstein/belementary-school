@@ -10,7 +10,7 @@
   var COLORS = ['#e0352b', '#e8622a', '#f08c25', '#f5b51f', '#f2d91c', '#8cc63f',
                 '#3fae5a', '#1fa39a', '#2b7fc4', '#6c4fb5', '#a24bb0', '#e0679f'];
   /* Each bell's column on a grid of sixteen, two per white key, so a sharp
-     sits between its neighbours as a black key does. */
+     sits between its neighbors as a black key does. */
   var START_COLUMN = [1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 15];
 
   var SHELVES = [
@@ -20,7 +20,7 @@
   ];
 
   var INK = '#3b2314';
-  var GREY = '#ececf1', GREY_LINE = '#9d9da8';
+  var GRAY = '#ececf1', GRAY_LINE = '#9d9da8';
 
   function eyes(r) {
     return '<circle cx="40" cy="58" r="' + r + '" fill="' + INK + '"/>' +
@@ -34,25 +34,25 @@
     '<path d="M48 57 Q50 55 52 57" stroke="' + INK + '" stroke-width="2.2" fill="none"/>';
 
   /* The face and hair for a bell, by shelf; `n` counts along the shelf so
-     neighbours differ. */
+     neighbors differ. */
   function face(group, n) {
     if (group === 'grand') {
       if (n % 2 === 0) {
-        // A grandma: a cap of grey curls, and glasses on every other one.
+        // A grandma: a cap of gray curls, and glasses on every other one.
         var curls = [[30, 47], [34, 36], [42, 29], [58, 29], [66, 36], [70, 47]].map(function (c) {
-          return '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="8.5" fill="' + GREY + '" stroke="' + GREY_LINE + '" stroke-width="1.5"/>';
+          return '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="8.5" fill="' + GRAY + '" stroke="' + GRAY_LINE + '" stroke-width="1.5"/>';
         }).join('');
         return curls + CHEEKS + eyes(3.5) + (n % 4 === 0 ? GLASSES : '') + SMILE;
       }
-      // A grandpa: grey tufts over the ears, bushy eyebrows and a moustache.
-      return '<ellipse cx="26" cy="49" rx="6.5" ry="10" fill="' + GREY + '" stroke="' + GREY_LINE + '" stroke-width="1.5"/>' +
-        '<ellipse cx="74" cy="49" rx="6.5" ry="10" fill="' + GREY + '" stroke="' + GREY_LINE + '" stroke-width="1.5"/>' +
+      // A grandpa: gray tufts over the ears, bushy eyebrows and a mustache.
+      return '<ellipse cx="26" cy="49" rx="6.5" ry="10" fill="' + GRAY + '" stroke="' + GRAY_LINE + '" stroke-width="1.5"/>' +
+        '<ellipse cx="74" cy="49" rx="6.5" ry="10" fill="' + GRAY + '" stroke="' + GRAY_LINE + '" stroke-width="1.5"/>' +
         '<path d="M42 35 Q48 32 54 34" stroke="rgba(255,255,255,0.5)" stroke-width="3" fill="none" stroke-linecap="round"/>' +
         eyes(3.5) + (n % 4 === 3 ? GLASSES : '') +
-        '<path d="M33 49 L46 50" stroke="' + GREY + '" stroke-width="4.5" stroke-linecap="round"/>' +
-        '<path d="M54 50 L67 49" stroke="' + GREY + '" stroke-width="4.5" stroke-linecap="round"/>' +
+        '<path d="M33 49 L46 50" stroke="' + GRAY + '" stroke-width="4.5" stroke-linecap="round"/>' +
+        '<path d="M54 50 L67 49" stroke="' + GRAY + '" stroke-width="4.5" stroke-linecap="round"/>' +
         '<path d="M50 76 Q45 80 41 76" stroke="' + INK + '" stroke-width="2.5" fill="none" stroke-linecap="round"/>' +
-        '<path d="M36 71 Q43 63 50 68 Q57 63 64 71 Q57 75 50 72 Q43 75 36 71 Z" fill="' + GREY + '" stroke="' + GREY_LINE + '" stroke-width="1.5"/>';
+        '<path d="M36 71 Q43 63 50 68 Q57 63 64 71 Q57 75 50 72 Q43 75 36 71 Z" fill="' + GRAY + '" stroke="' + GRAY_LINE + '" stroke-width="1.5"/>';
     }
     if (group === 'baby') {
       // A baby: one curl, big shiny eyes, pink cheeks, and now and then a dummy.

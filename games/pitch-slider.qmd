@@ -122,8 +122,8 @@ resources:
 .ps-target sub { font-size: 0.55em; }
 .ps-alt { font-size: 1.1rem; font-weight: 600; color: #4a5568; }
 
-/* The slider: a thick grey track from dark (low) to light (high), with
-   no letters on it. It stays grey so the blue, red and gold marks are the
+/* The slider: a thick gray track from dark (low) to light (high), with
+   no letters on it. It stays gray so the blue, red and gold marks are the
    only colors on it. The marks for missed guesses and the note sit over the
    track, placed by --f, the share of the way along. */
 .ps-track { display: flex; align-items: center; gap: 0.5rem; margin: 1.2rem 0 0.8rem; }
@@ -324,7 +324,7 @@ resources:
   an octave. The game starts on half steps.
 - **Note** sets which note the game asks for, as a letter and a number.
   The letter can be any white key, any of the twelve notes, or one note
-  to practise again and again; a sharp is shown with its flat name as
+  to practice again and again; a sharp is shown with its flat name as
   well, as C♯ or D♭. The number is the octave, from 2 to 6, or any of 3 to
   5. Octave 4 starts at middle C, so A4 is the A above middle C. The game
   starts on any white key in octave 4. The first note of every game is

@@ -92,5 +92,6 @@ relationship and never by name, in pages, commit messages and code comments.
 
 Prose follows the writing guide in TrinityMetrics,
 `.claude/skills/writing-for-andy/SKILL.md`: plain literal sentences, headings
-that name their subject, and none of the machine-prose tics it lists. Color
-has its American spelling, in pages, code and comments.
+that name their subject, and none of the machine-prose tics it lists. Spelling
+is American, such as color, gray, center and practice, in pages, code and
+comments.

@@ -124,12 +124,12 @@
   function harmonicNote(m, n) {
     var exact = m + 12 * Math.log(n) / Math.LN2;
     var near = Math.round(exact);
-    var spelt = spellAbove(m % 12, near - m);
+    var spelled = spellAbove(m % 12, near - m);
     return {
       midi: near,
       cents: Math.round((exact - near) * 100),
-      name: spelt.name,
-      octave: Math.floor((near - spelt.acc) / 12) - 1,
+      name: spelled.name,
+      octave: Math.floor((near - spelled.acc) / 12) - 1,
       color: COLORS[near % 12]
     };
   }
@@ -683,7 +683,7 @@
 
   /* The frequencies in one pluck at Pluck's spot, each as tall as its bar
      would be. With `after`, the same pluck that long after a finger
-     touches at `q`: a harmonic it stopped is drawn as a grey dashed line
+     touches at `q`: a harmonic it stopped is drawn as a gray dashed line
      where it was. */
   function spectrumSvg(q, after) {
     var m = STRINGS[settings.string], f1 = hertz(m);

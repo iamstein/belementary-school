@@ -256,7 +256,7 @@
     cx.stroke();
     cx.fillStyle = Shade('#6b5a82', '#cabbe1');
     cx.font = '600 12px system-ui, sans-serif';
-    cx.fillText('The wave they make: it repeats at each grey line', W / 2, wTop - 12);
+    cx.fillText('The wave they make: it repeats at each gray line', W / 2, wTop - 12);
   }
 
   canvas.addEventListener('pointerdown', function (e) {

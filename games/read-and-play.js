@@ -99,7 +99,7 @@
      Notes are written as they sound, F#4 or Bb4, whatever the key. `acc`
      then says which sign to draw before a note: none where the key
      signature or an earlier note in the same bar already says it, and a
-     natural where one of those has to be cancelled. */
+     natural where one of those has to be canceled. */
   function parse(song) {
     var meter = METERS[song.meter || '4/4'];
     var at = song.pickup ? meter.bar - song.pickup : 0;
@@ -149,7 +149,7 @@
   function widthOf(n) { return WIDTH[n.kind] + (n.dot ? 6 : 0) + (n.acc ? 10 : 0); }
   function keyWidth(song) { return Math.abs(keyOf(song)) * 9 + (keyOf(song) ? 4 : 0); }
 
-  /* A sharp, flat or natural sign centred on (x, y), drawn as lines so it
+  /* A sharp, flat or natural sign centered on (x, y), drawn as lines so it
      looks the same in every browser. */
   function signSvg(sign, x, y, color) {
     var st = ' stroke="' + color + '" stroke-linecap="round" fill="none"';
@@ -371,7 +371,7 @@
         continue;
       }
       // A note on its own: the stem goes up below the middle line and down
-      // from it upwards, with one flag for an eighth and two for a sixteenth.
+      // from it upward, with one flag for an eighth and two for a sixteenth.
       var up = off < 4;
       var sx = up ? cx + 6.2 : cx - 6.2, end = up ? cy - STEM : cy + STEM;
       h += '<line x1="' + sx + '" x2="' + sx + '" y1="' + cy + '" y2="' + end + '" stroke="' + color + '" stroke-width="1.4"/>';

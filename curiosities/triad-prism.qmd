@@ -183,7 +183,7 @@ way. The chord playing has a black ring round it (white in dark mode).
 
 **Pick a chord** chooses one by its root and its kind. **Move one note**
 moves the top, middle or bottom note a half step down or up, holding the
-other two. A grey line shows the whole loop that note makes when it goes
+other two. A gray line shows the whole loop that note makes when it goes
 on round all twelve notes, and an arrow at the chord playing shows which
 way it is going. **Walk** keeps moving the same note until you press
 **Stop**.

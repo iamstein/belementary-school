@@ -1,6 +1,6 @@
 /* Sing: the game plays a note or a short phrase, and the singer sings it
    back, or sings along with it. The microphone's pitch is drawn over bars
-   for the notes as it is sung, and afterwards each note is scored: how
+   for the notes as it is sung, and afterward each note is scored: how
    much of it was in tune, how long the voice took to get there, how far
    off it was on average, and how much it wobbled.
 
@@ -156,9 +156,9 @@
     return best;
   }
 
-  /* Each reading replaced by the middle one of it and its two neighbours,
+  /* Each reading replaced by the middle one of it and its two neighbors,
      which removes a single stray reading, as when the detector jumps an
-     octave for a moment. A reading with no neighbour within 60
+     octave for a moment. A reading with no neighbor within 60
      milliseconds is dropped. */
   function smooth(reads) {
     var out = [];
@@ -1089,7 +1089,7 @@
       el.result.innerHTML = phraseLine(last, timed) + resultTable(last);
       el.result.hidden = false;
       say('Phrase ' + (i + 1) + ': <b>' + last.points + ' points</b> last time' +
-        (cur.star ? ', with a ' + cur.star + ' star' : '') + '. Press <b>' + (cur.passed ? 'Sing again' : 'Try again') + '</b> to practise it.');
+        (cur.star ? ', with a ' + cur.star + ' star' : '') + '. Press <b>' + (cur.passed ? 'Sing again' : 'Try again') + '</b> to practice it.');
     } else {
       el.result.hidden = true;
       say('Press <b>Sing</b> to hear it and sing it back.');

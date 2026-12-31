@@ -142,10 +142,10 @@
   /* The nearest note to `midi`, spelled by its step above `base`. */
   function noteOf(midi, base) {
     var near = Math.round(midi);
-    var spelt = spellAbove(((base % 12) + 12) % 12, near - base);
+    var spelled = spellAbove(((base % 12) + 12) % 12, near - base);
     return {
-      midi: near, cents: Math.round((midi - near) * 100), name: spelt.name,
-      octave: Math.floor((near - spelt.acc) / 12) - 1, color: COLORS[((near % 12) + 12) % 12]
+      midi: near, cents: Math.round((midi - near) * 100), name: spelled.name,
+      octave: Math.floor((near - spelled.acc) / 12) - 1, color: COLORS[((near % 12) + 12) % 12]
     };
   }
 

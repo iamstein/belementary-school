@@ -12,7 +12,7 @@ resources:
 ```{=html}
 <div id="mf-tool" class="mf-tool">
   <div class="mf-board">
-    <canvas class="mf-picture" aria-label="Ten bars, one for each harmonic of the note, as tall as it is loud, solid when it is on and outlined when it is off. Below, the wave the harmonics make together, with grey lines where it repeats."></canvas>
+    <canvas class="mf-picture" aria-label="Ten bars, one for each harmonic of the note, as tall as it is loud, solid when it is on and outlined when it is off. Below, the wave the harmonics make together, with gray lines where it repeats."></canvas>
     <p class="mf-status" aria-live="polite"></p>
     <div class="mf-controls">
       <button type="button" class="mf-play" aria-pressed="false">▶ Play</button>
@@ -133,7 +133,7 @@ are 262, 523, 785, 1047 vibrations a second and so on, each 262 apart.
 Take the 262 away and the others are still 262 apart, and the wave they
 make together still repeats 262 times a second. The picture shows this:
 with harmonic 1 off, the wave changes shape, but it still repeats at the
-same grey lines. Your ear and brain hear how often the wave repeats, and
+same gray lines. Your ear and brain hear how often the wave repeats, and
 work out the note whose harmonics these must be, so you hear middle C even
 though nothing is vibrating 262 times a second.
 
@@ -167,7 +167,7 @@ laptop.
 Old telephones only carried frequencies above about 300 vibrations a second,
 higher than the lowest notes of most voices, and voices still sounded as low
 as they are. Some pipe organs play a very low note without its pipe, which
-would be nearly 10 metres long, by sounding two shorter pipes whose harmonics
+would be nearly 10 meters long, by sounding two shorter pipes whose harmonics
 imply it.
 
 The [Harmonics Overview](../tools/harmonics-overview.qmd) shows the

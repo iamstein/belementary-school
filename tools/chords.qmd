@@ -169,7 +169,7 @@ turned upside down: C's fourth is F, and C is the 3rd harmonic of F, so
 C is F's fifth.
 
 The fourth does appear in the harmonics, though, as the step between two
-of them. The steps between neighbouring harmonics get smaller as they go
+of them. The steps between neighboring harmonics get smaller as they go
 up:
 
 | Harmonics | Step | On C |

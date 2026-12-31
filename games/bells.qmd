@@ -205,7 +205,7 @@ With a phone turned on its side, two shelves fit on the screen at once.
 Scroll to choose which two.
 
 Each shelf is laid out like a piano: the white-key notes along the bottom and
-each sharp above, between its two neighbours. A bell has the same color on
+each sharp above, between its two neighbors. A bell has the same color on
 every shelf, so the three Cs are all red. The bells' sound is a recorded
 celesta, as in [Pitch Quiz](pitch-quiz.qmd), and **Sound** in the settings
 swaps it for another instrument.

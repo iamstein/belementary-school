@@ -448,7 +448,7 @@
       cx.lineWidth = 0.6;
       cx.stroke();
     }
-    // the far walls, seen from inside: darker grey
+    // the far walls, seen from inside: darker gray
     faces.forEach(function (f) { if (!f.front) { fillFace(f, 'hsl(270, 6%, ' + Math.round(Shade(55 + 38 * f.lit, 20 + 20 * f.lit)) + '%)'); } });
 
     // the one edge, where all three notes are the same: three times round

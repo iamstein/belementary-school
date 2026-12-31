@@ -226,7 +226,7 @@
      only what has been played: playing a track fills its path from the
      start, stopping leaves it where it got to, and the other path stays
      as it was. A new tune or nudge starts both empty, with only the faint
-     grey line of the tune's whole path. */
+     gray line of the tune's whole path. */
   var grownTo = { tune: 0, fresh: 0 };
 
   function stop() {
@@ -528,7 +528,7 @@
     // magenta when neither is). The tune's notes are dots ringed in black,
     // all of them, as they are the marks the variation draws on; the
     // variation's notes are dots ringed in magenta, as far as its path.
-    // the whole of the tune's path, always, thin and very light grey,
+    // the whole of the tune's path, always, thin and very light gray,
     // under the rest, so the shape is there before anything plays
     path(model.refPath, STEPS, Shade('#d9d5e6', '#494553'), 0.8);
     var tuneOnTop = playing && playing.which === 'tune';

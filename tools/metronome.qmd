@@ -152,7 +152,7 @@ with it, and the metronome sets itself to your speed.
 
 The word under the number is the Italian name a piece of music might give
 for that speed, such as *Andante*, walking pace, or *Allegro*, quick and
-cheerful. Practise a hard passage slowly first, with the metronome, and
+cheerful. Practice a hard passage slowly first, with the metronome, and
 turn it up a few beats a minute at a time once it feels easy.
 
 The metronome stops when you leave the page or switch to another app.
