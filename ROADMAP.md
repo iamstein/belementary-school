@@ -83,6 +83,9 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
   low. `games/voice-mic.js` now gives Transcribe the microphone as a
   sound node (`VoiceMic.source()`). Not yet tried on a real recording or
   through a real microphone.
+- **2026-12-31, one Note Quiz chart**, at Andy's request: games of My
+  tricky notes are charted with the even mix, no longer apart. A point's
+  tooltip still says which it was.
 - **2026-12-31, My Scores on the home page**, at Andy's request: the last
   tile under Practice, after Sing, as well as in the navbar.
 - **2026-12-30, two octaves of Bells on a phone on its side**, at Andy's
@@ -104,7 +107,7 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
   before, or My tricky notes, which draws notes 40% evenly and 60% by
   misses and slowness over the last 20 tries, slowness being against the
   player's own usual time. The numbers to adjust are in `TRICKY` in
-  `games/note-quiz.js` and `RULES` in `games/note-tries.js`. Tricky games have their own best score and chart.
+  `games/note-quiz.js` and `RULES` in `games/note-tries.js`. Tricky games have their own best score.
   Decided against: a table with chances and time windows, and sending
   each try to the Google Sheet.
 - **2026-12-30, what the My Scores charts measure**, at Andy's request.

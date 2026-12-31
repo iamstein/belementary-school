@@ -104,8 +104,8 @@ measures depends on the game:
 
 - **Note Quiz** shows right answers a minute: the notes named a minute,
   times the share of them named on the first try. 20 notes in a minute
-  with 90% right is 18. Games of My tricky notes have their own chart,
-  since their notes are harder.
+  with 90% right is 18. Games of My tricky notes are on the same chart,
+  though their notes are harder; touch a point to see which it was.
 - **Pitch Quiz, Rhythm Quiz, Interval Quiz, Chord Quiz, Pitch Slider and
   Sing** show the level times the share right, so 80% on level 3 is 2.4,
   and a perfect game is the level itself. Sing uses its points out of 100

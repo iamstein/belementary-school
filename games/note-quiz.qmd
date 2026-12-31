@@ -328,5 +328,4 @@ game, once there is more than one player. My Scores can also download
 the scores as a spreadsheet, or send them to a Google Sheet of your own.
 Its chart shows right answers a minute: the notes named a minute, times
 the share of them named on the first try. Games of **My tricky notes** are
-harder, so they have a chart of their own. A game stopped before any note
-is named is not kept.
+on the same chart. A game stopped before any note is named is not kept.
