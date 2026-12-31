@@ -14,8 +14,8 @@ Press **Strike** to ring the bell, or tap the bell while it is quiet to
 strike it on that side. Then press one of the numbered marks around its
 rim. You are looking up into the bell from underneath: the dark
 middle is the inside of the bell, and the bronze ring is its rim. The thick
-rim is every partial added together, and each thin coloured ring is one
-partial, in the colour of its bar below. A finger on a mark leaves ringing
+rim is every partial added together, and each thin colored ring is one
+partial, in the color of its bar below. A finger on a mark leaves ringing
 only the partials whose rim is still there. **Mute** stops the whole bell
 at once, like a hand laid on it.
 
@@ -49,7 +49,7 @@ at once, like a hand laid on it.
 ```
 
 - **Partials on the rim** draws each loud partial's own rim as a thin ring
-  in its colour, under the thick rim that adds them all up.
+  in its color, under the thick rim that adds them all up.
 - The tool remembers these settings on this device.
 
 ## How a Bell Rings
@@ -101,7 +101,7 @@ common even after the prime itself has faded. The hum lasts longest: listen
 for it after the rest has died away.
 
 The grey dashed lines in this graph are the harmonics of a string tuned to
-the bell's hum, and the coloured lines are the bell's partials. Most of
+the bell's hum, and the colored lines are the bell's partials. Most of
 the partials sit on a string harmonic; the tierce and the undeciem do not.
 
 ```{=html}

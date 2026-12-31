@@ -1,5 +1,5 @@
-// Draws images/mobius-tile.svg, the Möbius Chords tile: a Möbius strip coloured round in
-// the bell colours, lighter on the side facing you, with its one edge.
+// Draws images/mobius-tile.svg, the Möbius Chords tile: a Möbius strip colored round in
+// the bell colors, lighter on the side facing you, with its one edge.
 // Run: node _scripts/mobius-tile.js images/mobius-tile.svg 0.42 2.2 0.42
 const BAND = +process.argv[5], NU = 90, NV = 4;
 function at(u, v) { // u 0..1 round, v -1..1 across

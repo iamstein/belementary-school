@@ -144,46 +144,65 @@
     return o;
   }
 
+  /* What post gives when it cannot tell whether the rows arrived: Google
+     answered with a page of its own, such as an error or a sign-in, or
+     the browser would not let the answer be read. */
+  var UNCONFIRMED = { ok: false, error: 'unconfirmed' };
+
   /* Posts rows to the sheet's script as plain text, which the browser
      sends without asking the script's permission first. Resolves with the
-     script's answer, or { sent: true } when the answer could not be read
-     but the rows went; rejects when they could not be sent. */
+     script's answer, or UNCONFIRMED when it could not be read; rejects
+     when the rows could not be sent. */
   function post(s, list, read) {
     var body = JSON.stringify({ key: s.key, rows: list.map(plain), read: !!read });
     var opts = { method: 'POST', body: body, headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       redirect: 'follow' };
     return fetch(s.url, opts).then(function (res) {
       return res.text().then(function (t) {
-        try { return JSON.parse(t); } catch (e) { return { sent: true }; }
+        try { return JSON.parse(t); } catch (e) { return UNCONFIRMED; }
       });
     }, function () {
       /* A browser that will not let the page read the answer still sends
          the rows this way; the script skips any it has already. */
       opts.mode = 'no-cors';
-      return fetch(s.url, opts).then(function () { return { sent: true }; });
+      return fetch(s.url, opts).then(function () { return UNCONFIRMED; });
     });
   }
 
-  var sending = null;
-  /* Sends the rows not yet sent, or every row with all. Resolves with the
-     script's answer, or null with no sheet set. */
+  var sending = null, stuck = false;   // stuck: the last send was not confirmed
+  /* A send is over: the lines under the games and on My Scores follow. */
+  function settled(ok, reading) {
+    if (!reading) { sending = null; }
+    stuck = !ok;
+    drawBars();
+    document.dispatchEvent(new Event('scores-sent'));
+  }
+  function markSent(ids) {
+    var now = rows();
+    now.forEach(function (r) { if (ids[r.id]) { r.sent = true; } });
+    saveRows(now);
+  }
+  /* Sends the rows not yet sent, or every row with all. Only an answer
+     from the script that it has them marks them as sent; otherwise they
+     wait, and go again the next time. Resolves with the script's answer,
+     or null with no sheet set. */
   function send(all) {
     var s = sheet();
     if (!s) { return Promise.resolve(null); }
     if (sending) { return sending; }
+    /* Games from before the sheet was set up wait too, once they are asked for. */
+    if (all) { saveRows(rows().map(function (r) { if (!r.sent) { r.sent = false; } return r; })); }
     var list = rows().filter(function (r) { return all || r.sent === false; });
     if (!list.length) { return Promise.resolve({ ok: true, added: 0 }); }
     var ids = {};
     list.forEach(function (r) { ids[r.id] = true; });
     sending = post(s, list).then(function (answer) {
-      sending = null;
-      if (answer && answer.ok === false) { return answer; }
-      var now = rows();
-      now.forEach(function (r) { if (ids[r.id]) { r.sent = true; } });
-      saveRows(now);
+      var ok = !!answer && answer.ok === true;
+      if (ok) { markSent(ids); }
+      settled(ok);
       return answer;
     }, function (err) {
-      sending = null;
+      settled(false);
       throw err;
     });
     return sending;
@@ -215,6 +234,13 @@
         o.sent = true;
         return o;
       });
+      /* Rows waiting here that are in the sheet after all have arrived. */
+      var there = {};
+      more.forEach(function (r) { there[r.id] = true; });
+      if (rows().some(function (r) { return r.sent === false && there[r.id]; })) {
+        markSent(there);
+        settled(!unsent(), true);
+      }
       return { ok: true, added: add(more) };
     });
   }
@@ -280,6 +306,11 @@
       }
       html += '<a href="' + HOME + 'scores.html">My Scores</a>';
       if (lastSaved) { html += ' <span class="scores-tick">✓ This game is saved there.</span>'; }
+      var n = stuck && sheet() ? unsent() : 0;
+      if (n) {
+        html += '<br>' + n + (n === 1 ? ' game has' : ' games have') + ' not reached your Google Sheet yet. ' +
+          '<a href="' + HOME + 'scores.html#if-scores-do-not-arrive">What to check</a>';
+      }
       bar.innerHTML = html;
     });
   }

@@ -12,17 +12,17 @@ resources:
 :::
 
 Press **Pluck** to pluck the string, or tap the string anywhere while it is
-still to pluck it right there. Then press one of the coloured frets.
+still to pluck it right there. Then press one of the colored frets.
 Your finger touches the string over that fret, and only some of its
 harmonics keep ringing, just as on a guitar, a violin or any string
-instrument. The number above a coloured fret is the harmonic you will
+instrument. The number above a colored fret is the harmonic you will
 hear. The white dots are where a guitar has them, between the frets, to
 help you find your place; a harmonic is played over the fret itself.
 **Mute** stops the whole string at once, like a hand laid on it.
 
-The thick white line is the string. Each thin coloured line is one of its
-harmonics, in the colour of its bar below, and the white string's swing is
-all the coloured swings added together. Under the bars are the frets to
+The thick white line is the string. Each thin colored line is one of its
+harmonics, in the color of its bar below, and the white string's swing is
+all the colored swings added together. Under the bars are the frets to
 press for each harmonic.
 
 ```{=html}
@@ -258,7 +258,7 @@ press for each harmonic.
   frets. **Anywhere** puts it right where you touch, which needs care to
   hit a harmonic exactly.
 - **Harmonics on the string** draws each loud harmonic's own shape on the
-  string in its bell colour, under the white string that adds them all up.
+  string in its bell color, under the white string that adds them all up.
 - The tool remembers these settings on this device.
 
 ## How to Play Harmonics
@@ -298,7 +298,7 @@ body to pluck.
 A plucked string makes many notes at once. The lowest is the note of the
 string, harmonic 1. Harmonic 2 swings twice as fast and sounds an octave
 higher, harmonic 3 three times as fast, and so on. Each bar shows how loud
-one harmonic is right now, in the colour of the bell with the same name,
+one harmonic is right now, in the color of the bell with the same name,
 so the harmonics of a low E make E, E, B, E, G♯, B: an E major chord. Tap a
 bar to hear its harmonic alone.
 
@@ -311,7 +311,7 @@ always takes it up an octave.
 
 The circles at the bottom are the frets to press for each harmonic, the
 same numbers as under the fretboard. Harmonics 2 to 6 have their frets
-coloured on the fretboard; the higher ones are fainter, so their frets are
+colored on the fretboard; the higher ones are fainter, so their frets are
 left plain. Tapping one plucks the string with a
 finger on that fret for a moment. Some harmonics have more than one fret:
 harmonic 3 rings from fret 7 or fret 19, a third or two thirds of the way

@@ -35,7 +35,7 @@
   var MINOR_NAME = { Db: 'C#', Eb: 'D#', Ab: 'G#' };
   function spelledKey(key, mode) { return mode === 'minor' && MINOR_NAME[key] ? MINOR_NAME[key] : key; }
   var LETTERS = 'CDEFGAB', NATURAL = [0, 2, 4, 5, 7, 9, 11];
-  /* Colours of the bells, by note, as on every page of the site. */
+  /* Colors of the bells, by note, as on every page of the site. */
   var COLORS = ['#e0352b', '#ec5f2a', '#f08c25', '#f5b301', '#f2d91c', '#8cc63f',
                 '#3fae57', '#1fa39a', '#2f86c9', '#6c4fb5', '#a24bb0', '#d6418a'];
   /* Where each part of a strip plays: the chord's three notes within the
@@ -55,7 +55,7 @@
   }
 
   /* A chord in a key, the key as it is spelled: its root, name, notes and
-     colour. */
+     color. */
   function chordIn(c, key) {
     var root = (KEYS[key] + c.at) % 12;
     return {

@@ -1,8 +1,8 @@
 """Writes the dark mode of the built pages.
 
-The games' colours are written once, for light mode, in each page's own
+The games' colors are written once, for light mode, in each page's own
 <style> block and in the stylesheets. This script reads them in the built
-site and puts a dark twin after every rule with a colour that has to
+site and puts a dark twin after every rule with a color that has to
 change:
 
     .tu-board { background: #fff; }
@@ -12,20 +12,20 @@ change:
   the lighter, so a white button still stands out on its tinted board;
 - dark writing becomes light, keeping its hue;
 - pale lines become dim ones, and dark lines light ones;
-- strong colours (the bells' colours, a pressed button) stay as they are,
+- strong colors (the bells' colors, a pressed button) stay as they are,
   and so does writing on them.
 
 :where() adds nothing to a rule's weight, so a twin beats its own rule and
 nothing else. A new game gets its dark mode from this with nothing to do,
 apart from what its script draws: see Shade in theme-switch.html, and the
-colours of drawn SVG at the end of styles.css.
+colors of drawn SVG at the end of styles.css.
 
-A page whose colours should stay in dark mode, such as the piano's keys
+A page whose colors should stay in dark mode, such as the piano's keys
 or Pitch Slider's track, lists them in KEEP. A rule already written for body.quarto-dark is left
 alone.
 
 Quarto runs it after each render (post-render in _quarto.yml). To see the
-dark twin of a colour: python3 _scripts/dark-mode.py '#3b2314'
+dark twin of a color: python3 _scripts/dark-mode.py '#3b2314'
 """
 import math
 import os
@@ -39,7 +39,7 @@ DARK = ':where(body.quarto-dark) '
 COLOR = re.compile(r'#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)|\bwhite\b|\bblack\b')
 
 
-# ---------- Colours, as OKLab lightness, chroma and hue ----------
+# ---------- Colors, as OKLab lightness, chroma and hue ----------
 
 def parse(text):
     """(r, g, b, alpha), 0 to 1, or None."""
@@ -73,7 +73,7 @@ def to_lch(rgb):
 
 
 def from_lch(L, C, h):
-    """The nearest colour a screen can show, by lowering the chroma."""
+    """The nearest color a screen can show, by lowering the chroma."""
     while True:
         a, b = C * math.cos(h), C * math.sin(h)
         l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3
@@ -95,7 +95,7 @@ def written(rgb, alpha):
 
 
 def change(text, how):
-    """The dark twin of a colour used as paper, ink or line; the same
+    """The dark twin of a color used as paper, ink or line; the same
     text when it stays."""
     c = parse(text)
     if not c:
@@ -120,7 +120,7 @@ def change(text, how):
 # ---------- Rules ----------
 
 def use(prop):
-    """What a property's colours are used as."""
+    """What a property's colors are used as."""
     if prop.startswith('--'):
         if prop.endswith('-ink'):
             return 'ink'
@@ -164,7 +164,7 @@ def twin(selector, body):
         if ':' in d:
             prop, value = d.split(':', 1)
             decls.append((prop.strip().lower(), value.strip()))
-    # writing on a background that stays keeps its colour
+    # writing on a background that stays keeps its color
     ground = [v for p, v in decls if p in ('background', 'background-color')]
     stays = (bool(ground) and ground[-1] not in ('none', 'transparent')
              and not re.search(r'var\(--[\w-]+-(sky|tint)\b', ground[-1])

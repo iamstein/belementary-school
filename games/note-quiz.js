@@ -8,7 +8,7 @@
   var SHOW_ANSWER_AFTER = 3; // wrong tries on one note before its button glows
   var LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
   var SOLFEGE = ['do', 're', 'mi', 'fa', 'so', 'la', 'ti'];
-  /* The same colours as the bells in Pitch Quiz. */
+  /* The same colors as the bells in Pitch Quiz. */
   var COLORS = ['#e0352b', '#f08c25', '#f2d91c', '#8cc63f', '#1fa39a', '#6c4fb5', '#e0679f'];
 
   /* A note is a step count from C0: seven steps to the octave, so C4, middle
@@ -87,36 +87,20 @@
      goes by its clef and step, such as treble33. */
   var Tries = typeof module !== 'undefined' && module.exports ? require('./note-tries.js') : window.NoteTries;
   var sumUp = Tries.sumUp, usualTime = Tries.usualTime, statusOf = Tries.statusOf;
-  var TRICKY = {
-    error: 0.6,       // the weights of misses and of slowness, adding to 1
-    speed: 0.4,
-    even: 0.4         // the share of the choice left as an even mix
-  };
 
   function keyOf(note) { return note.clef + note.step; }
 
-  /* How tricky a note is, from 0 to 1. The added 2 and 4 keep a note with
-     few tries near the middle. */
-  function difficulty(sum, usual) {
-    var error = 1 - (sum.right + 2) / (sum.tries + 4);
-    return TRICKY.error * error + TRICKY.speed * Tries.speedScore(sum.ms, usual);
-  }
-
-  /* Every note the settings allow, each with its chance of coming up: an
-     even mix for part of it, and the rest shared out by how tricky each
-     note is. The chances add up to 1. */
+  /* Every note the settings allow, each with its chance of coming up. */
   function chances(settings, tries) {
-    var usual = usualTime(tries), out = [], total = 0;
+    var usual = usualTime(tries), out = [];
     settings.clefs.forEach(function (clef) {
       var r = settings.ranges[clef];
       for (var s = r[0]; s <= r[1]; s++) {
-        var d = difficulty(sumUp(tries[clef + s]), usual);
-        total += d;
-        out.push({ note: { clef: clef, step: s }, even: 1 / settings.clefs.length / (r[1] - r[0] + 1), hard: d });
+        out.push({ note: { clef: clef, step: s }, even: 1 / settings.clefs.length / (r[1] - r[0] + 1),
+                   hard: Tries.difficulty(sumUp(tries[clef + s]), usual) });
       }
     });
-    out.forEach(function (c) { c.chance = TRICKY.even * c.even + (1 - TRICKY.even) * c.hard / total; });
-    return out;
+    return Tries.setChances(out);
   }
 
   /* The next note when practicing tricky notes: drawn by those chances
@@ -124,13 +108,7 @@
   function nextTricky(settings, prev, tries, rng) {
     var list = chances(settings, tries);
     var others = list.filter(function (c) { return !prev || keyOf(c.note) !== keyOf(prev); });
-    if (others.length) { list = others; }
-    var x = (rng || Math.random)() * list.reduce(function (a, c) { return a + c.chance; }, 0);
-    for (var i = 0; i < list.length - 1; i++) {
-      x -= list[i].chance;
-      if (x < 0) { break; }
-    }
-    return list[i].note;
+    return Tries.draw(others.length ? others : list, rng).note;
   }
 
   /* Where a note sits: its offset in half staff-spaces above the bottom line,
@@ -175,8 +153,8 @@
   var api = { LETTERS: LETTERS, CLEFS: CLEFS, step: step, nameOf: nameOf, letterOf: letterOf,
               presetRanges: presetRanges, presetOf: presetOf, moveRange: moveRange,
               nextNote: nextNote, placement: placement, groupMissed: groupMissed, starsFor: starsFor,
-              formatStars: formatStars, TRICKY: TRICKY, sumUp: sumUp, usualTime: usualTime,
-              difficulty: difficulty, statusOf: statusOf, chances: chances, nextTricky: nextTricky };
+              formatStars: formatStars, sumUp: sumUp, usualTime: usualTime,
+              statusOf: statusOf, chances: chances, nextTricky: nextTricky };
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = api;
     return;
@@ -486,7 +464,7 @@
 
   /* ---- My Notes ----
 
-     The staffs in play with every note of their range on them, coloured by
+     The staffs in play with every note of their range on them, colored by
      how it is going. They are put away during a game, since each note has
      its name under it. */
   var STATUS = Tries.STATUS;

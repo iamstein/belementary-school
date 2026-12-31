@@ -9,7 +9,7 @@
    itself, more for high harmonics, and fast where the finger touches it.
    The sound is 24 sine waves at the real pitches, each as loud as its
    harmonic, and the bars under the string show the same loudness in the
-   bell colours. */
+   bell colors. */
 (function () {
   'use strict';
 
@@ -24,7 +24,7 @@
   var DEFAULT_PLUCK = 0.93;   // where no harmonic up to the 12th comes out faint
   var STORE = 'harmonics-1';
 
-  /* The bells' colours, C to B, as in games/bells.js. */
+  /* The bells' colors, C to B, as in games/bells.js. */
   var COLORS = ['#e0352b', '#e8622a', '#f08c25', '#f5b51f', '#f2d91c', '#8cc63f',
                 '#3fae5a', '#1fa39a', '#2b7fc4', '#6c4fb5', '#a24bb0', '#e0679f'];
   /* A black key on its own goes by its commoner name. */
@@ -150,7 +150,7 @@
 
   function hertz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
 
-  /* White or dark ink, whichever stands out more on a bell colour, as in
+  /* White or dark ink, whichever stands out more on a bell color, as in
      Read and Play. */
   function luminance(hex) {
     var v = [1, 3, 5].map(function (i) {
@@ -390,7 +390,7 @@
       dotBetween(k, midY - (midY - boardTop) * 0.55);
       dotBetween(k, midY + (boardBottom - midY) * 0.55);
     });
-    // frets, the ones where a harmonic rings in its colour
+    // frets, the ones where a harmonic rings in its color
     for (var k = 1; k <= FRETS; k++) {
       var x = xOf(fretAt(k)), mark = markAt[k];
       c.strokeStyle = mark ? mark.color : '#c9ccd1';
@@ -400,7 +400,7 @@
       c.lineTo(x, boardBottom);
       c.stroke();
     }
-    // the harmonic's number above each coloured fret, where there is room
+    // the harmonic's number above each colored fret, where there is room
     var mr = Math.max(6, Math.min(10, boardTop * 0.36, W / 48)), placed = [];
     c.font = '800 ' + Math.round(mr * 1.3) + 'px system-ui, sans-serif';
     c.textAlign = 'center';
@@ -450,7 +450,7 @@
     var tt = t - born;
     var px = swingScale(t);
     var steps = Math.max(120, Math.round((x1 - x0) / 2));
-    // each loud harmonic's own shape, in its bell colour
+    // each loud harmonic's own shape, in its bell color
     if (settings.parts === 'show') {
       var m = STRINGS[settings.string];
       var loudest = 0;
@@ -514,7 +514,7 @@
 
   var bars = [];
 
-  /* The frets where harmonics 2 to 6 ring, each in its harmonic's colour:
+  /* The frets where harmonics 2 to 6 ring, each in its harmonic's color:
      fret 12 for harmonic 2, frets 7 and 19 for harmonic 3, and so on. */
   var MARKS = [], markAt = {};
   function buildMarks() {

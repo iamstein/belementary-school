@@ -136,7 +136,7 @@
   window.MusicToys.soundsAt('../games/sounds/');
 
   var NAMES = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
-  // each note's colour, as on the bells
+  // each note's color, as on the bells
   var COLORS = ['#e0352b', '#e8622a', '#f08c25', '#f5b51f', '#f2d91c', '#8cc63f',
                 '#3fae5a', '#1fa39a', '#2b7fc4', '#6c4fb5', '#a24bb0', '#e0679f'];
   // the tune is black, the variation magenta, wherever they are drawn
@@ -518,7 +518,7 @@
         var q = at(p, pt.k);
         c.beginPath(); c.arc(q[0], q[1], r, 0, 2 * Math.PI);
         c.fillStyle = colorOf(midiAt(i)); c.fill();
-        // a thinner ring on the small dots, so the note's colour shows
+        // a thinner ring on the small dots, so the note's color shows
         c.strokeStyle = edge; c.lineWidth = r > 4 ? 1.2 : 0.6; c.stroke();
       });
     }
@@ -539,7 +539,7 @@
     model.v.fresh.forEach(function (p, i) { if (p.k <= grownTo.fresh + 1e-9) { freshUpto = i; } });
     // the variation's dots smaller and on top, so where both paths have a
     // note in the same place it shows as the tune's note round the
-    // variation's: one colour if they match, two if they differ
+    // variation's: one color if they match, two if they differ
     var big = model.tune.length > 100 ? 3.8 : 5.5, small = model.tune.length > 100 ? 2.2 : 3.2;
     dots(model.refPath, model.v.ref, function (i) { return model.tune[i].midi; }, TUNE_INK, undefined, big);
     dots(model.freshPath, model.v.fresh, function (i) { return model.v.notes[i].midi; }, VARY_INK,

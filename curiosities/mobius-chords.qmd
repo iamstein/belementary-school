@@ -166,8 +166,8 @@ resources:
 ## How to Use It
 
 Each spot on the map is a chord of two notes. Its top half has the higher
-note's name and colour, and its bottom half the lower note's, in the same
-colours as the bells. Tap a spot to hear it, and tap it again to hear it
+note's name and color, and its bottom half the lower note's, in the same
+colors as the bells. Tap a spot to hear it, and tap it again to hear it
 again.
 
 Drag the map left or right to slide it round. Nothing makes C belong on
@@ -209,8 +209,8 @@ step higher for the middle of the chord. Moving only one note moves the
 chord on a slant: up and right when the top note goes up, down and right
 when the bottom note goes up.
 
-The colours make a pattern. Moving one note changes only one half of the
-spot, so along a slant one colour stays the same. Moving both notes
+The colors make a pattern. Moving one note changes only one half of the
+spot, so along a slant one color stays the same. Moving both notes
 changes both halves together.
 
 Each row has a partner the same distance from the middle: the step turned

@@ -75,7 +75,7 @@
 .scores-bar select { font: inherit; padding: 0.15rem 0.3rem; border-radius: 0.4rem; border: 1px solid #b9c6d8; }
 .scores-tick { color: #15803d; }
 
-/* Dark mode for the SVG that the scripts draw, whose colours are written in
+/* Dark mode for the SVG that the scripts draw, whose colors are written in
    the drawing: the graphs, and the music on its staff. The games' styles
    get theirs from _scripts/dark-mode.py. The bells with faces are left as
    they are, marked bell-face. */
@@ -109,3 +109,10 @@
 .quarto-dark svg:not(.bell-face) [fill="#fff7d6"] { fill: #3d3415; }
 .quarto-dark svg:not(.bell-face) [fill="#e9e4dc"] { fill: #343230; }
 .quarto-dark svg:not(.bell-face) [fill="#8a7f70"] { fill: #b9ae9f; }
+
+/* On a tablet on its side the menu bar is just wide enough for the full
+   menu, so its links sit closer together and the site's name fits. */
+@media (min-width: 992px) and (max-width: 1199.98px) {
+  .navbar .navbar-nav .nav-link { font-size: 0.9rem; padding-left: 0.3rem; padding-right: 0.3rem; }
+  .navbar .navbar-brand-container { flex-shrink: 0; }
+}

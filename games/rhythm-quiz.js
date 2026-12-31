@@ -585,7 +585,7 @@
   }
 
   /* A bar of rhythm on one line. o.colors maps an event's place in the bar
-     to a colour; o.taps lists taps as [beat, colour], with the beat the note was
+     to a color; o.taps lists taps as [beat, color], with the beat the note was
      let go as a third item when holds are marked; o.counts writes the
      beat numbers under the line. */
   function drawBar(bar, o) {
@@ -1184,7 +1184,7 @@
     }
   }
 
-  /* Colours the notes that got a tap green and the ones missed red, and
+  /* Colors the notes that got a tap green and the ones missed red, and
      marks each tap under the line. */
   function marksFor(q, r, o) {
     var evs = barEvents(q.bar);

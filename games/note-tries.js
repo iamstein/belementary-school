@@ -61,6 +61,43 @@
     return share >= RULES.solidRight && (sum.ms === null || slow <= RULES.solidSpeed) ? 'solid' : 'fair';
   }
 
+  /* ---- Tricky notes ----
+
+     Practicing them brings a player's notes by chance, the ones they miss
+     or are slow to name more often than the rest. */
+  var TRICKY = {
+    error: 0.6,       // the weights of misses and of slowness, adding to 1
+    speed: 0.4,
+    even: 0.4         // the share of the choice left as an even mix
+  };
+
+  /* How tricky a note is, from 0 to 1. The added 2 and 4 keep a note with
+     few tries near the middle. */
+  function difficulty(sum, usual) {
+    var error = 1 - (sum.right + 2) / (sum.tries + 4);
+    return TRICKY.error * error + TRICKY.speed * speedScore(sum.ms, usual);
+  }
+
+  /* Gives each note of a list its chance of coming up, from its share of
+     an even mix (even) and how tricky it is (hard): part of the choice is
+     the even mix, and the rest is shared out by how tricky each note is.
+     The chances add up to 1. */
+  function setChances(list) {
+    var total = list.reduce(function (a, c) { return a + c.hard; }, 0);
+    list.forEach(function (c) { c.chance = TRICKY.even * c.even + (1 - TRICKY.even) * c.hard / total; });
+    return list;
+  }
+
+  /* One of a list, drawn by those chances. */
+  function draw(list, rng) {
+    var x = (rng || Math.random)() * list.reduce(function (a, c) { return a + c.chance; }, 0);
+    for (var i = 0; i < list.length - 1; i++) {
+      x -= list[i].chance;
+      if (x < 0) { break; }
+    }
+    return list[i];
+  }
+
   /* A note's numbers in words, after its name. */
   function describe(sum, usual) {
     if (!sum.tries) { return 'no tries yet.'; }
@@ -129,7 +166,7 @@
   }
 
   var api = { RULES: RULES, STATUS: STATUS, sumUp: sumUp, usualTime: usualTime, speedScore: speedScore,
-              statusOf: statusOf, describe: describe, player: player, store: store, timer: timer,
+              statusOf: statusOf, TRICKY: TRICKY, difficulty: difficulty, setChances: setChances, draw: draw, describe: describe, player: player, store: store, timer: timer,
               clearLabel: clearLabel };
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
   window.NoteTries = api;

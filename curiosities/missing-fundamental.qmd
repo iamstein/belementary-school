@@ -147,7 +147,7 @@ harmonic wobbles together, the ear takes them to be one sound. If the
 harmonics sound like separate tones, turn **Vibrato** on and listen
 again.
 
-Taking harmonics away also changes the note's colour, thinner and more
+Taking harmonics away also changes the note's color, thinner and more
 nasal, like a voice through a cheap speaker, even while the note's name
 stays the same. Listen for which C it is, not for how it sounds.
 

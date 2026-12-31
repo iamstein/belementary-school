@@ -1,5 +1,5 @@
 // Draws images/triad-prism-tile.svg, the Triad Prism tile: the ring of three-note chords,
-// its triangle twisted a third of a turn, coloured round in the bell colours.
+// its triangle twisted a third of a turn, colored round in the bell colors.
 // Run: node _scripts/triad-prism-tile.js images/triad-prism-tile.svg 0.75 0.6
 const RING = 1, TUBE = 0.62, NU = 60;
 function at(u, w) {
@@ -21,7 +21,7 @@ const proj = P => ({ x: W / 2 + S * (V[0][0] * P[0] + V[0][1] * P[1] + V[0][2] *
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-// the bell colours, round the ring
+// the bell colors, round the ring
 const COLORS = ['#e0352b', '#e8622a', '#f08c25', '#f5b51f', '#f2d91c', '#8cc63f', '#3fae5a', '#1fa39a', '#2b7fc4', '#6c4fb5', '#a24bb0', '#e0679f'];
 function shade(hex, f) {
   const v = parseInt(hex.slice(1), 16), c = [v >> 16, (v >> 8) & 255, v & 255];

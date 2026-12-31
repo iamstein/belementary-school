@@ -25,7 +25,7 @@
   var NAMES_FLAT = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B'];
   var STEPS = ['1', '♭2', '2', '♭3', '3', '4', '♯4', '5', '♭6', '6', '♭7', '7'];
   var SOLFA = ['do', 'ra', 're', 'me', 'mi', 'fa', 'fi', 'sol', 'le', 'la', 'te', 'ti'];
-  /* The bells' colours, C to B, as in the games. */
+  /* The bells' colors, C to B, as in the games. */
   var COLORS = ['#e0352b', '#e8622a', '#f08c25', '#f5b51f', '#f2d91c', '#8cc63f',
                 '#3fae5a', '#1fa39a', '#2b7fc4', '#6c4fb5', '#a24bb0', '#e0679f'];
 
@@ -584,7 +584,7 @@
     }
 
     /* The pitch heard, as a faint trace, and the notes found, as bars in
-       the bells' colours. */
+       the bells' colors. */
     g.fillStyle = Shade('rgba(55, 65, 81, 0.35)', 'rgba(205, 215, 235, 0.4)');
     heard.reads.forEach(function (r) {
       if (r.m === null || r.t < left || r.t > right || r.m < lo - 0.5 || r.m > hi + 0.5) { return; }

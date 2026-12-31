@@ -202,7 +202,7 @@
 
   /* Both notes' harmonics on one line of frequencies: the lower note's
      along the top, the upper note's along the bottom, with each dot in
-     the colour of its note. Gold joins the pairs that match, red zigzags
+     the color of its note. Gold joins the pairs that match, red zigzags
      the pairs that clash. */
   function drawChart() {
     var f = fLow(), g = fHigh(), top = f * (HARMONICS + 0.4);

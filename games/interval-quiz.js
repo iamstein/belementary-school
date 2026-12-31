@@ -12,7 +12,7 @@
   var COLORS = ['#e0352b', '#e8622a', '#f08c25', '#f5b51f', '#f2d91c', '#8cc63f',
                 '#3fae5a', '#1fa39a', '#2b7fc4', '#6c4fb5', '#a24bb0', '#e0679f'];
 
-  /* The steps, by how many half steps they span. Each carries the colour
+  /* The steps, by how many half steps they span. Each carries the color
      of the note it reaches from C, as on the bells, so a fifth is G's teal
      and an octave C's red; and a song whose tune starts with that step
      going up, and one going down where a well-known one does. */

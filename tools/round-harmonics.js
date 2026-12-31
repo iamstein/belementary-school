@@ -440,7 +440,7 @@
     c.lineWidth = 1.5;
     c.strokeStyle = '#7a5424';
     c.stroke();
-    // each loud partial's own rim, thin, in its colour
+    // each loud partial's own rim, thin, in its color
     if (settings.parts === 'show') {
       var loudest = 0;
       for (var k = 0; k < N; k++) { loudest = Math.max(loudest, Math.abs(sizeNow(k, t))); }
@@ -500,7 +500,7 @@
 
   function markAngle(mk) { return strikeAngle + mk.side * mk.deg * Math.PI / 180; }
 
-  /* A mark takes the colour of the loudest partial it keeps. */
+  /* A mark takes the color of the loudest partial it keeps. */
   function markColor(m) {
     var best = null;
     P.forEach(function (p) { if (p.m === m && (!best || p.w > best.w)) { best = p; } });

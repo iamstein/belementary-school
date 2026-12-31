@@ -133,10 +133,10 @@ a computer, can.
 - The **Key** shows once there have been a few seconds of music, and
   changes only when the music clearly moves to another key.
 - The **Chord** is the one sounding now. Along the bottom of the picture,
-  each chord has a block, its edge in the colour of its root note's bell,
+  each chord has a block, its edge in the color of its root note's bell,
   and the line under the picture lists the chords so far, ready to play
   along with.
-- The **melody** is drawn as notes in the bells' colours, moving left as
+- The **melody** is drawn as notes in the bells' colors, moving left as
   the song goes on, with the faint dots showing the pitch heard at each
   moment. The rows shaded light blue are the notes of the key, and the
   home note is a little darker.

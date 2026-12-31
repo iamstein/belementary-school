@@ -254,10 +254,10 @@
 
   /* One line of the song as SVG. Notes before `current` are drawn faded as
      done, and the note at `current` is lit. */
-  /* With bell colours on, a note is a circle in its bell's colour with its
+  /* With bell colors on, a note is a circle in its bell's color with its
      name inside: filled for a quarter note and shorter, white with a
-     coloured ring for a half or whole note. The letter is white or dark,
-     whichever stands out more against the colour. */
+     colored ring for a half or whole note. The letter is white or dark,
+     whichever stands out more against the color. */
   var HEAD_R = 7.8;
   function luminance(hex) {
     return [1, 3, 5].map(function (i) {
@@ -324,7 +324,7 @@
 
     var groups = beamGroups(notes, meter, line.first, line.last);
     var drawnGroups = [];
-    var heads = '';  // coloured note heads, drawn last so they cover their stems
+    var heads = '';  // colored note heads, drawn last so they cover their stems
 
     for (var k = line.first; k <= line.last; k++) {
       var n = notes[k];

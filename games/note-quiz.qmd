@@ -276,7 +276,7 @@ above the bass staff.
 <script src="note-quiz.js"></script>
 ```
 
-The staff shows every note in play, coloured by how it has gone for whoever
+The staff shows every note in play, colored by how it has gone for whoever
 is playing. Tap a note for its numbers. They come from the first answer on
 each of the note's last 20 tries, and treble and bass are kept apart.
 

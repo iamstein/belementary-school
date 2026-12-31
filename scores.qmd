@@ -104,7 +104,7 @@ as well as a name.
 ```
 
 Each chart shows one game, with a point for each time it was played, in
-order. Touch a point for its date, level and stars. A point's colour is
+order. Touch a point for its date, level and stars. A point's color is
 its level, the same on every chart, from red for level 1 through the
 rainbow to violet for level 8. Note Quiz and Read and Play have no levels,
 so their points are grey. What the chart measures depends on the game:
@@ -215,6 +215,29 @@ Anyone who has the link and the secret word can add lines to the tab named
 Scores and read the lines in it, and nothing else in the sheet. The setup
 link holds both. Keep them to the people you would share the sheet with. A game finished while a device is
 offline is sent the next time a game ends with a connection.
+
+### If Scores Do Not Arrive {#if-scores-do-not-arrive}
+
+A game counts as sent only once the script answers that it has it. Until
+then it stays on this device, and is sent again when a page with a game
+opens, when another game ends, or with **Send every saved game**. The
+script skips any it has already. If **Send a test line** says that Google
+did not confirm it, check these in turn:
+
+1. **The link.** Paste the **Web app** link again, from **Deploy**, then
+   **Manage deployments** in Apps Script, and press **Save**. The Library
+   link there is not the one.
+2. **Who can use it.** Open the link in a private browser window. It should
+   say "This is the link for Belementary School scores. It works." If
+   Google asks you to sign in, set **Who has access** to **Anyone**, not
+   "Anyone with Google account". A school or work account may not offer
+   that; a personal one does.
+3. **The live version.** Saving the script does not change the one in use.
+   Under **Manage deployments**, press the pencil, set **Version** to **New
+   version**, and press **Deploy**.
+4. **The spreadsheet.** The script has to be opened from the sheet itself,
+   with **Extensions**, then **Apps Script**. In Apps Script,
+   **Executions** lists each try, with the error if one failed.
 
 ### Update the Script {#update-the-script}
 

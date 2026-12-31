@@ -1,6 +1,6 @@
 // Draws images/chaos-tile.svg, the Chaos Variations tile: the Lorenz
-// butterfly, seen from the front (x across, z up), its path coloured in
-// turn through the bell colours.
+// butterfly, seen from the front (x across, z up), its path colored in
+// turn through the bell colors.
 // Run: node _scripts/chaos-tile.js images/chaos-tile.svg
 const fs = require('fs');
 const COLORS = ['#e0352b', '#e8622a', '#f08c25', '#f5b51f', '#f2d91c', '#8cc63f', '#3fae5a', '#1fa39a', '#2b7fc4', '#6c4fb5', '#a24bb0', '#e0679f'];
@@ -18,7 +18,7 @@ const xs = pts.map(p => p[0]), zs = pts.map(p => p[1]);
 const x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs);
 const W = 80, S = W / (x1 - x0), H = (z1 - z0) * S, pad = 2;
 const P = p => [(pad + (p[0] - x0) * S).toFixed(2), (pad + (z1 - p[1]) * S).toFixed(2)];
-// one stretch of path per colour, round and round the colours
+// one stretch of path per color, round and round the colors
 const per = Math.ceil(pts.length / 24);
 let out = '';
 for (let i = 0; i < pts.length - 1; i += per) {

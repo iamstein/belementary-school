@@ -24,8 +24,8 @@ watch the publish run. Andy can revert.
   the navbar in `_quarto.yml`. The home page tiles run in rainbow order
   within each section, every section starting again from red (red,
   orange, yellow, green, teal, blue, purple, violet, pink, as `tile-`
-  classes in `styles.css`), so a new tile takes the colour after the one
-  before it, and a tile added in the middle moves the later colours of
+  classes in `styles.css`), so a new tile takes the color after the one
+  before it, and a tile added in the middle moves the later colors of
   its section along. Every tile has its own
   picture, on the home page and `explore.qmd` together. A page with a
   tile has its own link preview, the home page's classroom with the
@@ -67,8 +67,8 @@ watch the publish run. Andy can revert.
   `games/phone-audio.js`.
 - Every page has a dark mode. Write a page's styles for light mode only;
   `_scripts/dark-mode.py` adds the dark ones after each render. In a
-  script, a canvas colour that is not a bell's or an instrument's is
-  `Shade('light', 'dark')`, evaluated while drawing, and a new colour in
+  script, a canvas color that is not a bell's or an instrument's is
+  `Shade('light', 'dark')`, evaluated while drawing, and a new color in
   drawn SVG may need a line at the end of `styles.css`. Look at a new
   page in both modes.
 - Never link to a game or app that shows ads.
@@ -92,4 +92,5 @@ relationship and never by name, in pages, commit messages and code comments.
 
 Prose follows the writing guide in TrinityMetrics,
 `.claude/skills/writing-for-andy/SKILL.md`: plain literal sentences, headings
-that name their subject, and none of the machine-prose tics it lists.
+that name their subject, and none of the machine-prose tics it lists. Color
+has its American spelling, in pages, code and comments.

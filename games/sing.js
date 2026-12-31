@@ -11,7 +11,7 @@
   'use strict';
 
   var NAMES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
-  /* The bell colours, by note, as in Bells. */
+  /* The bell colors, by note, as in Bells. */
   var COLORS = ['#e0352b', '#e8622a', '#f08c25', '#f5b51f', '#f2d91c', '#8cc63f',
                 '#3fae5a', '#1fa39a', '#2b7fc4', '#6c4fb5', '#a24bb0', '#e0679f'];
 
@@ -636,14 +636,14 @@
     g.font = '800 12px system-ui, sans-serif';
     notes.forEach(function (n, i) {
       var x0 = xOf(view, w, n.t0 + lag) + 1.5, x1 = xOf(view, w, n.t1 + lag) - 1.5;
-      /* Light, so the voice's colours stand out over them. */
-      var colour = COLORS[((n.m % 12) + 12) % 12];
+      /* Light, so the voice's colors stand out over them. */
+      var color = COLORS[((n.m % 12) + 12) % 12];
       g.globalAlpha = view.playing === i ? 0.65 : 0.35;
-      g.fillStyle = colour;
+      g.fillStyle = color;
       roundRect(g, x0, y(n.m) - band / 2, x1 - x0, band, 4);
       g.fill();
       g.globalAlpha = 1;
-      g.strokeStyle = view.playing === i ? Shade('#24304a', '#ffffff') : colour;
+      g.strokeStyle = view.playing === i ? Shade('#24304a', '#ffffff') : color;
       g.lineWidth = view.playing === i ? 2.5 : 1.5;
       g.stroke();
       g.globalAlpha = 1;
@@ -651,7 +651,7 @@
       g.fillText(nameOf(n.m), x0 + 2, y(n.m) - band / 2 - 2);
     });
 
-    /* The voice, coloured by how near it is to the note at that moment. */
+    /* The voice, colored by how near it is to the note at that moment. */
     var reads = view.reads || [];
     g.lineWidth = 3.5;
     g.lineCap = 'round';

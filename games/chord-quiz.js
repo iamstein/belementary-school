@@ -11,7 +11,7 @@
   var SHOW_ANSWER_AFTER = 3;
 
   /* The chords, by number: their name in C, and their notes as half steps
-     above C. Each carries the bell colour of its root note. */
+     above C. Each carries the bell color of its root note. */
   var CHORDS = {
     '1':  { name: 'C',  notes: [0, 4, 7],    color: '#e0352b' },
     '2m': { name: 'Dm', notes: [2, 5, 9],    color: '#f08c25' },

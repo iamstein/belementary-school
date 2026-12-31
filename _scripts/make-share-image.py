@@ -138,12 +138,12 @@ CHALK = 'font-family="Chalkduster, Chalkboard SE, Comic Sans MS, sans-serif" fil
 
 def home_board(p, bx, by, bw, bh):
     """The home page's board: the site's name, and C to C on a staff, each
-    note in its bell's colour. Returns where the pointer's tip goes: just
+    note in its bell's color. Returns where the pointer's tip goes: just
     left of the low C."""
     chalk = CHALK
     p.append(f'<text x="{bx + bw / 2}" y="{by + 74}" text-anchor="middle" font-size="62" {chalk}>Belementary School</text>')
 
-    # A staff with C to C, each note in its bell's colour, its name beneath.
+    # A staff with C to C, each note in its bell's color, its name beneath.
     sx0, sx1, top, gap = bx + 34, bx + bw - 30, 152, 15
     for i in range(5):
         p.append(f'<line x1="{sx0}" x2="{sx1}" y1="{top + i * gap}" y2="{top + i * gap}" stroke="#f4f1e8" stroke-width="2.4" opacity="0.85"/>')
@@ -169,7 +169,7 @@ HAND_AT = (278, 344)   # the teacher's hand, where the pointer starts
 
 def page_board(p, bx, by, bw, bh, page):
     """A page's board: its name across the top in chalk, its tile's picture
-    large in a ring of chalk in the tile's colour, and the tile's line
+    large in a ring of chalk in the tile's color, and the tile's line
     beside it. Returns where the pointer's tip goes: on the ring, on the
     side towards the teacher."""
     p.append(f'<text class="fit" data-width="{bw - 60}" x="{bx + bw / 2}" y="{by + 72}" '
@@ -316,7 +316,7 @@ def scene(page=None):
 
 COLOR_OF = {'red': '#e0352b', 'orange': '#e8741c', 'yellow': '#e5b400', 'green': '#3fae5a',
             'teal': '#1fa39a', 'blue': '#2b7fc4', 'purple': '#5a4fcf', 'violet': '#a24bb0',
-            'pink': '#d6407f'}   # the tile colours in styles.css
+            'pink': '#d6407f'}   # the tile colors in styles.css
 
 
 def share_pages():
@@ -361,7 +361,7 @@ def main():
         sp = share_pages()
         for t in sp.tiles():
             out = os.path.abspath(os.path.join(OUT, sp.share_name(t['href'])))
-            shoot(scene(dict(t, color=COLOR_OF[t['colour']])), out, tmp)
+            shoot(scene(dict(t, color=COLOR_OF[t['color']])), out, tmp)
             print('wrote', out)
 
 

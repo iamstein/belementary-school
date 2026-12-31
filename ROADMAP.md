@@ -30,7 +30,7 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 | Why Chords Sound Good (Harmonics) | Two notes held together, the upper one moved by step buttons or a slider; a chart joins their matching harmonics in gold and clashing ones in red, and a curve shows how rough every step of the octave is; piano or pure tuning, with harmonics or pure tones |
 | Metronome (Tools) | 30 to 240 beats a minute with the Italian tempo name; 1 to 6 beats in a bar, the first accented; beats split in 2, 3 or 4; click, drum or wood block; tap to set the tempo |
 | Harmonics Overview (Harmonics) | A moving picture of each instrument's wave linking to its page, a table comparing them, and one chart of every instrument's partials |
-| String Harmonics (Harmonics) | One guitar string over a fretboard: pluck it, touch a fret to play a harmonic, see each harmonic's loudness in bell colours |
+| String Harmonics (Harmonics) | One guitar string over a fretboard: pluck it, touch a fret to play a harmonic, see each harmonic's loudness in bell colors |
 | Pipe Harmonics (Harmonics) | A tube of air, open like a flute or closed like a clarinet: blow it, open a hole to keep some harmonics, see the air squeezed |
 | Bar Harmonics (Harmonics) | A marimba, xylophone, vibraphone or glockenspiel bar from the side: strike it, touch a mark to keep a partial, see the bar bend in its own shapes |
 | Drum Harmonics (Harmonics) | A drumhead from above: strike it, touch it anywhere, see each partial's pattern, with the rim always still |
@@ -41,19 +41,19 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 | Risset Rhythm (Curiosities) | Four beats, each twice as fast as the last, speeding up or slowing down together on a loudness hill, so the beat seems to speed up forever; drum, wood block or click; Play loops until Stop; the trick can be turned off |
 | Missing Fundamental (Curiosities) | A note as its first ten harmonics, each tapped on or off while it plays, with the wave they make; without harmonic 1 the wave still repeats at the note's frequency and the note is still heard; presets, Take away one by one, C2, C3 or C4 |
 | Beat to Note (Curiosities) | Clicks from 1 to 10,000 a second, doubling at a steady pace over 20, 40 or 60 seconds, so a countable beat blurs into a buzz and becomes a note; Faster, Hold, Slower, a slider for any speed; the speed in hertz and the nearest note; the last second of clicks drawn as lines |
-| Triad Prism (Curiosities) | Every chord of three notes in a ring whose cross-section is a triangle, twisted a third of a turn, drawn in 3D (turning, draggable) with three still views; the triangle of gaps (corners one note three times, sides a doubled note, middle the augmented chords on a dashed line); major, minor, diminished and augmented chords as dots in three bell-colour bands, others optional; pick a chord by root and kind, move one note a half step (its whole loop drawn), Walk, and three chord patterns to follow; cites Tymoczko 2006 and Callender, Quinn and Tymoczko 2008 |
+| Triad Prism (Curiosities) | Every chord of three notes in a ring whose cross-section is a triangle, twisted a third of a turn, drawn in 3D (turning, draggable) with three still views; the triangle of gaps (corners one note three times, sides a doubled note, middle the augmented chords on a dashed line); major, minor, diminished and augmented chords as dots in three bell-color bands, others optional; pick a chord by root and kind, move one note a half step (its whole loop drawn), Walk, and three chord patterns to follow; cites Tymoczko 2006 and Callender, Quinn and Tymoczko 2008 |
 
 ## Status
 
 - **2026-12-29, Dark mode for the whole site**, at Andy's request. A
   switch in the navbar turns it on and off, remembered on the device; a
   first visit follows the phone's or computer's own setting. Quarto's
-  parts of the page come from `dark.scss`. The games' colours are still
+  parts of the page come from `dark.scss`. The games' colors are still
   written once, for light mode: `_scripts/dark-mode.py` runs after each
   render and gives every rule a dark twin. The bells, the piano keys and
-  the instruments keep their colours. What scripts draw on a canvas picks
-  its colour with `Shade(light, dark)` from `theme-switch.html`, and SVG
-  drawn by scripts has its dark colours at the end of `styles.css`.
+  the instruments keep their colors. What scripts draw on a canvas picks
+  its color with `Shade(light, dark)` from `theme-switch.html`, and SVG
+  drawn by scripts has its dark colors at the end of `styles.css`.
 - **2026-12-25, Transcribe: play back and export**, at Andy's request.
   Play it back plays what was found, melody on the piano and chords on the
   guitar, each turned on and off beside it, melody on and chords off at
@@ -72,7 +72,7 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
   only after it has won three times running; the melody either from the
   tuner's pitch (One voice) or from the strongest run of five harmonics
   between E3 and E6 (Whole song). The picture is a scrolling roll of
-  notes in the bells' colours, the key's rows shaded, the chords along
+  notes in the bells' colors, the key's rows shaded, the chords along
   the bottom, with a slider to look back after Stop. Notes can be named
   by letter, scale number or do re mi. Andy weighed "Listen" and "Listen
   and Transcribe" for the name; it is Transcribe in the menu for now. On
@@ -83,7 +83,21 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
   low. `games/voice-mic.js` now gives Transcribe the microphone as a
   sound node (`VoiceMic.source()`). Not yet tried on a real recording or
   through a real microphone.
-- **2026-12-31, chart points coloured by level**, at Andy's request: one
+- **2026-12-31, scores wait until the sheet has them**, at Andy's request:
+  setting up his sheet, the page said Sent while nothing arrived. A game is
+  now marked as sent only when the script answers that it has it. Otherwise
+  it waits and goes again, the game's page says how many are waiting, and
+  My Scores has a list of what to check.
+- **2026-12-31, a shorter menu bar**, at Andy's request: My Scores is Scores
+  there, and More to Explore and About share a More menu, so the site's
+  name fits on a tablet on its side.
+- **2026-12-31, My tricky notes in Pitch Quiz**, at Andy's request: the
+  same Practice setting as Note Quiz, by the same rule, now shared in
+  `games/note-tries.js`. Each note is drawn as it comes up, so a miss
+  counts at once. Its games are on Pitch Quiz's one chart.
+- **2026-12-31, American spelling of color** through the whole site, its
+  code and these notes, at Andy's request.
+- **2026-12-31, chart points colored by level**, at Andy's request: one
   rainbow for every game on My Scores, red for level 1
   to violet for level 8, with a key above the charts. Pitch Slider's step
   sizes and hand-picked notes take the levels they stand in for. Note Quiz
@@ -102,17 +116,17 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 - **2026-12-30, Pitch Quiz follows each note too**, at Andy's request: My
   Notes under its settings, laid out like the bells, with the note each is
   most often taken for (`pitch-quiz-tries-1`). `games/note-tries.js` holds
-  the rules and the keeping of tries for both quizzes. Pitch Quiz still
-  deals its notes evenly.
+  the rules and the keeping of tries for both quizzes. Pitch Quiz
+  dealt its notes evenly until 2026-12-31.
 - **2026-12-30, Note Quiz follows each note**, at Andy's request. Every
   first answer is kept by player, clef and note (`note-quiz-tries-1` in
   the browser, the newest 50 for each note), with its time, unless the
-  page was hidden. My Notes, under the settings, colours each note on the
+  page was hidden. My Notes, under the settings, colors each note on the
   staff by how it is going. Practice, a new setting, is an even mix, as
   before, or My tricky notes, which draws notes 40% evenly and 60% by
   misses and slowness over the last 20 tries, slowness being against the
-  player's own usual time. The numbers to adjust are in `TRICKY` in
-  `games/note-quiz.js` and `RULES` in `games/note-tries.js`. Tricky games have their own best score.
+  player's own usual time. The numbers to adjust are in `TRICKY` and
+  `RULES` in `games/note-tries.js`. Tricky games have their own best score.
   Decided against: a table with chances and time windows, and sending
   each try to the Google Sheet.
 - **2026-12-30, what the My Scores charts measure**, at Andy's request.
@@ -153,7 +167,7 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
   with a home-page tile now has its own picture, drawn by
   `_scripts/make-share-image.py` from the tiles in `index.qmd`: the
   same classroom, with the page's name in chalk on the board, the
-  tile's picture large in a ring of the tile's colour, the tile's line
+  tile's picture large in a ring of the tile's color, the tile's line
   beside it, and the teacher's pointer on the picture. After rendering,
   `_scripts/share-pages.py` sets each page's preview picture and its
   description (the tile's line, then the site's) in place of the home
@@ -292,17 +306,17 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
   joins the harmonics tools as an exception to no paragraph above a game.
 - **2026-12-16, Chaos Variations: nested dots, Both button**: the
   variation's dots are smaller and drawn on the tune's, so two notes in
-  one place show as a ring of one colour round the other (Andy saw the
+  one place show as a ring of one color round the other (Andy saw the
   first notes differ on Right with no sign of it). The page explains why a
   nudge to the right always changes the first note. The Both button's
   border no longer shows magenta under its black half.
-- **2026-12-16, Chaos Variations: two plain colours, paths that grow**, at
+- **2026-12-16, Chaos Variations: two plain colors, paths that grow**, at
   Andy's request: the paths are solid black and solid magenta at one
   width, magenta drawn over black, with no faint previews (which had made
   grey, pink and a blended dark red). A path playing grows smoothly
   between notes rather than a note at a time. The tune buttons moved down
   into a labelled Tune row with the nudge buttons.
-- **2026-12-16, Chaos Variations: together, colours and turning**, at
+- **2026-12-16, Chaos Variations: together, colors and turning**, at
   Andy's request: ▶ Both plays the tune and the variation at the same time
   (a note both play sounds once). The tune is black and the variation
   magenta everywhere: paths, dots' rings, rows of notes, the rings on the
@@ -363,8 +377,8 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
   step higher" and replays the tune. The button now always shows.
 - **2026-12-15, Möbius Chords: spots seen from the back are easier to
   see.** They were drawn at 30% opacity, which on the dark grey turned
-  their colours muddy; now 80%, still a little smaller than on the front,
-  so they keep their own colours and still read as seen through the paper.
+  their colors muddy; now 80%, still a little smaller than on the front,
+  so they keep their own colors and still read as seen through the paper.
 - **2026-12-14, Missing Fundamental: vibrato off to start with.** Andy
   found the wobble confusing; the page now suggests turning it on if the
   harmonics sound like separate tones. Saved settings reset once
@@ -382,14 +396,14 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 - **2026-12-14, Curiosities reordered, with pictures for the chord
   pages.** At Andy's request the tiles and menu run Beat to Note, Missing
   Fundamental, Shepard Tone, Risset Rhythm, Möbius Chords, Triad Prism,
-  coloured red to blue in that order. Möbius Chords and Triad Prism have
+  colored red to blue in that order. Möbius Chords and Triad Prism have
   drawn pictures instead of emoji: a Möbius strip with its twist showing
   (`images/mobius-tile.svg`) and the twisted triangular ring
-  (`images/triad-prism-tile.svg`), both coloured round in the bell colours,
+  (`images/triad-prism-tile.svg`), both colored round in the bell colors,
   drawn by `_scripts/mobius-tile.js` and `_scripts/triad-prism-tile.js`.
 - **2026-12-14, Triad Prism, the sixth Curiosity.** Andy asked for the
   three-note version of Möbius Chords, the triangular prism bent into a
-  twisted loop, in the same colours and spirit, with a meaningful name.
+  twisted loop, in the same colors and spirit, with a meaningful name.
   Chords are placed by their three gaps (a triangle) and the sum of their
   notes (along the ring); four half steps up is the same gaps from another
   note, so the triangle turns a third of a turn round the ring. The page
@@ -405,7 +419,7 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 - **2026-12-14, Möbius Chords map slides sideways.** Andy asked to drag
   the map left and right, since nothing makes C belong on the left. A drag
   slides it (settling on whole columns); what goes off one side comes back
-  on the other upside down, names, colours and chord label following (a
+  on the other upside down, names, colors and chord label following (a
   major third that wraps becomes a minor sixth), and the arrows act on
   the map as shown (where a chord shows upside down, ↗ is the canonical
   ↘ and so on). A tap still plays a spot; sliding a finger to hear each
@@ -484,10 +498,10 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
   the three still views in one row. Narrower screens keep the stacked
   layout, the turning strip full width above the three still ones.
 - **2026-12-14, Möbius Chords reworked from Andy's notes.** The spots
-  are split in bell colours, top half the higher note and bottom half the
+  are split in bell colors, top half the higher note and bottom half the
   lower, matching Pitch Quiz and Bells; moving one note changes one half.
   The row stripes are plain, the edge a dark line, and the strip light
-  grey on its front and dark grey on its back, so the only colours are the
+  grey on its front and dark grey on its back, so the only colors are the
   notes'. Faint lines join each spot to its four one-note neighbours, on
   the map and the strip, to show the strip is the same diamond lattice
   stretched about eight times lengthwise (it is widened a little, BAND
@@ -542,8 +556,8 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
   and along the strip; the strip is purple on the map's front and orange
   on its back, so purple runs into orange where the ends join, showing
   its one side. Spots and the line are on the front: faint when seen from
-  the back, not drawn behind the strip. The spot colours stay a colour
-  per step and its upside down, not the note colours used elsewhere.
+  the back, not drawn behind the strip. The spot colors stay a color
+  per step and its upside down, not the note colors used elsewhere.
 - **2026-12-14, Missing Fundamental; the four Curiosities are up.** The
   last of the four pages Andy asked for. Ten sine harmonics of C2, C3 or
   C4, falling as 1/n or all as loud; tap a bar to turn one off or on, or
@@ -569,7 +583,7 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
   slide a finger to hear chords, an organ-like made-up tone; move the
   bottom, top or both notes; Walk goes round twice to come back the right
   way up. Below, the strip drawn joined and turning, drag to turn it. Rows
-  of one colour are a step and its upside down. Credits Dmitri Tymoczko's
+  of one color are a step and its upside down. Credits Dmitri Tymoczko's
   2006 paper.
 - **2026-12-14, a Curiosities section, starting with the Shepard Tone.**
   At Andy's request, a new home-page section and navbar menu for sound
@@ -623,8 +637,8 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
   A♯, a bell's tierce is E♭, and a C♯ string's major third is E♯. A
   spelling that would need a double sharp or flat falls back to the plain
   name. A black key on its own, as in String Harmonics' Note row, goes by
-  its commoner name: C♯, E♭, F♯, A♭, B♭. The bell colours are unchanged,
-  one colour for both names; the Bells and the note games keep their
+  its commoner name: C♯, E♭, F♯, A♭, B♭. The bell colors are unchanged,
+  one color for both names; the Bells and the note games keep their
   names.
 - **2026-12-09, String Harmonics tunes to any note.** Andy wondered
   whether the page should allow any note or only the guitar's. It keeps
@@ -734,7 +748,7 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
   shapes, and the other bars in the tool at the top. Bar under Settings
   now picks Marimba, Xylophone, Vibraphone or Glockenspiel (the old Plain
   bar, kept as Glockenspiel for anyone who had it saved). Each has four
-  partials, its own ring time and colours, a resonator tube under all but
+  partials, its own ring time and colors, a resonator tube under all but
   the glockenspiel, and a pitch it might play: C4 for marimba and
   vibraphone, C5 for xylophone and glockenspiel. The carved bars' shapes
   were drawn as the plain bar's until now; `_scripts/bar-shapes.py` now
@@ -811,7 +825,7 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
   not G♯, and C♭ as the ♭7 of D♭.
 - **2026-12-07, a rainbow for each section.** At Andy's request each
   section of the home page starts its rainbow again from red, so the
-  colours are the same from section to section.
+  colors are the same from section to section.
 - **2026-12-07, Chord Player.** Andy asked for a Play page for playing
   chords, one button per chord, and was unsure how to give higher and
   lower chords and other bass notes. The answer follows GarageBand's chord
@@ -874,18 +888,18 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
   C4, about 10 times a second for its major third. With Pure tuning the
   matched pairs do not beat.
 - **2026-12-07, Interval Quiz.** `games/interval-quiz.qmd` and `.js`, a
-  tile after Rhythm Quiz (every later tile moved one colour along) and
+  tile after Rhythm Quiz (every later tile moved one color along) and
   Interval in the Exercises menu. 15 steps a game, three tries each, a
   star for the first try. It plays through `MusicToys.play` from
   `music-toys.js`, so it shares the piano and celesta recordings and their
   tuning with Bells, Piano and Pitch Slider. Each step's button carries the
-  bell colour of the note it reaches from C, so a fifth is G's teal, as on
+  bell color of the note it reaches from C, so a fifth is G's teal, as on
   the harmonics pages, and a song whose tune starts with that step going
   up; the songs are named, never played. A wrong answer says whether the
   step is wider or narrower. Played through a whole game in Chrome at
   desktop and phone widths.
 - **2026-12-07, Metronome.** `tools/metronome.qmd` and `.js`, a tile after
-  the Tuner (the Harmonics tiles each moved one colour along) and its own
+  the Tuner (the Harmonics tiles each moved one color along) and its own
   navbar link after Tuner. Each tick is booked on the sound engine's clock
   a tenth of a second ahead, so it stays steady; in Chrome every tick came
   exactly 0.250 seconds apart at 80 beats a minute split in three. The
@@ -906,7 +920,7 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
   surface for the drum and gong, the rim for the bell), each linking to
   its page; a table of what vibrates, where it is held, its partials and
   how it sounds; and one chart with every instrument's partials against
-  the whole numbers, coloured as notes on C. On String, Marimba, Drum,
+  the whole numbers, colored as notes on C. On String, Marimba, Drum,
   Gong and Bell Harmonics, a touch while the instrument is quiet now
   strikes or plucks it right there, and a touch while it rings is a finger
   as before; on the bell the clapper hits the side tapped and the marks
@@ -968,8 +982,8 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
 - **2026-12-07, harmonics over the fret, at true size.** Andy found it
   confusing that the guitar's dots sit between the frets while harmonics
   ring over the fret wires. The dots stay where a guitar has them, and the
-  frets where harmonics 2 to 6 ring are now coloured in the harmonic's
-  bell colour, with its number above; the page says to press a coloured
+  frets where harmonics 2 to 6 ring are now colored in the harmonic's
+  bell color, with its number above; the page says to press a colored
   fret. A press counts as the wire on the bridge side of its space, as
   before, and the first quarter of the next space also counts as that
   wire. The string is now drawn at one scale throughout, so a finger on
@@ -978,8 +992,8 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
   picture uses the full height to keep small harmonics in sight. Only
   the speed is slowed.
 - **2026-12-07, the Harmonic Visualizer explains itself.** The white
-  string is drawn thick and the coloured harmonics thin, and the opening
-  paragraph says the white string's swing is the coloured swings added
+  string is drawn thick and the colored harmonics thin, and the opening
+  paragraph says the white string's swing is the colored swings added
   together. Under the bars, circles name the frets for each harmonic, and
   tapping one plucks the string with a finger on that fret. New sections
   at the foot of the page: a graph of the frequencies in a pluck; one
@@ -1003,7 +1017,7 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
   Ringing line says the same in words.
 - **2026-12-07, a Harmonic Visualizer.** Andy asked for one guitar string
   to pluck and watch in slow motion, with a finger to put on a fret so the
-  string rings at a harmonic, the harmonics shown in bell colours by
+  string rings at a harmonic, the harmonics shown in bell colors by
   loudness, and the sound to hear. `tools/harmonics.qmd` does this with the
   first 24 harmonics of the string, any of the six guitar strings. Each
   fades at its own rate, faster the higher it is, and a finger held on the
@@ -1015,7 +1029,7 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
   string. The sound is one sine wave per harmonic at its real pitch,
   fading as the picture does; tapping a bar plays that harmonic alone.
   Under the white string, each loud harmonic's own shape is drawn in its
-  colour, a setting that starts on. Tested in headless Chrome with mouse
+  color, a setting that starts on. Tested in headless Chrome with mouse
   and two-finger touch; the sound has not been heard on a phone.
 - **2026-12-07, holding notes in Rhythm Quiz.** Andy asked whether the game
   could tell when a child holds a whole note down for the full bar. It
@@ -1028,12 +1042,12 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
   Echo it counts only with the Tone sound, and with the tone a held tap
   rings while it is held. Tested with rules in Node and with key holds sent
   to headless Chrome; not yet on a phone with a finger.
-- **2026-12-07, bell colours in Read and Play.** A Bell colours setting,
-  off to start with, draws each note as a circle in its bell's colour with
-  its name inside, for a beginner to match colour to colour. Quarter notes
+- **2026-12-07, bell colors in Read and Play.** A Bell colors setting,
+  off to start with, draws each note as a circle in its bell's color with
+  its name inside, for a beginner to match color to color. Quarter notes
   and shorter are filled circles; half and whole notes are white circles
-  with a coloured ring, so the two still look different. The letter is
-  white or dark, whichever stands out more against the colour.
+  with a colored ring, so the two still look different. The letter is
+  white or dark, whichever stands out more against the color.
 - **2026-12-07, Pitch Quiz controls.** Skip is gone: after three misses
   the right bell glows, which is enough. Play C and Play scale are small
   buttons in a row under Listen, which stays the one big button.
@@ -1084,10 +1098,10 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
   100 cents make a half step. The help text explains cents as well.
 - **2026-12-06, home page line.** The line under the title reads "Free
   games for music practice".
-- **2026-12-06, coloured marks.** Pitch Slider marks a guess that was too
+- **2026-12-06, colored marks.** Pitch Slider marks a guess that was too
   low in blue and one too high in red, each with a white edge; the note
   itself stays gold. The track turned grey, dark to light, so those three
-  are the only colours on it.
+  are the only colors on it.
 - **2026-12-06, C4 first.** The first note of every Pitch Slider game is
   C4, middle C, whenever the Note lists allow it; the rest are drawn at
   random, from any white key in octave 4 to start with.
@@ -1182,7 +1196,7 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
   Twinkle Twinkle and Ode to Joy on the treble staff, one note lit at a time,
   played on eight bells from C4 to C5. Note names and bell names can each be
   hidden. It sits between Rhythm Quiz and Bells in every list, so the game
-  buttons' colours moved along one: Bells is now blue and Piano indigo.
+  buttons' colors moved along one: Bells is now blue and Piano indigo.
 - **2026-12-05, night.** A String's Modes was built, then hidden: it stays
   at `sound/string-modes.html` but is linked from nowhere. The home page has
   a More to Explore section instead, linking Chrome Music Lab and two PhET
@@ -1388,7 +1402,7 @@ data.
 
 ### Learn, for children who cannot read yet
 
-A Learn section on the home page, teaching through pictures, colour and
+A Learn section on the home page, teaching through pictures, color and
 sound rather than words. Agreed as worth doing on 2026-12-05.
 
 - **Follow the light.** Bells plays a song one note at a time and lights the
@@ -1405,7 +1419,7 @@ sound rather than words. Agreed as worth doing on 2026-12-05.
 - **Rhythm with food words.** 🍎 "ap-ple" is two quick notes, 🍐 "pear" one
   long one, 🫐 "blue-ber-ry" three. Tap along with the spoken word, then the
   pictures fade into notation, leading into Rhythm Quiz.
-- **Coloured notes on the staff.** Noteheads in the bell colours, so a red
+- **Colored notes on the staff.** Noteheads in the bell colors, so a red
   note is C, fading level by level until the note's place is enough. Leads
   into Note Quiz.
 - **Loud and soft, fast and slow.** An elephant plays loud and slow, a mouse

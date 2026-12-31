@@ -29,16 +29,16 @@ def share_name(page_path):
 
 def tiles():
     """The home page's tiles for pages of the site: href, name, note, pic
-    (an emoji, or a drawing's path), colour, and the page's own title from
+    (an emoji, or a drawing's path), color, and the page's own title from
     its front matter."""
     with open(os.path.join(ROOT, 'index.qmd'), encoding='utf-8') as f:
         text = f.read()
     out = []
-    for pic, name, note, href, colour in TILE.findall(text):
+    for pic, name, note, href, color in TILE.findall(text):
         m = re.match(r'<img src="([^"]+)"', pic)
         with open(os.path.join(ROOT, href), encoding='utf-8') as f:
             t = re.search(r'^title:\s*"?(.*?)"?\s*$', f.read(), re.M)
-        out.append({'href': href, 'name': name, 'note': note, 'colour': colour,
+        out.append({'href': href, 'name': name, 'note': note, 'color': color,
                     'title': t.group(1) if t else name, 'pic': m.group(1) if m else pic})
     return out
 

@@ -106,11 +106,13 @@ website:
             text: Chaos Variations
     right:
       - href: scores.qmd
-        text: My Scores
-      - href: explore.qmd
-        text: More
-      - href: about.qmd
-        text: About
+        text: Scores
+      - text: More
+        menu:
+          - href: explore.qmd
+            text: More to Explore
+          - href: about.qmd
+            text: About
       - icon: github
         href: "https://github.com/iamstein/belementary-school"
         aria-label: GitHub

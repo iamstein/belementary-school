@@ -83,8 +83,8 @@ lowest one.
 
 Each row is one instrument, with its lowest partial at 1. The grey dashed
 lines are the whole numbers, where a string's harmonics are. Each dot is
-coloured as the note it would be if the lowest partial were a C, in the
-same bell colours as the bars on every instrument's page.
+colored as the note it would be if the lowest partial were a C, in the
+same bell colors as the bars on every instrument's page.
 
 ```{=html}
 <div class="hv-graph" id="ho-chart" style="max-width: 44rem"></div>

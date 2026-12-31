@@ -13,8 +13,8 @@ resources:
 Press **Blow** to blow into the pipe, then press one of the numbered holes
 on top of it. The blue dots are the air inside the tube, pushed back and
 forth along it. The thick line above is how squeezed the air is all along
-the tube, every harmonic added together, and each thin coloured line is
-one harmonic, in the colour of its bar below. An open hole leaves sounding
+the tube, every harmonic added together, and each thin colored line is
+one harmonic, in the color of its bar below. An open hole leaves sounding
 only the harmonics that never squeeze the air where the hole is.
 
 ```{=html}
@@ -53,7 +53,7 @@ only the harmonics that never squeeze the air where the hole is.
 
 - **Pipe** picks a tube open at both ends, as a flute is, or closed at the
   mouthpiece end, as a clarinet is. Both tubes are the same length.
-- **Harmonics on the graph** draws each harmonic's own line in its colour,
+- **Harmonics on the graph** draws each harmonic's own line in its color,
   under the thick line that adds them all up.
 - The tool remembers these settings on this device.
 

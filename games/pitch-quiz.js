@@ -9,7 +9,7 @@
   var SHOW_ANSWER_AFTER = 3; // wrong tries on one note before its bell glows
 
   /* The twelve notes from C, as pitch classes 0 to 11, and 12 for the C at
-     the top of the octave. Each bell carries the colour of its note, red for
+     the top of the octave. Each bell carries the color of its note, red for
      C round to pink for B, with each sharp between its neighbours. `word` is
      what the game calls a note where its name alone would be unclear. */
   var NOTES = [
@@ -105,6 +105,44 @@
     return game;
   }
 
+  /* ---- Tricky notes ----
+
+     How each note is going, by the shared rules in note-tries.js. Over
+     several octaves the high C of one is the C of the next, so they count
+     as one note, as they do in the game. */
+  var Tries = typeof module !== 'undefined' && module.exports ? require('./note-tries.js') : window.NoteTries;
+  function keyIn(pc, octaves) { return octaves.length > 1 ? pc % 12 : pc; }
+
+  /* Each note in play with its chance of coming up when practicing tricky
+     notes. pcs holds the bells that name it: both C's, over several
+     octaves. */
+  function chances(notes, octaves, tries) {
+    var usual = Tries.usualTime(tries), out = [], byKey = {};
+    notes.forEach(function (pc) {
+      var k = keyIn(pc, octaves);
+      if (!byKey[k]) {
+        out.push(byKey[k] = { key: k, pcs: [], even: 0, hard: Tries.difficulty(Tries.sumUp(tries[k]), usual) });
+      }
+      byKey[k].pcs.push(pc);
+      byKey[k].even += 1 / notes.length;
+    });
+    return Tries.setChances(out);
+  }
+
+  /* The next note when practicing tricky notes: drawn by those chances
+     from every note but the one before, in an octave drawn at random. */
+  function nextTricky(notes, octaves, prev, tries, rng) {
+    rng = rng || Math.random;
+    var list = chances(notes, octaves, tries);
+    var others = list.filter(function (c) { return !prev || c.key !== keyIn(prev.pc, octaves); });
+    var c = Tries.draw(others.length ? others : list, rng), pc, oct, t = 0;
+    do {
+      pc = c.pcs[Math.floor(rng() * c.pcs.length)];
+      oct = octaves[Math.floor(rng() * octaves.length)];
+    } while (prev && midiOf(pc, oct) === prev.midi && t++ < 50);
+    return { pc: pc, octave: oct, midi: midiOf(pc, oct) };
+  }
+
   /* Whether a bell names the note. Over one octave, C and high C are
      different notes. Over several, the high C of one octave is the C of the
      next, so either C bell names any C. */
@@ -142,7 +180,7 @@
 
   var api = { NOTES: NOTES, LEVELS: LEVELS, OCTAVES: OCTAVES, midiOf: midiOf, freqOf: freqOf,
               levelOf: levelOf, makeGame: makeGame, isRight: isRight, starsFor: starsFor,
-              wordOf: wordOf,
+              wordOf: wordOf, chances: chances, nextTricky: nextTricky,
               formatStars: formatStars, tally: tally, shuffle: shuffle };
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = api;
@@ -497,6 +535,7 @@
   var START_LEVEL = 4; // the white keys, C to high C, around middle C
   var settings = { notes: LEVELS[START_LEVEL - 1].notes.slice(),
                    octaves: LEVELS[START_LEVEL - 1].octaves.slice(),
+                   pick: 'even',     // 'even' for every note as often, or 'tricky' for the player's tricky notes more often
                    tonic: 'scale',   // the Play C and Play scale buttons: 'off', 'c' or 'scale'
                    swing: 'on',      // whether a bell swings when it rings
                    clear: 'off' };   // a jumble of notes before each new note, to clear the ear
@@ -514,12 +553,13 @@
     if (within(kept.octaves, OCTAVES, 1)) { settings.octaves = kept.octaves.slice(); }
     if (['off', 'c', 'scale'].indexOf(kept.tonic) >= 0) { settings.tonic = kept.tonic; }
     if (INSTRUMENTS.some(function (i) { return i.id === kept.instrument; })) { instrument = kept.instrument; }
+    if (kept.pick === 'tricky') { settings.pick = 'tricky'; }
     if (kept.swing === 'off') { settings.swing = 'off'; }
     if (kept.clear === 'on') { settings.clear = 'on'; }
   } catch (e) { /* private mode */ }
   function keep() {
     try {
-      localStorage.setItem(STORE, JSON.stringify({ notes: settings.notes, octaves: settings.octaves,
+      localStorage.setItem(STORE, JSON.stringify({ notes: settings.notes, octaves: settings.octaves, pick: settings.pick,
         tonic: settings.tonic, instrument: instrument, swing: settings.swing, clear: settings.clear }));
     } catch (err) { /* private mode */ }
   }
@@ -537,7 +577,7 @@
   function saveScore(stars, length) {
     var list = loadScores();
     list.push({ at: Date.now(), mix: mixKey(), stars: stars, of: length,
-                hearC: settings.tonic, clear: settings.clear, instrument: instrument });
+                pick: settings.pick, hearC: settings.tonic, clear: settings.clear, instrument: instrument });
     if (list.length > MAX_SCORES) { list = list.slice(list.length - MAX_SCORES); }
     try { localStorage.setItem(SCORES, JSON.stringify(list)); } catch (e) { /* private mode */ }
   }
@@ -551,7 +591,8 @@
   function keepScore(stars, length) {
     if (!window.Scores) { return; }
     window.Scores.record({
-      game: 'Pitch Quiz', level: levelWords(settings.notes, settings.octaves),
+      game: 'Pitch Quiz', level: levelWords(settings.notes, settings.octaves) +
+        (settings.pick === 'tricky' ? ', My tricky notes' : ''),
       score: stars, outOf: length, stars: formatStars(stars) + ' gold',
       settings: window.Scores.describe(opts)
     });
@@ -595,6 +636,7 @@
     again: root.querySelector('.pq-new'),
     mine: document.getElementById('pq-mine'),
     history: root.querySelector('.pq-history'),
+    pickButtons: opts.querySelector('.pq-pick-buttons'),
     clearButtons: opts.querySelector('.pq-clear-buttons'),
     noteButtons: opts.querySelector('.pq-note-buttons'),
     octaveButtons: opts.querySelector('.pq-octave-buttons'),
@@ -603,7 +645,7 @@
     range: opts.querySelector('.pq-range')
   };
 
-  /* A bell drawn in SVG: a knob on top, a body in the note's colour, and a
+  /* A bell drawn in SVG: a knob on top, a body in the note's color, and a
      face. The mystery bell's knob carries ? or the note's name; the bells
      in the row leave it blank and show the name underneath, where it can
      be as big as the number above. */
@@ -644,6 +686,9 @@
       return '<button type="button" data-instrument="' + ins.id + '" aria-pressed="' +
         (ins.id === instrument) + '">' + ins.name + '</button>';
     }).join('');
+    el.pickButtons.querySelectorAll('[data-pick]').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.dataset.pick === settings.pick));
+    });
     el.tonicButtons.querySelectorAll('[data-tonic]').forEach(function (b) {
       b.setAttribute('aria-pressed', String(b.dataset.tonic === settings.tonic));
     });
@@ -690,12 +735,20 @@
       timed: false,    // the clock on this note has started
       session: Date.now().toString(36)
     };
+    pickNote();
     if (window.Scores) { window.Scores.started(); }
     drawBells();
     say('Press Listen to hear a note, then pick its bell.');
     draw();
     drawHistory();
     drawMine();
+  }
+
+  /* With My tricky notes on, each note is drawn as it comes up, so the
+     answers just given count, in place of the one dealt at the start. */
+  function pickNote() {
+    if (settings.pick !== 'tricky') { return; }
+    state.game[state.at] = nextTricky(settings.notes, settings.octaves, state.game[state.at - 1], mine.read());
   }
 
   /* The last games played with these notes and octaves, newest first, in
@@ -714,7 +767,7 @@
         var ins = INSTRUMENTS.filter(function (i) { return i.id === g.instrument; })[0];
         var tip = new Date(g.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) +
           ', ' + (HEAR_C_WORDS[g.hearC] || '') + (ins ? ', ' + ins.name.toLowerCase() : '') +
-          (g.clear === 'on' ? ', ear cleared' : '');
+          (g.clear === 'on' ? ', ear cleared' : '') + (g.pick === 'tricky' ? ', my tricky notes' : '');
         return '<span title="' + tip + '">' + g.stars + '</span>';
       }).join(' · ') +
       (games.length > SHOW_SCORES ? ' (' + games.length + ' games in all)' : '');
@@ -828,17 +881,14 @@
 
      How each note in play is going for whoever is playing, by the shared
      rules in note-tries.js, laid out like the bells. */
-  var Tries = window.NoteTries;
   var mine = Tries.store('pitch-quiz-tries-1');
   var clock = Tries.timer();   // from a note's first ring to the first answer
   var chosen = null;           // the note whose numbers show
 
-  /* Over several octaves the high C of one is the C of the next, so they
-     count as one note, as they do in the game. */
-  function keyOf(pc) { return settings.octaves.length > 1 ? pc % 12 : pc; }
+  function keyOf(pc) { return keyIn(pc, settings.octaves); }
   function keepTry(note, said) {
     mine.add(String(keyOf(note.pc)), { said: said, right: isRight(said, note, settings.octaves), ms: clock.read(),
-      session: state.session, how: { octave: note.octave, hearC: settings.tonic, sound: instrument, clear: settings.clear } });
+      session: state.session, how: { octave: note.octave, pick: settings.pick, hearC: settings.tonic, sound: instrument, clear: settings.clear } });
   }
 
   /* The note most often answered in place of this one, or ''. */
@@ -1009,6 +1059,7 @@
         draw();
         return;
       }
+      pickNote();
       draw();
       if (settings.clear === 'on') { clearEar(); } else { listen(); }
     }, NEXT_AFTER_MS);
@@ -1067,6 +1118,7 @@
       if (settings.swing === 'off') { root.querySelectorAll('.is-ringing').forEach(function (n) { n.classList.remove('is-ringing'); }); }
       drawSettings();
     }
+    else if (b.dataset.pick) { settings.pick = b.dataset.pick; drawSettings(); newGame(); }
     else if (b.dataset.clear) { settings.clear = b.dataset.clear; keep(); drawSettings(); }
     else if (b.dataset.tonic) { settings.tonic = b.dataset.tonic; keep(); if (settings.tonic !== 'scale') { hush(); } drawSettings(); }
     else if (b === el.again) { newGame(); }

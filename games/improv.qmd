@@ -302,7 +302,7 @@ under **You play**: a melody, chords or a bass line. The band leaves that
 part out for you.
 
 - **The loop** shows each bar as a box, with the chord on top, the melody
-  in the middle and the bass at the bottom, each note in its bell colour.
+  in the middle and the bass at the bottom, each note in its bell color.
   A line moves through it as it plays.
 - **The ringed keys** on the pad are the notes of the chord playing now,
   and the dot marks the chord's own note, its root. They sound the most

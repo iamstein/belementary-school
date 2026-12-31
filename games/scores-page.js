@@ -92,7 +92,7 @@
 
   var CHART_GAMES = 60;   // the most games one chart shows
   var LINE = '#9aa3b2';
-  /* A point's colour is its game's level, the same on every chart: a
+  /* A point's color is its game's level, the same on every chart: a
      rainbow, red for level 1 up to violet for level 8, near the home
      page's tiles but with neighbours easier to tell apart. Games with no level are grey. */
   var LEVEL_COLORS = ['#d6293a', '#ee7a1a', '#e5b400', '#4fa32a', '#18a7a7', '#2b7fc4', '#5a45c8', '#b84fb8'];
@@ -133,7 +133,7 @@
   var PITCH_LEVELS = [[['C', 'G'], 1], [['C', 'E', 'G'], 1], [['C', 'D', 'E', 'G', 'A'], 1], [WHITE, 1],
     [WHITE, 3], [ALL, 1], [ALL, 3], [ALL, 5]];
   function pitchLevel(r) {
-    var notes = r.level.replace(/^Notes /, '').split(' ');
+    var notes = r.level.replace(/^Notes /, '').replace(/,.*$/, '').split(' ');
     var o = /Octaves: ([\d, ]+)/.exec(r.settings);
     var octaves = o ? o[1].split(',').length : 1, level = 1;
     PITCH_LEVELS.forEach(function (l, i) {
@@ -413,13 +413,17 @@
     q('.sc-url').value = s ? s.url : '';
     q('.sc-key').value = s ? s.key : '';
     q('.sc-sheet-on').hidden = !s;
-    var n = S.unsent();
-    say('.sc-sheet-state', s
-      ? 'This device sends each finished game to your Google Sheet, and shows the games in it.' + (n ? ' ' + n + ' waiting to go.' : '')
-      : 'This device keeps its scores to itself. No Google Sheet is set up here.');
+    drawState();
     q('.sc-invite-link').value = s ? Scores.HOME + 'scores.html#sheet=' + encodeURIComponent(s.url) +
       '&key=' + encodeURIComponent(s.key) : '';
   }
+  function drawState() {
+    var n = S.unsent();
+    say('.sc-sheet-state', S.sheet()
+      ? 'This device sends each finished game to your Google Sheet, and shows the games in it.' + (n ? ' ' + n + (n === 1 ? ' game is' : ' games are') + ' waiting to be sent.' : '')
+      : 'This device keeps its scores to itself. No Google Sheet is set up here.');
+  }
+  document.addEventListener('scores-sent', drawState);
 
   /* Copies the sheet's games here and draws them, saying how it went above
      the charts. */
@@ -436,21 +440,24 @@
       } else if (a.old) {
         q(at).innerHTML = 'These are only the games played on this device. To show every game in your Google Sheet, ' +
           'its script needs the newer version: see <a href="#update-the-script">Update the Script</a>.';
-      } else if (a.error === 'unreadable') {
+      } else if (a.error === 'unconfirmed' || a.error === 'unreadable') {
         say(at, 'Your Google Sheet did not answer, so these are the games on this device. Check the link below.');
       } else { say(at, result(a)); }
     }, function () { say(at, 'Your Google Sheet could not be reached, so these are the games on this device.'); });
   }
 
+  var UNSURE = 'Google did not confirm that this arrived. Any games stay here, waiting to be sent again. ' +
+    'See If Scores Do Not Arrive, below.';
   function result(answer) {
     if (!answer) { return 'No Google Sheet is set up.'; }
+    if (answer.error === 'unconfirmed') { return UNSURE; }
     if (answer.ok === false) {
       return answer.error === 'wrong secret word'
         ? 'The sheet turned it away: the secret word here is not the one in the script.'
         : 'The sheet turned it away: ' + answer.error;
     }
     if (answer.ok) { return 'Done. The sheet added ' + answer.added + ' line' + (answer.added === 1 ? '' : 's') + '.'; }
-    return 'Sent. Look in the sheet: the browser could not read its answer.';
+    return UNSURE;
   }
 
   q('.sc-sheet-form').addEventListener('submit', function (e) {

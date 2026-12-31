@@ -79,7 +79,7 @@ partials also fade fast, in half a second or less, and the round ones, with no
 still line across, fade fastest, since they push the most air.
 
 The grey dashed lines in this graph are the harmonics of a string tuned to
-the drum's lowest partial, and the coloured lines are the drum's partials:
+the drum's lowest partial, and the colored lines are the drum's partials:
 
 ```{=html}
 <div class="hv-graph" id="rh-compare"></div>

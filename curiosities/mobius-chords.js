@@ -25,19 +25,19 @@
                     'a fourth', 'a tritone', 'a fifth', 'a minor sixth', 'a major sixth', 'a minor seventh',
                     'a major seventh', 'an octave'];
   var SHORT = ['Same', 'Half', 'Whole', 'm3', 'M3', '4th', 'Tritone', '5th', 'm6', 'M6', 'm7', 'M7', 'Octave'];
-  // each note's colour, as on the bells: a spot is half its bottom note's
-  // colour and half its top note's
+  // each note's color, as on the bells: a spot is half its bottom note's
+  // color and half its top note's
   var COLORS = ['#e0352b', '#e8622a', '#f08c25', '#f5b51f', '#f2d91c', '#8cc63f',
                 '#3fae5a', '#1fa39a', '#2b7fc4', '#6c4fb5', '#a24bb0', '#e0679f'];
   function colorOf(n) { return COLORS[mod(Math.round(n), 12)]; }
-  /* Dark writing on the light colours, white on the dark ones. */
+  /* Dark writing on the light colors, white on the dark ones. */
   function inkOn(hex) {
     var v = parseInt(hex.slice(1), 16);
     var lum = (0.299 * (v >> 16) + 0.587 * ((v >> 8) & 255) + 0.114 * (v & 255)) / 255;
     return lum > 0.6 ? '#2a1a40' : '#ffffff';
   }
-  /* A spot split across the middle: the top note's colour above, the
-     bottom note's below; one colour for the same note twice. */
+  /* A spot split across the middle: the top note's color above, the
+     bottom note's below; one color for the same note twice. */
   function splitDot(c, x, y, r, n) {
     c.save();
     c.beginPath();
@@ -791,7 +791,7 @@
      strip leads from the front onto the back. The spots, the lattice of
      one-note steps and the line of chords played are on the front: seen
      from the back they show a little dimmer and smaller, as through the
-     paper, in the same colours, and behind the strip they are not drawn. The chord playing is a ring,
+     paper, in the same colors, and behind the strip they are not drawn. The chord playing is a ring,
      black on the front and grey seen from the back.
 
      The strip is drawn once turning, which can be dragged, and three

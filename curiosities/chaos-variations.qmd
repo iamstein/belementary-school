@@ -14,7 +14,7 @@ resources:
 ```{=html}
 <div id="cv-tool" class="cv-tool">
   <div class="cv-board">
-    <canvas class="cv-map" aria-label="The Lorenz butterfly. The black path carries the tune, with a dot of each note's colour where each note is pinned; the magenta path starts a little way off and carries the variation. Drag to turn it. Below, the line of x with every note of the tune marked at its x."></canvas>
+    <canvas class="cv-map" aria-label="The Lorenz butterfly. The black path carries the tune, with a dot of each note's color where each note is pinned; the magenta path starts a little way off and carries the variation. Drag to turn it. Below, the line of x with every note of the tune marked at its x."></canvas>
     <button type="button" class="cv-front" hidden>Face front</button>
     <div class="cv-timeline">
       <input class="cv-time" type="range" min="0" max="1000" step="1" value="0" aria-label="Time along the paths">
@@ -102,7 +102,7 @@ resources:
 .cv-tool .cv-play {
   min-height: 3rem; padding: 0 1.1rem; font-weight: 700; color: #fff;
 }
-/* Each Play button in its track's colour: the tune black, the variation
+/* Each Play button in its track's color: the tune black, the variation
    magenta, and both half and half. */
 .cv-tool .cv-play[data-play="tune"] { --cv-c: var(--cv-tune); background: var(--cv-tune); border-color: var(--cv-tune); box-shadow: 0 4px 0 #000; }
 .cv-tool .cv-play[data-play="variation"] { --cv-c: var(--cv-vary); background: var(--cv-vary); border-color: var(--cv-vary); box-shadow: 0 4px 0 #7d1d57; }
@@ -175,7 +175,7 @@ point <span class="cv-i-start">(−7, −13, 10)</span>. Place the tune's notes
 along it in order, one every <span class="cv-i-dt">0.05</span> units of the
 path's time, whatever each note's length. Put a dot at each note's point on
 the path, and a vertical line at the bottom at the same x, how far left or
-right the point is, in the note's colour. That creates a keyboard.</p>
+right the point is, in the note's color. That creates a keyboard.</p>
 <p>Now, for the variation, start at a slightly different point,
 <span class="cv-i-new">(−7.01, −13, 10)</span>, and follow the new path
 the same way. At each note, the new note played is the first vertical line
@@ -240,7 +240,7 @@ in Texas.
 1. The black path starts on the butterfly, at x = −7, and runs for 1,000
    small steps. The tune's notes are pinned to it in order, evenly spaced, so the first
    note is at the start of the path and the last is near its end. Each
-   dot on the path is one note, in that note's colour, ringed in black.
+   dot on the path is one note, in that note's color, ringed in black.
 2. Each note is also marked on the line of x at the bottom, at its dot's
    x: how far left or right it is. This line is a strange keyboard, with
    the tune's notes laid out in the order the path happened to visit
@@ -265,8 +265,8 @@ tune's first mark, so it passes that mark at once. A nudge to the
 
 On the butterfly, the variation's dots are smaller and drawn on top of
 the tune's. Where the two paths have a note in the same place, you see the
-tune's note as a ring round the variation's: one colour if the note is
-the same, two colours if it changed. The further the paths drift apart, the
+tune's note as a ring round the variation's: one color if the note is
+the same, two colors if it changed. The further the paths drift apart, the
 more notes change, and the further they drift by the end, the bigger the
 nudge at the start.
 

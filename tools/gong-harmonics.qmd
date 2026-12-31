@@ -80,7 +80,7 @@ why a flat gong has no clear note: it sounds like a crash or a shimmer more
 than a tune.
 
 The grey dashed lines in this graph are the harmonics of a string tuned to
-the gong's lowest partial, and the coloured lines are the gong's partials:
+the gong's lowest partial, and the colored lines are the gong's partials:
 
 ```{=html}
 <div class="hv-graph" id="rh-compare"></div>

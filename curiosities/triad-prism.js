@@ -21,7 +21,7 @@
 
   var STORE = 'triad-prism-1';
   var NAMES = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
-  // each note's colour, as on the bells
+  // each note's color, as on the bells
   var COLORS = ['#e0352b', '#e8622a', '#f08c25', '#f5b51f', '#f2d91c', '#8cc63f',
                 '#3fae5a', '#1fa39a', '#2b7fc4', '#6c4fb5', '#a24bb0', '#e0679f'];
   var KIND_NAMES = { major: 'major', minor: 'minor', dim: 'diminished', aug: 'augmented' };
@@ -645,7 +645,7 @@
     }
   }
 
-  /* A dot in three bands: the top note's colour at the top, the middle
+  /* A dot in three bands: the top note's color at the top, the middle
      note's in the middle, the bottom note's below. */
   function bands(c, x, y, r, notes) {
     c.save();

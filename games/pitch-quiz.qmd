@@ -294,6 +294,13 @@ resources:
     <span class="pq-label">Octaves</span>
     <span class="pq-octave-buttons"></span>
   </div>
+  <div class="pq-row" role="group" aria-label="Practice">
+    <span class="pq-label">Practice</span>
+    <span class="pq-pick-buttons">
+      <button type="button" data-pick="even" aria-pressed="true">Even mix</button>
+      <button type="button" data-pick="tricky" aria-pressed="false">My tricky notes</button>
+    </span>
+  </div>
   <div class="pq-row" role="group" aria-label="Instrument">
     <span class="pq-label">Instrument</span>
     <span class="pq-instrument-buttons"></span>
@@ -337,6 +344,11 @@ resources:
   counts as the same note, so C3 and C5 are both C. The bells ring an
   octave above the octave chosen, as most real bells do, so octave 4 on the
   bells sounds from C5; the other instruments ring where they are written.
+- **Practice** picks which notes come up. **Even mix** brings every note
+  about as often as the others. **My tricky notes** brings the notes this
+  player misses, or is slow to name, more often, and still brings the rest
+  now and then. It goes by My Notes, below, and changing it starts a new
+  game.
 - **Instrument** sets the sound: bells, piano, guitar, trumpet or flute. A
   new instrument keeps the game going and rings the current note again. Each
   is a recording of the real instrument, and the bells are a celesta.
@@ -385,7 +397,7 @@ the settings says which level matches, if one does.
 <script src="pitch-quiz.js"></script>
 ```
 
-Every note in play, coloured by how it has gone for whoever is playing. Tap
+Every note in play, colored by how it has gone for whoever is playing. Tap
 a note for its numbers, and for the note it is most often taken for. They
 come from the first answer on each of the note's last 20 tries, in any
 octave, on any instrument, and with or without Hear C.
@@ -419,7 +431,7 @@ bell fill in as the game goes:
 - A right answer after a wrong one earns no star.
 
 After three wrong tries on one note, the right bell glows. Each bell carries its
-own colour, the same in every game, which gives a second thing to link to the
+own color, the same in every game, which gives a second thing to link to the
 sound.
 
 Each bell's letter sits under it. Each white bell carries its number in the
@@ -435,8 +447,7 @@ on the first try, with the notes missed in red.
 
 Under **New game** are the scores of the last 15 games played with the same
 notes and octaves, newest first. Hold the pointer over a score, on a
-computer, to see when it was played and with which Hear C setting and
-instrument. The scores are kept in this browser on this device and are sent
+computer, to see when it was played and with which settings. The scores are kept in this browser on this device and are sent
 nowhere, so a phone and a computer each keep their own; clearing the
 browser's data for this site clears them.
 

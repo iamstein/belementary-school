@@ -203,7 +203,7 @@ A game is 15 steps, with three tries at each:
   last pair, Next carries on with the game. Looking back changes no
   stars.
 
-After each answer the two notes are shown in their bell colours. At the end, the game lists each
+After each answer the two notes are shown in their bell colors. At the end, the game lists each
 step it asked for and how often you named it on the first try.
 
 On a computer, Space or L listens, the number keys pick the steps in
