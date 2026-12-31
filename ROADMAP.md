@@ -83,6 +83,11 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
   low. `games/voice-mic.js` now gives Transcribe the microphone as a
   sound node (`VoiceMic.source()`). Not yet tried on a real recording or
   through a real microphone.
+- **2026-12-31, chart points coloured by level**, at Andy's request: one
+  rainbow for every game on My Scores, red for level 1
+  to violet for level 8, with a key above the charts. Pitch Slider's step
+  sizes and hand-picked notes take the levels they stand in for. Note Quiz
+  and Read and Play have no levels, and are grey.
 - **2026-12-31, one Note Quiz chart**, at Andy's request: games of My
   tricky notes are charted with the even mix, no longer apart. A point's
   tooltip still says which it was.

@@ -91,7 +91,21 @@
   });
 
   var CHART_GAMES = 60;   // the most games one chart shows
-  var LINE = '#2b7fc4';
+  var LINE = '#9aa3b2';
+  /* A point's colour is its game's level, the same on every chart: a
+     rainbow, red for level 1 up to violet for level 8, near the home
+     page's tiles but with neighbours easier to tell apart. Games with no level are grey. */
+  var LEVEL_COLORS = ['#d6293a', '#ee7a1a', '#e5b400', '#4fa32a', '#18a7a7', '#2b7fc4', '#5a45c8', '#b84fb8'];
+  var NO_LEVEL = '#7d8594';
+  function colorOf(r) {
+    var n = measureOf(r.game) === 'level' ? levelNumber(r) : null;
+    return n ? LEVEL_COLORS[Math.min(n, LEVEL_COLORS.length) - 1] : NO_LEVEL;
+  }
+  function levelKey(levels, none) {
+    var dot = function (c, words) { return '<span class="sc-key-item"><span class="sc-dot" style="background:' + c + '"></span>' + words + '</span>'; };
+    return (levels ? '<span>Level</span>' + LEVEL_COLORS.map(function (c, i) { return dot(c, i + 1); }).join('') : '') +
+      (levels && none ? dot(NO_LEVEL, 'No level') : '');
+  }
 
   /* ---------- What a chart shows ----------
 
@@ -198,8 +212,8 @@
         pts.map(function (p) { return p.x.toFixed(1) + ',' + p.y.toFixed(1); }).join(' ') + '"/>';
     }
     pts.forEach(function (p, i) {
-      svg += '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="4" fill="' + LINE +
-        '" stroke="#fff" stroke-width="2"/>' +
+      svg += '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="5" fill="' + colorOf(p.r) +
+        '" class="sc-point"/>' +
         '<circle class="sc-hit" data-i="' + i + '" cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="12" fill="transparent"/>';
     });
     if (shown.length) {
@@ -241,6 +255,8 @@
         (left ? ' · ' + left + ' not charted, with no ' + (kind === 'minute' ? 'time' : 'level') + ' kept' : '') + '</p>' +
         '<p class="sc-stat">' + MEASURE_NAMES[kind] + '</p>' + c.svg + '</div>';
     });
+    var kinds = names.map(measureOf);
+    q('.sc-level-key').innerHTML = levelKey(kinds.indexOf('level') >= 0, kinds.some(function (k) { return k !== 'level'; }));
     q('.sc-charts').innerHTML = html ||
       '<p class="sc-empty">No games yet' + (S.rows().length ? ' for this choice' : '') +
       '. Finish a game, such as Note Quiz or Pitch Slider, and it will show here.</p>';

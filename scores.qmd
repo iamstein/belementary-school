@@ -35,7 +35,11 @@ resources:
 .sc-chart { width: 100%; height: auto; display: block; }
 .sc-grid { stroke: #e5e7eb; stroke-width: 1; }
 .sc-axis { font-size: 12px; fill: #6b7280; }
+.sc-point { stroke: #ffffff; stroke-width: 1.5; }
 .sc-hit { cursor: pointer; }
+.sc-level-key { display: flex; flex-wrap: wrap; gap: 0.2rem 0.6rem; font-size: 0.85rem; color: #4b5563; margin: 0.3rem 0 0.6rem; }
+.sc-key-item { display: inline-flex; align-items: center; gap: 0.2rem; }
+.sc-dot { width: 0.75rem; height: 0.75rem; border-radius: 50%; }
 .sc-tip {
   position: fixed; z-index: 1100; pointer-events: none; background: #1b2a40; color: #fff;
   font-size: 0.85rem; line-height: 1.35; padding: 0.4rem 0.6rem; border-radius: 0.5rem; max-width: 16rem;
@@ -93,14 +97,17 @@ as well as a name.
     <select class="sc-game" aria-label="Game"></select>
   </div>
   <p class="sc-stat sc-sheet-get" aria-live="polite"></p>
+  <div class="sc-level-key"></div>
   <div class="sc-charts sc-cards"></div>
   <div class="sc-table"></div>
 </div>
 ```
 
 Each chart shows one game, with a point for each time it was played, in
-order. Touch a point for its date, level and stars. What the chart
-measures depends on the game:
+order. Touch a point for its date, level and stars. A point's colour is
+its level, the same on every chart, from red for level 1 through the
+rainbow to violet for level 8. Note Quiz and Read and Play have no levels,
+so their points are grey. What the chart measures depends on the game:
 
 - **Note Quiz** shows right answers a minute: the notes named a minute,
   times the share of them named on the first try. 20 notes in a minute
