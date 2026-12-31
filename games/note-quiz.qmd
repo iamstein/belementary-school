@@ -327,5 +327,6 @@ with charts of how each game has gone. Choose who is playing under the
 game, once there is more than one player. My Scores can also download
 the scores as a spreadsheet, or send them to a Google Sheet of your own.
 Its chart shows right answers a minute: the notes named a minute, times
-the share of them named on the first try. Games of **My tricky notes** are
-on the same chart. A game stopped before any note is named is not kept.
+the share of them named on the first try. The treble clef, the
+bass clef and games with both each have their own chart, and games of
+**My tricky notes** are on them too. A game stopped before any note is named is not kept.

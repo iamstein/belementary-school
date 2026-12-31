@@ -164,6 +164,13 @@
   }
 
   var LEVEL_GAMES = ['Pitch Quiz', 'Rhythm Quiz', 'Interval Quiz', 'Chord Quiz', 'Pitch Slider', 'Sing'];
+  /* Note Quiz has a chart for each clef, and one for games with both. Its
+     level begins with the clef. */
+  var CLEF_CHARTS = { Treble: 'treble clef', Bass: 'bass clef', 'Both clefs': 'both clefs' };
+  function chartOf(r) {
+    var clef = r.game === 'Note Quiz' ? CLEF_CHARTS[r.level.split(',')[0]] : '';
+    return clef ? r.game + ', ' + clef : r.game;
+  }
   function measureOf(game) {
     return game === 'Note Quiz' ? 'minute' : LEVEL_GAMES.indexOf(game) >= 0 ? 'level' : 'percent';
   }
@@ -235,13 +242,13 @@
   function drawGames() {
     var list = filtered();
     var byGame = {};
-    list.forEach(function (r) { (byGame[r.game] = byGame[r.game] || []).push(r); });
+    list.forEach(function (r) { var g = chartOf(r); (byGame[g] = byGame[g] || []).push(r); });
     var names = Object.keys(byGame).sort();
     charted = [];
     var html = '';
     names.forEach(function (g, k) {
       var rows = byGame[g];
-      var kind = measureOf(g);
+      var kind = measureOf(rows[0].game);
       var drawn = rows.filter(function (r) { return valueOf(r) !== null; });
       var values = drawn.map(valueOf), left = rows.length - drawn.length;
       var c = drawn.length ? chart(drawn, kind) : { svg: '', rows: [] };
@@ -255,7 +262,7 @@
         (left ? ' · ' + left + ' not charted, with no ' + (kind === 'minute' ? 'time' : 'level') + ' kept' : '') + '</p>' +
         '<p class="sc-stat">' + MEASURE_NAMES[kind] + '</p>' + c.svg + '</div>';
     });
-    var kinds = names.map(measureOf);
+    var kinds = names.map(function (g) { return measureOf(byGame[g][0].game); });
     q('.sc-level-key').innerHTML = levelKey(kinds.indexOf('level') >= 0, kinds.some(function (k) { return k !== 'level'; }));
     q('.sc-charts').innerHTML = html ||
       '<p class="sc-empty">No games yet' + (S.rows().length ? ' for this choice' : '') +

@@ -83,6 +83,8 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
   low. `games/voice-mic.js` now gives Transcribe the microphone as a
   sound node (`VoiceMic.source()`). Not yet tried on a real recording or
   through a real microphone.
+- **2026-12-31, a Note Quiz chart for each clef**, at Andy's request:
+  treble, bass, and games with both.
 - **2026-12-31, scores wait until the sheet has them**, at Andy's request:
   setting up his sheet, the page said Sent while nothing arrived. A game is
   now marked as sent only when the script answers that it has it. Otherwise
