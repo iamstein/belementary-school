@@ -114,6 +114,13 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
   percent, as its songs have no level. The numbers are worked out from
   the kept rows, so older games are charted too, except Note Quiz games
   with no clock, which only keep their time from this date.
+- **2026-12-30, My Scores reads the Google Sheet back.** Andy found games
+  in the sheet missing from the charts: each device charted only its own.
+  With a sheet set, the page now copies the sheet's lines to the device
+  when it opens. The script has to be updated once (Update the Script on
+  the page), and until then the page says so. The cost: the link and
+  secret word now let someone read the Scores tab as well as add to it.
+  The script refuses to be read while its word is still `change-me`.
 - **2026-12-22, My Scores**, at Andy's request: a record of scores across
   the games, without the site holding anyone's data. `games/scores.js`
   keeps a row for each finished game in the browser on the device (date,

@@ -56,7 +56,8 @@ resources:
 <div class="sc">
   <div class="sc-invite" hidden>
     <p>This link sets this device to send its scores, with the players' names, to a Google
-    Sheet. Say yes only if it came from someone you know and trust with them.</p>
+    Sheet, and to show the scores in it. Say yes only if it came from someone you know and
+    trust with them.</p>
     <div class="sc-row">
       <button type="button" class="sc-invite-yes">Yes, send scores there</button>
       <button type="button" class="sc-invite-no">No</button>
@@ -91,6 +92,7 @@ as well as a name.
     <select class="sc-who" aria-label="Player"></select>
     <select class="sc-game" aria-label="Game"></select>
   </div>
+  <p class="sc-stat sc-sheet-get" aria-live="polite"></p>
   <div class="sc-charts sc-cards"></div>
   <div class="sc-table"></div>
 </div>
@@ -176,8 +178,9 @@ anywhere unless you set up a Google Sheet below.
 ```
 
 A family can keep everyone's scores together in a Google Sheet of their
-own: each device a child plays on sends each finished game to it, and
-anyone the sheet is shared with can see them all. The sheet is yours, in
+own: each device a child plays on sends each finished game to it, and My
+Scores on each device charts the games from all of them. Anyone the sheet
+is shared with can see them too. The sheet is yours, in
 your Google account. Belementary School never sees it or the scores.
 
 Setting it up takes about five minutes, once:
@@ -201,15 +204,32 @@ Setting it up takes about five minutes, once:
    the link and secret word there by hand. Press **Send every saved game**
    to send the games played before.
 
-Anyone who has the link and the secret word can add lines to the sheet,
-but no one can read the sheet through it. Keep the secret word to the
-people you would share the sheet with. A game finished while a device is
+Anyone who has the link and the secret word can add lines to the tab named
+Scores and read the lines in it, and nothing else in the sheet. The setup
+link holds both. Keep them to the people you would share the sheet with. A game finished while a device is
 offline is sent the next time a game ends with a connection.
+
+### Update the Script {#update-the-script}
+
+A script pasted in before December 31, 2026 adds lines to the sheet but
+does not let My Scores read them, so the charts show only the games played
+on the same device. To update it:
+
+1. In the sheet, choose **Extensions**, then **Apps Script**.
+2. Note your secret word, replace the whole script with the one below, put
+   your secret word back in place of `change-me`, and save.
+3. Choose **Deploy**, then **Manage deployments**. Press the pencil, set
+   **Version** to **New version**, and press **Deploy**. The link stays the
+   same, so no device needs setting up again.
+4. Open this page again.
+
+### The Script
 
 ```javascript
 // Belementary School scores: adds the rows the site sends to the sheet
-// named Scores in this spreadsheet. Change the secret word below, then
-// type the same word on the My Scores page.
+// named Scores in this spreadsheet, and gives them back to the My Scores
+// page. Change the secret word below, then type the same word on the My
+// Scores page.
 var SECRET_WORD = 'change-me';
 
 var COLUMNS = ['Date', 'Player', 'Game', 'Level', 'Score', 'Out of', 'Percent',
@@ -220,6 +240,7 @@ var KEYS = ['date', 'player', 'game', 'level', 'score', 'outOf', 'percent',
 function doPost(e) {
   var data = JSON.parse(e.postData.contents);
   if (data.key !== SECRET_WORD) { return answer({ ok: false, error: 'wrong secret word' }); }
+  if (data.read) { return answer(readRows()); }
   var lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
@@ -244,6 +265,24 @@ function doPost(e) {
   } finally {
     lock.releaseLock();
   }
+}
+
+// Every line of the Scores sheet, for a device with the secret word.
+function readRows() {
+  if (SECRET_WORD === 'change-me') { return { ok: false, error: 'choose a secret word of your own first' }; }
+  var book = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = book.getSheetByName('Scores');
+  if (!sheet || sheet.getLastRow() < 2) { return { ok: true, rows: [] }; }
+  var zone = book.getSpreadsheetTimeZone();
+  var lines = sheet.getRange(2, 1, sheet.getLastRow() - 1, COLUMNS.length).getValues();
+  return { ok: true, rows: lines.map(function (line) {
+    var row = {};
+    KEYS.forEach(function (k, i) {
+      var v = line[i];
+      row[k] = v instanceof Date ? Utilities.formatDate(v, zone, 'yyyy-MM-dd HH:mm') : v;
+    });
+    return row;
+  }) };
 }
 
 // Opening the link in a browser shows that it works.

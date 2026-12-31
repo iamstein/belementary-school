@@ -380,7 +380,9 @@
 
   q('.sc-delete').addEventListener('click', function () {
     var n = S.rows().length;
-    if (!n || !confirm('Delete all ' + n + ' scores on this device? Download a copy first if you want to keep them.')) { return; }
+    if (!n || !confirm('Delete all ' + n + ' scores on this device? ' + (S.sheet()
+      ? 'The Google Sheet keeps its lines, and this page will copy them back. To delete them for good, delete them in the sheet first.'
+      : 'Download a copy first if you want to keep them.'))) { return; }
     S.saveRows([]);
     say('.sc-copy-say', 'The scores on this device are deleted.');
     drawFilters();
@@ -403,10 +405,31 @@
     q('.sc-sheet-on').hidden = !s;
     var n = S.unsent();
     say('.sc-sheet-state', s
-      ? 'This device sends each finished game to your Google Sheet.' + (n ? ' ' + n + ' waiting to go.' : '')
+      ? 'This device sends each finished game to your Google Sheet, and shows the games in it.' + (n ? ' ' + n + ' waiting to go.' : '')
       : 'This device keeps its scores to itself. No Google Sheet is set up here.');
     q('.sc-invite-link').value = s ? Scores.HOME + 'scores.html#sheet=' + encodeURIComponent(s.url) +
       '&key=' + encodeURIComponent(s.key) : '';
+  }
+
+  /* Copies the sheet's games here and draws them, saying how it went above
+     the charts. */
+  function getSheet() {
+    var at = '.sc-sheet-get';
+    if (!S.sheet()) { say(at, ''); return; }
+    say(at, 'Getting the games in your Google Sheet…');
+    S.fetchSheet().then(function (a) {
+      if (!a) { say(at, ''); return; }
+      if (a.ok) {
+        say(at, a.added ? a.added + ' game' + (a.added === 1 ? '' : 's') + ' added from your Google Sheet.'
+          : 'Up to date with your Google Sheet.');
+        if (a.added) { drawFilters(); drawCopyNote(); }
+      } else if (a.old) {
+        q(at).innerHTML = 'These are only the games played on this device. To show every game in your Google Sheet, ' +
+          'its script needs the newer version: see <a href="#update-the-script">Update the Script</a>.';
+      } else if (a.error === 'unreadable') {
+        say(at, 'Your Google Sheet did not answer, so these are the games on this device. Check the link below.');
+      } else { say(at, result(a)); }
+    }, function () { say(at, 'Your Google Sheet could not be reached, so these are the games on this device.'); });
   }
 
   function result(answer) {
@@ -432,6 +455,7 @@
       ? 'Saved, but choose a secret word of your own, in the script and here.'
       : 'Saved. Press Send a test line to check it.');
     drawSheet();
+    getSheet();
   });
 
   q('.sc-test').addEventListener('click', function () {
@@ -481,6 +505,7 @@
       box.hidden = true;
       say('.sc-sheet-say', 'This device now sends each finished game to the Google Sheet.');
       drawSheet();
+      getSheet();
       var sec = document.querySelector('.sc-sheet-section');
       if (sec) { sec.scrollIntoView({ block: 'start' }); }
     });
@@ -491,4 +516,5 @@
   drawFilters();
   drawCopyNote();
   drawSheet();
+  getSheet();
 })();

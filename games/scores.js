@@ -5,7 +5,9 @@
    the score and the stars. Nothing is sent anywhere unless someone using
    this device has set up their own Google Sheet on My Scores; then each
    new row is also sent to the web-app link of the little script in that
-   sheet, which adds it as a line. The site never sees the rows.
+   sheet, which adds it as a line, and My Scores reads the sheet's rows
+   back, so games from every device are charted. The site never sees the
+   rows.
 
    A game calls, when a game ends:
      Scores.record({ game, level, score, outOf, stars, details, settings })
@@ -146,8 +148,8 @@
      sends without asking the script's permission first. Resolves with the
      script's answer, or { sent: true } when the answer could not be read
      but the rows went; rejects when they could not be sent. */
-  function post(s, list) {
-    var body = JSON.stringify({ key: s.key, rows: list.map(plain) });
+  function post(s, list, read) {
+    var body = JSON.stringify({ key: s.key, rows: list.map(plain), read: !!read });
     var opts = { method: 'POST', body: body, headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       redirect: 'follow' };
     return fetch(s.url, opts).then(function (res) {
@@ -192,6 +194,29 @@
     var s = sheet();
     if (!s) { return Promise.resolve(null); }
     return post(s, [makeRow({ game: 'Test', details: 'A test from My Scores. Delete this line.' })]);
+  }
+
+  /* Copies the sheet's rows that are not on this device to it. Resolves
+     with { ok, added } for the rows new here, with old: true when the
+     script in the sheet is from before 2026-12-31 and cannot be read, or
+     null with no sheet set. */
+  function fetchSheet() {
+    var s = sheet();
+    if (!s) { return Promise.resolve(null); }
+    return post(s, [], true).then(function (a) {
+      if (!a || a.ok !== true) { return a && a.ok === false ? a : { ok: false, error: 'unreadable' }; }
+      if (!Array.isArray(a.rows)) { return { ok: false, old: true }; }
+      var more = a.rows.filter(function (r) { return r && r.game && r.game !== 'Test'; }).map(function (r) {
+        var o = plain(r);
+        COLUMNS.forEach(function (c) {
+          var number = c === 'score' || c === 'outOf' || c === 'percent';
+          o[c] = number ? (o[c] === '' ? '' : Number(o[c])) : String(o[c]);
+        });
+        o.sent = true;
+        return o;
+      });
+      return { ok: true, added: add(more) };
+    });
   }
 
   function unsent() { return rows().filter(function (r) { return r.sent === false; }).length; }
@@ -283,9 +308,9 @@
   setTimeout(function () { send().catch(function () {}); }, 2000);
 
   window.Scores = {
-    record: record, add: add, makeRow: makeRow, rows: rows, saveRows: saveRows,
+    record: record, add: add, makeRow: makeRow, newId: newId, rows: rows, saveRows: saveRows,
     players: players, savePlayers: savePlayers, sheet: sheet, setSheet: setSheet,
-    send: send, sendTest: sendTest, unsent: unsent, describe: describe, bar: bar,
+    send: send, sendTest: sendTest, fetchSheet: fetchSheet, unsent: unsent, describe: describe, bar: bar,
     started: started, COLUMNS: COLUMNS, HOME: HOME, SCRIPT_URL: SCRIPT_URL
   };
 })();
