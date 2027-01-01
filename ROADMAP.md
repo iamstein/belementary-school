@@ -50,8 +50,8 @@ The eight games, the tuner and metronome, and six harmonics tools with an overvi
   1.6-second note counted as slow. Now each game has a time that is
   quick enough for any note, 1.5 seconds in Note Quiz and 2.5 seconds
   from the first ring in Pitch Quiz: a note is measured against the
-  player's usual time or that, whichever is longer. Considered and left
-  for later, at Andy's choice: also requiring Solid notes to be under a
+  player's usual time or that, whichever is longer. Suggested and left
+  for later: also requiring Solid notes to be under a
   ceiling, so a child slow on every note does not see them all as Solid.
 - **2026-12-29, Dark mode for the whole site**, at Andy's request. A
   switch in the navbar turns it on and off, remembered on the device; a
