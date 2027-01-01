@@ -40,11 +40,15 @@
              ms: times.length >= RULES.enoughTimes ? median(times) : null };
   }
 
-  /* The player's usual time: the middle one of their notes' own times, so
-     a slow note that comes up often does not pull it up. */
-  function usualTime(tries) {
-    return median(Object.keys(tries).map(function (k) { return sumUp(tries[k]).ms; })
+  /* The time a note is measured against: the player's usual time, the
+     middle one of their notes' own times, so a slow note that comes up
+     often does not pull it up; but never less than fastEnough, the
+     game's own time that is quick enough for any note (in milliseconds).
+     A note named within it is never slow, however quick the others are. */
+  function usualTime(tries, fastEnough) {
+    var usual = median(Object.keys(tries).map(function (k) { return sumUp(tries[k]).ms; })
       .filter(function (ms) { return ms !== null; }));
+    return usual === null ? null : Math.max(usual, fastEnough || 0);
   }
 
   /* 0 for a note named in the usual time or faster, 1 for slowest times

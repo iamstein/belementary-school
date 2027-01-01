@@ -86,7 +86,11 @@
      How each note is going, by the shared rules in note-tries.js. A note
      goes by its clef and step, such as treble33. */
   var Tries = typeof module !== 'undefined' && module.exports ? require('./note-tries.js') : window.NoteTries;
-  var sumUp = Tries.sumUp, usualTime = Tries.usualTime, statusOf = Tries.statusOf;
+  var sumUp = Tries.sumUp, statusOf = Tries.statusOf;
+  /* Naming a note in a second and a half, pressing its letter included,
+     is quick enough, so no note that fast counts as slow. */
+  var FAST_ENOUGH = 1500;
+  function usualTime(tries) { return Tries.usualTime(tries, FAST_ENOUGH); }
 
   function keyOf(note) { return note.clef + note.step; }
 

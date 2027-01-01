@@ -116,8 +116,11 @@
   /* Each note in play with its chance of coming up when practicing tricky
      notes. pcs holds the bells that name it: both C's, over several
      octaves. */
+  /* Naming a note by ear in two and a half seconds from its first ring is
+     quick enough, so no note that fast counts as slow. */
+  var FAST_ENOUGH = 2500;
   function chances(notes, octaves, tries) {
-    var usual = Tries.usualTime(tries), out = [], byKey = {};
+    var usual = Tries.usualTime(tries, FAST_ENOUGH), out = [], byKey = {};
     notes.forEach(function (pc) {
       var k = keyIn(pc, octaves);
       if (!byKey[k]) {
@@ -904,7 +907,7 @@
 
   function drawMine() {
     if (!el.mine) { return; }
-    var tries = mine.read(), usual = Tries.usualTime(tries);
+    var tries = mine.read(), usual = Tries.usualTime(tries, FAST_ENOUGH);
     var notes = sorted(settings.notes).map(keyOf).filter(function (pc, i, all) { return all.indexOf(pc) === i; });
     var sharps = notes.some(function (pc) { return NOTES[pc].alt; });
     if (notes.indexOf(chosen) < 0) { chosen = null; }

@@ -403,7 +403,9 @@ come from the first answer on each of the note's last 20 tries, in any
 octave, on any instrument, and with or without Hear C.
 
 - **Needs practice**: right less than 70% of the time, or close to twice as
-  slow as the player's other notes.
+  slow as the player's other notes. A note named within 2.5 seconds is never
+  slow: when the other notes are quicker than that, a note needs
+  practice for speed only at about 5 seconds.
 - **Solid**: right at least 90% of the time, and not much slower than the
   others.
 - **Getting there**: in between.
